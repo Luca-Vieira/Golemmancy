@@ -42,6 +42,12 @@ public final class ModItems {
     public static final DeferredItem<StationControllerItem> GREAT_FURNACE = ITEMS.registerItem("great_furnace",
             properties -> new StationControllerItem(ModBlocks.GREAT_FURNACE.get(), properties));
 
+    // ---- armazenamento
+    public static final DeferredItem<StationControllerItem> SHELF = ITEMS.registerItem("shelf",
+            properties -> new StationControllerItem(ModBlocks.SHELF.get(), properties));
+    public static final DeferredItem<BlockItem> STORAGE_INTERFACE = ITEMS.registerSimpleBlockItem(ModBlocks.STORAGE_INTERFACE);
+    public static final DeferredItem<BlockItem> CONNECTOR = ITEMS.registerSimpleBlockItem(ModBlocks.CONNECTOR);
+
     /** Ferramenta de ordens simples: seleciona golems e marca baús de coleta e entrega. */
     public static final DeferredItem<CommandBatonItem> COMMAND_BATON =
             ITEMS.registerItem("command_baton", CommandBatonItem::new, new Item.Properties().stacksTo(1));
@@ -49,6 +55,10 @@ public final class ModItems {
     public static final DeferredItem<DeferredSpawnEggItem> STRAW_GOLEM_SPAWN_EGG =
             ITEMS.register("straw_golem_spawn_egg",
                     () -> new DeferredSpawnEggItem(ModEntities.STRAW_GOLEM, 0xE3C26B, 0x9C2B23, new Item.Properties()));
+
+    public static final DeferredItem<DeferredSpawnEggItem> WOOL_GOLEM_SPAWN_EGG =
+            ITEMS.register("wool_golem_spawn_egg",
+                    () -> new DeferredSpawnEggItem(ModEntities.WOOL_GOLEM, 0xF2F2F2, 0xE3C26B, new Item.Properties()));
 
     private ModItems() {}
 }

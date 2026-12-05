@@ -1,0 +1,107 @@
+# Golemmancy — Animações com GeckoLib (plano)
+
+Legenda: ✅ decidido · 💡 sugestão minha, ainda não aprovada · 🔨 já existe no jogo
+
+> Situação: **só o plano.** A biblioteca GeckoLib ainda **não** foi adicionada ao projeto. Ela é um download, então preciso da sua autorização antes de adicionar.
+
+---
+
+## 1. O que é a GeckoLib
+
+- É uma biblioteca de animação muito usada em mods. As animações são feitas **no próprio Blockbench**, com o plugin **"GeckoLib Animation Utils"**.
+- Cada coisa animada tem **3 arquivos**, exportados pelo Blockbench:
+
+| Arquivo | Onde fica | O que é |
+|---|---|---|
+| Modelo | `assets/golemmancy/geo/block/<nome>.geo.json` | As peças (os "ossos") e as formas |
+| Animações | `assets/golemmancy/animations/block/<nome>.animation.json` | Os movimentos, por nome: `idle`, `working`... |
+| Textura | `assets/golemmancy/textures/block/<nome>.png` | A pintura do modelo |
+
+- Diferença para os modelos de hoje: os modelos atuais usam as texturas dos blocos do Minecraft. Os modelos da GeckoLib têm **textura própria**, pintada no Blockbench.
+- Para o jogador, a GeckoLib vira mais um mod para instalar junto com o Golemmancy. Modpacks costumam ter ela.
+
+## 2. Estações e upgrades 💡
+
+### 2.1 O modelo se divide em duas partes
+
+| Parte | Como é desenhada | Custo |
+|---|---|---|
+| **Parada** (paredes, base, chaminé) | Como hoje: modelo montado (`formed_model`), no desenho normal do mundo | Nenhum por quadro |
+| **Que se mexe** (engrenagens, pistões, porta, fogo) | Pela GeckoLib, a cada quadro | Só perto do jogador |
+
+- Assim, uma estrutura grande parada não pesa nada. Só as peças que se movem custam algo, e só quando alguém está perto para ver.
+- Se a estrutura não tiver parte animada, nada muda: continua só com o modelo montado.
+
+### 2.2 Escolher a animação por arquivo de dados
+
+No arquivo da forma (`golemmancy_multiblock/<nome>.json`), um campo novo e opcional:
+
+```json
+"animated_model": {
+  "model": "golemmancy:great_furnace",
+  "scale": 1,
+  "max_distance": 48
+}
+```
+
+- O nome aponta para os 3 arquivos da seção 1 (modelo, animações e textura com o mesmo nome).
+- Usa o mesmo centro, escala e giro do modelo montado, para as duas partes se encaixarem.
+- `max_distance`: além dessa distância (em blocos), a parte animada não é desenhada.
+- Como é arquivo de dados, um modpack ou o KubeJS pode trocar a animação de qualquer estação.
+
+### 2.3 Nomes das animações (combinados)
+
+O jogo escolhe a animação pelo **estado da estrutura**. Basta dar estes nomes no Blockbench:
+
+| Nome | Quando toca |
+|---|---|
+| `idle` | Montada e parada (repete) |
+| `working` | Trabalhando, ex.: fogo aceso (repete) |
+| `form` | Uma vez, quando a estrutura monta |
+| `done` | Uma vez, quando termina um item (opcional) |
+
+- Se um nome não existir no arquivo, a estrutura só não anima naquele estado.
+- Para `idle` e `working`, o cliente já sabe o estado, porque o controlador já mostra isso (fogo aceso). Animar não exige nenhuma mensagem nova pela rede. Só `form` e `done` precisam de um aviso curto do servidor.
+
+### 2.4 Upgrades
+
+- Os upgrades também são estruturas (seção 9.1 do plano). Usam o **mesmo campo** `animated_model` e os mesmos nomes de animação.
+- Exemplo: a manivela gira (`working`) só enquanto um golem estiver girando.
+
+## 3. Golems 💡
+
+- **Recomendo manter os golems como estão** (modelos de bloco com o movimento feito no código).
+  - Numa base grande há centenas de golems. O jeito atual é o mais barato que existe.
+  - Os golems já mexem pernas, braços e cabeça; o balão de lã balança.
+- A GeckoLib nos golems fica para **casos especiais**, como a **Golem Mãe**, que é única e grande.
+- Peças encaixadas (chapéus, cestos) continuam funcionando: a GeckoLib permite prender um item a um "osso" do modelo.
+
+## 4. Regras de desempenho
+
+1. Só a parte que se mexe é animada; o resto fica no desenho normal do mundo.
+2. A parte animada só é desenhada **perto do jogador** (`max_distance`) e só se estiver na tela.
+3. A animação roda **só no computador do jogador**. O servidor não gasta nada com ela.
+4. Poucos ossos por modelo: cada osso que se mexe custa um pouco a cada quadro.
+5. Medir antes e depois, como nos outros sistemas (teste com muitas estruturas trabalhando na tela).
+
+## 5. Passo a passo para você (quando liberarmos)
+
+1. No Blockbench: **File → Plugins**, instale **"GeckoLib Animation Utils"**.
+2. Crie o modelo em **"GeckoLib Animated Model"**, centrado no bloco do controlador e **com a frente para o norte** (igual ao modelo montado).
+3. Separe em ossos as peças que se mexem. Deixe de fora o que fica parado: isso vai no modelo montado de sempre.
+4. Na aba **Animate**, crie as animações com os nomes da seção 2.3.
+5. Exporte os 3 arquivos para as pastas da seção 1 e me avise o nome. Eu ligo no arquivo da forma.
+
+## 6. O que eu faço no código (quando liberar)
+
+1. Adicionar a GeckoLib (versão para Minecraft 1.21.1 + NeoForge) como dependência.
+2. Ler o campo `animated_model` junto com a forma.
+3. Um desenhista único para todos os controladores: escolhe a animação pelo estado e respeita a distância.
+4. Testes: a estrutura monta e desmonta normal, e nada quebra sem a parte animada.
+5. Primeira estrutura animada: a que você escolher (sugestão: o Fornão, com a porta e o fogo).
+
+## Perguntas para você
+
+- **A1.** Posso adicionar a GeckoLib ao projeto (é um download)?
+- **A2.** Qual estrutura animamos primeiro?
+- **A3.** Golems: concorda em manter o jeito atual e usar a GeckoLib só na Golem Mãe e em casos especiais?

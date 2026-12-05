@@ -29,6 +29,10 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.GOLEM_PORT.get());
                         output.accept(ModItems.UPGRADE_PORT.get());
                         output.accept(ModItems.GREAT_FURNACE.get());
+                        output.accept(ModItems.SHELF.get());
+                        output.accept(ModItems.STORAGE_INTERFACE.get());
+                        output.accept(ModItems.CONNECTOR.get());
+                        output.accept(ModItems.WOOL_GOLEM_SPAWN_EGG.get());
                     })
                     .build());
 

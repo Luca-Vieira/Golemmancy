@@ -1,6 +1,9 @@
 package com.golemmancy.registry;
 
 import com.golemmancy.Golemmancy;
+import com.golemmancy.storage.ConnectorBlockEntity;
+import com.golemmancy.storage.ShelfBlockEntity;
+import com.golemmancy.storage.StorageInterfaceBlockEntity;
 import com.golemmancy.structure.GolemPortBlockEntity;
 import com.golemmancy.structure.StructurePartBlockEntity;
 import com.golemmancy.structure.furnace.GreatFurnaceBlockEntity;
@@ -32,6 +35,21 @@ public final class ModBlockEntities {
             BLOCK_ENTITIES.register("great_furnace", () -> BlockEntityType.Builder
                     .of(GreatFurnaceBlockEntity::new, ModBlocks.GREAT_FURNACE.get()).build(null));
 
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ShelfBlockEntity>> SHELF =
+            BLOCK_ENTITIES.register("shelf", () -> BlockEntityType.Builder
+                    .of(ShelfBlockEntity::new, ModBlocks.SHELF.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StorageInterfaceBlockEntity>> STORAGE_INTERFACE =
+            BLOCK_ENTITIES.register("storage_interface", () -> BlockEntityType.Builder
+                    .of(StorageInterfaceBlockEntity::new, ModBlocks.STORAGE_INTERFACE.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConnectorBlockEntity>> CONNECTOR =
+            BLOCK_ENTITIES.register("connector", () -> BlockEntityType.Builder
+                    .of(ConnectorBlockEntity::new, ModBlocks.CONNECTOR.get()).build(null));
+
     /**
      * Os golems enxergam o porto como um inventário. Regra do mod: <b>só golems abastecem as estruturas</b>.
      * Funis e canos sempre perguntam "por qual lado?"; os golems perguntam sem lado. Então o porto só
@@ -40,6 +58,9 @@ public final class ModBlockEntities {
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, GOLEM_PORT.get(),
                 (port, side) -> side == null ? port.getItemHandler() : null);
+        // Prateleiras: o controlador também é um ponto de acesso (mesma regra: só sem lado).
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, SHELF.get(),
+                (shelf, side) -> side == null ? shelf.getStorage() : null);
     }
 
     private ModBlockEntities() {}

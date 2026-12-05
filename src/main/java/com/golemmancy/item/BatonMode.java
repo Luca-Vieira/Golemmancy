@@ -11,7 +11,12 @@ public enum BatonMode {
     /** Marca os pontos: clique = coleta, Shift + clique = entrega. Num controlador, atribui o operador. */
     ROUTE(ChatFormatting.AQUA),
     /** Clicar num ponto do golem (coleta ou entrega) abre o filtro daquele ponto. */
-    FILTER(ChatFormatting.LIGHT_PURPLE);
+    FILTER(ChatFormatting.LIGHT_PURPLE),
+    /**
+     * Altura de cruzeiro: com um golem de lã selecionado, clicar num bloco faz a rede dele voar
+     * naquela altura (em cima do bloco clicado).
+     */
+    ALTITUDE(ChatFormatting.YELLOW);
 
     private final ChatFormatting color;
 

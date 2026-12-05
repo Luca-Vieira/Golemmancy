@@ -3,6 +3,8 @@ package com.golemmancy.registry;
 import com.golemmancy.Golemmancy;
 import com.golemmancy.menu.GolemPartsMenu;
 import com.golemmancy.menu.PointFilterMenu;
+import com.golemmancy.storage.ShelfMenu;
+import com.golemmancy.storage.StorageInterfaceMenu;
 import com.golemmancy.structure.furnace.GreatFurnaceMenu;
 
 import net.minecraft.core.registries.Registries;
@@ -23,6 +25,12 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<GreatFurnaceMenu>> GREAT_FURNACE =
             MENUS.register("great_furnace", () -> IMenuTypeExtension.create(GreatFurnaceMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ShelfMenu>> SHELF =
+            MENUS.register("shelf", () -> IMenuTypeExtension.create(ShelfMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<StorageInterfaceMenu>> STORAGE_INTERFACE =
+            MENUS.register("storage_interface", () -> IMenuTypeExtension.create(StorageInterfaceMenu::new));
 
     private ModMenus() {}
 }

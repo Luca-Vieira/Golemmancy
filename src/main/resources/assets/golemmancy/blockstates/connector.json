@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "linked=false": {
+      "model": "golemmancy:block/connector"
+    },
+    "linked=true": {
+      "model": "golemmancy:block/connector_linked"
+    }
+  }
+}

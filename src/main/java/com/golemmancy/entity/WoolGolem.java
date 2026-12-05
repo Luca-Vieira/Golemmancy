@@ -1,0 +1,379 @@
+package com.golemmancy.entity;
+
+import javax.annotation.Nullable;
+
+import com.golemmancy.entity.ai.WoolGolemWorkGoal;
+import com.golemmancy.entity.part.PartSlot;
+import com.golemmancy.registry.ModItems;
+import com.golemmancy.storage.StorageInterfaceBlockEntity;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Golem de lã: um balão com bracinhos que voa (seção 3.6).
+ *
+ * <ul>
+ *   <li>Serve <b>só</b> ao sistema de armazenamento: busca os pedidos e guarda o que entra na interface.</li>
+ *   <li>Voa na <b>altura de cruzeiro</b> da rede e só desce para chegar nos conectores e na interface.</li>
+ *   <li>Não cai e não é atacado (só o jogador consegue feri-lo).</li>
+ *   <li>Upgrades: só carga (braços) e, no futuro, baterias (coração).</li>
+ * </ul>
+ *
+ * <p><b>Desempenho:</b> parado no ar, não calcula física. O voo é em linha reta entre poucos pontos
+ * (subir, cruzar, descer), sem busca de caminho.
+ */
+public class WoolGolem extends BaseGolem {
+    /** O que o golem está fazendo agora (salvo junto com ele). */
+    public enum Phase {
+        /** Parado acima da interface, esperando serviço. */
+        IDLE,
+        /** Indo ao conector buscar um pedido. */
+        FETCH,
+        /** Levando o pedido para a saída da interface. */
+        DELIVER,
+        /** Indo à interface pegar o que está na entrada. */
+        PICK_UP,
+        /** Levando para guardar num inventário da rede. */
+        STORE,
+        /** Devolvendo à entrada o que não coube em lugar nenhum. */
+        RETURN
+    }
+
+    /** Resultado de um passo de voo. */
+    public enum Flight { MOVING, ARRIVED, STUCK }
+
+    private static final double ARRIVE_DISTANCE = 0.2;
+    /** Quanto subir a mais quando algo bloqueia o caminho na altura de cruzeiro. */
+    private static final int CLIMB_STEP = 2;
+    private static final int MAX_CLIMB = 24;
+    /** Ticks sem sair do lugar para considerar que algo bloqueia. */
+    private static final int STUCK_WINDOW = 10;
+    /** Quantas vezes seguidas bloqueado até desistir do destino. */
+    private static final int MAX_STUCK_WINDOWS = 16;
+    /** Depois de cruzar sob um teto, anda tantos blocos e tenta subir de novo. */
+    private static final double CEILING_RETRY_DISTANCE = 4.0;
+
+    @Nullable private BlockPos networkPos;
+    private Phase phase = Phase.IDLE;
+    /** Pedido sendo buscado (item e quantidade). */
+    private ItemStack jobItem = ItemStack.EMPTY;
+    @Nullable private BlockPos jobConnector;
+    @Nullable private BlockPos jobInventory;
+
+    // Voo (não é salvo).
+    @Nullable private Vec3 flightTarget;
+    private Vec3 lastPosition = Vec3.ZERO;
+    private int stuckTicks;
+    private int stuckWindows;
+    private int movingTicks;
+    private int climbBoost;
+    /** Altura máxima encontrada (um teto em cima), ou nulo. */
+    @Nullable private Double ceiling;
+    private Vec3 ceilingFoundAt = Vec3.ZERO;
+
+    public WoolGolem(EntityType<? extends WoolGolem> type, Level level) {
+        super(type, level);
+        setNoGravity(true);
+        if (!level.isClientSide) {
+            setPart(PartSlot.HEAD_INDEX, new ItemStack(ModItems.STRAW_HAT.get()));
+        }
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return Mob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, 10.0)
+                .add(Attributes.MOVEMENT_SPEED, 0.2)
+                .add(Attributes.FLYING_SPEED, 0.2);
+    }
+
+    @Override
+    protected int getBaseCarryCapacity() {
+        return 16;
+    }
+
+    @Override
+    public boolean hasLegsSlot() {
+        return false;
+    }
+
+    @Override
+    public int getCoreSlotCount() {
+        return 1;
+    }
+
+    @Override
+    public int getMaxBrainTier() {
+        return 1;
+    }
+
+    @Override
+    protected void registerGoals() {
+        this.goalSelector.addGoal(1, new WoolGolemWorkGoal(this));
+        this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6.0F));
+        this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
+    }
+
+    // ---------------------------------------------------------------- rede
+
+    @Nullable
+    public BlockPos getNetworkPos() {
+        return networkPos;
+    }
+
+    /** Entra numa rede de armazenamento (a interface). Larga o serviço atual. */
+    public void setNetworkPos(@Nullable BlockPos pos) {
+        StorageInterfaceBlockEntity old = getNetwork();
+        if (old != null) old.finishJob(getUUID());
+        this.networkPos = pos == null ? null : pos.immutable();
+        if (phase != Phase.IDLE) setPhase(Phase.IDLE);
+    }
+
+    @Nullable
+    public StorageInterfaceBlockEntity getNetwork() {
+        if (networkPos == null || !level().isLoaded(networkPos)) return null;
+        return level().getBlockEntity(networkPos) instanceof StorageInterfaceBlockEntity network ? network : null;
+    }
+
+    public Phase getPhase() {
+        return phase;
+    }
+
+    public void setPhase(Phase phase) {
+        this.phase = phase;
+        if (phase == Phase.IDLE) {
+            jobItem = ItemStack.EMPTY;
+            jobConnector = null;
+            jobInventory = null;
+        }
+    }
+
+    public void setJob(Phase phase, ItemStack item, @Nullable BlockPos connector, @Nullable BlockPos inventory) {
+        this.phase = phase;
+        this.jobItem = item.copy();
+        this.jobConnector = connector;
+        this.jobInventory = inventory;
+    }
+
+    public ItemStack getJobItem() {
+        return jobItem;
+    }
+
+    @Nullable
+    public BlockPos getJobConnector() {
+        return jobConnector;
+    }
+
+    @Nullable
+    public BlockPos getJobInventory() {
+        return jobInventory;
+    }
+
+    @Override
+    protected Component statusMessage() {
+        return Component.translatable("golemmancy.message.wool_status",
+                isCarrying() ? describe(getCarried()) : Component.translatable("golemmancy.message.nothing"),
+                describe(networkPos),
+                Component.translatable("golemmancy.wool_phase." + phase.name().toLowerCase()));
+    }
+
+    // ---------------------------------------------------------------- voo
+
+    /**
+     * Um passo de voo até {@code destination}: se o destino está longe, sobe até a altura de cruzeiro,
+     * cruza em linha reta e desce no fim.
+     * <ul>
+     *   <li>Teto no caminho da subida (um telhado): cruza logo abaixo dele, e tenta subir de novo depois
+     *       de andar alguns blocos.</li>
+     *   <li>Parede no caminho do cruzeiro: sobe mais um pouco.</li>
+     *   <li>Preso por muito tempo: desiste ({@link Flight#STUCK}).</li>
+     * </ul>
+     */
+    public Flight flyTo(Vec3 destination, int cruiseY) {
+        if (!destination.equals(flightTarget)) {
+            flightTarget = destination;
+            climbBoost = 0;
+            stuckTicks = 0;
+            stuckWindows = 0;
+            ceiling = null;
+        }
+        Vec3 pos = position();
+        double dx = destination.x - pos.x;
+        double dz = destination.z - pos.z;
+        double horizontal = Math.sqrt(dx * dx + dz * dz);
+        if (horizontal < ARRIVE_DISTANCE && Math.abs(destination.y - pos.y) < ARRIVE_DISTANCE) {
+            hover();
+            return Flight.ARRIVED;
+        }
+        // Saiu de baixo do teto: tenta subir de novo.
+        if (ceiling != null && pos.distanceToSqr(ceilingFoundAt) > CEILING_RETRY_DISTANCE * CEILING_RETRY_DISTANCE) ceiling = null;
+        double travelY = Math.max(cruiseY, destination.y) + climbBoost;
+        if (ceiling != null) travelY = Math.min(travelY, ceiling);
+        boolean climbing = false;
+        Vec3 waypoint;
+        if (horizontal > 1.0) {
+            climbing = pos.y < travelY - 0.3;
+            waypoint = climbing ? new Vec3(pos.x, travelY, pos.z) : new Vec3(destination.x, travelY, destination.z);
+        } else {
+            waypoint = destination;
+        }
+        steer(waypoint);
+
+        if (pos.distanceToSqr(lastPosition) < 0.0004) {
+            movingTicks = 0;
+            if (++stuckTicks >= STUCK_WINDOW) {
+                stuckTicks = 0;
+                if (climbing) {
+                    // Não dá para subir aqui: cruza na altura atual.
+                    ceiling = pos.y;
+                    ceilingFoundAt = pos;
+                } else if (horizontal > 1.0 && climbBoost < MAX_CLIMB) {
+                    climbBoost += CLIMB_STEP;
+                }
+                if (++stuckWindows > MAX_STUCK_WINDOWS) return Flight.STUCK;
+            }
+        } else {
+            stuckTicks = 0;
+            // Andando bem por um tempo: esquece os bloqueios antigos.
+            if (++movingTicks >= 40) {
+                movingTicks = 0;
+                stuckWindows = 0;
+            }
+        }
+        lastPosition = pos;
+        return Flight.MOVING;
+    }
+
+    /** Para no ar. */
+    public void hover() {
+        setDeltaMovement(getDeltaMovement().scale(0.5));
+        if (getDeltaMovement().lengthSqr() < 1.0E-5) setDeltaMovement(Vec3.ZERO);
+    }
+
+    private void steer(Vec3 waypoint) {
+        Vec3 delta = waypoint.subtract(position());
+        double distance = delta.length();
+        if (distance < 1.0E-4) {
+            hover();
+            return;
+        }
+        double speed = getAttributeValue(Attributes.FLYING_SPEED);
+        Vec3 desired = delta.scale(Math.min(speed, distance) / distance);
+        setDeltaMovement(getDeltaMovement().lerp(desired, 0.35));
+        if (delta.horizontalDistanceSqr() > 0.01) {
+            float yaw = (float) (Mth.atan2(delta.z, delta.x) * Mth.RAD_TO_DEG) - 90.0F;
+            setYRot(Mth.rotLerp(0.3F, getYRot(), yaw));
+            yBodyRot = getYRot();
+        }
+    }
+
+    /**
+     * Onde parar para mexer num bloco: em cima dele se estiver livre; senão ao lado; senão embaixo.
+     */
+    public Vec3 approachPoint(BlockPos block) {
+        Level level = level();
+        for (Direction direction : new Direction[] {Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.EAST,
+                Direction.WEST, Direction.DOWN}) {
+            BlockPos pos = block.relative(direction);
+            if (level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) {
+                return new Vec3(pos.getX() + 0.5, pos.getY() + 0.05, pos.getZ() + 0.5);
+            }
+        }
+        return Vec3.atBottomCenterOf(block.above());
+    }
+
+    /**
+     * O voo não usa a física comum: só anda com a velocidade que o próprio golem escolhe.
+     * Parado, não calcula nada.
+     */
+    @Override
+    public void travel(Vec3 travelVector) {
+        Vec3 motion = getDeltaMovement();
+        if (motion.lengthSqr() < 1.0E-6) return;
+        move(MoverType.SELF, motion);
+        setDeltaMovement(getDeltaMovement().scale(0.9));
+    }
+
+    // ---------------------------------------------------------------- não cai, não é atacado
+
+    /** Só o jogador (e o /kill) fere o golem de lã. */
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || source.getEntity() instanceof Player) {
+            return super.hurt(source, amount);
+        }
+        return false;
+    }
+
+    @Override
+    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
+        return false;
+    }
+
+    @Override
+    protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
+    }
+
+    @Override
+    public boolean isPushable() {
+        return false;
+    }
+
+    // ---------------------------------------------------------------- sons de lã
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
+        return SoundEvents.WOOL_HIT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.WOOL_BREAK;
+    }
+
+    // ---------------------------------------------------------------- salvar
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        if (networkPos != null) tag.putLong("Network", networkPos.asLong());
+        tag.putString("Phase", phase.name());
+        if (!jobItem.isEmpty()) tag.put("JobItem", jobItem.save(registryAccess()));
+        if (jobConnector != null) tag.putLong("JobConnector", jobConnector.asLong());
+        if (jobInventory != null) tag.putLong("JobInventory", jobInventory.asLong());
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        networkPos = tag.contains("Network") ? BlockPos.of(tag.getLong("Network")) : null;
+        try {
+            phase = Phase.valueOf(tag.getString("Phase"));
+        } catch (IllegalArgumentException e) {
+            phase = Phase.IDLE;
+        }
+        jobItem = tag.contains("JobItem") ? ItemStack.parseOptional(registryAccess(), tag.getCompound("JobItem")) : ItemStack.EMPTY;
+        jobConnector = tag.contains("JobConnector") ? BlockPos.of(tag.getLong("JobConnector")) : null;
+        jobInventory = tag.contains("JobInventory") ? BlockPos.of(tag.getLong("JobInventory")) : null;
+        setNoGravity(true);
+    }
+}

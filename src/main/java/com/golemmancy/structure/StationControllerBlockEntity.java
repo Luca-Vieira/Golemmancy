@@ -98,6 +98,14 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
     protected void onIdle() {
     }
 
+    /**
+     * A estrutura precisa de um golem operador para funcionar? Estruturas passivas (como as prateleiras)
+     * respondem que não: a Batuta trata o controlador delas como um baú comum.
+     */
+    public boolean needsOperator() {
+        return true;
+    }
+
     // ---------------------------------------------------------------- forma
 
     @Nullable
@@ -248,6 +256,7 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
                 .setValue(StationControllerBlock.HIDDEN, formedModel != null), Block.UPDATE_ALL);
         level.playSound(null, worldPosition, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.6F, 1.4F);
         status = StationStatus.NO_OPERATOR;
+        level.invalidateCapabilities(worldPosition);
         setChanged();
     }
 
@@ -276,6 +285,7 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
                     .setValue(StationControllerBlock.LIT, false)
                     .setValue(StationControllerBlock.HIDDEN, false), Block.UPDATE_ALL);
         }
+        level.invalidateCapabilities(worldPosition);
         setChanged();
     }
 

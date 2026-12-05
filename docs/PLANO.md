@@ -62,7 +62,7 @@ Legenda: ✅ decidido · 💡 sugestão minha, ainda não aprovada · 🔨 já e
 | **Cobre** | Energia, manutenção e líquidos | Também faz **pesquisas de líquidos** |
 | **Pedra** | Mineração e calor | Picareta, pá, lava; trabalha nas mineradoras |
 | **Ferro** | Versão eficiente da argila; combate | Também faz **pesquisas de combate**; opera a montadora |
-| **Lã** ✅ | **Só** o sistema de inventários e o transporte de energia | Balão com bracinhos, **voa** (seção 3.6) |
+| **Lã** ✅ 🔨 | **Só** o sistema de inventários e o transporte de energia | Balão com bracinhos, **voa** (seção 3.6) |
 
 - ✅ O **golem balão** do transporte distante é parecido com o golem de lã (seção 8.5).
 
@@ -119,6 +119,11 @@ Legenda: ✅ decidido · 💡 sugestão minha, ainda não aprovada · 🔨 já e
 
 ### 3.6 Golem de lã
 
+- 🔨 **Já existe:** nasce com o **chapéu de palha sobre dois blocos de lã** empilhados (qualquer cor), ou pelo ovo gerador.
+  - Entra numa rede com a Batuta (modo rota, clique na interface); a altura de cruzeiro se marca no modo **altura**.
+  - Carrega 16 itens (o cesto soma mais 8). Só o jogador (e o /kill) consegue feri-lo; não cai.
+  - Voo em linha reta: sobe, cruza e desce no conector. Se um teto impede a subida, cruza logo abaixo dele; se uma parede bloqueia, sobe mais. Preso por muito tempo, desiste e tenta outro lugar.
+  - Ainda falta: transportar energia (vem com as baterias) e desviar de obstáculos complicados (hoje ele só sobe ou passa por baixo).
 - ✅ Balão com bracinhos, que **voa**.
 - ✅ Serve **só** para:
   - alimentar o **sistema de inventários** (seção 8.6);
@@ -157,6 +162,9 @@ Legenda: ✅ decidido · 💡 sugestão minha, ainda não aprovada · 🔨 já e
 - 🔨 **A Batuta tem modos**, trocados com **Shift + rodinha do mouse** (o nome do modo aparece no nome do item):
   - **Rota:** clique = coleta; Shift + clique = entrega; clique num controlador = operador.
   - **Filtro:** clique num ponto do golem (coleta **ou** entrega) abre o filtro daquele ponto.
+  - **Altura:** com um golem de lã selecionado, clique num bloco: a rede dele passa a voar naquela altura.
+  - Com um golem de lã selecionado, o modo rota liga o golem a uma **interface** (a rede onde ele trabalha).
+  - Prateleiras não têm operador: no modo rota, o controlador delas é um ponto de coleta ou entrega como um baú.
 - 🔨 **O mesmo bloco não pode ser coleta e entrega** do mesmo golem (a Batuta recusa e avisa).
 - 🔨 **Clique esquerdo com a Batuta limpa a seleção.** A Batuta não quebra blocos nem bate.
 - ✅ **O modo complexo de distribuição vem sempre liberado.** Ele tem:
@@ -360,7 +368,7 @@ Já existe no jogo, com o **Fornão** como primeira estrutura (forma provisória
   - Já existe um modelo de exemplo do Fornão (`block/formed/great_furnace`), desligado. Para ver, troque `"formed_model": false` por `true` em `data/golemmancy/golemmancy_multiblock/great_furnace.json`.
 - 🔨 **Portos de golem:** entrada e saída dos itens.
   - Só respondem a golems: funis e canos não conseguem pôr nem tirar nada. Isso cumpre a regra "só golems abastecem".
-- 💡 **Animações por estação e upgrade:** possíveis no futuro com a biblioteca GeckoLib (animações feitas no próprio Blockbench). A parte parada do modelo continua no desenho normal do mundo; só a parte animada é desenhada a cada quadro, e só perto do jogador.
+- 💡 **Animações por estação e upgrade:** possíveis com a biblioteca GeckoLib (animações feitas no próprio Blockbench). A parte parada do modelo continua no desenho normal do mundo; só a parte animada é desenhada a cada quadro, e só perto do jogador. O plano completo está em [`ANIMACOES.md`](ANIMACOES.md).
 - 🔨 **Porto de upgrade:** bloco já existe (receita: graveto, mesa de ferraria, graveto) para usar nas formas das estruturas. Por enquanto é só um bloco da casca; a função (receber upgrades) vem depois.
 - 🔨 **Operador:** clique no controlador com a Batuta (com um golem selecionado) para atribuir; com Shift, remove.
   - O operador vai para a frente do controlador e fica ali.
@@ -455,6 +463,16 @@ Já existe no jogo, com o **Fornão** como primeira estrutura (forma provisória
 - ✅ **Não é fim de jogo.** É lento, mas leva muitos itens de uma vez. Custo, tempo e era serão balanceados depois. (D56)
 
 ### 8.6 Armazenamento
+
+🔨 **Já existe no jogo** (etapa 3): Prateleiras, Interface, Conector e golem de lã.
+- **Prateleiras:** estrutura (forma provisória: parede 3×3 de estantes, controlador no meio, porto de golem embaixo). Guardam **216 montes**. A tela tem barra de busca (`@nome` busca pelo mod) e rolagem.
+  - Clique pega um monte; botão direito pega um; Shift manda para o inventário; com item no cursor, guarda.
+  - Desmontar não perde nada: os itens ficam no controlador.
+- **Conector:** ao ser colocado, entra na rede da interface mais perto (até **32 blocos** em cada direção). O topo fica azul quando ligado. Clique nele mostra a rede.
+  - Conta como inventário da rede: baús, barris, prateleiras (pelo porto ou pelo controlador) e o que mais tiver inventário. Portos de outras estruturas (ex.: Fornão) ficam de fora.
+  - Um baú encostado em dois conectores, ou as duas metades de um baú grande, contam uma vez só.
+- **Interface:** a lista mostra a rede inteira. Clicar num item **faz um pedido**; os golems de lã buscam e deixam na **saída**. Itens colocados na **entrada** são guardados pelos golems. O botão × cancela os pedidos.
+- Ainda falta: a grade de crafting que pede os ingredientes (D61) e a interface de entrega (D96, sem resposta).
 
 | Peça | O que faz |
 |---|---|

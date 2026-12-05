@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "golemmancy:block/storage_interface"
+    }
+  }
+}

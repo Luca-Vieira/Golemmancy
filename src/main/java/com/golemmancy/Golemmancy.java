@@ -3,6 +3,7 @@ package com.golemmancy;
 import org.slf4j.Logger;
 
 import com.golemmancy.entity.StrawGolem;
+import com.golemmancy.entity.WoolGolem;
 import com.golemmancy.network.ModNetwork;
 import com.golemmancy.registry.ModBlockEntities;
 import com.golemmancy.registry.ModBlocks;
@@ -61,5 +62,6 @@ public class Golemmancy {
     /** Vida, velocidade etc. de cada golem. */
     private void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(ModEntities.STRAW_GOLEM.get(), StrawGolem.createAttributes().build());
+        event.put(ModEntities.WOOL_GOLEM.get(), WoolGolem.createAttributes().build());
     }
 }

@@ -2,8 +2,10 @@ package com.golemmancy.network;
 
 import com.golemmancy.client.structure.StructureOverlay;
 import com.golemmancy.item.CommandBatonItem;
+import com.golemmancy.storage.StorageMenu;
 import com.golemmancy.structure.MultiblockDefinitions;
 
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -26,6 +28,20 @@ public final class ModNetwork {
                 (payload, context) -> context.enqueueWork(() -> CommandBatonItem.cycleMode(context.player(), payload.direction())));
         registrar.playToServer(BatonClearPayload.TYPE, BatonClearPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> CommandBatonItem.clearSelection(context.player())));
+        // A lista da tela de armazenamento vai para o menu aberto (o menu existe nos dois lados).
+        registrar.playToClient(StorageContentsPayload.TYPE, StorageContentsPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player().containerMenu instanceof StorageMenu menu && menu.containerId == payload.containerId()) {
+                        menu.setEntries(payload.entries());
+                    }
+                }));
+        registrar.playToServer(StorageActionPayload.TYPE, StorageActionPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof StorageMenu menu
+                            && menu.containerId == payload.containerId() && menu.stillValid(player)) {
+                        menu.handleAction(player, payload.item(), StorageMenu.Action.byId(payload.action()));
+                    }
+                }));
     }
 
     /** Ao entrar no mundo e a cada /reload: manda as formas dos multiblocos. */

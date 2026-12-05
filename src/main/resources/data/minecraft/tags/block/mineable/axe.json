@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "golemmancy:golem_port",
-    "golemmancy:upgrade_port"
+    "golemmancy:upgrade_port",
+    "golemmancy:shelf",
+    "golemmancy:storage_interface"
   ]
 }

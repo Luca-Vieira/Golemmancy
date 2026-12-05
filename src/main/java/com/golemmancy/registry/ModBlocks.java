@@ -4,6 +4,9 @@ import com.golemmancy.Golemmancy;
 import com.golemmancy.structure.GolemPortBlock;
 import com.golemmancy.structure.StationControllerBlock;
 import com.golemmancy.structure.StructurePartBlock;
+import com.golemmancy.storage.ConnectorBlock;
+import com.golemmancy.storage.ShelfBlock;
+import com.golemmancy.storage.StorageInterfaceBlock;
 import com.golemmancy.structure.furnace.GreatFurnaceBlock;
 
 import net.minecraft.world.level.block.Block;
@@ -50,6 +53,30 @@ public final class ModBlocks {
                     .requiresCorrectToolForDrops()
                     .strength(3.5F)
                     .lightLevel(state -> state.getValue(StationControllerBlock.LIT) ? 13 : 0));
+
+    // ---- armazenamento
+
+    /** Controlador das Prateleiras (estrutura de armazenamento do jogador). */
+    public static final DeferredBlock<ShelfBlock> SHELF = BLOCKS.registerBlock("shelf",
+            ShelfBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.5F)
+                    .sound(SoundType.WOOD));
+
+    /** Interface do armazenamento: o centro da rede. */
+    public static final DeferredBlock<StorageInterfaceBlock> STORAGE_INTERFACE = BLOCKS.registerBlock("storage_interface",
+            StorageInterfaceBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.5F)
+                    .sound(SoundType.WOOD));
+
+    /** Conector: liga o inventário ao lado à rede; os golems de lã descem nele. */
+    public static final DeferredBlock<ConnectorBlock> CONNECTOR = BLOCKS.registerBlock("connector",
+            ConnectorBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOL)
+                    .strength(0.8F)
+                    .sound(SoundType.WOOL)
+                    .noOcclusion());
 
     private ModBlocks() {}
 }

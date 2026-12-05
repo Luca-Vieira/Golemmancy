@@ -1,0 +1,286 @@
+package com.golemmancy.gametest;
+
+import com.golemmancy.Golemmancy;
+import com.golemmancy.entity.WoolGolem;
+import com.golemmancy.item.BatonMode;
+import com.golemmancy.registry.ModBlocks;
+import com.golemmancy.registry.ModDataComponents;
+import com.golemmancy.registry.ModEntities;
+import com.golemmancy.registry.ModItems;
+import com.golemmancy.storage.ConnectorBlockEntity;
+import com.golemmancy.storage.ItemKey;
+import com.golemmancy.storage.ShelfBlockEntity;
+import com.golemmancy.storage.StorageInterfaceBlockEntity;
+import com.golemmancy.storage.StorageUtil;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.state.properties.ChestType;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.items.IItemHandler;
+
+/**
+ * Testes do armazenamento (etapa 3): Prateleiras, conectores, interface e golem de lã.
+ */
+@GameTestHolder(Golemmancy.MODID)
+@PrefixGameTestTemplate(false)
+public class StorageGameTests {
+    private static final String EMPTY = "empty_7x4x7";
+    private static final BlockPos INTERFACE = new BlockPos(1, 1, 1);
+
+    private static void floor(GameTestHelper helper) {
+        for (int x = 0; x < 7; x++) {
+            for (int z = 0; z < 7; z++) helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+        }
+    }
+
+    private static StorageInterfaceBlockEntity placeInterface(GameTestHelper helper) {
+        helper.setBlock(INTERFACE, ModBlocks.STORAGE_INTERFACE.get());
+        StorageInterfaceBlockEntity network = helper.getBlockEntity(INTERFACE);
+        network.setCruiseY(helper.absolutePos(INTERFACE).getY() + 3);
+        return network;
+    }
+
+    /** Coloca um conector e liga na interface mais perto (como ao colocar com a mão). */
+    private static ConnectorBlockEntity placeConnector(GameTestHelper helper, BlockPos pos) {
+        helper.setBlock(pos, ModBlocks.CONNECTOR.get());
+        ConnectorBlockEntity connector = helper.getBlockEntity(pos);
+        connector.linkToNearest(null);
+        return connector;
+    }
+
+    private static WoolGolem spawnWoolGolem(GameTestHelper helper, StorageInterfaceBlockEntity network) {
+        WoolGolem golem = helper.spawn(ModEntities.WOOL_GOLEM.get(), new BlockPos(3, 2, 3));
+        golem.setNetworkPos(network.getBlockPos());
+        return golem;
+    }
+
+    // ---------------------------------------------------------------- Prateleiras
+
+    /** Parede 3x3 de estantes com o controlador no meio e o porto embaixo. */
+    private static ShelfBlockEntity buildShelf(GameTestHelper helper) {
+        floor(helper);
+        for (int x = 2; x <= 4; x++) {
+            for (int y = 1; y <= 3; y++) helper.setBlock(new BlockPos(x, y, 3), Blocks.BOOKSHELF);
+        }
+        helper.setBlock(new BlockPos(3, 1, 3), ModBlocks.GOLEM_PORT.get());
+        helper.setBlock(new BlockPos(3, 2, 3), ModBlocks.SHELF.get());
+        return helper.getBlockEntity(new BlockPos(3, 2, 3));
+    }
+
+    /** As prateleiras montam, guardam pelo porto (só "sem lado") e não perdem nada ao desmontar. */
+    @GameTest(template = EMPTY)
+    public static void shelfFormsAndStores(GameTestHelper helper) {
+        ShelfBlockEntity shelf = buildShelf(helper);
+        shelf.tryForm();
+        helper.assertTrue(shelf.isFormed(), "as prateleiras não montaram");
+        helper.assertFalse(shelf.needsOperator(), "prateleiras não deveriam precisar de operador");
+
+        BlockPos port = helper.absolutePos(new BlockPos(3, 1, 3));
+        IItemHandler handler = helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, port, null);
+        helper.assertTrue(handler != null, "o porto das prateleiras não é um inventário");
+        helper.assertTrue(helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, port, Direction.UP) == null,
+                "funis conseguem mexer nas prateleiras");
+        helper.assertTrue(handler.getSlots() == ShelfBlockEntity.SLOTS, "tamanho errado: " + handler.getSlots());
+        StorageUtil.insert(handler, new ItemStack(Items.DIRT, 64), false);
+        StorageUtil.insert(handler, new ItemStack(Items.DIRT, 36), false);
+        helper.assertTrue(StorageUtil.count(shelf.getItems(), ItemKey.of(new ItemStack(Items.DIRT))) == 100, "não guardou 100 terras");
+
+        helper.destroyBlock(new BlockPos(2, 3, 3));
+        helper.assertFalse(shelf.isFormed(), "continuou montada sem uma estante");
+        helper.assertTrue(shelf.getStorage() == null, "desmontada, ainda aceita itens");
+        helper.assertTrue(StorageUtil.count(shelf.getItems(), ItemKey.of(new ItemStack(Items.DIRT))) == 100,
+                "perdeu itens ao desmontar");
+        helper.succeed();
+    }
+
+    // ---------------------------------------------------------------- rede
+
+    /** Conector entra na rede da interface; interface nova adota conectores soltos; quebrar desliga. */
+    @GameTest(template = EMPTY)
+    public static void connectorsJoinTheNetwork(GameTestHelper helper) {
+        floor(helper);
+        // Conector solto (colocado antes de existir uma interface).
+        helper.setBlock(new BlockPos(5, 1, 1), ModBlocks.CONNECTOR.get());
+        ConnectorBlockEntity loose = helper.getBlockEntity(new BlockPos(5, 1, 1));
+
+        StorageInterfaceBlockEntity network = placeInterface(helper);
+        network.adoptConnectors();
+        helper.assertTrue(network.getBlockPos().equals(loose.getInterfacePos()), "a interface não adotou o conector solto");
+        ConnectorBlockEntity second = placeConnector(helper, new BlockPos(5, 1, 5));
+        helper.assertTrue(network.getConnectors().size() == 2, "conectores na rede: " + network.getConnectors().size());
+        helper.assertBlockProperty(new BlockPos(5, 1, 5), com.golemmancy.storage.ConnectorBlock.LINKED, true);
+
+        helper.destroyBlock(new BlockPos(5, 1, 5));
+        helper.assertTrue(network.getConnectors().size() == 1, "o conector quebrado continuou na rede");
+        helper.destroyBlock(INTERFACE);
+        // (Pode ter entrado na rede de outro teste rodando ao lado; só não pode continuar na quebrada.)
+        helper.assertFalse(helper.absolutePos(INTERFACE).equals(loose.getInterfacePos()),
+                "o conector ficou ligado a uma interface quebrada");
+        helper.succeed();
+    }
+
+    /** Um baú encostado em dois conectores, e as duas metades de um baú grande, contam uma vez só. */
+    @GameTest(template = EMPTY)
+    public static void networkCountsEachInventoryOnce(GameTestHelper helper) {
+        floor(helper);
+        StorageInterfaceBlockEntity network = placeInterface(helper);
+        placeConnector(helper, new BlockPos(2, 1, 2));
+        placeConnector(helper, new BlockPos(4, 1, 2));
+        placeConnector(helper, new BlockPos(3, 1, 5));
+        helper.setBlock(new BlockPos(3, 1, 2), Blocks.CHEST);
+        ChestBlockEntity single = helper.getBlockEntity(new BlockPos(3, 1, 2));
+        single.setItem(0, new ItemStack(Items.DIRT, 10));
+        // Baú grande: metade esquerda em (2,1,4), direita em (3,1,4), virado para o norte.
+        var chest = Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH);
+        helper.setBlock(new BlockPos(2, 1, 4), chest.setValue(ChestBlock.TYPE, ChestType.LEFT));
+        helper.setBlock(new BlockPos(3, 1, 4), chest.setValue(ChestBlock.TYPE, ChestType.RIGHT));
+        ChestBlockEntity half = helper.getBlockEntity(new BlockPos(2, 1, 4));
+        half.setItem(0, new ItemStack(Items.STONE, 5));
+
+        var contents = network.contents();
+        long dirt = contents.getOrDefault(ItemKey.of(new ItemStack(Items.DIRT)), 0L);
+        long stone = contents.getOrDefault(ItemKey.of(new ItemStack(Items.STONE)), 0L);
+        helper.assertTrue(dirt == 10, "terra contada: " + dirt);
+        helper.assertTrue(stone == 5, "pedra contada: " + stone);
+        helper.succeed();
+    }
+
+    // ---------------------------------------------------------------- golem de lã
+
+    /** Pedido: o golem de lã busca no conector e deixa na saída da interface. */
+    @GameTest(template = EMPTY, timeoutTicks = 600)
+    public static void woolGolemFetchesRequest(GameTestHelper helper) {
+        floor(helper);
+        StorageInterfaceBlockEntity network = placeInterface(helper);
+        placeConnector(helper, new BlockPos(5, 1, 5));
+        helper.setBlock(new BlockPos(5, 1, 4), Blocks.CHEST);
+        ChestBlockEntity chest = helper.getBlockEntity(new BlockPos(5, 1, 4));
+        chest.setItem(0, new ItemStack(Items.IRON_INGOT, 20));
+        spawnWoolGolem(helper, network);
+
+        int asked = network.request(new ItemStack(Items.IRON_INGOT), 10);
+        helper.assertTrue(asked == 10, "pediu " + asked);
+        helper.assertTrue(network.request(new ItemStack(Items.IRON_INGOT), 64) == 10, "deixou pedir mais do que existe");
+        helper.succeedWhen(() -> {
+            int out = StorageUtil.count(network.getOutput(), ItemKey.of(new ItemStack(Items.IRON_INGOT)));
+            helper.assertTrue(out == 20, "ferro na saída: " + out);
+            helper.assertTrue(chest.countItem(Items.IRON_INGOT) == 0, "ficou ferro no baú");
+        });
+    }
+
+    /** Entrada: vai para o baú que já tem aquele item, mesmo que outro venha antes na rede (D60). */
+    @GameTest(template = EMPTY, timeoutTicks = 600)
+    public static void woolGolemStoresWhereTheItemAlreadyIs(GameTestHelper helper) {
+        floor(helper);
+        StorageInterfaceBlockEntity network = placeInterface(helper);
+        placeConnector(helper, new BlockPos(1, 1, 5));
+        helper.setBlock(new BlockPos(1, 1, 4), Blocks.CHEST);
+        placeConnector(helper, new BlockPos(5, 1, 5));
+        helper.setBlock(new BlockPos(5, 1, 4), Blocks.CHEST);
+        ChestBlockEntity first = helper.getBlockEntity(new BlockPos(1, 1, 4));
+        ChestBlockEntity withItem = helper.getBlockEntity(new BlockPos(5, 1, 4));
+        withItem.setItem(0, new ItemStack(Items.COBBLESTONE, 1));
+        network.getInput().insertItem(0, new ItemStack(Items.COBBLESTONE, 10), false);
+        spawnWoolGolem(helper, network);
+
+        helper.succeedWhen(() -> {
+            helper.assertTrue(withItem.countItem(Items.COBBLESTONE) == 11, "pedregulho no baú certo: " + withItem.countItem(Items.COBBLESTONE));
+            helper.assertTrue(first.isEmpty(), "guardou no baú errado");
+            helper.assertTrue(network.getInput().getStackInSlot(0).isEmpty(), "sobrou na entrada");
+        });
+    }
+
+    /** Rede cheia: o golem não fica indo e voltando; os itens esperam na entrada. */
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public static void woolGolemWaitsWhenNetworkIsFull(GameTestHelper helper) {
+        floor(helper);
+        StorageInterfaceBlockEntity network = placeInterface(helper);
+        placeConnector(helper, new BlockPos(5, 1, 5));
+        helper.setBlock(new BlockPos(5, 1, 4), Blocks.CHEST);
+        ChestBlockEntity chest = helper.getBlockEntity(new BlockPos(5, 1, 4));
+        for (int i = 0; i < chest.getContainerSize(); i++) chest.setItem(i, new ItemStack(Items.DIRT, 64));
+        network.getInput().insertItem(0, new ItemStack(Items.COBBLESTONE, 10), false);
+        WoolGolem golem = spawnWoolGolem(helper, network);
+        helper.runAfterDelay(200, () -> {
+            helper.assertTrue(golem.getPhase() == WoolGolem.Phase.IDLE, "fase: " + golem.getPhase());
+            helper.assertFalse(golem.isCarrying(), "está carregando");
+            helper.assertTrue(network.getInput().getStackInSlot(0).getCount() == 10, "a entrada mudou");
+            helper.succeed();
+        });
+    }
+
+    /** Não cai e não é atacado: só o jogador fere o golem de lã. */
+    @GameTest(template = EMPTY)
+    public static void woolGolemOnlyHurtByPlayers(GameTestHelper helper) {
+        floor(helper);
+        WoolGolem golem = helper.spawn(ModEntities.WOOL_GOLEM.get(), new BlockPos(3, 3, 3));
+        float health = golem.getHealth();
+        helper.assertFalse(golem.hurt(helper.getLevel().damageSources().generic(), 4.0F), "levou dano comum");
+        helper.assertFalse(golem.hurt(helper.getLevel().damageSources().fall(), 4.0F), "levou dano de queda");
+        helper.assertTrue(golem.getHealth() == health, "perdeu vida");
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        helper.assertTrue(golem.hurt(helper.getLevel().damageSources().playerAttack(player), 1.0F), "o jogador não conseguiu ferir");
+        double y = golem.getY();
+        helper.runAfterDelay(40, () -> {
+            helper.assertTrue(golem.getY() >= y - 0.01, "caiu: " + (y - golem.getY()));
+            helper.succeed();
+        });
+    }
+
+    /** Chapéu de palha em dois blocos de lã desperta um golem de lã. */
+    @GameTest(template = EMPTY)
+    public static void strawHatOnWoolMakesWoolGolem(GameTestHelper helper) {
+        floor(helper);
+        helper.setBlock(new BlockPos(3, 1, 3), Blocks.WHITE_WOOL);
+        helper.setBlock(new BlockPos(3, 2, 3), Blocks.RED_WOOL);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack hat = new ItemStack(ModItems.STRAW_HAT.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, hat);
+        BlockPos top = helper.absolutePos(new BlockPos(3, 2, 3));
+        hat.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(top), Direction.UP, top, false)));
+        helper.assertEntityPresent(ModEntities.WOOL_GOLEM.get());
+        helper.assertBlockPresent(Blocks.AIR, new BlockPos(3, 2, 3));
+        helper.succeed();
+    }
+
+    /** Batuta: modo rota + interface = entra na rede; modo altura = altura de cruzeiro da rede. */
+    @GameTest(template = EMPTY)
+    public static void batonSetsNetworkAndAltitude(GameTestHelper helper) {
+        floor(helper);
+        StorageInterfaceBlockEntity network = placeInterface(helper);
+        WoolGolem golem = helper.spawn(ModEntities.WOOL_GOLEM.get(), new BlockPos(3, 2, 3));
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack baton = new ItemStack(ModItems.COMMAND_BATON.get());
+        baton.set(ModDataComponents.SELECTED_GOLEM.get(), golem.getUUID());
+        player.setItemInHand(InteractionHand.MAIN_HAND, baton);
+
+        BlockPos interfacePos = network.getBlockPos();
+        baton.getItem().onItemUseFirst(baton, new UseOnContext(player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(interfacePos), Direction.UP, interfacePos, false)));
+        helper.assertTrue(interfacePos.equals(golem.getNetworkPos()), "o golem não entrou na rede");
+
+        baton.set(ModDataComponents.BATON_MODE.get(), BatonMode.ALTITUDE.ordinal());
+        BlockPos ground = helper.absolutePos(new BlockPos(5, 0, 5));
+        baton.getItem().onItemUseFirst(baton, new UseOnContext(player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(ground), Direction.UP, ground, false)));
+        helper.assertTrue(network.getCruiseY() == ground.getY() + 1, "altura de cruzeiro: " + network.getCruiseY());
+        helper.succeed();
+    }
+}

@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.UUID;
 
 import com.golemmancy.entity.BaseGolem;
+import com.golemmancy.entity.WoolGolem;
+import com.golemmancy.storage.StorageInterfaceBlockEntity;
 import com.golemmancy.menu.PointFilterMenu;
 import com.golemmancy.registry.ModDataComponents;
 import com.golemmancy.structure.StationControllerBlockEntity;
@@ -35,6 +37,8 @@ import net.neoforged.neoforge.capabilities.Capabilities;
  *   <li><b>Modo rota:</b> clique num baú = ponto de <b>coleta</b>; agachado = ponto de <b>entrega</b>.
  *       O mesmo bloco não pode ser as duas coisas. Num controlador: atribui o operador.</li>
  *   <li><b>Modo filtro:</b> clique num ponto do golem (coleta ou entrega) abre o filtro daquele ponto.</li>
+ *   <li><b>Golem de lã:</b> no modo rota, clicar numa interface põe o golem naquela rede; no modo
+ *       altura, clicar em qualquer bloco define a altura de cruzeiro da rede dele.</li>
  * </ul>
  */
 public class CommandBatonItem extends Item {
@@ -52,9 +56,12 @@ public class CommandBatonItem extends Item {
         Player player = context.getPlayer();
         if (player == null) return InteractionResult.PASS;
 
+        BatonMode mode = ModDataComponents.batonMode(stack);
         boolean station = level.getBlockEntity(pos) instanceof StationControllerBlockEntity;
-        // Só reage a controladores de estrutura e a blocos com inventário.
-        if (!station && level.getCapability(Capabilities.ItemHandler.BLOCK, pos, null) == null) return InteractionResult.PASS;
+        boolean network = level.getBlockEntity(pos) instanceof StorageInterfaceBlockEntity;
+        // Só reage a controladores de estrutura, interfaces e blocos com inventário (no modo altura, a qualquer bloco).
+        if (mode != BatonMode.ALTITUDE && !station && !network
+                && level.getCapability(Capabilities.ItemHandler.BLOCK, pos, null) == null) return InteractionResult.PASS;
         if (level.isClientSide) return InteractionResult.SUCCESS;
 
         UUID selected = stack.get(ModDataComponents.SELECTED_GOLEM.get());
@@ -69,13 +76,26 @@ public class CommandBatonItem extends Item {
             return InteractionResult.SUCCESS;
         }
 
-        if (ModDataComponents.batonMode(stack) == BatonMode.FILTER) {
+        if (golem instanceof WoolGolem wool) {
+            commandWoolGolem(player, wool, pos.relative(context.getClickedFace()), level.getBlockEntity(pos), mode);
+            return InteractionResult.SUCCESS;
+        }
+        if (mode == BatonMode.ALTITUDE) {
+            player.displayClientMessage(Component.translatable("golemmancy.message.altitude_needs_wool"), true);
+            return InteractionResult.SUCCESS;
+        }
+        if (network) {
+            // Só golens de lã trabalham na rede; para os outros, a interface abre normalmente.
+            return InteractionResult.PASS;
+        }
+
+        if (mode == BatonMode.FILTER) {
             openFilterAt(player, golem, pos);
             return InteractionResult.SUCCESS;
         }
 
         String coords = pos.toShortString();
-        if (level.getBlockEntity(pos) instanceof StationControllerBlockEntity controller) {
+        if (level.getBlockEntity(pos) instanceof StationControllerBlockEntity controller && controller.needsOperator()) {
             assignOperator(player, golem, controller);
             return InteractionResult.SUCCESS;
         }
@@ -97,6 +117,36 @@ public class CommandBatonItem extends Item {
         }
         level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, dropoff ? 0.8F : 1.2F);
         return InteractionResult.SUCCESS;
+    }
+
+    /**
+     * Golem de lã: modo rota + interface = entra na rede; modo altura + qualquer bloco = altura de cruzeiro
+     * da rede (a altura do espaço em cima do bloco clicado).
+     */
+    private static void commandWoolGolem(Player player, WoolGolem golem, BlockPos clickedSpace,
+                                         @javax.annotation.Nullable net.minecraft.world.level.block.entity.BlockEntity target,
+                                         BatonMode mode) {
+        Level level = golem.level();
+        if (mode == BatonMode.ALTITUDE) {
+            StorageInterfaceBlockEntity network = golem.getNetwork();
+            if (network == null) {
+                player.displayClientMessage(Component.translatable("golemmancy.message.wool_no_network"), true);
+                return;
+            }
+            network.setCruiseY(clickedSpace.getY());
+            player.displayClientMessage(Component.translatable("golemmancy.message.altitude_set", clickedSpace.getY(),
+                    network.getBlockPos().toShortString()), true);
+            level.playSound(null, clickedSpace, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, 2.0F);
+            return;
+        }
+        if (target instanceof StorageInterfaceBlockEntity network && mode == BatonMode.ROUTE) {
+            golem.setNetworkPos(network.getBlockPos());
+            player.displayClientMessage(Component.translatable("golemmancy.message.wool_network_set",
+                    golem.getDisplayName(), network.getBlockPos().toShortString()), true);
+            level.playSound(null, network.getBlockPos(), SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, 1.5F);
+            return;
+        }
+        player.displayClientMessage(Component.translatable("golemmancy.message.wool_only_network"), true);
     }
 
     /** Modo filtro: abre o filtro do ponto clicado (coleta ou entrega). */
@@ -190,10 +240,13 @@ public class CommandBatonItem extends Item {
         tooltip.add(Component.translatable("item.golemmancy.command_baton.tooltip.select").withStyle(ChatFormatting.GRAY));
         if (ModDataComponents.batonMode(stack) == BatonMode.FILTER) {
             tooltip.add(Component.translatable("item.golemmancy.command_baton.tooltip.filter").withStyle(ChatFormatting.GRAY));
+        } else if (ModDataComponents.batonMode(stack) == BatonMode.ALTITUDE) {
+            tooltip.add(Component.translatable("item.golemmancy.command_baton.tooltip.altitude").withStyle(ChatFormatting.GRAY));
         } else {
             tooltip.add(Component.translatable("item.golemmancy.command_baton.tooltip.pickup").withStyle(ChatFormatting.GRAY));
             tooltip.add(Component.translatable("item.golemmancy.command_baton.tooltip.dropoff").withStyle(ChatFormatting.GRAY));
             tooltip.add(Component.translatable("item.golemmancy.command_baton.tooltip.operator").withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("item.golemmancy.command_baton.tooltip.network").withStyle(ChatFormatting.GRAY));
         }
         tooltip.add(Component.translatable("item.golemmancy.command_baton.tooltip.clear").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("item.golemmancy.command_baton.tooltip.mode").withStyle(ChatFormatting.DARK_GRAY));

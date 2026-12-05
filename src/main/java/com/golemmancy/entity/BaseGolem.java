@@ -339,15 +339,20 @@ public abstract class BaseGolem extends PathfinderMob {
                     player.displayClientMessage(Component.translatable("golemmancy.message.no_brain", getDisplayName()), true);
                     return InteractionResult.SUCCESS;
                 }
-                player.displayClientMessage(Component.translatable("golemmancy.message.status",
-                        isCarrying() ? describe(getCarried()) : Component.translatable("golemmancy.message.nothing"),
-                        describe(getPickupPos()),
-                        describe(getDropoffPos())), true);
+                player.displayClientMessage(statusMessage(), true);
             }
             return InteractionResult.sidedSuccess(level().isClientSide);
         }
 
         return super.mobInteract(player, hand);
+    }
+
+    /** O que o golem está fazendo (mostrado ao clicar nele com a mão vazia). */
+    protected Component statusMessage() {
+        return Component.translatable("golemmancy.message.status",
+                isCarrying() ? describe(getCarried()) : Component.translatable("golemmancy.message.nothing"),
+                describe(getPickupPos()),
+                describe(getDropoffPos()));
     }
 
     private void openPartsMenu(Player player) {
@@ -387,11 +392,11 @@ public abstract class BaseGolem extends PathfinderMob {
         return firstValid;
     }
 
-    private static Component describe(ItemStack stack) {
+    protected static Component describe(ItemStack stack) {
         return Component.literal(stack.getCount() + "x ").append(stack.getHoverName());
     }
 
-    private static Component describe(@Nullable BlockPos pos) {
+    protected static Component describe(@Nullable BlockPos pos) {
         return pos == null ? Component.translatable("golemmancy.message.unset") : Component.literal(pos.toShortString());
     }
 

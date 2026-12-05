@@ -6,7 +6,11 @@ import java.util.List;
 import com.golemmancy.Golemmancy;
 import com.golemmancy.debug.GolemTickTimer;
 import com.golemmancy.entity.StrawGolem;
+import com.golemmancy.entity.WoolGolem;
+import com.golemmancy.registry.ModBlocks;
 import com.golemmancy.registry.ModEntities;
+import com.golemmancy.storage.ConnectorBlockEntity;
+import com.golemmancy.storage.StorageInterfaceBlockEntity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -63,6 +67,61 @@ public class PerformanceGameTests {
         }
         helper.runAtTickTime(WARMUP, GolemTickTimer::start);
         helper.runAtTickTime(MEASURE_AT, () -> report(helper, GOLEMS + " golems parados", scene, GOLEMS));
+    }
+
+    /** Golems de lã parados no ar esperando serviço (o caso mais comum de uma rede de armazenamento). */
+    @GameTest(template = AREA, batch = "perf_4_wool_idle", timeoutTicks = MEASURE_AT + 50)
+    public static void perfWith150IdleWoolGolems(GameTestHelper helper) {
+        Scene scene = buildScene(helper);
+        StorageInterfaceBlockEntity network = buildNetwork(helper, scene);
+        for (int i = 0; i < GOLEMS; i++) {
+            WoolGolem golem = helper.spawn(ModEntities.WOOL_GOLEM.get(), new BlockPos(2 + (i % 28), 2, 4 + (i / 28) * 4));
+            golem.setNetworkPos(network.getBlockPos());
+        }
+        helper.runAtTickTime(WARMUP, GolemTickTimer::start);
+        helper.runAtTickTime(MEASURE_AT, () -> report(helper, GOLEMS + " golems de lã parados", scene, GOLEMS));
+    }
+
+    /** Golems de lã guardando sem parar: a entrada da interface é reabastecida a cada 10 ticks. */
+    @GameTest(template = AREA, batch = "perf_5_wool_working", timeoutTicks = MEASURE_AT + 50)
+    public static void perfWith60WorkingWoolGolems(GameTestHelper helper) {
+        Scene scene = buildScene(helper);
+        StorageInterfaceBlockEntity network = buildNetwork(helper, scene);
+        int golems = 60;
+        for (int i = 0; i < golems; i++) {
+            WoolGolem golem = helper.spawn(ModEntities.WOOL_GOLEM.get(), new BlockPos(2 + (i % 28), 2, 4 + (i / 28) * 4));
+            golem.setNetworkPos(network.getBlockPos());
+        }
+        helper.onEachTick(() -> {
+            if (helper.getTick() % 10 != 0) return;
+            for (int slot = 0; slot < StorageInterfaceBlockEntity.BUFFER_SLOTS; slot++) {
+                network.getInput().insertItem(slot, new ItemStack(Items.COBBLESTONE, 64), false);
+            }
+        });
+        helper.runAtTickTime(WARMUP, GolemTickTimer::start);
+        helper.runAtTickTime(MEASURE_AT, () -> {
+            var phases = new java.util.EnumMap<WoolGolem.Phase, Integer>(WoolGolem.Phase.class);
+            for (WoolGolem golem : helper.getLevel().getEntitiesOfClass(WoolGolem.class, new net.minecraft.world.phys.AABB(helper.absolutePos(BlockPos.ZERO)).inflate(64))) {
+                phases.merge(golem.getPhase(), 1, Integer::sum);
+            }
+            Golemmancy.LOGGER.info("[desempenho] fases dos golems de lã: {}; inventários na rede: {}", phases, network.points().size());
+            report(helper, golems + " golems de lã trabalhando", scene, golems);
+        });
+    }
+
+    /** Interface no meio do chão, com um conector encostado em cada baú de entrega. */
+    private static StorageInterfaceBlockEntity buildNetwork(GameTestHelper helper, Scene scene) {
+        BlockPos center = new BlockPos(16, 1, 16);
+        helper.setBlock(center, ModBlocks.STORAGE_INTERFACE.get());
+        StorageInterfaceBlockEntity network = helper.getBlockEntity(center);
+        network.setCruiseY(helper.absolutePos(center).getY() + 4);
+        for (BlockPos dropoff : scene.dropoffs) {
+            BlockPos connectorPos = dropoff.north();
+            helper.setBlock(connectorPos, ModBlocks.CONNECTOR.get());
+            ConnectorBlockEntity connector = helper.getBlockEntity(connectorPos);
+            connector.linkToNearest(null);
+        }
+        return network;
     }
 
     /** Chão de pedra, uma fileira de baús de coleta cheios (z = 0) e uma de entrega vazios (z = 31). */

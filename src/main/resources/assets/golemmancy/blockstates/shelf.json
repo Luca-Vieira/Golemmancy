@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "golemmancy:block/shelf"
+    },
+    "facing=east": {
+      "model": "golemmancy:block/shelf",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "golemmancy:block/shelf",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "golemmancy:block/shelf",
+      "y": 270
+    }
+  }
+}

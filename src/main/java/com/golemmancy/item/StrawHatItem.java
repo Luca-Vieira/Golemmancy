@@ -2,7 +2,7 @@ package com.golemmancy.item;
 
 import java.util.List;
 
-import com.golemmancy.entity.StrawGolem;
+import com.golemmancy.entity.BaseGolem;
 import com.golemmancy.entity.part.PartSlot;
 import com.golemmancy.registry.ModEntities;
 
@@ -13,7 +13,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -25,7 +27,11 @@ import net.minecraft.world.level.block.LevelEvent;
 
 /**
  * Chapéu de palha: o cérebro mais simples (nível 0).
- * Usado em cima de dois fardos de feno empilhados, desperta um golem de palha (criação manual).
+ * Usado em cima de dois blocos empilhados, desperta um golem (criação manual):
+ * <ul>
+ *   <li>dois fardos de feno: golem de palha;</li>
+ *   <li>dois blocos de lã (de qualquer cor): golem de lã.</li>
+ * </ul>
  * Também encaixa na cabeça de um golem que perdeu o cérebro.
  */
 public class StrawHatItem extends GolemPartItem {
@@ -38,11 +44,13 @@ public class StrawHatItem extends GolemPartItem {
         Level level = context.getLevel();
         BlockPos clicked = context.getClickedPos();
 
-        // Aceita clicar tanto no fardo de cima quanto no de baixo.
+        // Aceita clicar tanto no bloco de cima quanto no de baixo.
+        EntityType<? extends BaseGolem> type = golemFor(level, clicked);
+        if (type == null) return InteractionResult.PASS;
         BlockPos top;
-        if (isHay(level, clicked) && isHay(level, clicked.below())) {
+        if (golemFor(level, clicked.below()) == type) {
             top = clicked;
-        } else if (isHay(level, clicked) && isHay(level, clicked.above())) {
+        } else if (golemFor(level, clicked.above()) == type) {
             top = clicked.above();
         } else {
             return InteractionResult.PASS;
@@ -50,7 +58,7 @@ public class StrawHatItem extends GolemPartItem {
 
         if (level instanceof ServerLevel serverLevel) {
             BlockPos bottom = top.below();
-            StrawGolem golem = ModEntities.STRAW_GOLEM.get().create(serverLevel);
+            BaseGolem golem = type.create(serverLevel);
             if (golem == null) return InteractionResult.FAIL;
 
             // Some com os fardos (com partículas de bloco quebrando) e coloca o golem no lugar.
@@ -77,8 +85,13 @@ public class StrawHatItem extends GolemPartItem {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    private static boolean isHay(Level level, BlockPos pos) {
-        return level.getBlockState(pos).is(Blocks.HAY_BLOCK);
+    /** Que golem este bloco forma (nulo = nenhum). */
+    @javax.annotation.Nullable
+    private static EntityType<? extends BaseGolem> golemFor(Level level, BlockPos pos) {
+        var state = level.getBlockState(pos);
+        if (state.is(Blocks.HAY_BLOCK)) return ModEntities.STRAW_GOLEM.get();
+        if (state.is(BlockTags.WOOL)) return ModEntities.WOOL_GOLEM.get();
+        return null;
     }
 
     @Override

@@ -1,0 +1,20 @@
+{
+  "_comentario": "Forma PROVISÓRIA das Prateleiras: uma parede 3x3 de estantes, com o controlador no meio e um porto de golem embaixo. Troque por \"schematic\": \"golemmancy:shelf\" quando a esquemática do Create estiver pronta.",
+  "controller": "golemmancy:shelf",
+  "pattern": [
+    [
+      "BPB"
+    ],
+    [
+      "BCB"
+    ],
+    [
+      "BBB"
+    ]
+  ],
+  "key": {
+    "B": "minecraft:bookshelf",
+    "P": "golemmancy:golem_port",
+    "C": "golemmancy:shelf"
+  }
+}
