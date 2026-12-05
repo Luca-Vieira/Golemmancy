@@ -1,0 +1,44 @@
+package com.golemmancy.registry;
+
+import com.golemmancy.Golemmancy;
+import com.golemmancy.structure.GolemPortBlock;
+import com.golemmancy.structure.StationControllerBlock;
+import com.golemmancy.structure.StructurePartBlock;
+import com.golemmancy.structure.furnace.GreatFurnaceBlock;
+
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** Todos os blocos do mod. */
+public final class ModBlocks {
+    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Golemmancy.MODID);
+
+    /** Peça da casca de uma estrutura montada (imita o bloco que estava ali). Não tem item. */
+    public static final DeferredBlock<StructurePartBlock> STRUCTURE_PART = BLOCKS.registerBlock("structure_part",
+            StructurePartBlock::new, BlockBehaviour.Properties.of()
+                    .strength(2.0F, 6.0F)
+                    .pushReaction(PushReaction.BLOCK)
+                    .noLootTable()
+                    .dynamicShape());
+
+    /** Porto de golem: entrada e saída das estruturas. */
+    public static final DeferredBlock<GolemPortBlock> GOLEM_PORT = BLOCKS.registerBlock("golem_port",
+            GolemPortBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.5F)
+                    .sound(SoundType.WOOD));
+
+    /** Controlador do Fornão. */
+    public static final DeferredBlock<GreatFurnaceBlock> GREAT_FURNACE = BLOCKS.registerBlock("great_furnace",
+            GreatFurnaceBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .requiresCorrectToolForDrops()
+                    .strength(3.5F)
+                    .lightLevel(state -> state.getValue(StationControllerBlock.LIT) ? 13 : 0));
+
+    private ModBlocks() {}
+}

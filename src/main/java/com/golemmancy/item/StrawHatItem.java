@@ -3,6 +3,7 @@ package com.golemmancy.item;
 import java.util.List;
 
 import com.golemmancy.entity.StrawGolem;
+import com.golemmancy.entity.part.PartSlot;
 import com.golemmancy.registry.ModEntities;
 
 import net.minecraft.ChatFormatting;
@@ -14,7 +15,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
@@ -24,12 +24,13 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LevelEvent;
 
 /**
- * Chapéu de palha: o cérebro mais simples.
+ * Chapéu de palha: o cérebro mais simples (nível 0).
  * Usado em cima de dois fardos de feno empilhados, desperta um golem de palha (criação manual).
+ * Também encaixa na cabeça de um golem que perdeu o cérebro.
  */
-public class StrawHatItem extends Item {
+public class StrawHatItem extends GolemPartItem {
     public StrawHatItem(Properties properties) {
-        super(properties);
+        super(properties, PartSlot.HEAD, Stats.brain(0));
     }
 
     @Override
@@ -83,5 +84,6 @@ public class StrawHatItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("item.golemmancy.straw_hat.tooltip").withStyle(ChatFormatting.GRAY));
+        super.appendHoverText(stack, context, tooltip, flag);
     }
 }

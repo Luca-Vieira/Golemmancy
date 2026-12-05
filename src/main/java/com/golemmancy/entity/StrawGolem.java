@@ -1,10 +1,11 @@
 package com.golemmancy.entity;
 
+import com.golemmancy.entity.ai.OperateStationGoal;
 import com.golemmancy.entity.ai.TransportItemsGoal;
+import com.golemmancy.entity.part.PartSlot;
 import com.golemmancy.registry.ModItems;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
@@ -16,17 +17,24 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Golem de palha: o golem simples do começo do jogo.
  * Pequeno, leve e frágil. Aceita poucos upgrades e carrega pequenas quantidades.
+ * Encaixes: cabeça + braços + 1 coração (sem pernas). Cérebro até o simples (nível 1).
  * (Semear e regar plantações chegam numa etapa futura.)
  */
 public class StrawGolem extends BaseGolem {
     public StrawGolem(EntityType<? extends StrawGolem> type, Level level) {
         super(type, level);
+        // Todo golem de palha nasce com o chapéu de palha como cérebro.
+        // Só no servidor: o cliente recebe as peças pela sincronização.
+        if (!level.isClientSide) {
+            setPart(PartSlot.HEAD_INDEX, new ItemStack(ModItems.STRAW_HAT.get()));
+        }
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -36,24 +44,34 @@ public class StrawGolem extends BaseGolem {
     }
 
     @Override
-    public int getCarryCapacity() {
+    protected int getBaseCarryCapacity() {
         return 8;
+    }
+
+    @Override
+    public boolean hasLegsSlot() {
+        return false;
+    }
+
+    @Override
+    public int getCoreSlotCount() {
+        return 1;
+    }
+
+    @Override
+    public int getMaxBrainTier() {
+        return 1;
     }
 
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new TransportItemsGoal(this, 1.0));
+        this.goalSelector.addGoal(1, new OperateStationGoal(this, 1.0));
         // Sem ordens, o golem fica no posto esperando (não sai passeando). Isso também o deixa
         // entrar no "modo descanso", que é bem mais barato para o servidor.
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6.0F));
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
-    }
-
-    @Override
-    protected void dropCustomDeathLoot(ServerLevel level, DamageSource damageSource, boolean recentlyHit) {
-        super.dropCustomDeathLoot(level, damageSource, recentlyHit);
-        spawnAtLocation(ModItems.STRAW_HAT.get());
     }
 
     // ---------------------------------------------------------------- sons de palha

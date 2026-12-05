@@ -1,0 +1,138 @@
+{
+  "textures": {
+    "glove": "minecraft:block/red_wool",
+    "cuff": "minecraft:block/white_wool",
+    "particle": "minecraft:block/red_wool"
+  },
+  "elements": [
+    {
+      "from": [
+        1.5,
+        6,
+        6
+      ],
+      "to": [
+        4.5,
+        9,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glove"
+        },
+        "south": {
+          "texture": "#glove"
+        },
+        "east": {
+          "texture": "#glove"
+        },
+        "west": {
+          "texture": "#glove"
+        },
+        "up": {
+          "texture": "#glove"
+        },
+        "down": {
+          "texture": "#glove"
+        }
+      }
+    },
+    {
+      "from": [
+        1.25,
+        9,
+        5.75
+      ],
+      "to": [
+        4.75,
+        10,
+        9.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cuff"
+        },
+        "south": {
+          "texture": "#cuff"
+        },
+        "east": {
+          "texture": "#cuff"
+        },
+        "west": {
+          "texture": "#cuff"
+        },
+        "up": {
+          "texture": "#cuff"
+        },
+        "down": {
+          "texture": "#cuff"
+        }
+      }
+    },
+    {
+      "from": [
+        11.5,
+        6,
+        6
+      ],
+      "to": [
+        14.5,
+        9,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glove"
+        },
+        "south": {
+          "texture": "#glove"
+        },
+        "east": {
+          "texture": "#glove"
+        },
+        "west": {
+          "texture": "#glove"
+        },
+        "up": {
+          "texture": "#glove"
+        },
+        "down": {
+          "texture": "#glove"
+        }
+      }
+    },
+    {
+      "from": [
+        11.25,
+        9,
+        5.75
+      ],
+      "to": [
+        14.75,
+        10,
+        9.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cuff"
+        },
+        "south": {
+          "texture": "#cuff"
+        },
+        "east": {
+          "texture": "#cuff"
+        },
+        "west": {
+          "texture": "#cuff"
+        },
+        "up": {
+          "texture": "#cuff"
+        },
+        "down": {
+          "texture": "#cuff"
+        }
+      }
+    }
+  ],
+  "parent": "minecraft:block/block"
+}

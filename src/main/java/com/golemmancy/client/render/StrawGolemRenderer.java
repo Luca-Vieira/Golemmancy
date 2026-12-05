@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.golemmancy.Golemmancy;
 import com.golemmancy.entity.StrawGolem;
+import com.golemmancy.entity.part.PartSlot;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -26,6 +27,7 @@ import net.minecraft.world.item.ItemStack;
  * Desenha o golem de palha.
  * Cada parte do corpo é um modelo no formato de bloco do Minecraft (arquivos em models/entity),
  * usando as texturas dos blocos do próprio jogo. Aqui cada parte é posicionada e animada.
+ * As peças encaixadas (cérebro, braços, coração) aparecem por cima do corpo.
  */
 public class StrawGolemRenderer extends EntityRenderer<StrawGolem> {
     public static final ModelResourceLocation BODY = part("straw_golem/body");
@@ -34,11 +36,10 @@ public class StrawGolemRenderer extends EntityRenderer<StrawGolem> {
     public static final ModelResourceLocation RIGHT_ARM = part("straw_golem/right_arm");
     public static final ModelResourceLocation LEFT_LEG = part("straw_golem/left_leg");
     public static final ModelResourceLocation RIGHT_LEG = part("straw_golem/right_leg");
-    public static final ModelResourceLocation STRAW_HAT = part("parts/straw_hat");
 
-    /** Todos os modelos que precisam ser carregados junto com o jogo. */
+    /** Modelos do corpo (os das peças são registrados à parte, em {@link GolemPartModels}). */
     public static final List<ModelResourceLocation> MODELS =
-            List.of(BODY, HEAD, LEFT_ARM, RIGHT_ARM, LEFT_LEG, RIGHT_LEG, STRAW_HAT);
+            List.of(BODY, HEAD, LEFT_ARM, RIGHT_ARM, LEFT_LEG, RIGHT_LEG);
 
     private static ModelResourceLocation part(String path) {
         return ModelResourceLocation.standalone(Golemmancy.id("entity/" + path));
@@ -79,9 +80,14 @@ public class StrawGolemRenderer extends EntityRenderer<StrawGolem> {
         float legSwing = Mth.cos(walkPos * 0.6662F) * 1.2F * walkSpeed;
         float useArm = Mth.sin(golem.getAttackAnim(partialTick) * Mth.PI) * 1.0F;
         boolean carrying = golem.isCarrying();
-        // Carregando: braços esticados para frente segurando a carga. Andando sem carga: balançam.
-        float leftArm = carrying ? 1.1F : -legSwing * 0.6F;
-        float rightArm = carrying ? 1.1F : legSwing * 0.6F;
+        ItemStack headPart = golem.getPart(PartSlot.HEAD_INDEX);
+        ItemStack armsPart = golem.getPart(PartSlot.ARMS_INDEX);
+        ItemStack corePart = golem.getPart(PartSlot.FIRST_CORE_INDEX);
+        boolean holdsArmsPart = !armsPart.isEmpty();
+        // Carregando (ou segurando o cesto): braços esticados para frente. Andando sem nada: balançam.
+        boolean armsForward = carrying || holdsArmsPart;
+        float leftArm = armsForward ? 1.1F : -legSwing * 0.6F;
+        float rightArm = armsForward ? 1.1F : legSwing * 0.6F;
 
         VertexConsumer vertices = buffers.getBuffer(Sheets.cutoutBlockSheet());
         int overlay = LivingEntityRenderer.getOverlayCoords(golem, 0.0F);
@@ -92,20 +98,33 @@ public class StrawGolemRenderer extends EntityRenderer<StrawGolem> {
         renderPart(poseStack, vertices, LEFT_ARM, 3, 12, 8, leftArm + useArm, 0, packedLight, overlay);
         renderPart(poseStack, vertices, RIGHT_ARM, 13, 12, 8, rightArm + useArm, 0, packedLight, overlay);
 
-        // Cabeça + chapéu giram juntos, seguindo o olhar.
+        // Peças do corpo: os modelos delas têm o centro em x=8, z=8 e a base em y=0.
+        if (holdsArmsPart) {
+            // O cesto fica na frente do peito, entre as mãos.
+            renderOffset(poseStack, vertices, armsPart, 0, 6.5F, -5.5F, packedLight, overlay);
+        }
+        if (!corePart.isEmpty()) {
+            // A placa fica presa no peito.
+            renderOffset(poseStack, vertices, corePart, 0, 6, -3, packedLight, overlay);
+        }
+
+        // Cabeça + cérebro (chapéu) giram juntos, seguindo o olhar.
         poseStack.pushPose();
         pivot(poseStack, 8, 12, 8, -headPitch * Mth.DEG_TO_RAD, -headYaw * Mth.DEG_TO_RAD);
         poseStack.translate(0.0, 12 / 16.0, 0.0);
         renderModel(poseStack, vertices, HEAD, packedLight, overlay);
-        poseStack.translate(0.0, 6 / 16.0, 0.0);
-        renderModel(poseStack, vertices, STRAW_HAT, packedLight, overlay);
+        if (!headPart.isEmpty()) {
+            poseStack.translate(0.0, 6 / 16.0, 0.0);
+            renderModel(poseStack, vertices, GolemPartModels.forPart(headPart.getItem()), packedLight, overlay);
+        }
         poseStack.popPose();
 
-        // A carga aparece entre as mãos (só de perto: de longe ninguém vê, e cada item custa um desenho a mais).
+        // A carga aparece entre as mãos, ou dentro do cesto
+        // (só de perto: de longe ninguém vê, e cada item custa um desenho a mais).
         if (carrying && entityRenderDispatcher.distanceToSqr(golem) < ITEM_RENDER_DISTANCE_SQR) {
             ItemStack carried = golem.getCarried();
             poseStack.pushPose();
-            poseStack.translate(0.5, 8 / 16.0, 2 / 16.0);
+            poseStack.translate(0.5, (holdsArmsPart ? 9.5 : 8) / 16.0, (holdsArmsPart ? 2.5 : 2) / 16.0);
             itemRenderer.renderStatic(carried, ItemDisplayContext.GROUND, packedLight, OverlayTexture.NO_OVERLAY,
                     poseStack, buffers, golem.level(), golem.getId());
             poseStack.popPose();
@@ -122,6 +141,15 @@ public class StrawGolemRenderer extends EntityRenderer<StrawGolem> {
         poseStack.pushPose();
         pivot(poseStack, pivotX, pivotY, pivotZ, pitch, yaw);
         renderModel(poseStack, vertices, model, light, overlay);
+        poseStack.popPose();
+    }
+
+    /** Desenha a peça encaixada deslocada (em pixels) da posição do corpo. */
+    private static void renderOffset(PoseStack poseStack, VertexConsumer vertices, ItemStack part,
+                                     float x, float y, float z, int light, int overlay) {
+        poseStack.pushPose();
+        poseStack.translate(x / 16.0, y / 16.0, z / 16.0);
+        renderModel(poseStack, vertices, GolemPartModels.forPart(part.getItem()), light, overlay);
         poseStack.popPose();
     }
 

@@ -4,23 +4,35 @@ import java.util.Optional;
 
 import javax.annotation.Nullable;
 
+import com.golemmancy.Golemmancy;
 import com.golemmancy.debug.GolemTickTimer;
 import com.golemmancy.entity.ai.GolemNavigation;
+import com.golemmancy.entity.part.PartSlot;
+import com.golemmancy.item.GolemPartItem;
+import com.golemmancy.menu.GolemPartsMenu;
 import com.golemmancy.registry.ModDataComponents;
 import com.golemmancy.registry.ModItems;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -29,7 +41,12 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Base de todos os golems do Golemmancy.
- * Guarda o que todo golem tem em comum: a rota de transporte (coleta → entrega) e o item que ele está carregando.
+ * Guarda o que todo golem tem em comum: as peças encaixadas, a rota de transporte (coleta → entrega)
+ * e o item que ele está carregando.
+ *
+ * <p><b>Peças:</b> cada material de golem diz quais encaixes tem (veja {@link PartSlot}). As peças são
+ * sincronizadas com o cliente para aparecerem no modelo. O efeito delas (carga, armadura, cérebro) é
+ * recalculado só quando uma peça muda, nunca a cada tick.
  */
 public abstract class BaseGolem extends PathfinderMob {
     /** Item carregado. É sincronizado com o cliente para aparecer nos braços do golem. */
@@ -42,17 +59,143 @@ public abstract class BaseGolem extends PathfinderMob {
     private static final EntityDataAccessor<Optional<BlockPos>> DATA_DROPOFF =
             SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
 
+    /** Peças encaixadas, uma entrada por posição de {@link PartSlot}. */
+    @SuppressWarnings("unchecked")
+    private static final EntityDataAccessor<ItemStack>[] DATA_PARTS = new EntityDataAccessor[PartSlot.TOTAL];
+    static {
+        for (int i = 0; i < PartSlot.TOTAL; i++) {
+            DATA_PARTS[i] = SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.ITEM_STACK);
+        }
+    }
+
+    private static final ResourceLocation PART_ARMOR_ID = Golemmancy.id("part_armor");
+
     /** Distância (em blocos) do centro do baú em que o golem já consegue mexer nele. */
     private static final double REACH = 2.0;
 
     private boolean ordersChanged;
+    /** Estrutura em que este golem é o operador (nulo = não opera nenhuma). */
+    @Nullable private BlockPos stationPos;
+
+    // Efeito das peças, recalculado só quando uma peça muda.
+    // (Começa "sujo": pode ser marcado antes mesmo deste construtor terminar.)
+    private boolean partsDirty = true;
+    private boolean hasBrain;
+    private int partCarryBonus;
 
     protected BaseGolem(EntityType<? extends BaseGolem> type, Level level) {
         super(type, level);
     }
 
-    /** Quantos itens o golem leva por viagem. */
-    public abstract int getCarryCapacity();
+    // ---------------------------------------------------------------- o que cada material define
+
+    /** Quantos itens o golem leva por viagem, sem contar as peças. */
+    protected abstract int getBaseCarryCapacity();
+
+    /** O golem tem encaixe de pernas? */
+    public abstract boolean hasLegsSlot();
+
+    /** Quantos encaixes de coração o golem tem (1 a {@link PartSlot#MAX_CORES}). */
+    public abstract int getCoreSlotCount();
+
+    /** Nível mais alto de cérebro que o corpo aguenta. */
+    public abstract int getMaxBrainTier();
+
+    /** Quantos itens o golem leva por viagem (corpo + peças). */
+    public int getCarryCapacity() {
+        refreshPartsIfNeeded();
+        return getBaseCarryCapacity() + partCarryBonus;
+    }
+
+    // ---------------------------------------------------------------- peças
+
+    /** Esta posição da lista de peças existe neste golem? */
+    public boolean isSlotAvailable(int index) {
+        return switch (PartSlot.ofIndex(index)) {
+            case HEAD, ARMS -> true;
+            case LEGS -> hasLegsSlot();
+            case CORE -> index - PartSlot.FIRST_CORE_INDEX < getCoreSlotCount();
+        };
+    }
+
+    /** A peça pode ir nesta posição? (Encaixe certo, existe neste golem, e o cérebro não é forte demais para o corpo.) */
+    public boolean canEquip(int index, ItemStack stack) {
+        if (index < 0 || index >= PartSlot.TOTAL || !isSlotAvailable(index)) return false;
+        if (!(stack.getItem() instanceof GolemPartItem part)) return false;
+        if (part.getSlot() != PartSlot.ofIndex(index)) return false;
+        return !part.isBrain() || part.getStats().brainTier() <= getMaxBrainTier();
+    }
+
+    public ItemStack getPart(int index) {
+        return this.entityData.get(DATA_PARTS[index]);
+    }
+
+    public ItemStack getPart(PartSlot slot) {
+        return getPart(switch (slot) {
+            case HEAD -> PartSlot.HEAD_INDEX;
+            case ARMS -> PartSlot.ARMS_INDEX;
+            case LEGS -> PartSlot.LEGS_INDEX;
+            case CORE -> PartSlot.FIRST_CORE_INDEX;
+        });
+    }
+
+    /** Troca a peça (guarda uma cópia de 1 item). */
+    public void setPart(int index, ItemStack stack) {
+        this.entityData.set(DATA_PARTS[index], stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1));
+    }
+
+    /** Sem cérebro o golem fica inerte: não pensa, não anda, não obedece. */
+    public boolean hasBrain() {
+        refreshPartsIfNeeded();
+        return hasBrain;
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        // Cuidado: isto pode rodar antes do construtor desta classe terminar. Só marca, não calcula.
+        for (EntityDataAccessor<ItemStack> part : DATA_PARTS) {
+            if (part == key) {
+                partsDirty = true;
+                return;
+            }
+        }
+    }
+
+    private void refreshPartsIfNeeded() {
+        if (!partsDirty) return;
+        partsDirty = false;
+
+        int carry = 0;
+        int armor = 0;
+        boolean brain = false;
+        for (int i = 0; i < PartSlot.TOTAL; i++) {
+            if (!(getPart(i).getItem() instanceof GolemPartItem part)) continue;
+            carry += part.getStats().carryBonus();
+            armor += part.getStats().armor();
+            if (i == PartSlot.HEAD_INDEX && part.isBrain()) brain = true;
+        }
+        this.partCarryBonus = carry;
+        this.hasBrain = brain;
+
+        if (!level().isClientSide) {
+            AttributeInstance armorAttribute = getAttribute(Attributes.ARMOR);
+            if (armorAttribute != null) {
+                armorAttribute.removeModifier(PART_ARMOR_ID);
+                if (armor > 0) {
+                    armorAttribute.addTransientModifier(
+                            new AttributeModifier(PART_ARMOR_ID, armor, AttributeModifier.Operation.ADD_VALUE));
+                }
+            }
+            if (!brain) getNavigation().stop();
+        }
+    }
+
+    /** Sem cérebro, o jogo nem chama a IA do golem (o que também é o mais barato possível). */
+    @Override
+    protected boolean isImmobile() {
+        return super.isImmobile() || !hasBrain();
+    }
 
     // ---------------------------------------------------------------- carga
 
@@ -62,6 +205,9 @@ public abstract class BaseGolem extends PathfinderMob {
         builder.define(DATA_CARRIED, ItemStack.EMPTY);
         builder.define(DATA_PICKUP, Optional.empty());
         builder.define(DATA_DROPOFF, Optional.empty());
+        for (EntityDataAccessor<ItemStack> part : DATA_PARTS) {
+            builder.define(part, ItemStack.EMPTY);
+        }
     }
 
     public ItemStack getCarried() {
@@ -98,6 +244,24 @@ public abstract class BaseGolem extends PathfinderMob {
         this.ordersChanged = true;
     }
 
+    // ---------------------------------------------------------------- posto de operador
+
+    /** O controlador da estrutura que este golem opera (nulo se ele não for operador). */
+    @Nullable
+    public BlockPos getStationPos() {
+        return stationPos;
+    }
+
+    /** Vira operador de uma estrutura (ou deixa de ser, com nulo). Operador não faz transporte. */
+    public void setStationPos(@Nullable BlockPos pos) {
+        this.stationPos = pos == null ? null : pos.immutable();
+        if (pos != null) {
+            setPickupPos(null);
+            setDropoffPos(null);
+        }
+        this.ordersChanged = true;
+    }
+
     public boolean hasRoute() {
         return getPickupPos() != null && getDropoffPos() != null;
     }
@@ -109,8 +273,12 @@ public abstract class BaseGolem extends PathfinderMob {
         return changed;
     }
 
+    /**
+     * O golem alcança o bloco? Mede a partir do meio do corpo (não dos pés), para alcançar também
+     * blocos um pouco acima do chão, como os portos no meio da parede de uma estrutura.
+     */
     public boolean isNear(BlockPos pos) {
-        return position().closerThan(Vec3.atCenterOf(pos), REACH);
+        return position().add(0.0, getBbHeight() * 0.5, 0.0).closerThan(Vec3.atCenterOf(pos), REACH);
     }
 
     // ---------------------------------------------------------------- interação
@@ -128,9 +296,24 @@ public abstract class BaseGolem extends PathfinderMob {
             return InteractionResult.sidedSuccess(level().isClientSide);
         }
 
+        // Agachado + mão vazia: abre a tela de peças.
+        if (held.isEmpty() && player.isSecondaryUseActive()) {
+            if (!level().isClientSide) openPartsMenu(player);
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
+
+        // Clique com uma peça: encaixa direto (e devolve a peça antiga).
+        if (held.getItem() instanceof GolemPartItem) {
+            return equipFromHand(player, held);
+        }
+
         // Mão vazia: mostra o que o golem está fazendo.
         if (held.isEmpty()) {
             if (!level().isClientSide) {
+                if (!hasBrain()) {
+                    player.displayClientMessage(Component.translatable("golemmancy.message.no_brain", getDisplayName()), true);
+                    return InteractionResult.SUCCESS;
+                }
                 player.displayClientMessage(Component.translatable("golemmancy.message.status",
                         isCarrying() ? describe(getCarried()) : Component.translatable("golemmancy.message.nothing"),
                         describe(getPickupPos()),
@@ -140,6 +323,43 @@ public abstract class BaseGolem extends PathfinderMob {
         }
 
         return super.mobInteract(player, hand);
+    }
+
+    private void openPartsMenu(Player player) {
+        player.openMenu(new SimpleMenuProvider(
+                (containerId, inventory, p) -> new GolemPartsMenu(containerId, inventory, this),
+                getDisplayName()), buf -> GolemPartsMenu.writeOpenData(buf, this));
+    }
+
+    private InteractionResult equipFromHand(Player player, ItemStack held) {
+        int index = findSlotFor(held);
+        if (index < 0) {
+            if (!level().isClientSide) {
+                player.displayClientMessage(Component.translatable("golemmancy.message.cannot_equip", getDisplayName()), true);
+            }
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
+        ItemStack old = getPart(index);
+        if (ItemStack.isSameItemSameComponents(old, held)) return InteractionResult.PASS;
+
+        if (!level().isClientSide) {
+            setPart(index, held);
+            held.consume(1, player);
+            if (!old.isEmpty()) player.getInventory().placeItemBackInInventory(old);
+            playSound(SoundEvents.ARMOR_EQUIP_GENERIC.value(), 0.8F, 1.0F);
+        }
+        return InteractionResult.sidedSuccess(level().isClientSide);
+    }
+
+    /** Onde a peça na mão encaixaria: o encaixe certo; para corações, o primeiro vazio (ou troca o primeiro). */
+    private int findSlotFor(ItemStack stack) {
+        int firstValid = -1;
+        for (int i = 0; i < PartSlot.TOTAL; i++) {
+            if (!canEquip(i, stack)) continue;
+            if (getPart(i).isEmpty()) return i;
+            if (firstValid < 0) firstValid = i;
+        }
+        return firstValid;
     }
 
     private static Component describe(ItemStack stack) {
@@ -165,6 +385,7 @@ public abstract class BaseGolem extends PathfinderMob {
 
     @Override
     public void aiStep() {
+        refreshPartsIfNeeded();
         // Mobs comuns não atualizam a animação de "usar a mão"; os golems precisam dela.
         updateSwingTime();
         super.aiStep();
@@ -229,6 +450,13 @@ public abstract class BaseGolem extends PathfinderMob {
             spawnAtLocation(getCarried());
             setCarried(ItemStack.EMPTY);
         }
+        // As peças voltam para o jogador montar outro golem.
+        for (int i = 0; i < PartSlot.TOTAL; i++) {
+            if (!getPart(i).isEmpty()) {
+                spawnAtLocation(getPart(i));
+                setPart(i, ItemStack.EMPTY);
+            }
+        }
     }
 
     // ---------------------------------------------------------------- salvar e carregar
@@ -238,7 +466,17 @@ public abstract class BaseGolem extends PathfinderMob {
         super.addAdditionalSaveData(tag);
         if (getPickupPos() != null) tag.putLong("PickupPos", getPickupPos().asLong());
         if (getDropoffPos() != null) tag.putLong("DropoffPos", getDropoffPos().asLong());
+        if (stationPos != null) tag.putLong("StationPos", stationPos.asLong());
         if (isCarrying()) tag.put("Carried", getCarried().save(registryAccess()));
+        // Sempre grava a lista (mesmo vazia): assim, ao carregar, sabemos que o golem já usa peças.
+        ListTag parts = new ListTag();
+        for (int i = 0; i < PartSlot.TOTAL; i++) {
+            if (getPart(i).isEmpty()) continue;
+            CompoundTag entry = new CompoundTag();
+            entry.putByte("Slot", (byte) i);
+            parts.add(getPart(i).save(registryAccess(), entry));
+        }
+        tag.put("Parts", parts);
     }
 
     @Override
@@ -246,6 +484,17 @@ public abstract class BaseGolem extends PathfinderMob {
         super.readAdditionalSaveData(tag);
         setPickupPos(tag.contains("PickupPos") ? BlockPos.of(tag.getLong("PickupPos")) : null);
         setDropoffPos(tag.contains("DropoffPos") ? BlockPos.of(tag.getLong("DropoffPos")) : null);
+        stationPos = tag.contains("StationPos") ? BlockPos.of(tag.getLong("StationPos")) : null;
         setCarried(tag.contains("Carried") ? ItemStack.parseOptional(registryAccess(), tag.getCompound("Carried")) : ItemStack.EMPTY);
+        // Golems salvos antes das peças existirem não têm a lista: ficam com as peças de fábrica (o chapéu).
+        if (tag.contains("Parts", Tag.TAG_LIST)) {
+            for (int i = 0; i < PartSlot.TOTAL; i++) setPart(i, ItemStack.EMPTY);
+            ListTag parts = tag.getList("Parts", Tag.TAG_COMPOUND);
+            for (int n = 0; n < parts.size(); n++) {
+                CompoundTag entry = parts.getCompound(n);
+                int i = entry.getByte("Slot");
+                if (i >= 0 && i < PartSlot.TOTAL) setPart(i, ItemStack.parseOptional(registryAccess(), entry));
+            }
+        }
     }
 }

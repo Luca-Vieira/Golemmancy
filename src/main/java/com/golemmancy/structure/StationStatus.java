@@ -1,0 +1,34 @@
+package com.golemmancy.structure;
+
+import net.minecraft.network.chat.Component;
+
+/** O que a estrutura está fazendo agora (aparece na tela dela). */
+public enum StationStatus {
+    WORKING(0x2E7D32),
+    NOT_FORMED(0xAA2222),
+    NO_OPERATOR(0xAA2222),
+    WRONG_PART(0xAA2222),
+    NO_RECIPE(0x8A6D00),
+    NO_INPUT(0x404040),
+    NO_FUEL(0x8A6D00),
+    OUTPUT_FULL(0x8A6D00);
+
+    private final int color;
+
+    StationStatus(int color) {
+        this.color = color;
+    }
+
+    public int color() {
+        return color;
+    }
+
+    public Component label() {
+        return Component.translatable("golemmancy.station.status." + name().toLowerCase(java.util.Locale.ROOT));
+    }
+
+    public static StationStatus byId(int id) {
+        StationStatus[] values = values();
+        return id >= 0 && id < values.length ? values[id] : NOT_FORMED;
+    }
+}

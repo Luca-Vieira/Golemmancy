@@ -39,3 +39,22 @@ Para gravar um perfil e descobrir onde o tempo vai (arquivo `run/profile.jfr`):
 ```powershell
 .\gradlew.bat runGameTestServer -Pprofile
 ```
+
+## Mods de ajuda no jogo de teste
+
+O `runClient` abre o jogo com alguns mods de ajuda, baixados do Modrinth para `run/mods` (versões em `gradle.properties`):
+
+| Mod | Para quê |
+|---|---|
+| JEI | Ver itens e receitas |
+| KubeJS (+ Rhino, Better Advanced Tooltips) | Scripts; base para a compatibilidade futura |
+| Create | **Esquemáticas**: desenhar multiblocos no jogo e salvar para o Golemmancy usar |
+
+Os testes automáticos (`runGameTestServer`) rodam em `run-gametest`, **só com o Golemmancy**, para as medições de desempenho não mudarem.
+
+Outros `.jar` colocados à mão em `run/mods` são mantidos; os mods de ajuda têm o prefixo `dev-`.
+
+### Mandar um multibloco
+1. No jogo, pegue a **Pena e Esquemática** (Schematic and Quill) do Create.
+2. Clique direito nos dois cantos opostos da estrutura e confirme; dê um nome (ex.: `forno_grande`).
+3. O arquivo vai para `run/schematics/forno_grande.nbt`. É só dizer o nome: o Claude lê o arquivo de lá.

@@ -42,7 +42,28 @@ Primeira versão: **6 materiais**. Outros podem vir depois.
 
 ## 4. Encaixes de peças
 
-Todo golem tem os mesmos encaixes. O material define **quais peças ele aceita** e **quanto rende** com cada uma.
+Os encaixes são **cabeça** (cérebro), **braços** (um par), **pernas** e **coração**. O material define **quais encaixes o golem tem**, **quais peças ele aceita** e **quanto rende** com cada uma.
+
+| Material | Cabeça | Braços | Pernas | Corações |
+|---|---|---|---|---|
+| Palha ✅ | ✅ (até cérebro simples) | ✅ | ❌ | 1 |
+| Demais materiais 🎨 | ✅ | ✅ | ✅ | 1 a 3 (o ferro chega a 3) |
+
+**Como trocar peças** ✅:
+- **Agachar + clique com a mão vazia** no golem abre a **tela de peças**: o golem no meio, só os encaixes que ele tem, e um resumo (cérebro, carga, armadura).
+- **Clique com uma peça na mão** encaixa direto; a peça antiga volta para o inventário.
+- Ao morrer, o golem **solta todas as peças**.
+- **Sem cérebro o golem fica inerte**: não anda, não obedece. Basta colocar um chapéu de volta.
+- **Retirar a carga** ✅: a tela de peças tem um encaixe **Carga** (canto superior direito) com o que o golem está levando. Dá para **retirar** (clique ou shift + clique), mas não colocar. Serve para quando a entrega ou a estação fica cheia e o golem trava segurando os itens: não é preciso quebrar o golem.
+- **Líquidos** 🎨 (quando existirem tanques e baldes): o mesmo vale para fluidos. A tela mostra o nível do tanque e permite esvaziar num balde ou descartar.
+
+**Peças que já existem** ✅:
+
+| Peça | Encaixe | Efeito | Receita |
+|---|---|---|---|
+| Chapéu de palha | Cabeça | Cérebro nível 0 | 4 trigos |
+| Cesto de bambu | Braços | +8 itens por viagem (a palha vai de 8 para 16) | 5 gravetos |
+| Placa de armadura | Coração | +4 de armadura | 5 ferros + 1 couro |
 
 ### 4.1 Cabeça: cérebro
 
@@ -65,7 +86,7 @@ A palha aceita o cérebro simples para ganhar, no futuro, **comportamentos mais 
 
 ### 4.2 Braços
 
-❓ Os dois braços podem ter peças diferentes (ex.: luvas de forno + cesto)?
+**Um par igual:** os dois braços usam sempre a mesma peça (um encaixe só).
 
 | Peça | Função |
 |---|---|
@@ -97,7 +118,7 @@ A palha aceita o cérebro simples para ganhar, no futuro, **comportamentos mais 
 
 ### 4.4 Coração: núcleo
 
-❓ Um encaixe de coração ou vários?
+**Varia por material:** a palha tem 1 coração; materiais mais fortes têm mais (até 3).
 
 | Peça | Efeito |
 |---|---|
@@ -280,7 +301,9 @@ Ondas de inimigos atacam a base, e golems em modo hostil defendem. ❓ O que dis
 4. **Inventários consultados só quando preciso:** ao chegar no baú, ou a cada ~4 segundos quando ocioso. As checagens de golems diferentes são espalhadas no tempo. Uma ordem nova faz o golem reagir na hora.
 5. **Golems não empurram ninguém.** Isso poupa uma busca por tick e evita empurra-empurra em volta dos baús. Jogadores ainda empurram golems.
 6. **Na tela:** as faces de cada parte do golem ficam guardadas prontas para desenhar, e a carga nas mãos só é desenhada a até 32 blocos.
-7. **As minas e as estruturas grandes** existem justamente para trocar golems andando longe por trabalho parado num lugar só.
+7. **Peças só são recalculadas quando mudam.** O efeito delas (carga, armadura, cérebro) fica guardado; nada é somado a cada tick. Um golem sem cérebro nem roda a IA.
+8. **As minas e as estruturas grandes** existem justamente para trocar golems andando longe por trabalho parado num lugar só.
+9. **Estruturas desmontadas não fazem nada.** Montadas, só conferem o operador uma vez por segundo, e as receitas ficam guardadas por item. As peças da casca e o modelo montado entram no desenho normal do mundo (nada é desenhado a cada quadro).
 
 ### Medições (teste de carga com 150 golems)
 Rodar com `.\gradlew.bat runGameTestServer`; o log mostra as linhas `[desempenho]`. O limite do servidor é 50 ms por tick.
@@ -295,6 +318,13 @@ O que sobra no golem trabalhando é a física de andar do próprio Minecraft, qu
 
 Para investigar: `.\gradlew.bat runGameTestServer -Pprofile` grava um perfil em `run/profile.jfr`.
 
+## 13c. Compatibilidade com KubeJS *(futuro)*
+
+Golems, peças, upgrades e estações devem poder ser **criados e ajustados por modpacks via KubeJS** (novas peças, receitas, estatísticas, novos golems). Não é prioridade agora, mas o código já caminha nessa direção:
+- Cada peça é um item comum com dados simples: **encaixe**, **nível de cérebro**, **carga extra**, **armadura**.
+- O modelo de cada peça no golem segue uma regra de nome (`models/entity/parts/<nome do item>.json`), então uma peça nova não exige mexer no desenho do golem.
+- Mais tarde: definir peças e estações por arquivos de dados (datapack), que o KubeJS consegue gerar e alterar.
+
 ---
 
 ## 14. Roteiro (proposta)
@@ -304,10 +334,11 @@ Cada etapa termina com algo **testável no jogo**.
 | # | Etapa | Resultado no jogo |
 |---|---|---|
 | 0 | **Projeto base** ✅ | O mod aparece na lista de mods do Minecraft |
-| 1 | **Primeiro golem** | Golem de palha com chapéu de palha leva itens de um baú para outro, marcados com a Batuta |
-| 2 | **Sistema modular** | Tela para trocar as peças; cada peça muda o visual e o comportamento |
+| 1 | **Primeiro golem** ✅ | Golem de palha com chapéu de palha leva itens de um baú para outro, marcados com a Batuta |
+| 2 | **Sistema modular** ✅ | Tela para trocar as peças; cada peça muda o visual e o comportamento |
 | 3 | **Golem de madeira + fazendas** | Corta e replanta árvores, colhe e replanta plantações; o golem de palha leva a colheita ao baú. É a primeira linha de produção |
 | 4 | **Energia + estação de mola** | Golems gastam energia, voltam para recarregar e recebem corda |
+| 4b | **Base das estruturas** ✅ | Multiblocos por arquivo de dados, portos de golem, operador pela Batuta, modelo montado; o **Fornão** funcionando (ver `PLANO.md` §8.0) |
 | 5 | **Argila + estações de trabalho** | Fornalha, mesa de trabalho, criação de golems; operário e carregadores |
 | 5b | **Golem de cobre** | Dá corda nas estações e recarrega golems em campo |
 | 6 | **Pedra, ferro e minas** | Os 6 materiais completos; minas com golems designados |
@@ -321,10 +352,8 @@ Cada etapa termina com algo **testável no jogo**.
 1. A palha carrega só **pequenas quantidades**. Quem faz o **transporte pesado**: qualquer golem com cesto ou barril, ou um material específico? E qual é a especialidade do **ferro** além de operar estações?
 2. O cobre como golem de **energia e manutenção** é o que você imaginou?
 3. **Criação manual**: montar o corpo no mundo com blocos (como o golem de ferro) está bom?
-4. Os dois braços podem ter peças diferentes?
-5. Um encaixe de coração ou vários?
-6. O que acontece quando a energia acaba?
-7. O que a pesquisa desbloqueia? (Proposta 🎨: receitas de peças, estações e cérebros.)
-8. Toda estação tem versão pequena e grande?
-9. Detalhes das minas (seção 11).
-10. A distribuição entre vários pontos vem do cérebro, de um upgrade próprio, ou dos dois?
+4. O que acontece quando a energia acaba?
+5. O que a pesquisa desbloqueia? (Proposta 🎨: receitas de peças, estações e cérebros.)
+6. Toda estação tem versão pequena e grande?
+7. Detalhes das minas (seção 11).
+8. A distribuição entre vários pontos vem do cérebro, de um upgrade próprio, ou dos dois?

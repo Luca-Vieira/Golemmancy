@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hidden=false": {
+      "model": "golemmancy:block/structure_part"
+    },
+    "hidden=true": {
+      "model": "golemmancy:block/structure_part"
+    }
+  }
+}

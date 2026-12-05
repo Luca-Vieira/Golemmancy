@@ -1,9 +1,13 @@
 package com.golemmancy.registry;
 
 import com.golemmancy.Golemmancy;
+import com.golemmancy.entity.part.PartSlot;
 import com.golemmancy.item.CommandBatonItem;
+import com.golemmancy.item.GolemPartItem;
+import com.golemmancy.item.StationControllerItem;
 import com.golemmancy.item.StrawHatItem;
 
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -16,6 +20,26 @@ public final class ModItems {
     /** O cérebro mais simples: colocado sobre dois fardos de feno, desperta um golem de palha. */
     public static final DeferredItem<StrawHatItem> STRAW_HAT =
             ITEMS.registerItem("straw_hat", StrawHatItem::new, new Item.Properties().stacksTo(16));
+
+    /** Braços: cesto de bambu. O golem leva mais itens por viagem. */
+    public static final DeferredItem<GolemPartItem> BASKET =
+            ITEMS.registerItem("basket", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.carry(8)),
+                    new Item.Properties().stacksTo(16));
+
+    /** Coração: placa de ferro no peito. Mais armadura. */
+    public static final DeferredItem<GolemPartItem> ARMOR_PLATE =
+            ITEMS.registerItem("armor_plate", props -> new GolemPartItem(props, PartSlot.CORE, GolemPartItem.Stats.armor(4)),
+                    new Item.Properties().stacksTo(16));
+
+    /** Braços: luvas de forno. Exigidas para operar o Fornão. */
+    public static final DeferredItem<GolemPartItem> OVEN_GLOVES =
+            ITEMS.registerItem("oven_gloves", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
+    // ---- blocos das estruturas
+    public static final DeferredItem<BlockItem> GOLEM_PORT = ITEMS.registerSimpleBlockItem(ModBlocks.GOLEM_PORT);
+    public static final DeferredItem<StationControllerItem> GREAT_FURNACE = ITEMS.registerItem("great_furnace",
+            properties -> new StationControllerItem(ModBlocks.GREAT_FURNACE.get(), properties));
 
     /** Ferramenta de ordens simples: seleciona golems e marca baús de coleta e entrega. */
     public static final DeferredItem<CommandBatonItem> COMMAND_BATON =

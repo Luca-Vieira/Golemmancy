@@ -3,10 +3,15 @@ package com.golemmancy;
 import org.slf4j.Logger;
 
 import com.golemmancy.entity.StrawGolem;
+import com.golemmancy.network.ModNetwork;
+import com.golemmancy.registry.ModBlockEntities;
+import com.golemmancy.registry.ModBlocks;
 import com.golemmancy.registry.ModCreativeTabs;
 import com.golemmancy.registry.ModDataComponents;
 import com.golemmancy.registry.ModEntities;
 import com.golemmancy.registry.ModItems;
+import com.golemmancy.registry.ModMenus;
+import com.golemmancy.structure.MultiblockDefinitions;
 import com.mojang.logging.LogUtils;
 
 import net.minecraft.resources.ResourceLocation;
@@ -14,6 +19,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 
 /**
@@ -28,12 +34,19 @@ public class Golemmancy {
 
     public Golemmancy(IEventBus modEventBus, ModContainer modContainer) {
         ModDataComponents.DATA_COMPONENTS.register(modEventBus);
+        ModBlocks.BLOCKS.register(modEventBus);
+        ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
         ModEntities.ENTITY_TYPES.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
+        ModMenus.MENUS.register(modEventBus);
         ModCreativeTabs.CREATIVE_TABS.register(modEventBus);
 
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::registerAttributes);
+        modEventBus.addListener(ModBlockEntities::registerCapabilities);
+        NeoForge.EVENT_BUS.addListener(MultiblockDefinitions::onAddReloadListeners);
+        modEventBus.addListener(ModNetwork::register);
+        NeoForge.EVENT_BUS.addListener(ModNetwork::onDatapackSync);
     }
 
     /** Cria um identificador dentro do mod, ex.: id("straw_hat") = "golemmancy:straw_hat". */

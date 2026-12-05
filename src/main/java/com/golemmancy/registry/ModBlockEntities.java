@@ -1,0 +1,46 @@
+package com.golemmancy.registry;
+
+import com.golemmancy.Golemmancy;
+import com.golemmancy.structure.GolemPortBlockEntity;
+import com.golemmancy.structure.StructurePartBlockEntity;
+import com.golemmancy.structure.furnace.GreatFurnaceBlockEntity;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** Dados guardados nos blocos (inventários, ligações das estruturas...). */
+public final class ModBlockEntities {
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Golemmancy.MODID);
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StructurePartBlockEntity>> STRUCTURE_PART =
+            BLOCK_ENTITIES.register("structure_part", () -> BlockEntityType.Builder
+                    .of(StructurePartBlockEntity::new, ModBlocks.STRUCTURE_PART.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GolemPortBlockEntity>> GOLEM_PORT =
+            BLOCK_ENTITIES.register("golem_port", () -> BlockEntityType.Builder
+                    .of(GolemPortBlockEntity::new, ModBlocks.GOLEM_PORT.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GreatFurnaceBlockEntity>> GREAT_FURNACE =
+            BLOCK_ENTITIES.register("great_furnace", () -> BlockEntityType.Builder
+                    .of(GreatFurnaceBlockEntity::new, ModBlocks.GREAT_FURNACE.get()).build(null));
+
+    /**
+     * Os golems enxergam o porto como um inventário. Regra do mod: <b>só golems abastecem as estruturas</b>.
+     * Funis e canos sempre perguntam "por qual lado?"; os golems perguntam sem lado. Então o porto só
+     * responde a quem pergunta sem lado.
+     */
+    public static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, GOLEM_PORT.get(),
+                (port, side) -> side == null ? port.getItemHandler() : null);
+    }
+
+    private ModBlockEntities() {}
+}

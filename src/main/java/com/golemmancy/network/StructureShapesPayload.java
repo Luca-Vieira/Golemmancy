@@ -1,0 +1,56 @@
+package com.golemmancy.network;
+
+import java.util.List;
+
+import com.golemmancy.Golemmancy;
+import com.golemmancy.structure.MultiblockDefinition;
+
+import io.netty.buffer.ByteBuf;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.world.level.block.Block;
+
+/**
+ * As formas dos multiblocos, do servidor para o cliente. As formas vêm dos arquivos de dados do servidor;
+ * o cliente precisa delas para desenhar a silhueta antes de colocar o controlador.
+ * Enviado ao entrar no mundo e a cada {@code /reload}.
+ */
+public record StructureShapesPayload(List<Shape> shapes) implements CustomPacketPayload {
+    public static final Type<StructureShapesPayload> TYPE = new Type<>(Golemmancy.id("structure_shapes"));
+
+    /** A forma de uma estrutura: o controlador e os blocos em volta (virada para o norte). */
+    public record Shape(Block controller, List<MultiblockDefinition.Entry> entries) {}
+
+    private static final StreamCodec<ByteBuf, MultiblockDefinition.Role> ROLE =
+            ByteBufCodecs.BOOL.map(port -> port ? MultiblockDefinition.Role.PORT : MultiblockDefinition.Role.CASING,
+                    role -> role == MultiblockDefinition.Role.PORT);
+
+    private static final StreamCodec<RegistryFriendlyByteBuf, MultiblockDefinition.Entry> ENTRY = StreamCodec.composite(
+            BlockPos.STREAM_CODEC, MultiblockDefinition.Entry::offset,
+            ByteBufCodecs.registry(Registries.BLOCK), MultiblockDefinition.Entry::block,
+            ROLE, MultiblockDefinition.Entry::role,
+            MultiblockDefinition.Entry::new);
+
+    private static final StreamCodec<RegistryFriendlyByteBuf, Shape> SHAPE = StreamCodec.composite(
+            ByteBufCodecs.registry(Registries.BLOCK), Shape::controller,
+            ENTRY.apply(ByteBufCodecs.list()), Shape::entries,
+            Shape::new);
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, StructureShapesPayload> STREAM_CODEC =
+            SHAPE.apply(ByteBufCodecs.list()).map(StructureShapesPayload::new, StructureShapesPayload::shapes);
+
+    public static StructureShapesPayload fromDefinitions(Iterable<MultiblockDefinition> definitions) {
+        List<Shape> shapes = new java.util.ArrayList<>();
+        for (MultiblockDefinition definition : definitions) shapes.add(new Shape(definition.controller(), definition.entries()));
+        return new StructureShapesPayload(shapes);
+    }
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
+}

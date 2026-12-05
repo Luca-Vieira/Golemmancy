@@ -1,0 +1,418 @@
+package com.golemmancy.structure;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import javax.annotation.Nullable;
+
+import com.golemmancy.entity.BaseGolem;
+import com.golemmancy.entity.part.PartSlot;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.LongTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.data.ModelProperty;
+import net.neoforged.neoforge.common.util.BlockSnapshot;
+import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+import com.golemmancy.network.StructureProblemsPayload;
+import com.golemmancy.registry.ModBlocks;
+
+/**
+ * O "cérebro" de uma estrutura de vários blocos. Cuida do que toda estrutura tem em comum:
+ * <ul>
+ *   <li><b>Montar e desmontar:</b> confere a forma, troca a casca por peças e liga os portos.</li>
+ *   <li><b>Operador:</b> o golem atribuído pela Batuta. Sem ele por perto, com cérebro e com a peça certa,
+ *       a estrutura não trabalha.</li>
+ * </ul>
+ * Cada estrutura (Fornão, ...) só implementa o próprio trabalho em {@link #work()}.
+ *
+ * <p><b>Desempenho:</b> desmontada, a estrutura não faz nada a cada tick. Montada, ela só confere o
+ * operador a cada {@link #OPERATOR_CHECK_INTERVAL} ticks.
+ */
+public abstract class StationControllerBlockEntity extends BlockEntity {
+    /** De quantos em quantos ticks a estrutura confere se o operador está no posto. */
+    private static final int OPERATOR_CHECK_INTERVAL = 20;
+    /** Distância máxima (em blocos) entre o operador e o controlador. */
+    private static final double OPERATOR_RANGE = 3.0;
+
+    private boolean formed;
+    private final List<BlockPos> members = new ArrayList<>();
+    private boolean unforming;
+    @Nullable private UUID operatorId;
+    private boolean operatorReady;
+    private StationStatus status = StationStatus.NOT_FORMED;
+    private int tickOffset;
+    /** O modelo montado (vai para o cliente, que o desenha no lugar da estrutura). */
+    @Nullable private FormedModel formedModel;
+
+    public static final ModelProperty<FormedModel> FORMED_MODEL = new ModelProperty<>();
+
+    protected StationControllerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
+        this.tickOffset = Math.floorMod(pos.hashCode(), OPERATOR_CHECK_INTERVAL);
+    }
+
+    // ---------------------------------------------------------------- o que cada estrutura define
+
+    /** Faz o trabalho de um tick. Só é chamado com a estrutura montada e o operador pronto. Devolve o estado. */
+    protected abstract StationStatus work();
+
+    /** O inventário visto pelos golems nos portos. */
+    public abstract IItemHandler getPortItemHandler();
+
+    /** Joga no chão o que estava guardado (quando o controlador é quebrado). */
+    public abstract void dropContents();
+
+    /** Chamado quando a estrutura para de trabalhar (para apagar o fogo etc.). */
+    protected void onIdle() {
+    }
+
+    // ---------------------------------------------------------------- forma
+
+    @Nullable
+    public MultiblockDefinition getDefinition() {
+        return MultiblockDefinitions.forController(getBlockState().getBlock());
+    }
+
+    public boolean isFormed() {
+        return formed;
+    }
+
+    public StationStatus getStatus() {
+        return status;
+    }
+
+    /** Tenta montar a estrutura. Devolve a mensagem para o jogador. */
+    public Component tryForm() {
+        if (level == null || level.isClientSide) return Component.empty();
+        if (formed) return Component.translatable("golemmancy.station.already_formed");
+        MultiblockDefinition definition = getDefinition();
+        if (definition == null) return Component.translatable("golemmancy.station.no_definition");
+
+        Direction facing = getBlockState().getValue(StationControllerBlock.FACING);
+        Rotation rotation = definition.findRotation(level, worldPosition, facing);
+        if (rotation == null) {
+            List<MultiblockDefinition.Mismatch> problems = definition.mismatches(level, worldPosition,
+                    definition.closestRotation(level, worldPosition, facing));
+            if (problems.isEmpty()) return Component.translatable("golemmancy.station.no_definition");
+            MultiblockDefinition.Mismatch first = problems.getFirst();
+            Component message = Component.translatable(first.obstructed() ? "golemmancy.station.obstructed_block"
+                            : "golemmancy.station.missing_block",
+                    first.expected().getName(), first.pos().toShortString(), first.found().getName());
+            if (problems.size() > 1) {
+                message = Component.translatable("golemmancy.station.more_problems", message, problems.size() - 1);
+            }
+            return message;
+        }
+        form(definition, rotation);
+        return Component.translatable("golemmancy.station.formed");
+    }
+
+    /** Manda ao jogador o que falta (para destacar no mundo), ou apaga os destaques se já montou. */
+    public void sendProblems(ServerPlayer player) {
+        MultiblockDefinition definition = getDefinition();
+        if (formed || definition == null || level == null) {
+            PacketDistributor.sendToPlayer(player, StructureProblemsPayload.CLEAR);
+            return;
+        }
+        Direction facing = getBlockState().getValue(StationControllerBlock.FACING);
+        List<BlockPos> missing = new ArrayList<>();
+        List<BlockPos> obstructed = new ArrayList<>();
+        List<BlockPos> ports = new ArrayList<>();
+        for (MultiblockDefinition.Mismatch problem : definition.mismatches(level, worldPosition,
+                definition.closestRotation(level, worldPosition, facing))) {
+            (problem.obstructed() ? obstructed : missing).add(problem.pos());
+            if (problem.expected() == ModBlocks.GOLEM_PORT.get()) ports.add(problem.pos());
+        }
+        PacketDistributor.sendToPlayer(player, new StructureProblemsPayload(missing, obstructed, ports));
+    }
+
+    /**
+     * Constrói o que falta com os blocos do inventário do jogador (no criativo, de graça).
+     * Só preenche lugares vazios: blocos no caminho ficam (e são destacados). Constrói de baixo para cima.
+     * Devolve a mensagem para o jogador (nula se não faltava nada).
+     */
+    @Nullable
+    public Component autoBuild(Player player) {
+        MultiblockDefinition definition = getDefinition();
+        if (formed || definition == null || level == null || level.isClientSide || !player.mayBuild()) return null;
+        Direction facing = getBlockState().getValue(StationControllerBlock.FACING);
+        Rotation rotation = definition.closestRotation(level, worldPosition, facing);
+        List<MultiblockDefinition.Mismatch> problems = definition.mismatches(level, worldPosition, rotation);
+        if (problems.isEmpty()) return null;
+
+        int placed = 0;
+        int obstructed = 0;
+        Map<Item, Integer> lacking = new LinkedHashMap<>();
+        for (MultiblockDefinition.Mismatch problem : problems) {
+            if (problem.obstructed()) {
+                obstructed++;
+                continue;
+            }
+            BlockPos pos = problem.pos();
+            Item item = problem.expected().asItem();
+            if (item == Items.AIR || !level.mayInteract(player, pos)) continue;
+            int slot = player.getAbilities().instabuild ? -1 : findSlot(player, item);
+            if (!player.getAbilities().instabuild && slot < 0) {
+                lacking.merge(item, 1, Integer::sum);
+                continue;
+            }
+            BlockState state = problem.expected().defaultBlockState();
+            BlockSnapshot snapshot = BlockSnapshot.create(level.dimension(), level, pos);
+            level.setBlock(pos, state, Block.UPDATE_ALL);
+            if (EventHooks.onBlockPlace(player, snapshot, Direction.UP)) {
+                // Uma proteção de área (ou outro mod) não deixou colocar.
+                snapshot.restore(Block.UPDATE_ALL);
+                continue;
+            }
+            if (slot >= 0) player.getInventory().getItem(slot).shrink(1);
+            placed++;
+        }
+        if (placed > 0) {
+            level.playSound(null, worldPosition, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 1.0F, 0.9F);
+        }
+        if (lacking.isEmpty() && obstructed == 0) return Component.translatable("golemmancy.station.built", placed);
+        MutableComponent list = Component.empty();
+        lacking.forEach((item, count) -> {
+            if (!list.getSiblings().isEmpty()) list.append(", ");
+            list.append(Component.literal(count + "× ")).append(item.getDescription());
+        });
+        if (lacking.isEmpty()) return Component.translatable("golemmancy.station.built_obstructed", placed, obstructed);
+        return Component.translatable("golemmancy.station.built_lacking", placed, list);
+    }
+
+    private static int findSlot(Player player, Item item) {
+        var inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            if (inventory.getItem(i).is(item)) return i;
+        }
+        return -1;
+    }
+
+    private void form(MultiblockDefinition definition, Rotation rotation) {
+        members.clear();
+        BlockState partState = ModBlocks.STRUCTURE_PART.get().defaultBlockState()
+                .setValue(StructurePartBlock.HIDDEN, definition.hasFormedModel());
+        for (MultiblockDefinition.Entry entry : definition.entries()) {
+            BlockPos pos = MultiblockDefinition.worldPos(worldPosition, entry.offset(), rotation);
+            members.add(pos.immutable());
+            if (entry.role() == MultiblockDefinition.Role.PORT) {
+                if (level.getBlockEntity(pos) instanceof GolemPortBlockEntity port) port.link(worldPosition);
+                continue;
+            }
+            BlockState original = level.getBlockState(pos);
+            if (!MultiblockDefinition.canBecomePart(original.getBlock())) continue;
+            level.setBlock(pos, partState, Block.UPDATE_CLIENTS);
+            if (level.getBlockEntity(pos) instanceof StructurePartBlockEntity part) {
+                part.setup(original, worldPosition);
+                level.sendBlockUpdated(pos, partState, partState, Block.UPDATE_CLIENTS);
+            }
+        }
+        formed = true;
+        formedModel = definition.formedModel();
+        Direction facing = rotation.rotate(Direction.NORTH);
+        level.setBlock(worldPosition, getBlockState()
+                .setValue(StationControllerBlock.FACING, facing)
+                .setValue(StationControllerBlock.FORMED, true)
+                .setValue(StationControllerBlock.HIDDEN, formedModel != null), Block.UPDATE_ALL);
+        level.playSound(null, worldPosition, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.6F, 1.4F);
+        status = StationStatus.NO_OPERATOR;
+        setChanged();
+    }
+
+    /** Desmonta: as peças voltam a ser os blocos originais (menos a que foi quebrada). */
+    public void unform(@Nullable BlockPos broken) {
+        if (!formed || level == null || level.isClientSide) return;
+        unforming = true;
+        for (BlockPos pos : members) {
+            if (pos.equals(broken)) continue;
+            if (level.getBlockEntity(pos) instanceof StructurePartBlockEntity part) {
+                if (worldPosition.equals(part.getControllerPos())) level.setBlock(pos, part.getOriginal(), Block.UPDATE_ALL);
+            } else if (level.getBlockEntity(pos) instanceof GolemPortBlockEntity port) {
+                if (worldPosition.equals(port.getControllerPos())) port.link(null);
+            }
+        }
+        members.clear();
+        formed = false;
+        formedModel = null;
+        unforming = false;
+        status = StationStatus.NOT_FORMED;
+        operatorReady = false;
+        onIdle();
+        BlockState state = level.getBlockState(worldPosition);
+        if (state.getBlock() instanceof StationControllerBlock) {
+            level.setBlock(worldPosition, state.setValue(StationControllerBlock.FORMED, false)
+                    .setValue(StationControllerBlock.LIT, false)
+                    .setValue(StationControllerBlock.HIDDEN, false), Block.UPDATE_ALL);
+        }
+        setChanged();
+    }
+
+    /** Um bloco da estrutura saiu do lugar. */
+    public void onMemberRemoved(BlockPos pos) {
+        if (unforming || !formed) return;
+        unform(pos);
+    }
+
+    // ---------------------------------------------------------------- operador
+
+    @Nullable
+    public UUID getOperatorId() {
+        return operatorId;
+    }
+
+    public void setOperator(@Nullable UUID id) {
+        this.operatorId = id;
+        this.operatorReady = false;
+        setChanged();
+    }
+
+    /**
+     * Onde o operador fica: na frente do controlador, no chão (se o controlador estiver no alto da
+     * estrutura, o posto desce até achar onde pisar).
+     */
+    public BlockPos getOperatorSpot() {
+        BlockPos spot = worldPosition.relative(getBlockState().getValue(StationControllerBlock.FACING));
+        if (level == null) return spot;
+        for (int i = 0; i < 3 && level.getBlockState(spot.below()).getCollisionShape(level, spot.below()).isEmpty(); i++) {
+            spot = spot.below();
+        }
+        return spot;
+    }
+
+    private boolean checkOperator() {
+        if (operatorId == null || !(level instanceof ServerLevel serverLevel)) {
+            status = StationStatus.NO_OPERATOR;
+            return false;
+        }
+        Entity entity = serverLevel.getEntity(operatorId);
+        if (!(entity instanceof BaseGolem golem) || !golem.isAlive() || !golem.hasBrain()
+                || !worldPosition.equals(golem.getStationPos())
+                || golem.position().distanceToSqr(Vec3.atCenterOf(worldPosition)) > OPERATOR_RANGE * OPERATOR_RANGE) {
+            status = StationStatus.NO_OPERATOR;
+            return false;
+        }
+        MultiblockDefinition definition = getDefinition();
+        Item required = definition == null ? null : definition.operatorPart();
+        if (required != null && !golem.getPart(PartSlot.ARMS_INDEX).is(required)) {
+            status = StationStatus.WRONG_PART;
+            return false;
+        }
+        return true;
+    }
+
+    /** O golem está no posto, com cérebro e com a peça certa? (Conferido de tempos em tempos.) */
+    public boolean isOperatorReady() {
+        return operatorReady;
+    }
+
+    // ---------------------------------------------------------------- trabalho
+
+    public static void serverTick(net.minecraft.world.level.Level level, BlockPos pos, BlockState state,
+                                  StationControllerBlockEntity station) {
+        if (!station.formed) return;
+        if ((level.getGameTime() + station.tickOffset) % OPERATOR_CHECK_INTERVAL == 0) {
+            boolean wasReady = station.operatorReady;
+            station.operatorReady = station.checkOperator();
+            if (wasReady && !station.operatorReady) station.onIdle();
+        }
+        if (!station.operatorReady) return;
+        station.status = station.work();
+    }
+
+    // ---------------------------------------------------------------- salvar
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.putBoolean("Formed", formed);
+        ListTag list = new ListTag();
+        for (BlockPos pos : members) list.add(LongTag.valueOf(pos.asLong()));
+        tag.put("Members", list);
+        if (operatorId != null) tag.putUUID("Operator", operatorId);
+        if (formedModel != null) tag.put("FormedModel", formedModel.save());
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        formed = tag.getBoolean("Formed");
+        members.clear();
+        ListTag list = tag.getList("Members", Tag.TAG_LONG);
+        for (Tag entry : list) members.add(BlockPos.of(((LongTag) entry).getAsLong()));
+        operatorId = tag.hasUUID("Operator") ? tag.getUUID("Operator") : null;
+        status = formed ? StationStatus.NO_OPERATOR : StationStatus.NOT_FORMED;
+        formedModel = formed && tag.contains("FormedModel") ? FormedModel.load(tag.getCompound("FormedModel")) : null;
+    }
+
+    // ---------------------------------------------------------------- o que vai para o cliente
+
+    /** O cliente só precisa saber qual modelo montado desenhar (o inventário vai pela tela). */
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = new CompoundTag();
+        if (formedModel != null) tag.put("FormedModel", formedModel.save());
+        return tag;
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
+        readClientData(tag);
+    }
+
+    @Override
+    public void onDataPacket(Connection connection, ClientboundBlockEntityDataPacket packet, HolderLookup.Provider registries) {
+        readClientData(packet.getTag());
+    }
+
+    private void readClientData(CompoundTag tag) {
+        FormedModel model = tag.contains("FormedModel") ? FormedModel.load(tag.getCompound("FormedModel")) : null;
+        if (java.util.Objects.equals(model, formedModel)) return;
+        formedModel = model;
+        if (level != null && level.isClientSide) {
+            requestModelDataUpdate();
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_IMMEDIATE);
+        }
+    }
+
+    @Override
+    public ModelData getModelData() {
+        return formedModel == null ? ModelData.EMPTY : ModelData.builder().with(FORMED_MODEL, formedModel).build();
+    }
+}

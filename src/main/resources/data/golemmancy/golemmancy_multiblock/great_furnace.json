@@ -1,0 +1,28 @@
+{
+  "_comentario": "Forma PROVISÓRIA do Fornão (3x3x3 de tijolos). Troque por \"schematic\": \"golemmancy:great_furnace\" quando a esquemática do Create estiver em golemmancy_multiblock/great_furnace.nbt.",
+  "controller": "golemmancy:great_furnace",
+  "operator_part": "golemmancy:oven_gloves",
+  "formed_model": true,
+  "pattern": [
+    [
+      "BBB",
+      "BBB",
+      "BBB"
+    ],
+    [
+      "BCB",
+      "P P",
+      "BBB"
+    ],
+    [
+      "BBB",
+      "BBB",
+      "BBB"
+    ]
+  ],
+  "key": {
+    "B": "minecraft:bricks",
+    "P": "golemmancy:golem_port",
+    "C": "golemmancy:great_furnace"
+  }
+}

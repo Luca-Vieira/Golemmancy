@@ -1,16 +1,24 @@
 package com.golemmancy.client;
 
 import com.golemmancy.Golemmancy;
+import com.golemmancy.client.render.FormedStructureModel;
 import com.golemmancy.client.render.GolemPartModels;
 import com.golemmancy.client.render.StrawGolemRenderer;
+import com.golemmancy.client.render.StructurePartModel;
+import com.golemmancy.client.screen.GolemPartsScreen;
+import com.golemmancy.client.structure.StructureOverlay;
+import com.golemmancy.client.screen.GreatFurnaceScreen;
 import com.golemmancy.registry.ModEntities;
+import com.golemmancy.registry.ModMenus;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 /**
  * Parte do mod que só roda no cliente (quem tem tela): modelos, texturas, menus.
@@ -22,6 +30,16 @@ public class GolemmancyClient {
         modEventBus.addListener(GolemmancyClient::registerRenderers);
         modEventBus.addListener(GolemmancyClient::registerModels);
         modEventBus.addListener(GolemPartModels::onModelsBaked);
+        modEventBus.addListener(GolemmancyClient::registerScreens);
+        modEventBus.addListener(StructurePartModel::wrapModels);
+        modEventBus.addListener(FormedStructureModel::wrapModels);
+        NeoForge.EVENT_BUS.addListener(StructureOverlay::onRenderLevel);
+        NeoForge.EVENT_BUS.addListener(StructureOverlay::onLoggingOut);
+    }
+
+    private static void registerScreens(RegisterMenuScreensEvent event) {
+        event.register(ModMenus.GOLEM_PARTS.get(), GolemPartsScreen::new);
+        event.register(ModMenus.GREAT_FURNACE.get(), GreatFurnaceScreen::new);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -31,5 +49,7 @@ public class GolemmancyClient {
     /** Os modelos das partes dos golems não pertencem a nenhum bloco, então pedimos para o jogo carregá-los. */
     private static void registerModels(ModelEvent.RegisterAdditional event) {
         StrawGolemRenderer.MODELS.forEach(event::register);
+        GolemPartModels.registerPartModels(event);
+        FormedStructureModel.registerFormedModels(event);
     }
 }

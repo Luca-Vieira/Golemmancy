@@ -27,7 +27,11 @@ sourceSets.main.resources {
 }
 
 repositories {
-    // Add here additional repositories if required by some of the dependencies below.
+    // Golemmancy: mods de ajuda para testar no jogo (JEI, KubeJS, Create) vêm do Modrinth.
+    exclusiveContent {
+        forRepository { maven { url = "https://api.modrinth.com/maven" } }
+        filter { includeGroup "maven.modrinth" }
+    }
 }
 
 base {
@@ -69,6 +73,9 @@ neoForge {
         // The gametest system is also enabled by default for other run configs under the /test command.
         gameTestServer {
             type = "gameTestServer"
+            // Pasta própria: os testes automáticos rodam só com o Golemmancy, sem os mods de ajuda
+            // (que ficam em run/mods). Assim as medições de desempenho não mudam.
+            gameDirectory = project.file('run-gametest')
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             // Golemmancy: ".\gradlew.bat runGameTestServer -Pprofile" grava um perfil de desempenho (Java Flight Recorder)
             // em run/profile.jfr, para descobrir onde os golems gastam tempo.
@@ -118,9 +125,33 @@ neoForge {
 // "optional", meaning it will not be pulled by dependents of this mod.
 configurations {
     runtimeClasspath.extendsFrom localRuntime
+    // Golemmancy: mods de ajuda que só existem no jogo de teste (copiados para run/mods).
+    testMods { transitive = false }
+}
+
+// Copia os mods de ajuda para run/mods antes de abrir o jogo. Eles ganham o prefixo "dev-":
+// ao trocar de versão, a antiga é apagada. Outros .jar que você colocar em run/mods ficam intactos.
+tasks.register('syncTestMods', Sync) {
+    from configurations.testMods
+    into 'run/mods'
+    rename { "dev-" + it }
+    preserve {
+        include '**'
+        exclude 'dev-*'
+    }
+}
+tasks.matching { it.name == 'runClient' || it.name == 'runServer' }.configureEach {
+    dependsOn 'syncTestMods'
 }
 
 dependencies {
+    // Golemmancy: mods de ajuda no jogo de teste (versões em gradle.properties).
+    testMods "maven.modrinth:jei:${jei_version}"                          // receitas e itens
+    testMods "maven.modrinth:kubejs:${kubejs_version}"                    // scripts (compatibilidade futura)
+    testMods "maven.modrinth:rhino:${rhino_version}"                      // exigido pelo KubeJS
+    testMods "maven.modrinth:better-advanced-tooltips:${bat_version}"     // exigido pelo KubeJS
+    testMods "maven.modrinth:create:${create_version}"                    // esquemáticas para desenhar os multiblocos
+
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"

@@ -1,0 +1,45 @@
+package com.golemmancy.structure;
+
+import com.mojang.serialization.MapCodec;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+
+/** Porto de golem: por onde os golems entregam e retiram itens de uma estrutura. */
+public class GolemPortBlock extends BaseEntityBlock {
+    public static final MapCodec<GolemPortBlock> CODEC = simpleCodec(GolemPortBlock::new);
+
+    public GolemPortBlock(Properties properties) {
+        super(properties);
+    }
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new GolemPortBlockEntity(pos, state);
+    }
+
+    @Override
+    protected RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
+    }
+
+    /** Quebrou o porto: a estrutura desmonta. */
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock()) && !level.isClientSide
+                && level.getBlockEntity(pos) instanceof GolemPortBlockEntity port && port.getControllerPos() != null
+                && level.getBlockEntity(port.getControllerPos()) instanceof StationControllerBlockEntity controller) {
+            controller.onMemberRemoved(pos);
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+}
