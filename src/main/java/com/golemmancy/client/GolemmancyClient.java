@@ -1,6 +1,7 @@
 package com.golemmancy.client;
 
 import com.golemmancy.Golemmancy;
+import com.golemmancy.client.render.GolemPartModels;
 import com.golemmancy.client.render.StrawGolemRenderer;
 import com.golemmancy.registry.ModEntities;
 
@@ -20,6 +21,7 @@ public class GolemmancyClient {
     public GolemmancyClient(IEventBus modEventBus, ModContainer container) {
         modEventBus.addListener(GolemmancyClient::registerRenderers);
         modEventBus.addListener(GolemmancyClient::registerModels);
+        modEventBus.addListener(GolemPartModels::onModelsBaked);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {

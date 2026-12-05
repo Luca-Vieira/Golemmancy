@@ -25,3 +25,17 @@ O `.jar` sai em `build/libs/`.
 ---
 
 Projeto criado a partir do [modelo oficial do NeoForge](https://github.com/NeoForgeMDKs/MDK-1.21.1-ModDevGradle) (licença do modelo em `TEMPLATE_LICENSE.txt`).
+
+## Testes automáticos e desempenho
+
+```powershell
+.\gradlew.bat runGameTestServer
+```
+
+Roda os testes do jogo: transporte entre baús e o teste de carga com 150 golems. No log, procure as linhas `[desempenho]`.
+
+Para gravar um perfil e descobrir onde o tempo vai (arquivo `run/profile.jfr`):
+
+```powershell
+.\gradlew.bat runGameTestServer -Pprofile
+```

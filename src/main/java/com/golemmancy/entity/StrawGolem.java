@@ -15,7 +15,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -45,13 +44,8 @@ public class StrawGolem extends BaseGolem {
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new TransportItemsGoal(this, 1.0));
-        // Sem rota definida, passeia por perto.
-        this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.6) {
-            @Override
-            public boolean canUse() {
-                return !StrawGolem.this.hasRoute() && super.canUse();
-            }
-        });
+        // Sem ordens, o golem fica no posto esperando (não sai passeando). Isso também o deixa
+        // entrar no "modo descanso", que é bem mais barato para o servidor.
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6.0F));
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
     }

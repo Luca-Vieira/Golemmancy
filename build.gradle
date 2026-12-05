@@ -70,6 +70,11 @@ neoForge {
         gameTestServer {
             type = "gameTestServer"
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            // Golemmancy: ".\gradlew.bat runGameTestServer -Pprofile" grava um perfil de desempenho (Java Flight Recorder)
+            // em run/profile.jfr, para descobrir onde os golems gastam tempo.
+            if (project.hasProperty('profile')) {
+                jvmArgument "-XX:StartFlightRecording=filename=${project.file('run/profile.jfr').absolutePath},settings=profile,jdk.ExecutionSample#period=1ms"
+            }
         }
 
         data {

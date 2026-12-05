@@ -21,6 +21,7 @@ Golems modulares que você monta, equipa e programa para automatizar a base. **G
 4. **Golems fazem golems.** O jogador consegue criar golems sozinho, mas linhas de produção operadas por golems são o caminho eficiente.
 5. **Energia como logística.** Golems voltam a estações para recarregar, e isso molda o layout da base.
 6. **Compatibilidade.** Estações aceitam energia de outros mods, mas o Golemmancy funciona sozinho.
+7. **Desempenho.** O mod vai ter muitos golems pelo mapa, então cada golem precisa ser barato para o servidor e para a tela (ver seção 13b).
 
 ---
 
@@ -30,7 +31,7 @@ Primeira versão: **6 materiais**. Outros podem vir depois.
 
 | Material | Especialidade | Proporção 🎨 | Observações |
 |---|---|---|---|
-| **Palha** | **Golem simples de começo de jogo**: rega e acelera plantações, semeia e carrega pequenas quantidades | Pequeno e leve, tipo espantalho | Aceita **poucos upgrades**. Barato e frágil 🎨 |
+| **Palha** | **Golem simples de começo de jogo**: rega e acelera plantações, semeia e carrega pequenas quantidades | Pequeno e leve, tipo espantalho | Aceita **poucos upgrades**; cérebro até o **simples**. Barato e frágil 🎨 |
 | **Madeira** | Fazenda e coleta | Alto e fino, tipo tronco | Machado, enxada, tesoura, balde de madeira |
 | **Argila** | Produção e pesquisa | Humanoide médio | Opera estações: fornalha, mesas, pesquisa |
 | **Cobre** ❓ | **Energia e manutenção** 🎨: dá corda nas estações, recarrega golems em campo | Compacto, com bobina/engrenagem nas costas 🎨 | Não oxida |
@@ -52,6 +53,15 @@ Os níveis não se acumulam: cada um **inclui tudo o que o anterior faz** e **ga
 | **Chapéu de palha** | Receita simples | Minerar uma área marcada; plantar e colher; guardar e transportar itens entre baús |
 | **Cérebro simples** | Estação de cérebros | Tudo do chapéu + colocar, quebrar e interagir com blocos; interagir com itens; seguir caminho; patrulhar área 🎨 |
 | **Cérebro avançado** | Estação de cérebros | Tudo do simples + transporte avançado de itens; interagir com mobs; modo hostil; **ordens complexas (runas)** 🎨 |
+
+**Quais cérebros cada material aceita:**
+
+| Material | Chapéu de palha | Cérebro simples | Cérebro avançado |
+|---|---|---|---|
+| Palha | ✅ | ✅ | ❌ |
+| Demais materiais | ✅ | ✅ | ✅ 🎨 |
+
+A palha aceita o cérebro simples para ganhar, no futuro, **comportamentos mais avançados de plantação**, e também vários pontos de coleta e entrega. O limite dela continua sendo a **pouca carga por viagem** e os poucos upgrades.
 
 ### 4.2 Braços
 
@@ -214,6 +224,27 @@ Com uma ferramenta de comando 🎨 (nome provisório: *Batuta*), você:
 - marca **blocos** para o golem interagir (baús, estações, máquinas);
 - liga um golem a essas marcações.
 
+### Destaque das marcações
+Com o golem selecionado na Batuta, os blocos ligados a ele aparecem **contornados**:
+- 🟦 **Azul = entrada do golem:** de onde ele pega (coleta).
+- 🟧 **Laranja = saída do golem:** onde ele entrega.
+
+As cores seguem a convenção de máquinas de outros mods (azul entra, laranja sai). O mesmo destaque vale para as programações futuras dos cérebros e das runas.
+
+### Distribuição (vários pontos)
+Com upgrades mais avançados, um golem pode ter **vários pontos de coleta e de entrega**, e o modo de distribuição decide para qual ponto ele vai:
+
+| Modo | Como escolhe o ponto |
+|---|---|
+| **Round robin** | Um de cada vez, em rodízio |
+| **Mais próximo** | O ponto mais perto do golem |
+| **Mais distante** | O ponto mais longe do golem |
+| **Aleatório** | Sorteia a cada viagem |
+
+- Proposta 🎨: o chapéu de palha tem só 1 coleta e 1 entrega. O cérebro simples libera vários pontos com *round robin* e *mais próximo*. O cérebro avançado libera todos os modos.
+- ❓ A distribuição vem do nível do **cérebro**, de um **upgrade** próprio, ou dos dois?
+- Se um ponto estiver cheio ou vazio, o golem pula para o próximo. 🎨
+
 ### Sistema complexo
 Uma **interface de runas**: você monta um "código simplificado" conectando **runas de ordem** (ex.: pegar item, ir até, quebrar) e **runas de condição** (ex.: se o baú estiver cheio, se for noite, se a energia estiver baixa). Exige cérebro avançado 🎨.
 
@@ -239,6 +270,30 @@ Ondas de inimigos atacam a base, e golems em modo hostil defendem. ❓ O que dis
   - Bônus: quem usa um pacote de texturas vê os golems combinando com ele automaticamente.
   - Texturas próprias só para o que o jogo não tem (chapéu de palha, rodas, runas...), no mesmo estilo de 16×16 pixels.
 - Modelos no **Blockbench**: o Claude cria os arquivos `.bbmodel`, você abre, revisa e pede ajustes.
+
+## 13b. Desempenho
+
+### Regras que o código segue
+1. **Golem sem trabalho descansa.** Parado no chão, ele não recalcula gravidade e colisão a cada tick; só confere uma vez por segundo, para cair se o chão sumir.
+2. **Golem sem ordens fica no posto.** Ele não sai passeando, o que também evita calcular caminhos à toa. Só olha em volta.
+3. **Caminho calculado uma vez por trecho**, com alcance ajustado à distância do destino. Só é refeito se o caminho acabar ou travar.
+4. **Inventários consultados só quando preciso:** ao chegar no baú, ou a cada ~4 segundos quando ocioso. As checagens de golems diferentes são espalhadas no tempo. Uma ordem nova faz o golem reagir na hora.
+5. **Golems não empurram ninguém.** Isso poupa uma busca por tick e evita empurra-empurra em volta dos baús. Jogadores ainda empurram golems.
+6. **Na tela:** as faces de cada parte do golem ficam guardadas prontas para desenhar, e a carga nas mãos só é desenhada a até 32 blocos.
+7. **As minas e as estruturas grandes** existem justamente para trocar golems andando longe por trabalho parado num lugar só.
+
+### Medições (teste de carga com 150 golems)
+Rodar com `.\gradlew.bat runGameTestServer`; o log mostra as linhas `[desempenho]`. O limite do servidor é 50 ms por tick.
+
+| Situação | Etapa 1 | Após otimizar |
+|---|---|---|
+| Golem parado | ~11 µs por tick | **~3 µs** por tick |
+| Golem trabalhando | ~11 µs por tick | **~10 µs** por tick |
+| 150 golems trabalhando, total | ~1,7 ms por tick | **~1,5 ms** por tick |
+
+O que sobra no golem trabalhando é a física de andar do próprio Minecraft, que custa igual para qualquer mob.
+
+Para investigar: `.\gradlew.bat runGameTestServer -Pprofile` grava um perfil em `run/profile.jfr`.
 
 ---
 
@@ -272,3 +327,4 @@ Cada etapa termina com algo **testável no jogo**.
 7. O que a pesquisa desbloqueia? (Proposta 🎨: receitas de peças, estações e cérebros.)
 8. Toda estação tem versão pequena e grande?
 9. Detalhes das minas (seção 11).
+10. A distribuição entre vários pontos vem do cérebro, de um upgrade próprio, ou dos dois?

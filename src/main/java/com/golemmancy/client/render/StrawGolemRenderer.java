@@ -8,7 +8,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -17,13 +16,11 @@ import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.model.data.ModelData;
 
 /**
  * Desenha o golem de palha.
@@ -46,6 +43,9 @@ public class StrawGolemRenderer extends EntityRenderer<StrawGolem> {
     private static ModelResourceLocation part(String path) {
         return ModelResourceLocation.standalone(Golemmancy.id("entity/" + path));
     }
+
+    /** Distância máxima (32 blocos, ao quadrado) em que a carga do golem é desenhada. */
+    private static final double ITEM_RENDER_DISTANCE_SQR = 32.0 * 32.0;
 
     private final ItemRenderer itemRenderer;
 
@@ -101,8 +101,8 @@ public class StrawGolemRenderer extends EntityRenderer<StrawGolem> {
         renderModel(poseStack, vertices, STRAW_HAT, packedLight, overlay);
         poseStack.popPose();
 
-        // A carga aparece entre as mãos.
-        if (carrying) {
+        // A carga aparece entre as mãos (só de perto: de longe ninguém vê, e cada item custa um desenho a mais).
+        if (carrying && entityRenderDispatcher.distanceToSqr(golem) < ITEM_RENDER_DISTANCE_SQR) {
             ItemStack carried = golem.getCarried();
             poseStack.pushPose();
             poseStack.translate(0.5, 8 / 16.0, 2 / 16.0);
@@ -134,10 +134,7 @@ public class StrawGolemRenderer extends EntityRenderer<StrawGolem> {
 
     private static void renderModel(PoseStack poseStack, VertexConsumer vertices, ModelResourceLocation location,
                                     int light, int overlay) {
-        Minecraft minecraft = Minecraft.getInstance();
-        BakedModel model = minecraft.getModelManager().getModel(location);
-        minecraft.getBlockRenderer().getModelRenderer().renderModel(poseStack.last(), vertices, null, model,
-                1.0F, 1.0F, 1.0F, light, overlay, ModelData.EMPTY, Sheets.cutoutBlockSheet());
+        GolemPartModels.render(poseStack, vertices, location, light, overlay);
     }
 
     @Override
