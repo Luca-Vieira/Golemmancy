@@ -15,6 +15,7 @@ import com.golemmancy.storage.ShelfBlockEntity;
 import com.golemmancy.storage.StorageInterfaceBlockEntity;
 import com.golemmancy.storage.StorageInterfaceBlockEntity.Job;
 import com.golemmancy.storage.StorageInterfaceBlockEntity.Kind;
+import com.golemmancy.storage.StorageInterfaceMenu;
 import com.golemmancy.storage.StorageUtil;
 
 import net.minecraft.core.BlockPos;
@@ -252,6 +253,29 @@ public class StorageGameTests {
         network.finishJob(golems[1].getUUID());
         Job again = network.claimJob(golems[4].getUUID(), 16, from);
         helper.assertTrue(again == null || again.kind() == Kind.DEPOSIT, "pedido voltou sem ninguém devolver: " + again);
+        helper.succeed();
+    }
+
+    /** Grade inteira de uma vez (cursor fantasma / "+" do JEI): desenha, abre a aba e, com pedido, entra na fila. */
+    @GameTest(template = EMPTY)
+    public static void patternFromJeiOrdersCraft(GameTestHelper helper) {
+        floor(helper);
+        StorageInterfaceBlockEntity network = placeInterface(helper);
+        placeConnector(helper, new BlockPos(5, 1, 5), Direction.SOUTH);
+        helper.setBlock(new BlockPos(5, 1, 4), Blocks.CHEST);
+        ChestBlockEntity chest = helper.getBlockEntity(new BlockPos(5, 1, 4));
+        chest.setItem(0, new ItemStack(Items.OAK_PLANKS, 8));
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        StorageInterfaceMenu menu = new StorageInterfaceMenu(0, player.getInventory(), network);
+        ItemStack plank = new ItemStack(Items.OAK_PLANKS, 5); // a quantidade não importa: a grade guarda 1
+        menu.applyPattern(player, java.util.List.of(plank, plank, ItemStack.EMPTY, plank, plank, ItemStack.EMPTY,
+                ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY), 3);
+        helper.assertTrue(menu.getTab() == StorageInterfaceMenu.TAB_CRAFTING, "não abriu a aba de crafting");
+        helper.assertTrue(network.getPattern().getStackInSlot(0).getCount() == 1, "a grade guardou mais de 1");
+        helper.assertTrue(network.getPatternResult().getStackInSlot(0).is(Items.CRAFTING_TABLE), "a receita não foi reconhecida");
+        // 8 tábuas dão para 2 mesas, não 3.
+        helper.assertTrue(network.queue().stream().anyMatch(e -> e.kind() == QueueEntry.CRAFT && e.waiting() == 2),
+                "fila: " + network.queue());
         helper.succeed();
     }
 

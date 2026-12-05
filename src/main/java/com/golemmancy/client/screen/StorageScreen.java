@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Locale;
 
 import com.golemmancy.network.StorageActionPayload;
+import com.golemmancy.network.StoragePatternPayload;
 import com.golemmancy.storage.QueueEntry;
 import com.golemmancy.storage.StorageEntry;
 import com.golemmancy.storage.StorageInterfaceMenu;
@@ -23,6 +24,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import com.golemmancy.storage.StorageInterfaceBlockEntity;
 import javax.annotation.Nullable;
@@ -51,6 +53,12 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     private final List<Button> tabButtons = new ArrayList<>();
     @Nullable private Button cancelButton;
     @Nullable private Button clearPatternButton;
+    /**
+     * Aba de crafting: o item "fantasma" no cursor (pego da lista; não é um item de verdade).
+     * Clicar (ou arrastar) na grade desenha ele ali; botão direito ou ESC solta.
+     */
+    private ItemStack ghost = ItemStack.EMPTY;
+    private boolean paintingGhost;
 
     public StorageScreen(StorageMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -99,6 +107,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         network.setTab(tab);
         pressButton(StorageInterfaceMenu.BUTTON_TAB + tab);
         scrollRow = 0;
+        if (tab != StorageInterfaceMenu.TAB_CRAFTING) ghost = ItemStack.EMPTY;
         updateWidgets();
     }
 
@@ -121,6 +130,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             button.active = i != tab;
             button.setMessage(tabName(i));
         }
+        if (tab != StorageInterfaceMenu.TAB_CRAFTING) ghost = ItemStack.EMPTY;
         if (cancelButton != null) cancelButton.visible = tab != StorageInterfaceMenu.TAB_CRAFTING;
         if (clearPatternButton != null) clearPatternButton.visible = tab == StorageInterfaceMenu.TAB_CRAFTING;
         search.visible = tab != StorageInterfaceMenu.TAB_QUEUE;
@@ -214,6 +224,15 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         refreshVisible();
         super.render(graphics, mouseX, mouseY, partialTick);
+        if (!ghost.isEmpty()) {
+            // O fantasma segue o mouse, por cima de tudo (e sem dicas atrapalhando).
+            graphics.pose().pushPose();
+            graphics.pose().translate(0, 0, 300);
+            graphics.renderItem(ghost, mouseX - 8, mouseY - 8);
+            graphics.fill(mouseX - 8, mouseY - 8, mouseX + 8, mouseY + 8, 0x403070C0);
+            graphics.pose().popPose();
+            return;
+        }
         int index = indexAt(mouseX, mouseY);
         int queueRow = queueRowAt(mouseX, mouseY);
         if (queueRow >= 0 && menu.getCarried().isEmpty()) {
@@ -375,8 +394,43 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
 
     // ---------------------------------------------------------------- mouse e teclado
 
+    /** Aba de crafting: o espaço da grade da receita sob o mouse (-1 = nenhum). */
+    private int patternIndexAt(double mouseX, double mouseY) {
+        if (!craftingTab()) return -1;
+        int x = (int) mouseX - leftPos - StorageInterfaceMenu.PATTERN_X + 1;
+        int y = (int) mouseY - topPos - StorageInterfaceMenu.CRAFT_Y + 1;
+        if (x < 0 || y < 0 || x >= 54 || y >= 54) return -1;
+        return (y / 18) * 3 + x / 18;
+    }
+
+    /** Desenha um item num espaço da grade (manda a grade inteira; o servidor confirma). */
+    private void setPatternSlot(int index, ItemStack item) {
+        Slot slot = menu.getSlot(StorageInterfaceMenu.PATTERN_START + index);
+        if (ItemStack.isSameItemSameComponents(slot.getItem(), item)) return;
+        List<ItemStack> pattern = new ArrayList<>(StorageInterfaceBlockEntity.PATTERN_SLOTS);
+        for (int i = 0; i < StorageInterfaceBlockEntity.PATTERN_SLOTS; i++) {
+            pattern.add(i == index ? item.copyWithCount(1) : menu.getSlot(StorageInterfaceMenu.PATTERN_START + i).getItem().copy());
+        }
+        slot.set(item.copyWithCount(1)); // já mostra, sem esperar o servidor
+        PacketDistributor.sendToServer(new StoragePatternPayload(menu.containerId, pattern, 0));
+    }
+
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (!ghost.isEmpty()) {
+            int pattern = patternIndexAt(mouseX, mouseY);
+            if (button == 1) {
+                ghost = ItemStack.EMPTY;
+                return true;
+            }
+            if (button == 0 && pattern >= 0) {
+                setPatternSlot(pattern, ghost);
+                paintingGhost = true;
+                return true;
+            }
+            boolean inside = mouseX >= leftPos && mouseX < leftPos + imageWidth && mouseY >= topPos && mouseY < topPos + imageHeight;
+            if (!inside) ghost = ItemStack.EMPTY;
+        }
         int queueRow = queueRowAt(mouseX, mouseY);
         if (queueRow >= 0 && button == 0) {
             QueueEntry entry = network.getQueue().get(queueRow);
@@ -399,8 +453,13 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             if (!carried.isEmpty()) {
                 action = button == 1 ? StorageMenu.Action.INSERT_ONE : StorageMenu.Action.INSERT_CARRIED;
             } else if (index < visible.size() && craftingTab()) {
-                // Aba de crafting: o item vai para a grade da receita.
+                // Aba de crafting: o item vira um fantasma no cursor, para clicar onde vai na grade.
+                // Shift: vai direto para o primeiro espaço livre.
                 item = visible.get(index).item();
+                if (!Screen.hasShiftDown()) {
+                    ghost = item.copyWithCount(1);
+                    return true;
+                }
                 action = StorageMenu.Action.SET_PATTERN;
             } else if (index < visible.size()) {
                 item = visible.get(index).item();
@@ -437,12 +496,22 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             scrollTo(mouseY);
             return true;
         }
+        if (paintingGhost && !ghost.isEmpty()) {
+            // Arrastar o fantasma pinta vários espaços da grade.
+            int pattern = patternIndexAt(mouseX, mouseY);
+            if (pattern >= 0) setPatternSlot(pattern, ghost);
+            return true;
+        }
         return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
     }
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         draggingScroll = false;
+        if (paintingGhost) {
+            paintingGhost = false;
+            return true;
+        }
         return super.mouseReleased(mouseX, mouseY, button);
     }
 
@@ -457,6 +526,10 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (!ghost.isEmpty() && keyCode == 256) {
+            ghost = ItemStack.EMPTY; // ESC solta o fantasma (sem fechar a tela)
+            return true;
+        }
         // Com a busca ativa, as teclas vão para ela (senão "E" fecharia a tela).
         if (search.isFocused() && keyCode != 256) {
             return search.keyPressed(keyCode, scanCode, modifiers) || search.canConsumeInput() || super.keyPressed(keyCode, scanCode, modifiers);

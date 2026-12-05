@@ -249,6 +249,29 @@ public class StorageInterfaceMenu extends StorageMenu {
         refreshSoon();
     }
 
+    /**
+     * Troca a receita da grade inteira (cursor fantasma ou botão "+" do JEI) e, se {@code crafts > 0},
+     * já pede os craftings. Também abre a aba de crafting.
+     */
+    public void applyPattern(Player player, List<ItemStack> items, int crafts) {
+        if (network == null || network.isRemoved() || items.size() != StorageInterfaceBlockEntity.PATTERN_SLOTS) return;
+        for (int i = 0; i < items.size(); i++) {
+            ItemStack item = items.get(i);
+            network.getPattern().setStackInSlot(i, item.isEmpty() ? ItemStack.EMPTY : item.copyWithCount(1));
+        }
+        tab.set(TAB_CRAFTING);
+        if (crafts > 0) {
+            player.displayClientMessage(network.orderCraft(Math.min(crafts, 64)), true);
+            queueTimer = 0;
+        }
+    }
+
+    /** Quantos craftings dão "um monte" do resultado. */
+    public static int stackCrafts(ItemStack result) {
+        if (result.isEmpty()) return 1;
+        return Math.max(1, result.getMaxStackSize() / Math.max(1, result.getCount()));
+    }
+
     @Override
     public boolean clickMenuButton(Player player, int id) {
         if (id >= BUTTON_TAB && id < BUTTON_TAB + TABS) {
@@ -289,10 +312,7 @@ public class StorageInterfaceMenu extends StorageMenu {
         if (slotId == RESULT_SLOT) {
             if (network != null && (clickType == ClickType.PICKUP || clickType == ClickType.QUICK_MOVE)) {
                 ItemStack result = network.getPatternResult().getStackInSlot(0);
-                int crafts = 1;
-                if (clickType == ClickType.QUICK_MOVE && !result.isEmpty()) {
-                    crafts = Math.max(1, result.getMaxStackSize() / Math.max(1, result.getCount()));
-                }
+                int crafts = clickType == ClickType.QUICK_MOVE ? stackCrafts(result) : 1;
                 Component message = network.orderCraft(crafts);
                 player.displayClientMessage(message, true);
                 queueTimer = 0;

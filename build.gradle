@@ -151,6 +151,8 @@ dependencies {
     testMods "maven.modrinth:rhino:${rhino_version}"                      // exigido pelo KubeJS
     testMods "maven.modrinth:better-advanced-tooltips:${bat_version}"     // exigido pelo KubeJS
     testMods "maven.modrinth:create:${create_version}"                    // esquemáticas para desenhar os multiblocos
+    // O botão "+" do JEI na interface usa a API do JEI. Só para compilar: o Golemmancy funciona sem o JEI.
+    compileOnly "maven.modrinth:jei:${jei_version}"
 
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime

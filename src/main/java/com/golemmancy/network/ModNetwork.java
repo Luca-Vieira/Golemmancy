@@ -42,6 +42,13 @@ public final class ModNetwork {
                         menu.setQueue(payload.entries());
                     }
                 }));
+        registrar.playToServer(StoragePatternPayload.TYPE, StoragePatternPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof StorageInterfaceMenu menu
+                            && menu.containerId == payload.containerId() && menu.stillValid(player)) {
+                        menu.applyPattern(player, payload.pattern(), payload.crafts());
+                    }
+                }));
         registrar.playToServer(StorageActionPayload.TYPE, StorageActionPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof StorageMenu menu
