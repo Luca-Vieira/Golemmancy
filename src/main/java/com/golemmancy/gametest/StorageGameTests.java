@@ -7,10 +7,14 @@ import com.golemmancy.registry.ModBlocks;
 import com.golemmancy.registry.ModDataComponents;
 import com.golemmancy.registry.ModEntities;
 import com.golemmancy.registry.ModItems;
+import com.golemmancy.storage.ConnectorBlock;
 import com.golemmancy.storage.ConnectorBlockEntity;
 import com.golemmancy.storage.ItemKey;
+import com.golemmancy.storage.QueueEntry;
 import com.golemmancy.storage.ShelfBlockEntity;
 import com.golemmancy.storage.StorageInterfaceBlockEntity;
+import com.golemmancy.storage.StorageInterfaceBlockEntity.Job;
+import com.golemmancy.storage.StorageInterfaceBlockEntity.Kind;
 import com.golemmancy.storage.StorageUtil;
 
 import net.minecraft.core.BlockPos;
@@ -56,9 +60,12 @@ public class StorageGameTests {
         return network;
     }
 
-    /** Coloca um conector e liga na interface mais perto (como ao colocar com a mão). */
-    private static ConnectorBlockEntity placeConnector(GameTestHelper helper, BlockPos pos) {
-        helper.setBlock(pos, ModBlocks.CONNECTOR.get());
+    /**
+     * Coloca um conector e liga na interface mais perto (como ao colocar com a mão).
+     * {@code facing}: para onde a frente aponta (ele fica grudado no bloco do lado oposto).
+     */
+    private static ConnectorBlockEntity placeConnector(GameTestHelper helper, BlockPos pos, Direction facing) {
+        helper.setBlock(pos, ModBlocks.CONNECTOR.get().defaultBlockState().setValue(ConnectorBlock.FACING, facing));
         ConnectorBlockEntity connector = helper.getBlockEntity(pos);
         connector.linkToNearest(null);
         return connector;
@@ -122,7 +129,7 @@ public class StorageGameTests {
         StorageInterfaceBlockEntity network = placeInterface(helper);
         network.adoptConnectors();
         helper.assertTrue(network.getBlockPos().equals(loose.getInterfacePos()), "a interface não adotou o conector solto");
-        ConnectorBlockEntity second = placeConnector(helper, new BlockPos(5, 1, 5));
+        ConnectorBlockEntity second = placeConnector(helper, new BlockPos(5, 1, 5), Direction.UP);
         helper.assertTrue(network.getConnectors().size() == 2, "conectores na rede: " + network.getConnectors().size());
         helper.assertBlockProperty(new BlockPos(5, 1, 5), com.golemmancy.storage.ConnectorBlock.LINKED, true);
 
@@ -140,9 +147,10 @@ public class StorageGameTests {
     public static void networkCountsEachInventoryOnce(GameTestHelper helper) {
         floor(helper);
         StorageInterfaceBlockEntity network = placeInterface(helper);
-        placeConnector(helper, new BlockPos(2, 1, 2));
-        placeConnector(helper, new BlockPos(4, 1, 2));
-        placeConnector(helper, new BlockPos(3, 1, 5));
+        placeConnector(helper, new BlockPos(2, 1, 2), Direction.WEST);
+        placeConnector(helper, new BlockPos(4, 1, 2), Direction.EAST);
+        placeConnector(helper, new BlockPos(3, 1, 5), Direction.SOUTH);
+        placeConnector(helper, new BlockPos(2, 1, 5), Direction.SOUTH);
         helper.setBlock(new BlockPos(3, 1, 2), Blocks.CHEST);
         ChestBlockEntity single = helper.getBlockEntity(new BlockPos(3, 1, 2));
         single.setItem(0, new ItemStack(Items.DIRT, 10));
@@ -161,14 +169,122 @@ public class StorageGameTests {
         helper.succeed();
     }
 
+    /** O conector só liga o bloco em que está grudado, não os outros vizinhos. */
+    @GameTest(template = EMPTY)
+    public static void connectorOnlyReadsAttachedBlock(GameTestHelper helper) {
+        floor(helper);
+        StorageInterfaceBlockEntity network = placeInterface(helper);
+        helper.setBlock(new BlockPos(3, 1, 2), Blocks.CHEST);
+        helper.setBlock(new BlockPos(3, 1, 4), Blocks.CHEST);
+        helper.setBlock(new BlockPos(4, 1, 3), Blocks.CHEST);
+        ChestBlockEntity attached = helper.getBlockEntity(new BlockPos(3, 1, 2));
+        ChestBlockEntity front = helper.getBlockEntity(new BlockPos(3, 1, 4));
+        ChestBlockEntity side = helper.getBlockEntity(new BlockPos(4, 1, 3));
+        attached.setItem(0, new ItemStack(Items.DIRT, 3));
+        front.setItem(0, new ItemStack(Items.DIRT, 50));
+        side.setItem(0, new ItemStack(Items.DIRT, 50));
+        // Virado para o sul: grudado no baú do norte.
+        placeConnector(helper, new BlockPos(3, 1, 3), Direction.SOUTH);
+        long dirt = network.contents().getOrDefault(ItemKey.of(new ItemStack(Items.DIRT)), 0L);
+        helper.assertTrue(dirt == 3, "terra contada: " + dirt + " (devia ser só a do baú grudado)");
+        helper.succeed();
+    }
+
+    /** Um conector grudado em qualquer bloco das prateleiras (não só no porto) liga elas à rede. */
+    @GameTest(template = EMPTY)
+    public static void connectorOnShelfCasing(GameTestHelper helper) {
+        ShelfBlockEntity shelf = buildShelf(helper);
+        shelf.tryForm();
+        helper.assertTrue(shelf.isFormed(), "as prateleiras não montaram");
+        StorageUtil.insert(shelf.getStorage(), new ItemStack(Items.BRICK, 42), false);
+        StorageInterfaceBlockEntity network = placeInterface(helper);
+        // Grudado na estante de cima à esquerda, pela frente (norte).
+        placeConnector(helper, new BlockPos(2, 3, 2), Direction.NORTH);
+        long bricks = network.contents().getOrDefault(ItemKey.of(new ItemStack(Items.BRICK)), 0L);
+        helper.assertTrue(bricks == 42, "tijolos na rede: " + bricks);
+        helper.succeed();
+    }
+
     // ---------------------------------------------------------------- golem de lã
+
+    /** Dois golems não pegam o mesmo serviço: cada um fica com uma parte (reservas). */
+    @GameTest(template = EMPTY)
+    public static void golemsSplitTheWork(GameTestHelper helper) {
+        floor(helper);
+        StorageInterfaceBlockEntity network = placeInterface(helper);
+        placeConnector(helper, new BlockPos(5, 1, 5), Direction.SOUTH);
+        helper.setBlock(new BlockPos(5, 1, 4), Blocks.CHEST);
+        placeConnector(helper, new BlockPos(1, 1, 5), Direction.SOUTH);
+        helper.setBlock(new BlockPos(1, 1, 4), Blocks.CHEST);
+        ChestBlockEntity east = helper.getBlockEntity(new BlockPos(5, 1, 4));
+        ChestBlockEntity west = helper.getBlockEntity(new BlockPos(1, 1, 4));
+        east.setItem(0, new ItemStack(Items.IRON_INGOT, 10));
+        west.setItem(0, new ItemStack(Items.IRON_INGOT, 10));
+        network.getInput().insertItem(0, new ItemStack(Items.COBBLESTONE, 30), false);
+        helper.assertTrue(network.request(new ItemStack(Items.IRON_INGOT), 20) == 20, "não pediu 20");
+
+        WoolGolem[] golems = new WoolGolem[5];
+        for (int i = 0; i < golems.length; i++) {
+            golems[i] = spawnWoolGolem(helper, network);
+            golems[i].setNoAi(true); // os serviços são pegos à mão, aqui
+        }
+        Vec3 from = Vec3.atCenterOf(helper.absolutePos(new BlockPos(3, 2, 3)));
+        Job a = network.claimJob(golems[0].getUUID(), 16, from);
+        Job b = network.claimJob(golems[1].getUUID(), 16, from);
+        helper.assertTrue(a != null && b != null && a.kind() == Kind.FETCH && b.kind() == Kind.FETCH, "não pegaram os pedidos");
+        helper.assertFalse(a.inventory().equals(b.inventory()), "os dois foram no mesmo baú");
+        helper.assertTrue(a.item().getCount() == 10 && b.item().getCount() == 10,
+                "partes: " + a.item().getCount() + " e " + b.item().getCount());
+
+        Job c = network.claimJob(golems[2].getUUID(), 16, from);
+        Job d = network.claimJob(golems[3].getUUID(), 16, from);
+        helper.assertTrue(c != null && d != null && c.kind() == Kind.DEPOSIT && d.kind() == Kind.DEPOSIT, "não pegaram a entrada");
+        helper.assertTrue(c.item().getCount() + d.item().getCount() == 30,
+                "guardar: " + c.item().getCount() + " + " + d.item().getCount());
+        helper.assertTrue(network.claimJob(golems[4].getUUID(), 16, from) == null, "o quinto achou serviço repetido");
+
+        QueueEntry fetch = network.queue().stream().filter(e -> e.kind() == QueueEntry.FETCH).findFirst().orElse(null);
+        helper.assertTrue(fetch != null && fetch.waiting() == 0 && fetch.moving() == 20 && fetch.golems() == 2,
+                "fila: " + fetch);
+
+        // Um golem some: a reserva dele é liberada.
+        golems[0].discard();
+        network.finishJob(golems[1].getUUID());
+        Job again = network.claimJob(golems[4].getUUID(), 16, from);
+        helper.assertTrue(again == null || again.kind() == Kind.DEPOSIT, "pedido voltou sem ninguém devolver: " + again);
+        helper.succeed();
+    }
+
+    /** Crafting: a grade só tem o desenho; os golems buscam os ingredientes e a interface crafta na saída. */
+    @GameTest(template = EMPTY, timeoutTicks = 800)
+    public static void interfaceCraftsWithFetchedIngredients(GameTestHelper helper) {
+        floor(helper);
+        StorageInterfaceBlockEntity network = placeInterface(helper);
+        placeConnector(helper, new BlockPos(5, 1, 5), Direction.SOUTH);
+        helper.setBlock(new BlockPos(5, 1, 4), Blocks.CHEST);
+        ChestBlockEntity chest = helper.getBlockEntity(new BlockPos(5, 1, 4));
+        chest.setItem(0, new ItemStack(Items.OAK_LOG, 2));
+        network.getPattern().setStackInSlot(4, new ItemStack(Items.OAK_LOG));
+        helper.assertTrue(network.getPatternResult().getStackInSlot(0).is(Items.OAK_PLANKS), "a receita não foi reconhecida");
+        network.orderCraft(5); // só há troncos para 2
+        helper.assertTrue(network.queue().stream().anyMatch(e -> e.kind() == QueueEntry.CRAFT && e.waiting() == 2),
+                "o crafting não entrou na fila: " + network.queue());
+        helper.assertTrue(network.getPattern().getStackInSlot(4).getCount() == 1, "a grade gastou itens");
+        spawnWoolGolem(helper, network);
+        helper.succeedWhen(() -> {
+            int planks = StorageUtil.count(network.getOutput(), ItemKey.of(new ItemStack(Items.OAK_PLANKS)));
+            helper.assertTrue(planks == 8, "tábuas na saída: " + planks);
+            helper.assertTrue(chest.countItem(Items.OAK_LOG) == 0, "sobrou tronco no baú");
+            helper.assertTrue(network.queue().isEmpty(), "a fila não esvaziou: " + network.queue());
+        });
+    }
 
     /** Pedido: o golem de lã busca no conector e deixa na saída da interface. */
     @GameTest(template = EMPTY, timeoutTicks = 600)
     public static void woolGolemFetchesRequest(GameTestHelper helper) {
         floor(helper);
         StorageInterfaceBlockEntity network = placeInterface(helper);
-        placeConnector(helper, new BlockPos(5, 1, 5));
+        placeConnector(helper, new BlockPos(5, 1, 5), Direction.SOUTH);
         helper.setBlock(new BlockPos(5, 1, 4), Blocks.CHEST);
         ChestBlockEntity chest = helper.getBlockEntity(new BlockPos(5, 1, 4));
         chest.setItem(0, new ItemStack(Items.IRON_INGOT, 20));
@@ -189,9 +305,9 @@ public class StorageGameTests {
     public static void woolGolemStoresWhereTheItemAlreadyIs(GameTestHelper helper) {
         floor(helper);
         StorageInterfaceBlockEntity network = placeInterface(helper);
-        placeConnector(helper, new BlockPos(1, 1, 5));
+        placeConnector(helper, new BlockPos(1, 1, 5), Direction.SOUTH);
         helper.setBlock(new BlockPos(1, 1, 4), Blocks.CHEST);
-        placeConnector(helper, new BlockPos(5, 1, 5));
+        placeConnector(helper, new BlockPos(5, 1, 5), Direction.SOUTH);
         helper.setBlock(new BlockPos(5, 1, 4), Blocks.CHEST);
         ChestBlockEntity first = helper.getBlockEntity(new BlockPos(1, 1, 4));
         ChestBlockEntity withItem = helper.getBlockEntity(new BlockPos(5, 1, 4));
@@ -211,7 +327,7 @@ public class StorageGameTests {
     public static void woolGolemWaitsWhenNetworkIsFull(GameTestHelper helper) {
         floor(helper);
         StorageInterfaceBlockEntity network = placeInterface(helper);
-        placeConnector(helper, new BlockPos(5, 1, 5));
+        placeConnector(helper, new BlockPos(5, 1, 5), Direction.SOUTH);
         helper.setBlock(new BlockPos(5, 1, 4), Blocks.CHEST);
         ChestBlockEntity chest = helper.getBlockEntity(new BlockPos(5, 1, 4));
         for (int i = 0; i < chest.getContainerSize(); i++) chest.setItem(i, new ItemStack(Items.DIRT, 64));

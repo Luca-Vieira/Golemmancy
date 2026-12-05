@@ -72,6 +72,8 @@ public class WoolGolem extends BaseGolem {
     private static final int MAX_STUCK_WINDOWS = 16;
     /** Depois de cruzar sob um teto, anda tantos blocos e tenta subir de novo. */
     private static final double CEILING_RETRY_DISTANCE = 4.0;
+    private static final Direction[] APPROACH_ORDER = {Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.EAST,
+            Direction.WEST, Direction.DOWN};
 
     @Nullable private BlockPos networkPos;
     private Phase phase = Phase.IDLE;
@@ -79,6 +81,10 @@ public class WoolGolem extends BaseGolem {
     private ItemStack jobItem = ItemStack.EMPTY;
     @Nullable private BlockPos jobConnector;
     @Nullable private BlockPos jobInventory;
+    /** Guardar: o espaço da entrada reservado para este golem. */
+    private int jobSlot = -1;
+    /** Buscar: é ingrediente do crafting (vai para a reserva do crafting, não para a saída). */
+    private boolean jobCraft;
 
     // Voo (não é salvo).
     @Nullable private Vec3 flightTarget;
@@ -164,6 +170,8 @@ public class WoolGolem extends BaseGolem {
             jobItem = ItemStack.EMPTY;
             jobConnector = null;
             jobInventory = null;
+            jobSlot = -1;
+            jobCraft = false;
         }
     }
 
@@ -172,6 +180,21 @@ public class WoolGolem extends BaseGolem {
         this.jobItem = item.copy();
         this.jobConnector = connector;
         this.jobInventory = inventory;
+    }
+
+    public void setJob(Phase phase, ItemStack item, @Nullable BlockPos connector, @Nullable BlockPos inventory,
+                       int slot, boolean craft) {
+        setJob(phase, item, connector, inventory);
+        this.jobSlot = slot;
+        this.jobCraft = craft;
+    }
+
+    public int getJobSlot() {
+        return jobSlot;
+    }
+
+    public boolean isJobCraft() {
+        return jobCraft;
     }
 
     public ItemStack getJobItem() {
@@ -290,9 +313,19 @@ public class WoolGolem extends BaseGolem {
      * Onde parar para mexer num bloco: em cima dele se estiver livre; senão ao lado; senão embaixo.
      */
     public Vec3 approachPoint(BlockPos block) {
+        return approachPoint(block, null);
+    }
+
+    /** Igual, mas tenta primeiro pelo lado {@code preferred} (a frente de um conector, por exemplo). */
+    public Vec3 approachPoint(BlockPos block, @Nullable Direction preferred) {
         Level level = level();
-        for (Direction direction : new Direction[] {Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.EAST,
-                Direction.WEST, Direction.DOWN}) {
+        if (preferred != null) {
+            BlockPos pos = block.relative(preferred);
+            if (level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) {
+                return new Vec3(pos.getX() + 0.5, pos.getY() + 0.05, pos.getZ() + 0.5);
+            }
+        }
+        for (Direction direction : APPROACH_ORDER) {
             BlockPos pos = block.relative(direction);
             if (level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) {
                 return new Vec3(pos.getX() + 0.5, pos.getY() + 0.05, pos.getZ() + 0.5);
@@ -360,6 +393,8 @@ public class WoolGolem extends BaseGolem {
         if (!jobItem.isEmpty()) tag.put("JobItem", jobItem.save(registryAccess()));
         if (jobConnector != null) tag.putLong("JobConnector", jobConnector.asLong());
         if (jobInventory != null) tag.putLong("JobInventory", jobInventory.asLong());
+        if (jobSlot >= 0) tag.putInt("JobSlot", jobSlot);
+        if (jobCraft) tag.putBoolean("JobCraft", true);
     }
 
     @Override
@@ -374,6 +409,8 @@ public class WoolGolem extends BaseGolem {
         jobItem = tag.contains("JobItem") ? ItemStack.parseOptional(registryAccess(), tag.getCompound("JobItem")) : ItemStack.EMPTY;
         jobConnector = tag.contains("JobConnector") ? BlockPos.of(tag.getLong("JobConnector")) : null;
         jobInventory = tag.contains("JobInventory") ? BlockPos.of(tag.getLong("JobInventory")) : null;
+        jobSlot = tag.contains("JobSlot") ? tag.getInt("JobSlot") : -1;
+        jobCraft = tag.getBoolean("JobCraft");
         setNoGravity(true);
     }
 }

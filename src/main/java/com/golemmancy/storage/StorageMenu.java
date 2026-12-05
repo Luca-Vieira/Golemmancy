@@ -44,7 +44,15 @@ public abstract class StorageMenu extends AbstractContainerMenu {
         /** Clique com item no cursor: guarda tudo. */
         INSERT_CARRIED,
         /** Botão direito com item no cursor: guarda um. */
-        INSERT_ONE;
+        INSERT_ONE,
+        /** Interface, aba de crafting: põe o item na grade da receita. */
+        SET_PATTERN,
+        /** Interface, aba da fila: cancela um pedido. */
+        CANCEL_FETCH,
+        /** Interface, aba da fila: cancela os ingredientes de um crafting. */
+        CANCEL_INGREDIENT,
+        /** Interface, aba da fila: cancela o crafting. */
+        CANCEL_CRAFT;
 
         public static Action byId(int id) {
             Action[] all = values();

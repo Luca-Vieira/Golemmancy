@@ -2,6 +2,7 @@ package com.golemmancy.network;
 
 import com.golemmancy.client.structure.StructureOverlay;
 import com.golemmancy.item.CommandBatonItem;
+import com.golemmancy.storage.StorageInterfaceMenu;
 import com.golemmancy.storage.StorageMenu;
 import com.golemmancy.structure.MultiblockDefinitions;
 
@@ -33,6 +34,12 @@ public final class ModNetwork {
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player().containerMenu instanceof StorageMenu menu && menu.containerId == payload.containerId()) {
                         menu.setEntries(payload.entries());
+                    }
+                }));
+        registrar.playToClient(StorageQueuePayload.TYPE, StorageQueuePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player().containerMenu instanceof StorageInterfaceMenu menu && menu.containerId == payload.containerId()) {
+                        menu.setQueue(payload.entries());
                     }
                 }));
         registrar.playToServer(StorageActionPayload.TYPE, StorageActionPayload.STREAM_CODEC,

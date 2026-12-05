@@ -9,17 +9,21 @@ import javax.annotation.Nullable;
 import com.golemmancy.entity.WoolGolem;
 import com.golemmancy.entity.WoolGolem.Flight;
 import com.golemmancy.entity.WoolGolem.Phase;
+import com.golemmancy.storage.ConnectorBlock;
 import com.golemmancy.storage.ItemKey;
 import com.golemmancy.storage.StorageInterfaceBlockEntity;
 import com.golemmancy.storage.StorageInterfaceBlockEntity.Job;
+import com.golemmancy.storage.StorageInterfaceBlockEntity.Kind;
 import com.golemmancy.storage.StorageInterfaceBlockEntity.StoragePoint;
 import com.golemmancy.storage.StorageUtil;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.items.IItemHandler;
 
@@ -31,6 +35,9 @@ import net.neoforged.neoforge.items.IItemHandler;
  *       Se não couber, tenta outro inventário; se nenhum tiver espaço, devolve à entrada.</li>
  * </ul>
  * Sem serviço, espera parado no ar acima da interface e pergunta por trabalho a cada {@link #ASK_INTERVAL} ticks.
+ *
+ * <p>Cada serviço fica reservado na interface enquanto o golem trabalha (veja
+ * {@link StorageInterfaceBlockEntity#claimJob}): vários golems na mesma rede dividem o trabalho.
  */
 public class WoolGolemWorkGoal extends Goal {
     private static final int ASK_INTERVAL = 20;
@@ -71,6 +78,10 @@ public class WoolGolemWorkGoal extends Goal {
             return;
         }
         if (waitTicks > 0) waitTicks--;
+        // Mundo recarregado no meio de um serviço: a interface não lembra a reserva; o golem lembra.
+        if (golem.getPhase() != Phase.IDLE && !network.hasJob(golem.getUUID())) {
+            network.restoreJob(golem.getUUID(), currentJob());
+        }
         switch (golem.getPhase()) {
             case IDLE -> idle(network);
             case FETCH -> fetch(network);
@@ -94,13 +105,13 @@ public class WoolGolemWorkGoal extends Goal {
         if (parked) golem.hover();
         else if (golem.flyTo(idleSpot(network), network.getCruiseY()) == Flight.STUCK) parked = true;
         if ((golem.tickCount + golem.getId()) % ASK_INTERVAL != 0) return;
-        Job job = network.claimJob(golem.getUUID(), golem.getCarryCapacity());
+        Job job = network.claimJob(golem.getUUID(), golem.getCarryCapacity(), golem.position());
         if (job == null) return;
         parked = false;
-        if (job.fetch()) {
-            golem.setJob(Phase.FETCH, job.item(), job.connector(), job.inventory());
+        if (job.kind() == Kind.FETCH) {
+            golem.setJob(Phase.FETCH, job.item(), job.connector(), job.inventory(), -1, job.craft());
         } else {
-            golem.setJob(Phase.PICK_UP, ItemStack.EMPTY, null, null);
+            golem.setJob(Phase.PICK_UP, job.item(), null, null, job.slot(), false);
         }
     }
 
@@ -112,7 +123,7 @@ public class WoolGolemWorkGoal extends Goal {
             giveUp(network);
             return;
         }
-        Flight flight = golem.flyTo(golem.approachPoint(connector), network.getCruiseY());
+        Flight flight = golem.flyTo(approach(connector), network.getCruiseY());
         if (flight == Flight.STUCK) {
             giveUp(network);
             return;
@@ -122,7 +133,8 @@ public class WoolGolemWorkGoal extends Goal {
         ItemStack taken = handler == null ? ItemStack.EMPTY
                 : StorageUtil.extract(handler, ItemKey.of(wanted), wanted.getCount(), false);
         // O que faltou volta para a fila de pedidos (outro inventário pode ter).
-        network.returnToRequests(wanted, wanted.getCount() - taken.getCount());
+        boolean craft = golem.isJobCraft();
+        network.returnToRequests(wanted, wanted.getCount() - taken.getCount(), craft);
         if (taken.isEmpty()) {
             network.finishJob(golem.getUUID());
             golem.setPhase(Phase.IDLE);
@@ -130,7 +142,8 @@ public class WoolGolemWorkGoal extends Goal {
         }
         golem.setCarried(taken);
         golem.swing(InteractionHand.MAIN_HAND);
-        golem.setJob(Phase.DELIVER, ItemStack.EMPTY, null, null);
+        golem.setJob(Phase.DELIVER, ItemStack.EMPTY, null, null, -1, craft);
+        network.restoreJob(golem.getUUID(), currentJob()); // a reserva no baú de origem acabou
     }
 
     /** Leva a carga para a interface: pedidos na saída; sobras (RETURN) na entrada. */
@@ -143,7 +156,7 @@ public class WoolGolemWorkGoal extends Goal {
         Flight flight = golem.flyTo(golem.approachPoint(network.getBlockPos()), network.getCruiseY());
         if (!reached(flight, network.getBlockPos()) || waitTicks > 0) return;
         ItemStack carried = golem.getCarried();
-        ItemStack rest = toInput ? network.returnToInput(carried) : network.deliverToOutput(carried);
+        ItemStack rest = toInput ? network.returnToInput(carried) : network.deliver(carried, golem.isJobCraft());
         if (rest.getCount() != carried.getCount()) golem.swing(InteractionHand.MAIN_HAND);
         golem.setCarried(rest);
         if (rest.isEmpty()) {
@@ -157,7 +170,9 @@ public class WoolGolemWorkGoal extends Goal {
     private void pickUp(StorageInterfaceBlockEntity network) {
         Flight flight = golem.flyTo(golem.approachPoint(network.getBlockPos()), network.getCruiseY());
         if (!reached(flight, network.getBlockPos())) return;
-        ItemStack taken = network.takeFromInput(golem.getCarryCapacity());
+        int slot = golem.getJobSlot();
+        int amount = slot < 0 ? 0 : Math.min(golem.getJobItem().getCount(), golem.getCarryCapacity());
+        ItemStack taken = network.takeFromInput(slot, amount);
         if (taken.isEmpty()) {
             network.finishJob(golem.getUUID());
             golem.setPhase(Phase.IDLE);
@@ -167,6 +182,7 @@ public class WoolGolemWorkGoal extends Goal {
         golem.swing(InteractionHand.MAIN_HAND);
         refused.clear();
         chooseStorage(network);
+        network.restoreJob(golem.getUUID(), currentJob()); // o espaço da entrada já foi esvaziado
     }
 
     private void store(StorageInterfaceBlockEntity network) {
@@ -181,7 +197,7 @@ public class WoolGolemWorkGoal extends Goal {
             chooseStorage(network);
             return;
         }
-        Flight flight = golem.flyTo(golem.approachPoint(connector), network.getCruiseY());
+        Flight flight = golem.flyTo(approach(connector), network.getCruiseY());
         if (flight == Flight.STUCK) {
             refused.add(inventory);
             chooseStorage(network);
@@ -217,12 +233,33 @@ public class WoolGolemWorkGoal extends Goal {
 
     private void giveUp(StorageInterfaceBlockEntity network) {
         ItemStack wanted = golem.getJobItem();
-        if (golem.getPhase() == Phase.FETCH && !wanted.isEmpty()) network.returnToRequests(wanted, wanted.getCount());
+        if (golem.getPhase() == Phase.FETCH && !wanted.isEmpty()) {
+            network.returnToRequests(wanted, wanted.getCount(), golem.isJobCraft());
+        }
         network.finishJob(golem.getUUID());
         golem.setPhase(Phase.IDLE);
     }
 
     // ---------------------------------------------------------------- ajuda
+
+    /** O serviço atual, como reserva na interface. */
+    private Job currentJob() {
+        return switch (golem.getPhase()) {
+            case FETCH -> new Job(Kind.FETCH, golem.getJobItem(), golem.getJobConnector(), golem.getJobInventory(), -1,
+                    golem.isJobCraft());
+            case DELIVER -> new Job(Kind.FETCH, golem.getCarried(), null, null, -1, golem.isJobCraft());
+            case PICK_UP -> new Job(Kind.DEPOSIT, golem.getJobItem(), null, null, golem.getJobSlot(), false);
+            // Já tirou da entrada: só aparece na fila (espaço -1 não reserva nada).
+            default -> new Job(Kind.DEPOSIT, golem.getCarried(), null, null, -1, false);
+        };
+    }
+
+    /** Chega no conector pela frente dele (o lado oposto ao bloco em que está grudado). */
+    private Vec3 approach(BlockPos connector) {
+        BlockState state = golem.level().getBlockState(connector);
+        Direction front = state.hasProperty(ConnectorBlock.FACING) ? state.getValue(ConnectorBlock.FACING) : null;
+        return golem.approachPoint(connector, front);
+    }
 
     /**
      * O golem chegou (ou parou perto o bastante) e alcança o bloco? Só assim mexe nele: nada de pegar

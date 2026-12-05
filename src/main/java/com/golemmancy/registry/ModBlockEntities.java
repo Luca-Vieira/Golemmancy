@@ -58,9 +58,12 @@ public final class ModBlockEntities {
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, GOLEM_PORT.get(),
                 (port, side) -> side == null ? port.getItemHandler() : null);
-        // Prateleiras: o controlador também é um ponto de acesso (mesma regra: só sem lado).
+        // Prateleiras: o controlador e qualquer bloco da casca também são pontos de acesso (mesma regra:
+        // só sem lado). Assim um conector funciona grudado em qualquer bloco das prateleiras.
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, SHELF.get(),
                 (shelf, side) -> side == null ? shelf.getStorage() : null);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, STRUCTURE_PART.get(),
+                (part, side) -> side == null && part.getController() instanceof ShelfBlockEntity shelf ? shelf.getStorage() : null);
     }
 
     private ModBlockEntities() {}

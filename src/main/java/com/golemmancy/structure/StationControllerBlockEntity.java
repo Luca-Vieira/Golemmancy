@@ -257,6 +257,8 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
         level.playSound(null, worldPosition, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.6F, 1.4F);
         status = StationStatus.NO_OPERATOR;
         level.invalidateCapabilities(worldPosition);
+        // As peças passam a responder pela estrutura (ex.: inventário das Prateleiras).
+        for (BlockPos member : members) level.invalidateCapabilities(member);
         setChanged();
     }
 

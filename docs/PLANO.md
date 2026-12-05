@@ -469,10 +469,15 @@ Já existe no jogo, com o **Fornão** como primeira estrutura (forma provisória
   - Clique pega um monte; botão direito pega um; Shift manda para o inventário; com item no cursor, guarda.
   - Desmontar não perde nada: os itens ficam no controlador.
 - **Conector:** ao ser colocado, entra na rede da interface mais perto (até **32 blocos** em cada direção). O topo fica azul quando ligado. Clique nele mostra a rede.
-  - Conta como inventário da rede: baús, barris, prateleiras (pelo porto ou pelo controlador) e o que mais tiver inventário. Portos de outras estruturas (ex.: Fornão) ficam de fora.
-  - Um baú encostado em dois conectores, ou as duas metades de um baú grande, contam uma vez só.
-- **Interface:** a lista mostra a rede inteira. Clicar num item **faz um pedido**; os golems de lã buscam e deixam na **saída**. Itens colocados na **entrada** são guardados pelos golems. O botão × cancela os pedidos.
-- Ainda falta: a grade de crafting que pede os ingredientes (D61) e a interface de entrega (D96, sem resposta).
+  - **Direcional** (como o para-raios): gruda no bloco em que foi colocado e **só liga aquele bloco**. Os golems chegam pela frente dele.
+  - Conta como inventário da rede: baús, barris, prateleiras (**por qualquer bloco delas**: porto, controlador ou estantes) e o que mais tiver inventário. Portos de outras estruturas (ex.: Fornão) ficam de fora.
+  - Um baú com dois conectores, ou as duas metades de um baú grande, contam uma vez só.
+- **Interface:** três abas no topo da tela.
+  - **Rede:** a lista mostra a rede inteira. Clicar num item **faz um pedido**; os golems de lã buscam e deixam na **saída**. Itens colocados na **entrada** são guardados pelos golems. O botão × cancela todos os pedidos.
+  - **Crafting** (D61): a grade 3×3 recebe **só o desenho** da receita (clique com um item desenha; sem item, apaga; clicar na lista também põe o item na grade). Clicar no resultado pede 1 crafting; Shift pede um monte. Os golems buscam os ingredientes, e a interface crafta e põe na saída. Pede só o que os ingredientes da rede permitem. Um crafting por vez (pedir de novo a mesma receita soma).
+  - **Fila:** cada pedido, ingrediente, crafting e item sendo guardado, com quanto espera, quanto está a caminho e quantos golems estão nele. O × de uma linha cancela aquele pedido (o que já está com um golem chega mesmo assim).
+- **Vários golems na mesma rede dividem o serviço:** quem pega um serviço fica com uma **reserva** (a parte do pedido, os itens do baú de origem, os itens da entrada). Outro golem só pega o que sobrou; um pedido grande é dividido entre vários. Entre os baús que têm o item, o golem vai no mais perto.
+- Ainda falta: a interface de entrega (D96, sem resposta).
 
 | Peça | O que faz |
 |---|---|

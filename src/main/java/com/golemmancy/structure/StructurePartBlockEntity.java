@@ -48,6 +48,13 @@ public class StructurePartBlockEntity extends BlockEntity {
         return controllerPos;
     }
 
+    /** O controlador da estrutura (nulo se não estiver carregado). */
+    @Nullable
+    public StationControllerBlockEntity getController() {
+        if (controllerPos == null || level == null || !level.isLoaded(controllerPos)) return null;
+        return level.getBlockEntity(controllerPos) instanceof StationControllerBlockEntity controller ? controller : null;
+    }
+
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);

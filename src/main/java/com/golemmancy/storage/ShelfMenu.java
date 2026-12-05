@@ -89,6 +89,9 @@ public class ShelfMenu extends StorageMenu {
                 if (carried.isEmpty()) return;
                 if (StorageUtil.insert(storage, carried.copyWithCount(1), false).isEmpty()) carried.shrink(1);
             }
+            default -> {
+                return; // ações só da interface
+            }
         }
         refreshSoon();
     }

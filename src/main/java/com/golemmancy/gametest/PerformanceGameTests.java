@@ -117,7 +117,9 @@ public class PerformanceGameTests {
         network.setCruiseY(helper.absolutePos(center).getY() + 4);
         for (BlockPos dropoff : scene.dropoffs) {
             BlockPos connectorPos = dropoff.north();
-            helper.setBlock(connectorPos, ModBlocks.CONNECTOR.get());
+            // Virado para o norte: grudado no baú ao sul.
+            helper.setBlock(connectorPos, ModBlocks.CONNECTOR.get().defaultBlockState()
+                    .setValue(com.golemmancy.storage.ConnectorBlock.FACING, net.minecraft.core.Direction.NORTH));
             ConnectorBlockEntity connector = helper.getBlockEntity(connectorPos);
             connector.linkToNearest(null);
         }

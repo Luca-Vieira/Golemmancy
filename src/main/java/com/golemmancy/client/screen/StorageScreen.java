@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Locale;
 
 import com.golemmancy.network.StorageActionPayload;
+import com.golemmancy.storage.QueueEntry;
 import com.golemmancy.storage.StorageEntry;
 import com.golemmancy.storage.StorageInterfaceMenu;
 import com.golemmancy.storage.StorageMenu;
@@ -23,6 +24,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import com.golemmancy.storage.StorageInterfaceBlockEntity;
+import javax.annotation.Nullable;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
@@ -30,6 +33,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
  *
  * <p>Busca: parte do nome; {@code @nome} procura pelo mod (ex.: {@code @golemmancy}).
  * A lista vem ordenada da maior quantidade para a menor.
+ *
+ * <p>Na Interface há abas acima do painel: Rede, Crafting e Fila (veja {@link StorageInterfaceMenu}).
  */
 public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     private static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");
@@ -42,12 +47,17 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     private String seenQuery = "";
     private int scrollRow;
     private boolean draggingScroll;
+    @Nullable private StorageInterfaceMenu network;
+    private final List<Button> tabButtons = new ArrayList<>();
+    @Nullable private Button cancelButton;
+    @Nullable private Button clearPatternButton;
 
     public StorageScreen(StorageMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
         this.imageWidth = StorageMenu.WIDTH;
         this.imageHeight = menu.height();
         this.inventoryLabelY = menu.inventoryY() - 11;
+        this.network = menu instanceof StorageInterfaceMenu interfaceMenu ? interfaceMenu : null;
     }
 
     @Override
@@ -58,15 +68,76 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         search.setBordered(true);
         search.setHint(Component.translatable("golemmancy.screen.storage.search").withStyle(ChatFormatting.DARK_GRAY));
         addRenderableWidget(search);
-        if (menu instanceof StorageInterfaceMenu) {
-            addRenderableWidget(Button.builder(Component.literal("×"), b -> {
-                        if (minecraft != null && minecraft.gameMode != null) {
-                            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, StorageInterfaceMenu.BUTTON_CANCEL);
-                        }
-                    })
+        if (network != null) {
+            // As abas ficam logo acima do painel.
+            if (topPos < 16) topPos = 16;
+            search.setY(topPos + 5);
+            tabButtons.clear();
+            for (int i = 0; i < StorageInterfaceMenu.TABS; i++) {
+                int tab = i;
+                Button button = Button.builder(tabName(tab), b -> selectTab(tab))
+                        .bounds(leftPos + 2 + i * 62, topPos - 15, 60, 14).build();
+                tabButtons.add(addRenderableWidget(button));
+            }
+            cancelButton = addRenderableWidget(Button.builder(Component.literal("×"), b -> pressButton(StorageInterfaceMenu.BUTTON_CANCEL))
                     .bounds(leftPos + imageWidth - 20, topPos + StorageInterfaceMenu.OUTPUT_Y - 12, 12, 11)
                     .tooltip(Tooltip.create(Component.translatable("golemmancy.screen.storage.cancel"))).build());
+            clearPatternButton = addRenderableWidget(Button.builder(Component.literal("×"),
+                            b -> pressButton(StorageInterfaceMenu.BUTTON_CLEAR_PATTERN))
+                    .bounds(leftPos + StorageInterfaceMenu.PATTERN_X + 42, topPos + StorageInterfaceMenu.CRAFT_Y - 12, 12, 11)
+                    .tooltip(Tooltip.create(Component.translatable("golemmancy.screen.storage.clear_pattern"))).build());
+            updateWidgets();
         }
+    }
+
+    private void pressButton(int id) {
+        if (minecraft != null && minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
+    }
+
+    private void selectTab(int tab) {
+        if (network == null) return;
+        network.setTab(tab);
+        pressButton(StorageInterfaceMenu.BUTTON_TAB + tab);
+        scrollRow = 0;
+        updateWidgets();
+    }
+
+    private Component tabName(int tab) {
+        return switch (tab) {
+            case StorageInterfaceMenu.TAB_CRAFTING -> Component.translatable("golemmancy.screen.storage.tab.crafting");
+            case StorageInterfaceMenu.TAB_QUEUE -> network != null && !network.getQueue().isEmpty()
+                    ? Component.translatable("golemmancy.screen.storage.tab.queue_count", network.getQueue().size())
+                    : Component.translatable("golemmancy.screen.storage.tab.queue");
+            default -> Component.translatable("golemmancy.screen.storage.tab.network");
+        };
+    }
+
+    /** Mostra só os botões da aba atual. */
+    private void updateWidgets() {
+        if (network == null) return;
+        int tab = network.getTab();
+        for (int i = 0; i < tabButtons.size(); i++) {
+            Button button = tabButtons.get(i);
+            button.active = i != tab;
+            button.setMessage(tabName(i));
+        }
+        if (cancelButton != null) cancelButton.visible = tab != StorageInterfaceMenu.TAB_CRAFTING;
+        if (clearPatternButton != null) clearPatternButton.visible = tab == StorageInterfaceMenu.TAB_CRAFTING;
+        search.visible = tab != StorageInterfaceMenu.TAB_QUEUE;
+    }
+
+    private boolean queueTab() {
+        return network != null && network.getTab() == StorageInterfaceMenu.TAB_QUEUE;
+    }
+
+    private boolean craftingTab() {
+        return network != null && network.getTab() == StorageInterfaceMenu.TAB_CRAFTING;
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        updateWidgets(); // a aba vem do servidor; a contagem da fila também
     }
 
     // ---------------------------------------------------------------- lista
@@ -76,7 +147,8 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     }
 
     private int maxScroll() {
-        int totalRows = (visible.size() + StorageMenu.COLUMNS - 1) / StorageMenu.COLUMNS;
+        int totalRows = queueTab() ? network.getQueue().size()
+                : (visible.size() + StorageMenu.COLUMNS - 1) / StorageMenu.COLUMNS;
         return Math.max(0, totalRows - rows());
     }
 
@@ -108,8 +180,24 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     private int indexAt(double mouseX, double mouseY) {
         int x = (int) mouseX - leftPos - StorageMenu.GRID_X;
         int y = (int) mouseY - topPos - StorageMenu.GRID_Y;
-        if (x < 0 || y < 0 || x >= StorageMenu.COLUMNS * 18 || y >= rows() * 18) return -1;
+        if (x < 0 || y < 0 || x >= StorageMenu.COLUMNS * 18 || y >= rows() * 18 || queueTab()) return -1;
         return (scrollRow + y / 18) * StorageMenu.COLUMNS + x / 18;
+    }
+
+    /** Fila: a linha sob o mouse (-1 = nenhuma). */
+    private int queueRowAt(double mouseX, double mouseY) {
+        if (!queueTab()) return -1;
+        int x = (int) mouseX - leftPos - StorageMenu.GRID_X;
+        int y = (int) mouseY - topPos - StorageMenu.GRID_Y;
+        if (x < 0 || y < 0 || x >= StorageMenu.COLUMNS * 18 || y >= rows() * 18) return -1;
+        int row = scrollRow + y / 18;
+        return row < network.getQueue().size() ? row : -1;
+    }
+
+    /** O × de cancelar fica na ponta direita da linha. */
+    private boolean overQueueCancel(double mouseX) {
+        int x = (int) mouseX - leftPos - StorageMenu.GRID_X;
+        return x >= StorageMenu.COLUMNS * 18 - 12;
     }
 
     private static String compact(long count) {
@@ -127,7 +215,25 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         refreshVisible();
         super.render(graphics, mouseX, mouseY, partialTick);
         int index = indexAt(mouseX, mouseY);
-        if (index >= 0 && index < visible.size() && menu.getCarried().isEmpty()) {
+        int queueRow = queueRowAt(mouseX, mouseY);
+        if (queueRow >= 0 && menu.getCarried().isEmpty()) {
+            QueueEntry entry = network.getQueue().get(queueRow);
+            List<Component> lines = new ArrayList<>();
+            lines.add(queueTitle(entry));
+            lines.add(queueDetail(entry).copy().withStyle(ChatFormatting.GRAY));
+            if (entry.cancellable()) {
+                lines.add(Component.translatable("golemmancy.screen.storage.queue.cancel_hint").withStyle(ChatFormatting.DARK_GRAY));
+            }
+            graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
+        } else if (craftingTab() && hoveredSlot != null && hoveredSlot.index == StorageInterfaceMenu.RESULT_SLOT
+                && menu.getCarried().isEmpty()) {
+            List<Component> lines = new ArrayList<>();
+            if (hoveredSlot.hasItem()) lines.addAll(getTooltipFromContainerItem(hoveredSlot.getItem()));
+            else lines.add(Component.translatable("golemmancy.screen.storage.craft.no_recipe"));
+            lines.add(Component.translatable("golemmancy.screen.storage.craft.hint.1").withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("golemmancy.screen.storage.craft.hint.2").withStyle(ChatFormatting.GRAY));
+            graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
+        } else if (index >= 0 && index < visible.size() && menu.getCarried().isEmpty()) {
             StorageEntry entry = visible.get(index);
             List<Component> lines = new ArrayList<>(getTooltipFromContainerItem(entry.item()));
             lines.add(Component.translatable("golemmancy.screen.storage.count", entry.count()).withStyle(ChatFormatting.GRAY));
@@ -152,9 +258,11 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         graphics.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, 0xFF555555);
         graphics.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, 0xFF555555);
 
-        // Lista
+        // Lista (ou a fila)
         int hovered = indexAt(mouseX, mouseY);
-        for (int row = 0; row < rows(); row++) {
+        if (queueTab()) {
+            renderQueue(graphics, mouseX, mouseY);
+        } else for (int row = 0; row < rows(); row++) {
             for (int col = 0; col < StorageMenu.COLUMNS; col++) {
                 int sx = x + StorageMenu.GRID_X + col * 18;
                 int sy = y + StorageMenu.GRID_Y + row * 18;
@@ -178,17 +286,80 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         int knobY = max == 0 ? trackTop : trackTop + (trackHeight - knobHeight) * scrollRow / max;
         graphics.fill(x + SCROLL_X, knobY, x + SCROLL_X + SCROLL_WIDTH, knobY + knobHeight, max == 0 ? 0xFFA0A0A0 : 0xFFE0E0E0);
 
-        // Espaços de inventário (entrada, saída e jogador)
+        // Espaços de inventário (entrada, saída e jogador), só os da aba atual
         for (var slot : menu.slots) {
+            if (!slot.isActive()) continue;
             graphics.blitSprite(SLOT_SPRITE, x + slot.x - 1, y + slot.y - 1, 18, 18);
         }
+        if (craftingTab()) {
+            // A grade da receita é só desenho: um véu azulado diferencia dos espaços de verdade.
+            for (int i = 0; i < StorageInterfaceBlockEntity.PATTERN_SLOTS; i++) {
+                int sx = x + StorageInterfaceMenu.PATTERN_X + (i % 3) * 18;
+                int sy = y + StorageInterfaceMenu.CRAFT_Y + (i / 3) * 18;
+                graphics.fill(sx, sy, sx + 16, sy + 16, 0x203070C0);
+            }
+        }
+    }
+
+    private void renderQueue(GuiGraphics graphics, int mouseX, int mouseY) {
+        List<QueueEntry> queue = network.getQueue();
+        int x = leftPos + StorageMenu.GRID_X;
+        int width = StorageMenu.COLUMNS * 18;
+        int hovered = queueRowAt(mouseX, mouseY);
+        graphics.fill(x - 1, topPos + StorageMenu.GRID_Y - 1, x + width - 1, topPos + StorageMenu.GRID_Y + rows() * 18 - 1, 0xFF8B8B8B);
+        if (queue.isEmpty()) {
+            Component empty = Component.translatable("golemmancy.screen.storage.queue.empty");
+            graphics.drawString(font, empty, x + (width - font.width(empty)) / 2, topPos + StorageMenu.GRID_Y + rows() * 9 - 4,
+                    0xFFE0E0E0, false);
+            return;
+        }
+        for (int row = 0; row < rows(); row++) {
+            int index = scrollRow + row;
+            if (index >= queue.size()) break;
+            QueueEntry entry = queue.get(index);
+            int ry = topPos + StorageMenu.GRID_Y + row * 18;
+            graphics.fill(x, ry, x + width - 2, ry + 16, index == hovered ? 0xFFB0B0B0 : 0xFF9E9E9E);
+            graphics.renderItem(entry.item(), x, ry);
+            int textWidth = width - 34;
+            graphics.drawString(font, font.plainSubstrByWidth(queueTitle(entry).getString(), textWidth), x + 19, ry, 0xFFFFFFFF, true);
+            graphics.drawString(font, font.plainSubstrByWidth(queueDetail(entry).getString(), textWidth), x + 19, ry + 8, 0xFF303030, false);
+            if (entry.cancellable()) {
+                boolean over = index == hovered && overQueueCancel(mouseX);
+                graphics.drawString(font, "×", x + width - 9, ry + 4, over ? 0xFFFF5555 : 0xFF404040, false);
+            }
+        }
+    }
+
+    private static Component queueTitle(QueueEntry entry) {
+        String kind = switch (entry.kind()) {
+            case QueueEntry.INGREDIENT -> "ingredient";
+            case QueueEntry.DEPOSIT -> "deposit";
+            case QueueEntry.CRAFT -> "craft";
+            default -> "fetch";
+        };
+        return Component.translatable("golemmancy.screen.storage.queue." + kind, entry.item().getHoverName());
+    }
+
+    private static Component queueDetail(QueueEntry entry) {
+        if (entry.kind() == QueueEntry.CRAFT) {
+            return Component.translatable("golemmancy.screen.storage.queue.craft_detail", entry.waiting(), entry.golems());
+        }
+        if (entry.golems() == 0) return Component.translatable("golemmancy.screen.storage.queue.waiting", entry.waiting());
+        return Component.translatable("golemmancy.screen.storage.queue.detail", entry.waiting(), entry.moving(), entry.golems());
     }
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(font, title, titleLabelX, titleLabelY, 0x404040, false);
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
-        if (menu instanceof StorageInterfaceMenu network) {
+        if (network != null && craftingTab()) {
+            graphics.drawString(font, Component.translatable("golemmancy.screen.storage.pattern"),
+                    StorageInterfaceMenu.PATTERN_X, StorageInterfaceMenu.CRAFT_Y - 10, 0x404040, false);
+            graphics.drawString(font, Component.translatable("golemmancy.screen.storage.output_short"),
+                    StorageInterfaceMenu.CRAFT_OUTPUT_X, StorageInterfaceMenu.CRAFT_Y - 10, 0x404040, false);
+            graphics.drawString(font, "→", StorageInterfaceMenu.RESULT_X - 16, StorageInterfaceMenu.RESULT_Y + 4, 0x404040, false);
+            graphics.drawString(font, "→", StorageInterfaceMenu.CRAFT_OUTPUT_X - 16, StorageInterfaceMenu.RESULT_Y + 4, 0x404040, false);
+        } else if (network != null) {
             graphics.drawString(font, Component.translatable("golemmancy.screen.storage.input"),
                     8, StorageInterfaceMenu.INPUT_Y - 10, 0x404040, false);
             Component output = network.getPending() > 0
@@ -196,14 +367,29 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                     : Component.translatable("golemmancy.screen.storage.output");
             graphics.drawString(font, output, 8, StorageInterfaceMenu.OUTPUT_Y - 10, 0x404040, false);
         }
-        Component types = Component.translatable("golemmancy.screen.storage.types", visible.size());
-        graphics.drawString(font, types, imageWidth - 8 - font.width(types), inventoryLabelY, 0x606060, false);
+        if (!queueTab()) {
+            Component types = Component.translatable("golemmancy.screen.storage.types", visible.size());
+            graphics.drawString(font, types, imageWidth - 8 - font.width(types), inventoryLabelY, 0x606060, false);
+        }
     }
 
     // ---------------------------------------------------------------- mouse e teclado
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        int queueRow = queueRowAt(mouseX, mouseY);
+        if (queueRow >= 0 && button == 0) {
+            QueueEntry entry = network.getQueue().get(queueRow);
+            if (entry.cancellable() && overQueueCancel(mouseX)) {
+                StorageMenu.Action action = switch (entry.kind()) {
+                    case QueueEntry.INGREDIENT -> StorageMenu.Action.CANCEL_INGREDIENT;
+                    case QueueEntry.CRAFT -> StorageMenu.Action.CANCEL_CRAFT;
+                    default -> StorageMenu.Action.CANCEL_FETCH;
+                };
+                PacketDistributor.sendToServer(new StorageActionPayload(menu.containerId, entry.item(), action.ordinal()));
+            }
+            return true;
+        }
         int index = indexAt(mouseX, mouseY);
         if (index >= 0 && (button == 0 || button == 1)) {
             search.setFocused(false);
@@ -212,6 +398,10 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             ItemStack item = ItemStack.EMPTY;
             if (!carried.isEmpty()) {
                 action = button == 1 ? StorageMenu.Action.INSERT_ONE : StorageMenu.Action.INSERT_CARRIED;
+            } else if (index < visible.size() && craftingTab()) {
+                // Aba de crafting: o item vai para a grade da receita.
+                item = visible.get(index).item();
+                action = StorageMenu.Action.SET_PATTERN;
             } else if (index < visible.size()) {
                 item = visible.get(index).item();
                 action = Screen.hasShiftDown() ? StorageMenu.Action.TAKE_TO_INVENTORY

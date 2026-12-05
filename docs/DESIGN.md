@@ -304,7 +304,7 @@ Ondas de inimigos atacam a base, e golems em modo hostil defendem. ❓ O que dis
 7. **Peças só são recalculadas quando mudam.** O efeito delas (carga, armadura, cérebro) fica guardado; nada é somado a cada tick. Um golem sem cérebro nem roda a IA.
 8. **As minas e as estruturas grandes** existem justamente para trocar golems andando longe por trabalho parado num lugar só.
 9. **Estruturas desmontadas não fazem nada.** Montadas, só conferem o operador uma vez por segundo, e as receitas ficam guardadas por item. As peças da casca e o modelo montado entram no desenho normal do mundo (nada é desenhado a cada quadro).
-10. **Armazenamento sem trabalho não custa nada.** A interface e as prateleiras não fazem nada a cada tick. A lista da tela só é contada com a tela aberta (2 vezes por segundo) e só vai para o jogador quando muda. Os golems de lã parados perguntam por serviço uma vez por segundo, e no ar parado não calculam física.
+10. **Armazenamento sem trabalho não custa nada.** As prateleiras não fazem nada a cada tick; a interface só confere o crafting em andamento (a cada meio segundo) e, sem crafting, sai na hora. A lista da tela só é contada com a tela aberta (2 vezes por segundo) e só vai para o jogador quando muda. Os golems de lã parados perguntam por serviço uma vez por segundo, e no ar parado não calculam física.
 
 ### Medições (teste de carga com 150 golems)
 Rodar com `.\gradlew.bat runGameTestServer`; o log mostra as linhas `[desempenho]`. O limite do servidor é 50 ms por tick.
@@ -341,7 +341,7 @@ Cada etapa termina com algo **testável no jogo**.
 | 2 | **Sistema modular** ✅ | Tela para trocar as peças; cada peça muda o visual e o comportamento |
 | 3 | **Golem de madeira + fazendas** | Corta e replanta árvores, colhe e replanta plantações; o golem de palha leva a colheita ao baú. É a primeira linha de produção |
 | 4 | **Energia + estação de mola** | Golems gastam energia, voltam para recarregar e recebem corda |
-| 3b | **Armazenamento** ✅ | Prateleiras com busca, conectores, interface com pedidos e o **golem de lã** voando entre eles (ver `PLANO.md` §8.6) |
+| 3b | **Armazenamento** ✅ | Prateleiras com busca, conectores direcionais, interface com pedidos, **crafting** e **fila**, e vários **golems de lã** dividindo o serviço (ver `PLANO.md` §8.6) |
 | 4b | **Base das estruturas** ✅ | Multiblocos por arquivo de dados, portos de golem, operador pela Batuta, modelo montado; o **Fornão** funcionando (ver `PLANO.md` §8.0) |
 | 5 | **Argila + estações de trabalho** | Fornalha, mesa de trabalho, criação de golems; operário e carregadores |
 | 5b | **Golem de cobre** | Dá corda nas estações e recarrega golems em campo |

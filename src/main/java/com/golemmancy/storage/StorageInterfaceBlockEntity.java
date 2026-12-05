@@ -6,9 +6,11 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -17,15 +19,18 @@ import javax.annotation.Nullable;
 import com.golemmancy.entity.WoolGolem;
 import com.golemmancy.registry.ModBlockEntities;
 import com.golemmancy.structure.GolemPortBlockEntity;
+import com.golemmancy.structure.StructurePartBlockEntity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.LongTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
@@ -33,10 +38,16 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -46,80 +57,134 @@ import net.neoforged.neoforge.items.ItemStackHandler;
  * Interface: o centro de uma rede de armazenamento.
  *
  * <ul>
- *   <li><b>Rede:</b> os conectores no alcance; cada inventário encostado num conector faz parte dela.</li>
+ *   <li><b>Rede:</b> os conectores no alcance; cada conector liga à rede o inventário em que está grudado.</li>
  *   <li><b>Entrada:</b> o jogador deixa itens aqui; os golems de lã levam para a prateleira que já tem
  *       aquele item, ou para a primeira com espaço (D60).</li>
- *   <li><b>Pedidos:</b> o jogador pede um item na lista; um golem de lã busca no conector e deixa na
- *       <b>saída</b>. Nada se teletransporta.</li>
+ *   <li><b>Pedidos:</b> o jogador pede um item na lista; um golem de lã busca e deixa na <b>saída</b>.</li>
+ *   <li><b>Crafting (D61):</b> o jogador desenha a receita na grade (sem gastar itens) e pede; os golems
+ *       buscam os ingredientes, e a interface crafta e põe o resultado na saída.</li>
  * </ul>
+ * Nada se teletransporta: tudo passa pelas mãos dos golems.
  *
- * <p><b>Desempenho:</b> a interface não faz nada a cada tick. Os golems de lã parados perguntam se há
- * trabalho de vez em quando, e a lista só é contada com a tela aberta. Os inventários de cada conector
- * ficam num cache que o próprio NeoForge atualiza quando um bloco muda.
+ * <p><b>Serviços divididos:</b> cada golem que pega um serviço fica com uma <b>reserva</b>: a parte do
+ * pedido, os itens do baú de origem e os itens da entrada que ele vai levar. Outro golem só pega o que
+ * sobrou: dois golems nunca vão atrás da mesma coisa, e um pedido grande é dividido entre vários.
+ * Entre os baús que têm o item, o golem vai no mais perto dele.
+ *
+ * <p><b>Desempenho:</b> sem crafting em andamento, a interface não faz nada a cada tick. Os golems parados
+ * perguntam por serviço de vez em quando, e a lista só é contada com a tela aberta.
  */
 public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProvider {
     public static final int BUFFER_SLOTS = 9;
+    public static final int PATTERN_SLOTS = 9;
+    /** Onde os ingredientes de um crafting esperam (não aparece na tela). */
+    public static final int CRAFT_BUFFER_SLOTS = 27;
     /** Altura de cruzeiro padrão: tantos blocos acima da interface. */
     public static final int DEFAULT_CRUISE_HEIGHT = 6;
+    /** De quantos em quantos ticks o crafting confere se os ingredientes chegaram. */
+    private static final int CRAFT_INTERVAL = 10;
+    /** Quantos craftings por vez, no máximo, a cada conferida. */
+    private static final int CRAFTS_PER_CHECK = 8;
+    /** Uma rede incompleta (conector numa chunk descarregada) é remontada no máximo a cada tantos ticks. */
+    private static final int NEIGHBOR_RETRY = 100;
+    /** De quantos em quantos ticks as reservas de golems que sumiram são liberadas. */
+    private static final int PRUNE_INTERVAL = 20;
 
-    private final ItemStackHandler input = new ItemStackHandler(BUFFER_SLOTS) {
+    private final ItemStackHandler input = handler(BUFFER_SLOTS);
+    private final ItemStackHandler output = handler(BUFFER_SLOTS);
+    private final ItemStackHandler craftBuffer = handler(CRAFT_BUFFER_SLOTS);
+    /** A receita desenhada na grade (só o desenho: 1 item de cada, nada é gasto). */
+    private final ItemStackHandler pattern = new ItemStackHandler(PATTERN_SLOTS) {
         @Override
         protected void onContentsChanged(int slot) {
             setChanged();
+            updatePatternResult();
         }
-    };
-    private final ItemStackHandler output = new ItemStackHandler(BUFFER_SLOTS) {
+
         @Override
-        protected void onContentsChanged(int slot) {
-            setChanged();
+        public int getSlotLimit(int slot) {
+            return 1;
         }
     };
+    /** O que a receita desenhada produz (só para mostrar). */
+    private final ItemStackHandler patternResult = new ItemStackHandler(1);
 
     private final Set<BlockPos> connectors = new LinkedHashSet<>();
     private final List<Request> requests = new ArrayList<>();
+    @Nullable private CraftOrder craftOrder;
     @Nullable private Integer cruiseY;
 
-    // Trabalho em andamento (não é salvo: os golems guardam o próprio serviço).
-    private final Map<UUID, Integer> reservedOutput = new HashMap<>();
-    private final Set<UUID> depositors = new HashSet<>();
+    // Serviços em andamento, um por golem. Não é salvo: os golems guardam o próprio serviço e o
+    // devolvem aqui quando voltam a trabalhar.
+    private final Map<UUID, Job> assignments = new HashMap<>();
+    private long lastPrune = Long.MIN_VALUE / 2;
 
-    /** Cache dos inventários em volta dos conectores (refeito quando a lista de conectores muda). */
     @Nullable private List<Neighbor> neighbors;
+    private boolean neighborsIncomplete;
+    private long neighborsBuiltAt;
+    private final int tickOffset;
 
-    /** Um item pedido e quanto ainda falta mandar buscar. */
-    public static final class Request {
+    /** Um item pedido e quanto ainda falta mandar buscar. {@code craft} = ingrediente do crafting. */
+    private static final class Request {
         final ItemKey key;
         int remaining;
+        final boolean craft;
 
-        Request(ItemKey key, int remaining) {
+        Request(ItemKey key, int remaining, boolean craft) {
             this.key = key;
             this.remaining = remaining;
-        }
-
-        public ItemKey key() {
-            return key;
-        }
-
-        public int remaining() {
-            return remaining;
+            this.craft = craft;
         }
     }
+
+    /** O crafting em andamento: a receita, o resultado e quantas vezes ainda falta craftar. */
+    private static final class CraftOrder {
+        final List<ItemStack> pattern;
+        final ItemStack result;
+        int crafts;
+        @Nullable RecipeHolder<CraftingRecipe> recipe;
+
+        CraftOrder(List<ItemStack> pattern, ItemStack result, int crafts) {
+            this.pattern = pattern;
+            this.result = result;
+            this.crafts = crafts;
+        }
+    }
+
+    public enum Kind { FETCH, DEPOSIT }
+
+    /**
+     * Um serviço de golem de lã.
+     *
+     * @param item      buscar: o item e quanto; guardar: o que estava no espaço da entrada e quanto levar
+     * @param connector buscar: por onde chegar no inventário de origem
+     * @param inventory buscar: o inventário de origem
+     * @param slot      guardar: o espaço da entrada
+     * @param craft     buscar: é ingrediente do crafting (vai para a reserva do crafting, não para a saída)
+     */
+    public record Job(Kind kind, ItemStack item, @Nullable BlockPos connector, @Nullable BlockPos inventory,
+                      int slot, boolean craft) {}
 
     /** Um inventário da rede e o conector por onde os golems chegam nele. */
     public record StoragePoint(BlockPos connector, BlockPos inventory, IItemHandler handler) {}
 
-    /** Um serviço para um golem de lã: buscar (pedido) ou guardar (entrada). */
-    public record Job(boolean fetch, ItemStack item, @Nullable BlockPos connector, @Nullable BlockPos inventory) {
-        static Job deposit() {
-            return new Job(false, ItemStack.EMPTY, null, null);
-        }
-    }
-
     private record Neighbor(BlockPos connector, BlockCapabilityCache<IItemHandler, Direction> sided,
                             BlockCapabilityCache<IItemHandler, Direction> any) {}
 
+    private record QueueKey(ItemKey key, boolean craft) {}
+
     public StorageInterfaceBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.STORAGE_INTERFACE.get(), pos, state);
+        this.tickOffset = Math.floorMod(pos.hashCode(), CRAFT_INTERVAL);
+    }
+
+    private ItemStackHandler handler(int size) {
+        return new ItemStackHandler(size) {
+            @Override
+            protected void onContentsChanged(int slot) {
+                setChanged();
+            }
+        };
     }
 
     // ---------------------------------------------------------------- rede
@@ -168,21 +233,31 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
     }
 
     private List<Neighbor> neighbors() {
-        if (neighbors != null) return neighbors;
+        if (neighbors != null && !(neighborsIncomplete && level != null
+                && level.getGameTime() - neighborsBuiltAt > NEIGHBOR_RETRY)) {
+            return neighbors;
+        }
         List<Neighbor> list = new ArrayList<>();
+        neighborsIncomplete = false;
         if (level instanceof ServerLevel serverLevel) {
+            neighborsBuiltAt = serverLevel.getGameTime();
             for (Iterator<BlockPos> it = connectors.iterator(); it.hasNext(); ) {
                 BlockPos connector = it.next();
-                if (serverLevel.isLoaded(connector) && !(serverLevel.getBlockEntity(connector) instanceof ConnectorBlockEntity)) {
+                if (!serverLevel.isLoaded(connector)) {
+                    neighborsIncomplete = true;
+                    continue;
+                }
+                if (!(serverLevel.getBlockEntity(connector) instanceof ConnectorBlockEntity)) {
                     it.remove(); // o conector sumiu
                     continue;
                 }
-                for (Direction direction : Direction.values()) {
-                    BlockPos pos = connector.relative(direction);
-                    list.add(new Neighbor(connector,
-                            BlockCapabilityCache.create(Capabilities.ItemHandler.BLOCK, serverLevel, pos, direction.getOpposite()),
-                            BlockCapabilityCache.create(Capabilities.ItemHandler.BLOCK, serverLevel, pos, null)));
-                }
+                // Só o bloco em que o conector está grudado, perguntando pelo lado que encosta nele.
+                BlockState state = serverLevel.getBlockState(connector);
+                BlockPos attached = ConnectorBlock.attachedPos(state, connector);
+                Direction face = state.hasProperty(ConnectorBlock.FACING) ? state.getValue(ConnectorBlock.FACING) : Direction.UP;
+                list.add(new Neighbor(connector,
+                        BlockCapabilityCache.create(Capabilities.ItemHandler.BLOCK, serverLevel, attached, face),
+                        BlockCapabilityCache.create(Capabilities.ItemHandler.BLOCK, serverLevel, attached, null)));
             }
         }
         neighbors = list;
@@ -190,8 +265,8 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
     }
 
     /**
-     * Todos os inventários da rede, sem repetir (um baú encostado em dois conectores conta uma vez;
-     * as duas metades de um baú grande também).
+     * Todos os inventários da rede, sem repetir (um baú com dois conectores conta uma vez; as duas
+     * metades de um baú grande e os vários blocos das prateleiras também).
      */
     public List<StoragePoint> points() {
         List<StoragePoint> points = new ArrayList<>();
@@ -210,11 +285,12 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
         return points;
     }
 
-    /** Portos de estruturas que não guardam coisas (ex.: o Fornão) não fazem parte do armazenamento. */
+    /** Portos e blocos de estruturas que não guardam coisas (ex.: o Fornão) ficam de fora. */
     private boolean isStorage(BlockPos pos) {
         BlockEntity be = level.getBlockEntity(pos);
         if (be instanceof ConnectorBlockEntity || be instanceof StorageInterfaceBlockEntity) return false;
         if (be instanceof GolemPortBlockEntity port) return port.getController() instanceof ShelfBlockEntity;
+        if (be instanceof StructurePartBlockEntity part) return part.getController() instanceof ShelfBlockEntity;
         return true;
     }
 
@@ -237,7 +313,7 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
         return null;
     }
 
-    /** Tudo o que a rede guarda (sem contar a entrada e a saída da interface). */
+    /** Tudo o que a rede guarda (sem contar a entrada, a saída e a reserva do crafting). */
     public Map<ItemKey, Long> contents() {
         Map<ItemKey, Long> contents = new HashMap<>();
         for (StoragePoint point : points()) StorageUtil.count(point.handler(), contents);
@@ -257,16 +333,38 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
 
     // ---------------------------------------------------------------- pedidos
 
-    public List<Request> getRequests() {
-        return Collections.unmodifiableList(requests);
-    }
-
-    /** Quantos itens ainda faltam buscar, somando todos os pedidos. */
+    /** Quantos itens pedidos para a saída ainda não chegaram (esperando + a caminho). */
     public int pendingCount() {
         int total = 0;
-        for (Request request : requests) total += request.remaining;
-        for (int amount : reservedOutput.values()) total += amount;
+        for (Request request : requests) if (!request.craft) total += request.remaining;
+        for (Job job : assignments.values()) if (job.kind() == Kind.FETCH && !job.craft()) total += job.item().getCount();
         return total;
+    }
+
+    /** Quanto deste item já foi pedido e ainda espera um golem. */
+    private int requested(ItemKey key) {
+        int total = 0;
+        for (Request request : requests) if (request.key.equals(key)) total += request.remaining;
+        return total;
+    }
+
+    private long available(ItemKey key) {
+        long available = 0;
+        for (StoragePoint point : points()) available += StorageUtil.count(point.handler(), key);
+        return available - requested(key);
+    }
+
+    private void addRequest(ItemKey key, int amount, boolean craft) {
+        if (amount <= 0) return;
+        for (Request request : requests) {
+            if (request.craft == craft && request.key.equals(key)) {
+                request.remaining += amount;
+                setChanged();
+                return;
+            }
+        }
+        requests.add(new Request(key, amount, craft));
+        setChanged();
     }
 
     /**
@@ -276,126 +374,158 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
     public int request(ItemStack item, int amount) {
         if (item.isEmpty() || amount <= 0) return 0;
         ItemKey key = ItemKey.of(item);
-        long available = 0;
-        for (StoragePoint point : points()) available += StorageUtil.count(point.handler(), key);
-        Request existing = null;
-        for (Request request : requests) {
-            if (request.key.equals(key)) {
-                existing = request;
-                available -= request.remaining;
-            }
-        }
-        int asked = (int) Math.min(amount, Math.max(0, available));
-        if (asked <= 0) return 0;
-        if (existing != null) existing.remaining += asked;
-        else requests.add(new Request(key, asked));
-        setChanged();
+        int asked = (int) Math.min(amount, Math.max(0, available(key)));
+        addRequest(key, asked, false);
         return asked;
     }
 
-    public void cancelRequests() {
+    /** Cancela uma linha da fila (o que já está com um golem termina a viagem). */
+    public void cancel(int kind, ItemStack item) {
+        if (kind == QueueEntry.CRAFT) {
+            cancelCraft();
+            return;
+        }
+        if (kind != QueueEntry.FETCH && kind != QueueEntry.INGREDIENT) return;
+        boolean craft = kind == QueueEntry.INGREDIENT;
+        requests.removeIf(request -> request.craft == craft && request.key.matches(item));
+        setChanged();
+    }
+
+    public void cancelAll() {
         requests.clear();
+        craftOrder = null;
         setChanged();
     }
 
     // ---------------------------------------------------------------- serviço dos golems de lã
 
     /**
-     * Um golem de lã parado pede serviço. Primeiro os pedidos do jogador (buscar), depois a entrada (guardar).
-     * Devolve nulo se não há nada a fazer.
+     * Um golem de lã parado pede serviço. Primeiro os pedidos (buscar), depois a entrada (guardar).
+     * O serviço fica reservado para ele. Devolve nulo se não há nada a fazer.
+     *
+     * @param from onde o golem está (entre os baús que têm o item, ele vai no mais perto)
      */
     @Nullable
-    public Job claimJob(UUID golem, int capacity) {
+    public Job claimJob(UUID golem, int capacity, Vec3 from) {
         pruneStaleWork();
-        finishJob(golem);
+        assignments.remove(golem);
         for (Iterator<Request> it = requests.iterator(); it.hasNext(); ) {
             Request request = it.next();
-            int room = outputRoom(request.key) - reservedOutputTotal();
+            int room = (request.craft ? room(craftBuffer, request.key) : room(output, request.key)) - inFlight(request.craft);
             if (room <= 0) continue;
             int amount = Math.min(Math.min(request.remaining, capacity), Math.min(room, request.key.stack().getMaxStackSize()));
+            StoragePoint best = null;
+            int bestAvailable = 0;
+            double bestDistance = Double.MAX_VALUE;
             for (StoragePoint point : points()) {
-                int there = StorageUtil.count(point.handler(), request.key);
+                int there = StorageUtil.count(point.handler(), request.key) - reservedFrom(point.inventory(), request.key);
                 if (there <= 0) continue;
-                amount = Math.min(amount, there);
-                request.remaining -= amount;
-                if (request.remaining <= 0) it.remove();
-                reservedOutput.put(golem, amount);
-                setChanged();
-                return new Job(true, request.key.toStack(amount), point.connector(), point.inventory());
+                double distance = from.distanceToSqr(Vec3.atCenterOf(point.connector()));
+                if (distance < bestDistance) {
+                    best = point;
+                    bestAvailable = there;
+                    bestDistance = distance;
+                }
             }
+            if (best == null) continue;
+            amount = Math.min(amount, bestAvailable);
+            request.remaining -= amount;
+            if (request.remaining <= 0) it.remove();
+            Job job = new Job(Kind.FETCH, request.key.toStack(amount), best.connector(), best.inventory(), -1, request.craft);
+            assignments.put(golem, job);
+            setChanged();
+            return job;
         }
-        // Guardar: só se algum monte da entrada tiver para onde ir (senão o golem iria e voltaria sem parar).
-        int waiting = 0;
-        boolean anyFits = false;
-        for (int i = 0; i < BUFFER_SLOTS; i++) {
-            ItemStack stack = input.getStackInSlot(i);
-            if (stack.isEmpty()) continue;
-            waiting++;
-            if (!anyFits && findDepositTarget(stack, Set.of()) != null) anyFits = true;
-        }
-        if (anyFits && waiting > depositors.size()) {
-            depositors.add(golem);
-            return Job.deposit();
+        // Guardar: só o que ainda não foi reservado, e só se tiver para onde ir
+        // (senão o golem iria e voltaria sem parar).
+        for (int slot = 0; slot < BUFFER_SLOTS; slot++) {
+            ItemStack stack = input.getStackInSlot(slot);
+            int free = stack.getCount() - reservedSlot(slot);
+            if (stack.isEmpty() || free <= 0) continue;
+            int amount = Math.min(free, capacity);
+            if (findDepositTarget(stack.copyWithCount(amount), Set.of()) == null) continue;
+            Job job = new Job(Kind.DEPOSIT, stack.copyWithCount(amount), null, null, slot, false);
+            assignments.put(golem, job);
+            return job;
         }
         return null;
     }
 
-    /** O golem terminou (ou desistiu do) serviço: libera o que estava reservado para ele. */
+    /** O golem terminou (ou desistiu do) serviço: libera a reserva dele. */
     public void finishJob(UUID golem) {
-        reservedOutput.remove(golem);
-        depositors.remove(golem);
+        assignments.remove(golem);
+    }
+
+    public boolean hasJob(UUID golem) {
+        return assignments.containsKey(golem);
+    }
+
+    /** Um golem voltou a trabalhar (o mundo foi recarregado) no meio de um serviço: refaz a reserva. */
+    public void restoreJob(UUID golem, Job job) {
+        assignments.put(golem, job);
     }
 
     /** Parte de um pedido não pôde ser buscada: volta para a fila. */
-    public void returnToRequests(ItemStack item, int amount) {
+    public void returnToRequests(ItemStack item, int amount, boolean craft) {
         if (amount <= 0 || item.isEmpty()) return;
-        ItemKey key = ItemKey.of(item);
-        for (Request request : requests) {
-            if (request.key.equals(key)) {
-                request.remaining += amount;
-                setChanged();
-                return;
-            }
-        }
-        requests.add(new Request(key, amount));
-        setChanged();
+        if (craft && craftOrder == null) return; // o crafting foi cancelado
+        addRequest(ItemKey.of(item), amount, craft);
     }
 
     /** Golems que sumiram (morreram, foram recolhidos, mudaram de rede) não seguram mais reservas. */
     private void pruneStaleWork() {
         if (!(level instanceof ServerLevel serverLevel)) return;
-        reservedOutput.keySet().removeIf(id -> !isWorkingHere(serverLevel, id));
-        depositors.removeIf(id -> !isWorkingHere(serverLevel, id));
+        // Uma vez por segundo basta (com muitos golems pedindo serviço, seria uma conta por golem).
+        long now = serverLevel.getGameTime();
+        if (now - lastPrune < PRUNE_INTERVAL) return;
+        lastPrune = now;
+        assignments.keySet().removeIf(id -> !(serverLevel.getEntity(id) instanceof WoolGolem golem && golem.isAlive()
+                && worldPosition.equals(golem.getNetworkPos())));
     }
 
-    private boolean isWorkingHere(ServerLevel serverLevel, UUID id) {
-        return serverLevel.getEntity(id) instanceof WoolGolem golem && golem.isAlive()
-                && worldPosition.equals(golem.getNetworkPos());
-    }
-
-    private int reservedOutputTotal() {
+    /** Quanto já está a caminho da saída (ou da reserva do crafting). */
+    private int inFlight(boolean craft) {
         int total = 0;
-        for (int amount : reservedOutput.values()) total += amount;
+        for (Job job : assignments.values()) {
+            if (job.kind() == Kind.FETCH && job.craft() == craft) total += job.item().getCount();
+        }
         return total;
     }
 
-    /** Quanto deste item ainda cabe na saída. */
-    private int outputRoom(ItemKey key) {
+    /** Quanto deste item, neste inventário, já está reservado para outros golems. */
+    private int reservedFrom(BlockPos inventory, ItemKey key) {
+        int total = 0;
+        for (Job job : assignments.values()) {
+            if (job.kind() == Kind.FETCH && inventory.equals(job.inventory()) && key.matches(job.item())) {
+                total += job.item().getCount();
+            }
+        }
+        return total;
+    }
+
+    /** Quanto deste espaço da entrada já tem golem para levar. */
+    private int reservedSlot(int slot) {
+        int total = 0;
+        for (Job job : assignments.values()) {
+            if (job.kind() == Kind.DEPOSIT && job.slot() == slot) total += job.item().getCount();
+        }
+        return total;
+    }
+
+    private static int room(IItemHandler handler, ItemKey key) {
         int room = 0;
-        for (int i = 0; i < BUFFER_SLOTS; i++) {
-            ItemStack stack = output.getStackInSlot(i);
+        for (int i = 0; i < handler.getSlots(); i++) {
+            ItemStack stack = handler.getStackInSlot(i);
             if (stack.isEmpty()) room += key.stack().getMaxStackSize();
             else if (key.matches(stack)) room += Math.max(0, stack.getMaxStackSize() - stack.getCount());
         }
         return room;
     }
 
-    /** Tira da entrada o primeiro monte (até {@code max} itens) para um golem levar. */
-    public ItemStack takeFromInput(int max) {
-        for (int i = 0; i < BUFFER_SLOTS; i++) {
-            if (!input.getStackInSlot(i).isEmpty()) return input.extractItem(i, max, false);
-        }
-        return ItemStack.EMPTY;
+    /** Tira da entrada (do espaço reservado) até {@code max} itens para um golem levar. */
+    public ItemStack takeFromInput(int slot, int max) {
+        if (slot < 0 || slot >= BUFFER_SLOTS || max <= 0) return ItemStack.EMPTY;
+        return input.extractItem(slot, max, false);
     }
 
     /**
@@ -416,11 +546,15 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
         return firstWithRoom;
     }
 
-    /** Um golem entrega um pedido na saída. Devolve o que não coube. */
-    public ItemStack deliverToOutput(ItemStack stack) {
-        ItemStack rest = StorageUtil.insert(output, stack, false);
-        if (rest.getCount() < stack.getCount()) setChanged();
-        return rest;
+    /**
+     * Um golem entrega o que buscou. Pedido: na saída. Ingrediente: na reserva do crafting (se o crafting
+     * foi cancelado, na entrada, para ser guardado de volta). Devolve o que não coube.
+     */
+    public ItemStack deliver(ItemStack stack, boolean craft) {
+        if (!craft) return StorageUtil.insert(output, stack, false);
+        if (craftOrder == null) return StorageUtil.insert(input, stack, false);
+        ItemStack rest = StorageUtil.insert(craftBuffer, stack, false);
+        return rest.isEmpty() ? rest : StorageUtil.insert(input, rest, false);
     }
 
     /** Um golem devolve à entrada o que não conseguiu guardar. Devolve o que não coube. */
@@ -436,9 +570,228 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
         return output;
     }
 
+    public ItemStackHandler getPattern() {
+        return pattern;
+    }
+
+    public ItemStackHandler getPatternResult() {
+        return patternResult;
+    }
+
+    // ---------------------------------------------------------------- crafting (D61)
+
+    private List<ItemStack> patternList() {
+        List<ItemStack> list = new ArrayList<>(PATTERN_SLOTS);
+        for (int i = 0; i < PATTERN_SLOTS; i++) {
+            ItemStack stack = pattern.getStackInSlot(i);
+            list.add(stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1));
+        }
+        return list;
+    }
+
+    private Optional<RecipeHolder<CraftingRecipe>> findRecipe(List<ItemStack> items) {
+        if (level == null || items.stream().allMatch(ItemStack::isEmpty)) return Optional.empty();
+        return level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, CraftingInput.of(3, 3, items), level);
+    }
+
+    /** Recalcula o resultado mostrado ao lado da grade. */
+    private void updatePatternResult() {
+        if (level == null || level.isClientSide) return;
+        List<ItemStack> items = patternList();
+        ItemStack result = findRecipe(items)
+                .map(holder -> holder.value().assemble(CraftingInput.of(3, 3, items), level.registryAccess()))
+                .orElse(ItemStack.EMPTY);
+        patternResult.setStackInSlot(0, result);
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        updatePatternResult();
+    }
+
+    /** Põe um item no primeiro espaço livre da grade (clicar num item da lista na aba de crafting). */
+    public void addToPattern(ItemStack item) {
+        for (int i = 0; i < PATTERN_SLOTS; i++) {
+            if (pattern.getStackInSlot(i).isEmpty()) {
+                pattern.setStackInSlot(i, item.copyWithCount(1));
+                return;
+            }
+        }
+    }
+
+    public void clearPattern() {
+        for (int i = 0; i < PATTERN_SLOTS; i++) pattern.setStackInSlot(i, ItemStack.EMPTY);
+    }
+
+    /**
+     * Pede {@code crafts} craftings da receita desenhada. Faz só o que os ingredientes da rede permitem.
+     * Os golems buscam os ingredientes; a interface crafta quando eles chegam. Devolve a mensagem.
+     */
+    public Component orderCraft(int crafts) {
+        List<ItemStack> items = patternList();
+        Optional<RecipeHolder<CraftingRecipe>> recipe = findRecipe(items);
+        if (recipe.isEmpty()) return Component.translatable("golemmancy.message.craft_no_recipe");
+        if (craftOrder != null && !samePattern(craftOrder.pattern, items)) {
+            return Component.translatable("golemmancy.message.craft_busy", craftOrder.result.getHoverName());
+        }
+        Map<ItemKey, Integer> perCraft = perCraft(items);
+        int possible = crafts;
+        MutableComponent missing = Component.empty();
+        for (Map.Entry<ItemKey, Integer> entry : perCraft.entrySet()) {
+            long available = available(entry.getKey());
+            int enough = (int) Math.max(0, Math.min(Integer.MAX_VALUE, available / entry.getValue()));
+            if (enough < 1) {
+                if (!missing.getSiblings().isEmpty()) missing.append(", ");
+                missing.append(entry.getKey().stack().getHoverName());
+            }
+            possible = Math.min(possible, enough);
+        }
+        // A reserva do crafting tem tamanho limitado.
+        while (possible > 0 && stacksNeeded(perCraft, possible) > CRAFT_BUFFER_SLOTS) possible--;
+        if (possible <= 0) return Component.translatable("golemmancy.message.craft_missing", missing);
+
+        for (Map.Entry<ItemKey, Integer> entry : perCraft.entrySet()) addRequest(entry.getKey(), entry.getValue() * possible, true);
+        ItemStack result = patternResult.getStackInSlot(0).copy();
+        if (craftOrder == null) {
+            craftOrder = new CraftOrder(items, result, possible);
+            craftOrder.recipe = recipe.get();
+        } else {
+            craftOrder.crafts += possible;
+        }
+        setChanged();
+        return Component.translatable("golemmancy.message.craft_ordered", possible, result.getHoverName());
+    }
+
+    private static Map<ItemKey, Integer> perCraft(List<ItemStack> items) {
+        Map<ItemKey, Integer> perCraft = new LinkedHashMap<>();
+        for (ItemStack stack : items) if (!stack.isEmpty()) perCraft.merge(ItemKey.of(stack), 1, Integer::sum);
+        return perCraft;
+    }
+
+    private static int stacksNeeded(Map<ItemKey, Integer> perCraft, int crafts) {
+        int stacks = 0;
+        for (Map.Entry<ItemKey, Integer> entry : perCraft.entrySet()) {
+            int max = entry.getKey().stack().getMaxStackSize();
+            stacks += (entry.getValue() * crafts + max - 1) / max;
+        }
+        return stacks;
+    }
+
+    private static boolean samePattern(List<ItemStack> a, List<ItemStack> b) {
+        for (int i = 0; i < PATTERN_SLOTS; i++) {
+            if (!ItemStack.isSameItemSameComponents(a.get(i), b.get(i))) return false;
+        }
+        return true;
+    }
+
+    public void cancelCraft() {
+        craftOrder = null;
+        requests.removeIf(request -> request.craft);
+        setChanged();
+    }
+
+    /** Tick do servidor: só faz algo com um crafting em andamento (ou ingredientes sobrando). */
+    public static void serverTick(Level level, BlockPos pos, BlockState state, StorageInterfaceBlockEntity network) {
+        if ((level.getGameTime() + network.tickOffset) % CRAFT_INTERVAL != 0) return;
+        if (network.craftOrder != null) {
+            for (int i = 0; i < CRAFTS_PER_CHECK && network.craftOrder != null && network.craftOnce(); i++) {
+                if (network.craftOrder.crafts <= 0) network.cancelCraft();
+            }
+        } else {
+            network.flushCraftBuffer();
+        }
+    }
+
+    /** Crafta uma vez, se os ingredientes já chegaram e a saída tem espaço. */
+    private boolean craftOnce() {
+        CraftOrder order = craftOrder;
+        if (order == null || level == null) return false;
+        if (order.recipe == null) {
+            order.recipe = findRecipe(order.pattern).orElse(null);
+            if (order.recipe == null) {
+                cancelCraft();
+                return false;
+            }
+        }
+        Map<ItemKey, Integer> perCraft = perCraft(order.pattern);
+        for (Map.Entry<ItemKey, Integer> entry : perCraft.entrySet()) {
+            if (StorageUtil.count(craftBuffer, entry.getKey()) < entry.getValue()) return false;
+        }
+        CraftingInput craftInput = CraftingInput.of(3, 3, order.pattern);
+        ItemStack result = order.recipe.value().assemble(craftInput, level.registryAccess());
+        if (result.isEmpty() || !StorageUtil.insert(output, result, true).isEmpty()) return false;
+        NonNullList<ItemStack> remaining = order.recipe.value().getRemainingItems(craftInput);
+
+        for (Map.Entry<ItemKey, Integer> entry : perCraft.entrySet()) {
+            StorageUtil.extract(craftBuffer, entry.getKey(), entry.getValue(), false);
+        }
+        StorageUtil.insert(output, result, false);
+        // O que sobra da receita (ex.: baldes vazios) vai para a entrada, para ser guardado.
+        for (ItemStack leftover : remaining) {
+            if (leftover.isEmpty()) continue;
+            ItemStack rest = StorageUtil.insert(input, leftover, false);
+            if (!rest.isEmpty()) rest = StorageUtil.insert(output, rest, false);
+            if (!rest.isEmpty()) {
+                Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY() + 1, worldPosition.getZ(), rest);
+            }
+        }
+        order.crafts--;
+        setChanged();
+        return true;
+    }
+
+    /** Sem crafting: ingredientes que sobraram voltam para a entrada (e daí para as prateleiras). */
+    private void flushCraftBuffer() {
+        for (int i = 0; i < CRAFT_BUFFER_SLOTS; i++) {
+            ItemStack stack = craftBuffer.getStackInSlot(i);
+            if (stack.isEmpty()) continue;
+            craftBuffer.setStackInSlot(i, StorageUtil.insert(input, stack, false));
+        }
+    }
+
+    // ---------------------------------------------------------------- fila (para a tela)
+
+    /** A fila: o crafting, os pedidos (com quanto espera e quanto está a caminho) e o que está sendo guardado. */
+    public List<QueueEntry> queue() {
+        List<QueueEntry> list = new ArrayList<>();
+        if (craftOrder != null) {
+            int golems = 0;
+            for (Job job : assignments.values()) if (job.kind() == Kind.FETCH && job.craft()) golems++;
+            list.add(new QueueEntry(QueueEntry.CRAFT, craftOrder.result, craftOrder.crafts, 0, golems));
+        }
+        Map<QueueKey, int[]> fetches = new LinkedHashMap<>();
+        for (Request request : requests) {
+            fetches.computeIfAbsent(new QueueKey(request.key, request.craft), k -> new int[3])[0] += request.remaining;
+        }
+        for (Job job : assignments.values()) {
+            if (job.kind() != Kind.FETCH || job.item().isEmpty()) continue;
+            int[] counts = fetches.computeIfAbsent(new QueueKey(ItemKey.of(job.item()), job.craft()), k -> new int[3]);
+            counts[1] += job.item().getCount();
+            counts[2]++;
+        }
+        fetches.forEach((key, counts) -> list.add(new QueueEntry(key.craft() ? QueueEntry.INGREDIENT : QueueEntry.FETCH,
+                key.key().stack(), counts[0], counts[1], counts[2])));
+
+        Map<ItemKey, int[]> deposits = new LinkedHashMap<>();
+        for (int slot = 0; slot < BUFFER_SLOTS; slot++) {
+            ItemStack stack = input.getStackInSlot(slot);
+            if (stack.isEmpty()) continue;
+            deposits.computeIfAbsent(ItemKey.of(stack), k -> new int[3])[0] += Math.max(0, stack.getCount() - reservedSlot(slot));
+        }
+        for (Job job : assignments.values()) {
+            if (job.kind() != Kind.DEPOSIT || job.item().isEmpty()) continue;
+            int[] counts = deposits.computeIfAbsent(ItemKey.of(job.item()), k -> new int[3]);
+            counts[1] += job.item().getCount();
+            counts[2]++;
+        }
+        deposits.forEach((key, counts) -> list.add(new QueueEntry(QueueEntry.DEPOSIT, key.stack(), counts[0], counts[1], counts[2])));
+        return list;
+    }
+
     public void dropContents() {
         if (level == null) return;
-        for (ItemStackHandler handler : List.of(input, output)) {
+        for (ItemStackHandler handler : List.of(input, output, craftBuffer)) {
             for (int i = 0; i < handler.getSlots(); i++) {
                 Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(),
                         handler.getStackInSlot(i));
@@ -454,6 +807,8 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
         super.saveAdditional(tag, registries);
         tag.put("Input", input.serializeNBT(registries));
         tag.put("Output", output.serializeNBT(registries));
+        tag.put("CraftBuffer", craftBuffer.serializeNBT(registries));
+        tag.put("Pattern", pattern.serializeNBT(registries));
         ListTag list = new ListTag();
         for (BlockPos pos : connectors) list.add(LongTag.valueOf(pos.asLong()));
         tag.put("Connectors", list);
@@ -462,9 +817,19 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
             CompoundTag entry = new CompoundTag();
             entry.put("Item", request.key.stack().save(registries));
             entry.putInt("Remaining", request.remaining);
+            if (request.craft) entry.putBoolean("Craft", true);
             requestList.add(entry);
         }
         tag.put("Requests", requestList);
+        if (craftOrder != null) {
+            CompoundTag order = new CompoundTag();
+            ListTag patternTag = new ListTag();
+            for (ItemStack stack : craftOrder.pattern) patternTag.add(stack.saveOptional(registries));
+            order.put("Pattern", patternTag);
+            order.put("Result", craftOrder.result.saveOptional(registries));
+            order.putInt("Crafts", craftOrder.crafts);
+            tag.put("CraftOrder", order);
+        }
         if (cruiseY != null) tag.putInt("CruiseY", cruiseY);
     }
 
@@ -473,6 +838,8 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
         super.loadAdditional(tag, registries);
         if (tag.contains("Input")) input.deserializeNBT(registries, tag.getCompound("Input"));
         if (tag.contains("Output")) output.deserializeNBT(registries, tag.getCompound("Output"));
+        if (tag.contains("CraftBuffer")) craftBuffer.deserializeNBT(registries, tag.getCompound("CraftBuffer"));
+        if (tag.contains("Pattern")) pattern.deserializeNBT(registries, tag.getCompound("Pattern"));
         connectors.clear();
         for (Tag entry : tag.getList("Connectors", Tag.TAG_LONG)) connectors.add(BlockPos.of(((LongTag) entry).getAsLong()));
         requests.clear();
@@ -481,7 +848,18 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
             CompoundTag entry = requestList.getCompound(i);
             ItemStack item = ItemStack.parseOptional(registries, entry.getCompound("Item"));
             int remaining = entry.getInt("Remaining");
-            if (!item.isEmpty() && remaining > 0) requests.add(new Request(ItemKey.of(item), remaining));
+            if (!item.isEmpty() && remaining > 0) requests.add(new Request(ItemKey.of(item), remaining, entry.getBoolean("Craft")));
+        }
+        craftOrder = null;
+        if (tag.contains("CraftOrder")) {
+            CompoundTag order = tag.getCompound("CraftOrder");
+            ListTag patternTag = order.getList("Pattern", Tag.TAG_COMPOUND);
+            List<ItemStack> items = new ArrayList<>(PATTERN_SLOTS);
+            for (int i = 0; i < PATTERN_SLOTS; i++) {
+                items.add(i < patternTag.size() ? ItemStack.parseOptional(registries, patternTag.getCompound(i)) : ItemStack.EMPTY);
+            }
+            int crafts = order.getInt("Crafts");
+            if (crafts > 0) craftOrder = new CraftOrder(items, ItemStack.parseOptional(registries, order.getCompound("Result")), crafts);
         }
         cruiseY = tag.contains("CruiseY") ? tag.getInt("CruiseY") : null;
         neighbors = null;
