@@ -5,6 +5,7 @@ import java.util.EnumSet;
 import javax.annotation.Nullable;
 
 import com.golemmancy.entity.BaseGolem;
+import com.golemmancy.logistics.PointFilter;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
@@ -20,6 +21,15 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
 /**
  * Ordem simples de transporte: vai até o baú de coleta, pega itens, leva até o baú de entrega e guarda.
  * Funciona com qualquer inventário que o NeoForge reconheça (baús, barris, máquinas de outros mods...).
+ *
+ * <p><b>Transporte inteligente ("cheio = parar e esperar"):</b>
+ * <ul>
+ *   <li>O golem só pega o que <b>o destino aceita</b> e só <b>quanto cabe</b> lá. Ex.: um Fornão que faz
+ *       ferro só recebe minério de ferro e combustível; o golem nem pega a pedra do baú.</li>
+ *   <li>Destino cheio: o golem não sai buscando; fica parado esperando abrir espaço.</li>
+ *   <li>Respeita os filtros dos dois pontos (lista e quantidade).</li>
+ *   <li>Se a ordem mudar e o que ele carrega não servir mais para o destino, ele devolve à origem.</li>
+ * </ul>
  *
  * <p><b>Desempenho</b> (o mod terá muitos golems):
  * <ul>
@@ -100,7 +110,8 @@ public class TransportItemsGoal extends Goal {
             return;
         }
 
-        BlockPos target = golem.isCarrying() ? golem.getDropoffPos() : golem.getPickupPos();
+        boolean returning = golem.isCarrying() && !fitsDropoffFilter(golem.getCarried());
+        BlockPos target = golem.isCarrying() && !returning ? golem.getDropoffPos() : golem.getPickupPos();
         if (target == null) return;
 
         if (golem.isNear(target)) {
@@ -108,7 +119,9 @@ public class TransportItemsGoal extends Goal {
             pathTarget = null;
             travelSteps = 0;
             golem.getLookControl().setLookAt(Vec3.atCenterOf(target));
-            if (golem.isCarrying()) {
+            if (returning) {
+                giveBack(target);
+            } else if (golem.isCarrying()) {
                 dropOff(target);
             } else {
                 pickUp(target);
@@ -129,16 +142,21 @@ public class TransportItemsGoal extends Goal {
     }
 
     private void pickUp(BlockPos pos) {
-        IItemHandler inventory = inventoryAt(pos);
-        if (inventory != null) {
-            for (int slot = 0; slot < inventory.getSlots(); slot++) {
-                if (inventory.extractItem(slot, golem.getCarryCapacity(), true).isEmpty()) continue;
-                golem.setCarried(inventory.extractItem(slot, golem.getCarryCapacity(), false));
-                onHandled(pos);
-                return;
+        IItemHandler source = inventoryAt(pos);
+        BlockPos dropoff = golem.getDropoffPos();
+        IItemHandler target = dropoff == null ? null : inventoryAt(dropoff);
+        if (source != null && target != null) {
+            Pick pick = findPick(source, target);
+            if (pick != null) {
+                ItemStack taken = source.extractItem(pick.slot(), pick.count(), false);
+                if (!taken.isEmpty()) {
+                    golem.setCarried(taken);
+                    onHandled(pos);
+                    return;
+                }
             }
         }
-        // Nada para pegar (ou o baú sumiu): encerra e volta a olhar só de vez em quando.
+        // Nada que o destino aceite (ou o destino está cheio): encerra e volta a olhar só de vez em quando.
         sourceEmpty = true;
     }
 
@@ -149,14 +167,78 @@ public class TransportItemsGoal extends Goal {
             return;
         }
         ItemStack carried = golem.getCarried();
+        // "Manter X no destino": só entrega até completar X.
+        int room = roomAtDropoff(inventory, carried);
+        ItemStack toInsert = carried.copyWithCount(Math.min(carried.getCount(), room));
+        ItemStack remainder = toInsert.isEmpty() ? toInsert : ItemHandlerHelper.insertItemStacked(inventory, toInsert, false);
+        int inserted = toInsert.getCount() - remainder.getCount();
+        if (inserted <= 0) {
+            // Destino cheio: cheio = parar e esperar.
+            pauseSteps = 20;
+            return;
+        }
+        golem.setCarried(carried.copyWithCount(carried.getCount() - inserted));
+        onHandled(pos);
+    }
+
+    /** O que o golem carrega não serve mais para o destino: devolve na origem. */
+    private void giveBack(BlockPos pos) {
+        IItemHandler inventory = inventoryAt(pos);
+        if (inventory == null) {
+            pauseSteps = 20;
+            return;
+        }
+        ItemStack carried = golem.getCarried();
         ItemStack remainder = ItemHandlerHelper.insertItemStacked(inventory, carried.copy(), false);
         if (remainder.getCount() == carried.getCount()) {
-            // Baú de entrega cheio: espera e tenta de novo.
             pauseSteps = 20;
             return;
         }
         golem.setCarried(remainder);
         onHandled(pos);
+    }
+
+    private boolean fitsDropoffFilter(ItemStack stack) {
+        return golem.getFilter(true).matches(stack, golem.getFilterSize());
+    }
+
+    /** Quanto deste item ainda pode ir ao destino, pelo filtro "manter X no destino". */
+    private int roomAtDropoff(IItemHandler target, ItemStack stack) {
+        PointFilter filter = golem.getFilter(true);
+        if (filter.amountMode() != PointFilter.Amount.KEEP) return Integer.MAX_VALUE;
+        return Math.max(0, filter.amount() - PointFilter.count(target, stack));
+    }
+
+    /** Um espaço da origem e quanto pegar dele. */
+    private record Pick(int slot, int count) {}
+
+    /**
+     * Escolhe o que pegar: o primeiro item da origem que passa pelos filtros dos dois pontos e que o
+     * destino aceita agora, na quantidade que cabe. Nulo = nada a fazer (origem vazia ou destino cheio).
+     */
+    @Nullable
+    private Pick findPick(IItemHandler source, IItemHandler target) {
+        PointFilter pickupFilter = golem.getFilter(false);
+        PointFilter dropoffFilter = golem.getFilter(true);
+        int filterSize = golem.getFilterSize();
+        for (int slot = 0; slot < source.getSlots(); slot++) {
+            ItemStack available = source.extractItem(slot, golem.getCarryCapacity(), true);
+            if (available.isEmpty()) continue;
+            if (!pickupFilter.matches(available, filterSize) || !dropoffFilter.matches(available, filterSize)) continue;
+
+            int want = Math.min(available.getCount(), Math.min(pickupFilter.perTripLimit(), dropoffFilter.perTripLimit()));
+            if (pickupFilter.amountMode() == PointFilter.Amount.KEEP) {
+                // "Deixar X na origem".
+                want = Math.min(want, PointFilter.count(source, available) - pickupFilter.amount());
+            }
+            want = Math.min(want, roomAtDropoff(target, available));
+            if (want <= 0) continue;
+            // Quanto cabe no destino agora (máquinas só aceitam o que conseguem usar).
+            ItemStack remainder = ItemHandlerHelper.insertItemStacked(target, available.copyWithCount(want), true);
+            int fits = want - remainder.getCount();
+            if (fits > 0) return new Pick(slot, fits);
+        }
+        return null;
     }
 
     private void onHandled(BlockPos pos) {
@@ -166,14 +248,12 @@ public class TransportItemsGoal extends Goal {
     }
 
     private boolean hasSomethingToPickUp() {
-        BlockPos pos = golem.getPickupPos();
-        if (pos == null) return false;
-        IItemHandler inventory = inventoryAt(pos);
-        if (inventory == null) return false;
-        for (int slot = 0; slot < inventory.getSlots(); slot++) {
-            if (!inventory.extractItem(slot, 1, true).isEmpty()) return true;
-        }
-        return false;
+        BlockPos pickup = golem.getPickupPos();
+        BlockPos dropoff = golem.getDropoffPos();
+        if (pickup == null || dropoff == null) return false;
+        IItemHandler source = inventoryAt(pickup);
+        IItemHandler target = inventoryAt(dropoff);
+        return source != null && target != null && findPick(source, target) != null;
     }
 
     @Nullable

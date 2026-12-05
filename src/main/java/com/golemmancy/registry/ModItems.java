@@ -38,6 +38,7 @@ public final class ModItems {
 
     // ---- blocos das estruturas
     public static final DeferredItem<BlockItem> GOLEM_PORT = ITEMS.registerSimpleBlockItem(ModBlocks.GOLEM_PORT);
+    public static final DeferredItem<BlockItem> UPGRADE_PORT = ITEMS.registerSimpleBlockItem(ModBlocks.UPGRADE_PORT);
     public static final DeferredItem<StationControllerItem> GREAT_FURNACE = ITEMS.registerItem("great_furnace",
             properties -> new StationControllerItem(ModBlocks.GREAT_FURNACE.get(), properties));
 

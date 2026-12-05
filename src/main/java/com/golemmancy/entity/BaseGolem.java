@@ -8,6 +8,7 @@ import com.golemmancy.Golemmancy;
 import com.golemmancy.debug.GolemTickTimer;
 import com.golemmancy.entity.ai.GolemNavigation;
 import com.golemmancy.entity.part.PartSlot;
+import com.golemmancy.logistics.PointFilter;
 import com.golemmancy.item.GolemPartItem;
 import com.golemmancy.menu.GolemPartsMenu;
 import com.golemmancy.registry.ModDataComponents;
@@ -224,12 +225,17 @@ public abstract class BaseGolem extends PathfinderMob {
 
     // ---------------------------------------------------------------- rota
 
+    private PointFilter pickupFilter = new PointFilter();
+    private PointFilter dropoffFilter = new PointFilter();
+
     @Nullable
     public BlockPos getPickupPos() {
         return this.entityData.get(DATA_PICKUP).orElse(null);
     }
 
     public void setPickupPos(@Nullable BlockPos pos) {
+        // Ponto novo, filtro novo (o filtro pertence ao ponto).
+        if (!java.util.Objects.equals(pos, getPickupPos())) pickupFilter = new PointFilter();
         this.entityData.set(DATA_PICKUP, Optional.ofNullable(pos));
         this.ordersChanged = true;
     }
@@ -240,8 +246,27 @@ public abstract class BaseGolem extends PathfinderMob {
     }
 
     public void setDropoffPos(@Nullable BlockPos pos) {
+        if (!java.util.Objects.equals(pos, getDropoffPos())) dropoffFilter = new PointFilter();
         this.entityData.set(DATA_DROPOFF, Optional.ofNullable(pos));
         this.ordersChanged = true;
+    }
+
+    // ---------------------------------------------------------------- filtros dos pontos
+
+    /** Filtro do ponto de coleta (ou de entrega). Depois de mudar, chame {@link #onFilterChanged()}. */
+    public PointFilter getFilter(boolean dropoff) {
+        return dropoff ? dropoffFilter : pickupFilter;
+    }
+
+    public void onFilterChanged() {
+        this.ordersChanged = true;
+    }
+
+    /**
+     * Quantos itens cabem na lista de cada filtro. Golems sem cérebro só lembram de poucos itens.
+     */
+    public int getFilterSize() {
+        return hasBrain() ? PointFilter.MAX_SLOTS : 3;
     }
 
     // ---------------------------------------------------------------- posto de operador
@@ -468,6 +493,8 @@ public abstract class BaseGolem extends PathfinderMob {
         if (getDropoffPos() != null) tag.putLong("DropoffPos", getDropoffPos().asLong());
         if (stationPos != null) tag.putLong("StationPos", stationPos.asLong());
         if (isCarrying()) tag.put("Carried", getCarried().save(registryAccess()));
+        if (!pickupFilter.isDefault()) tag.put("PickupFilter", pickupFilter.save(registryAccess()));
+        if (!dropoffFilter.isDefault()) tag.put("DropoffFilter", dropoffFilter.save(registryAccess()));
         // Sempre grava a lista (mesmo vazia): assim, ao carregar, sabemos que o golem já usa peças.
         ListTag parts = new ListTag();
         for (int i = 0; i < PartSlot.TOTAL; i++) {
@@ -485,6 +512,8 @@ public abstract class BaseGolem extends PathfinderMob {
         setPickupPos(tag.contains("PickupPos") ? BlockPos.of(tag.getLong("PickupPos")) : null);
         setDropoffPos(tag.contains("DropoffPos") ? BlockPos.of(tag.getLong("DropoffPos")) : null);
         stationPos = tag.contains("StationPos") ? BlockPos.of(tag.getLong("StationPos")) : null;
+        pickupFilter = tag.contains("PickupFilter") ? PointFilter.load(tag.getCompound("PickupFilter"), registryAccess()) : new PointFilter();
+        dropoffFilter = tag.contains("DropoffFilter") ? PointFilter.load(tag.getCompound("DropoffFilter"), registryAccess()) : new PointFilter();
         setCarried(tag.contains("Carried") ? ItemStack.parseOptional(registryAccess(), tag.getCompound("Carried")) : ItemStack.EMPTY);
         // Golems salvos antes das peças existirem não têm a lista: ficam com as peças de fábrica (o chapéu).
         if (tag.contains("Parts", Tag.TAG_LIST)) {

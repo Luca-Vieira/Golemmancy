@@ -3,10 +3,14 @@ package com.golemmancy.registry;
 import java.util.UUID;
 
 import com.golemmancy.Golemmancy;
+import com.golemmancy.item.BatonMode;
+import com.mojang.serialization.Codec;
 
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -20,6 +24,16 @@ public final class ModDataComponents {
             DATA_COMPONENTS.registerComponentType("selected_golem", builder -> builder
                     .persistent(UUIDUtil.CODEC)
                     .networkSynchronized(UUIDUtil.STREAM_CODEC));
+
+    /** O modo da Batuta (rota, filtro...). Guardado como número; ver {@link BatonMode}. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> BATON_MODE =
+            DATA_COMPONENTS.registerComponentType("baton_mode", builder -> builder
+                    .persistent(Codec.INT)
+                    .networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    public static BatonMode batonMode(ItemStack stack) {
+        return BatonMode.byId(stack.getOrDefault(BATON_MODE.get(), 0));
+    }
 
     private ModDataComponents() {}
 }

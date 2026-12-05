@@ -116,6 +116,21 @@ public abstract class StationControllerBlock extends BaseEntityBlock {
         return InteractionResult.CONSUME;
     }
 
+    /**
+     * Abre a tela da estrutura a partir de qualquer bloco dela (casca, portos...).
+     * Devolve PASS se a estrutura não estiver montada (o bloco se comporta como um bloco comum).
+     */
+    public static InteractionResult openFromMember(Level level, @Nullable BlockPos controllerPos, Player player) {
+        if (controllerPos == null) return InteractionResult.PASS;
+        if (level.isClientSide) return InteractionResult.SUCCESS;
+        if (level.getBlockEntity(controllerPos) instanceof StationControllerBlockEntity station && station.isFormed()
+                && station instanceof MenuProvider provider) {
+            player.openMenu(provider, controllerPos);
+            return InteractionResult.CONSUME;
+        }
+        return InteractionResult.PASS;
+    }
+
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock()) && !level.isClientSide

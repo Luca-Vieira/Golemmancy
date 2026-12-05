@@ -2,6 +2,7 @@ package com.golemmancy.registry;
 
 import com.golemmancy.Golemmancy;
 import com.golemmancy.menu.GolemPartsMenu;
+import com.golemmancy.menu.PointFilterMenu;
 import com.golemmancy.structure.furnace.GreatFurnaceMenu;
 
 import net.minecraft.core.registries.Registries;
@@ -16,6 +17,9 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<GolemPartsMenu>> GOLEM_PARTS =
             MENUS.register("golem_parts", () -> IMenuTypeExtension.create(GolemPartsMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<PointFilterMenu>> POINT_FILTER =
+            MENUS.register("point_filter", () -> IMenuTypeExtension.create(PointFilterMenu::new));
 
     public static final DeferredHolder<MenuType<?>, MenuType<GreatFurnaceMenu>> GREAT_FURNACE =
             MENUS.register("great_furnace", () -> IMenuTypeExtension.create(GreatFurnaceMenu::new));

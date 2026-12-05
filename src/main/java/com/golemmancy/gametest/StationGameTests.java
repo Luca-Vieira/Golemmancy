@@ -215,6 +215,8 @@ public class StationGameTests {
         ChestBlockEntity targetChest = helper.getBlockEntity(target);
         sourceChest.setItem(0, new ItemStack(Items.RAW_IRON, 3));
         sourceChest.setItem(1, new ItemStack(Items.COAL, 1));
+        // Pedra não vai ao forno: o golem não deve nem pegar (o Fornão faz ferro).
+        sourceChest.setItem(2, new ItemStack(Items.COBBLESTONE, 5));
 
         StrawGolem supplier = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(1, 1, 2));
         supplier.setPickupPos(helper.absolutePos(source));
@@ -226,6 +228,8 @@ public class StationGameTests {
         helper.succeedWhen(() -> {
             int ingots = targetChest.countItem(Items.IRON_INGOT);
             helper.assertTrue(ingots == 3, "lingotes no baú final: " + ingots + " (Fornão: " + furnace.getStatus() + ")");
+            helper.assertTrue(sourceChest.countItem(Items.COBBLESTONE) == 5, "o golem levou pedra para o Fornão");
+            helper.assertFalse(supplier.isCarrying(), "o fornecedor ficou segurando algo");
             Golemmancy.LOGGER.info("[teste] linha do Fornão concluída no tick {}", helper.getTick());
         });
     }
@@ -295,6 +299,48 @@ public class StationGameTests {
         BlockPos hole = helper.absolutePos(CONTROLLER);
         helper.assertTrue(ControllerPlacement.controllerPos(helper.getLevel(), hole, shape).equals(hole),
                 "com a estrutura pronta em volta, o controlador devia ficar no buraco");
+        helper.succeed();
+    }
+
+    /** Uma estrutura tem um operador só: atribuir outro golem dispensa o primeiro. */
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void onlyOneOperatorPerStation(GameTestHelper helper) {
+        GreatFurnaceBlockEntity furnace = formFurnace(helper);
+        StrawGolem first = helper.spawn(ModEntities.STRAW_GOLEM.get(), OPERATOR_SPOT);
+        StrawGolem second = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(1, 1, 1));
+        furnace.replaceOperator(first);
+        furnace.replaceOperator(second);
+        helper.assertTrue(furnace.isOperator(second), "o segundo golem não virou operador");
+        helper.assertTrue(first.getStationPos() == null, "o primeiro golem continuou preso ao posto");
+        helper.assertTrue(furnace.getBlockPos().equals(second.getStationPos()), "o segundo golem não foi para o posto");
+        helper.succeed();
+    }
+
+    /** Golem que acha que é operador, mas a estrutura tem outro: larga o posto sozinho. */
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void staleOperatorLeavesPost(GameTestHelper helper) {
+        GreatFurnaceBlockEntity furnace = formFurnace(helper);
+        StrawGolem stale = helper.spawn(ModEntities.STRAW_GOLEM.get(), OPERATOR_SPOT);
+        stale.setStationPos(furnace.getBlockPos()); // a estrutura não sabe dele
+        helper.succeedWhen(() -> helper.assertTrue(stale.getStationPos() == null, "não largou o posto"));
+    }
+
+    /** Clicar em qualquer bloco da estrutura montada (casca ou porto) abre a tela; desmontada, não. */
+    @GameTest(template = EMPTY)
+    public static void anyMemberOpensTheScreen(GameTestHelper helper) {
+        GreatFurnaceBlockEntity furnace = formFurnace(helper);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        for (BlockPos member : new BlockPos[] {new BlockPos(4, 3, 5), PORT_EAST}) {
+            BlockPos pos = helper.absolutePos(member);
+            var result = helper.getLevel().getBlockState(pos).useWithoutItem(helper.getLevel(), player,
+                    new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos), Direction.UP, pos, false));
+            helper.assertTrue(result == net.minecraft.world.InteractionResult.CONSUME, "clique em " + member + " não abriu a tela: " + result);
+        }
+        furnace.unform(null);
+        BlockPos port = helper.absolutePos(PORT_EAST);
+        var result = helper.getLevel().getBlockState(port).useWithoutItem(helper.getLevel(), player,
+                new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(port), Direction.UP, port, false));
+        helper.assertTrue(result == net.minecraft.world.InteractionResult.PASS, "porto solto abriu a tela");
         helper.succeed();
     }
 }

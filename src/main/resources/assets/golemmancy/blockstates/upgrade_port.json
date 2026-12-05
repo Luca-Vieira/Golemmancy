@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "golemmancy:block/upgrade_port"
+    }
+  }
+}

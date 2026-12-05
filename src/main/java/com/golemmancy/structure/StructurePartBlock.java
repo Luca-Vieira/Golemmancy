@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -23,6 +24,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -37,6 +39,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * <p>Quebrar qualquer peça desmonta a estrutura: as outras peças voltam a ser os blocos originais.
  */
 public class StructurePartBlock extends BaseEntityBlock {
+    /** Clique em qualquer peça da casca: abre a tela da estrutura. */
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        BlockPos controller = level.getBlockEntity(pos) instanceof StructurePartBlockEntity part ? part.getControllerPos() : null;
+        return StationControllerBlock.openFromMember(level, controller, player);
+    }
+
     public static final MapCodec<StructurePartBlock> CODEC = simpleCodec(StructurePartBlock::new);
     public static final BooleanProperty HIDDEN = BooleanProperty.create("hidden");
 

@@ -149,7 +149,7 @@ public class GreatFurnaceMenu extends AbstractContainerMenu {
     @Override
     public boolean stillValid(Player player) {
         return furnace != null && !furnace.isRemoved()
-                && player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) < 64.0;
+                && player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) < 144.0; // 12 blocos: a tela pode ser aberta de qualquer canto da estrutura
     }
 
     @Override

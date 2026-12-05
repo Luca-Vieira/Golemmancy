@@ -155,7 +155,7 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
             (problem.obstructed() ? obstructed : missing).add(problem.pos());
             if (problem.expected() == ModBlocks.GOLEM_PORT.get()) ports.add(problem.pos());
         }
-        PacketDistributor.sendToPlayer(player, new StructureProblemsPayload(missing, obstructed, ports));
+        PacketDistributor.sendToPlayer(player, new StructureProblemsPayload(worldPosition, missing, obstructed, ports));
     }
 
     /**
@@ -296,6 +296,25 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
         this.operatorId = id;
         this.operatorReady = false;
         setChanged();
+    }
+
+    /**
+     * Torna este golem o <b>único</b> operador. O operador anterior (se houver) é dispensado na hora;
+     * se ele estiver longe (descarregado), larga o posto sozinho quando voltar (ver OperateStationGoal).
+     */
+    public void replaceOperator(BaseGolem golem) {
+        if (operatorId != null && !operatorId.equals(golem.getUUID()) && level instanceof ServerLevel serverLevel
+                && serverLevel.getEntity(operatorId) instanceof BaseGolem previous
+                && worldPosition.equals(previous.getStationPos())) {
+            previous.setStationPos(null);
+        }
+        setOperator(golem.getUUID());
+        golem.setStationPos(worldPosition);
+    }
+
+    /** Este golem é o operador desta estrutura? */
+    public boolean isOperator(BaseGolem golem) {
+        return golem.getUUID().equals(operatorId);
     }
 
     /**

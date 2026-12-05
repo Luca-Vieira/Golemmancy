@@ -14,6 +14,7 @@ import com.golemmancy.network.StructureProblemsPayload;
 import com.golemmancy.network.StructureShapesPayload;
 import com.golemmancy.structure.ControllerPlacement;
 import com.golemmancy.structure.MultiblockDefinition;
+import com.golemmancy.structure.StationControllerBlock;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
@@ -113,7 +114,12 @@ public final class StructureOverlay {
         addPreview(mc, level, player, cells, solid);
 
         Map<BlockPos, Integer> problemCells = new LinkedHashMap<>();
-        if (level.dimension() == problemsLevel && level.getGameTime() < problemsUntil) {
+        // O controlador foi quebrado: os destaques somem na hora.
+        if (!problems.isEmpty() && level.dimension() == problemsLevel && level.isLoaded(problems.controller())
+                && !(level.getBlockState(problems.controller()).getBlock() instanceof StationControllerBlock)) {
+            problems = StructureProblemsPayload.CLEAR;
+        }
+        if (!problems.isEmpty() && level.dimension() == problemsLevel && level.getGameTime() < problemsUntil) {
             Set<BlockPos> ports = new HashSet<>(problems.ports());
             for (BlockPos pos : problems.missing()) problemCells.put(pos, ports.contains(pos) ? PORT : MISSING);
             for (BlockPos pos : problems.obstructed()) problemCells.put(pos, OBSTRUCTED);

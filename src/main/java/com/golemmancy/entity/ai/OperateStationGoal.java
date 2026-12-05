@@ -25,6 +25,9 @@ public class OperateStationGoal extends Goal {
     private final BaseGolem golem;
     private final double speed;
     private int repathCooldown;
+    private int checkCooldown;
+    /** Passos entre uma conferida e outra se o golem ainda é o operador (20 passos ≈ 2 s). */
+    private static final int CHECK_INTERVAL = 20;
 
     public OperateStationGoal(BaseGolem golem, double speed) {
         this.golem = golem;
@@ -45,6 +48,7 @@ public class OperateStationGoal extends Goal {
     @Override
     public void start() {
         repathCooldown = 0;
+        checkCooldown = 0;
     }
 
     @Override
@@ -56,8 +60,16 @@ public class OperateStationGoal extends Goal {
     public void tick() {
         BlockPos station = golem.getStationPos();
         if (station == null || !golem.level().isLoaded(station)) return;
-        BlockPos spot = golem.level().getBlockEntity(station) instanceof StationControllerBlockEntity controller
-                ? controller.getOperatorSpot() : station;
+        StationControllerBlockEntity controller = golem.level().getBlockEntity(station) instanceof StationControllerBlockEntity c ? c : null;
+        // Uma estrutura tem um operador só. Se o controlador sumiu ou outro golem assumiu, larga o posto.
+        if (--checkCooldown <= 0) {
+            checkCooldown = CHECK_INTERVAL;
+            if (controller == null || !controller.isOperator(golem)) {
+                golem.setStationPos(null);
+                return;
+            }
+        }
+        BlockPos spot = controller != null ? controller.getOperatorSpot() : station;
         Vec3 spotCenter = Vec3.atBottomCenterOf(spot);
 
         if (repathCooldown > 0) repathCooldown--;

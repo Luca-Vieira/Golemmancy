@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.UUID;
 
 import com.golemmancy.entity.BaseGolem;
+import com.golemmancy.menu.PointFilterMenu;
 import com.golemmancy.registry.ModDataComponents;
 import com.golemmancy.structure.StationControllerBlockEntity;
 
@@ -11,11 +12,11 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -26,12 +27,14 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.capabilities.Capabilities;
 
 /**
- * Batuta de Comando: a ferramenta das ordens simples.
+ * Batuta de Comando: a ferramenta das ordens simples. Tem modos ({@link BatonMode}), trocados com
+ * <b>Shift + rodinha do mouse</b>.
  * <ul>
- *   <li>Clique direito num golem: seleciona o golem (a seleção é feita em {@link BaseGolem}).</li>
- *   <li>Clique direito num baú: define o ponto de <b>coleta</b> do golem selecionado.</li>
- *   <li>Agachado + clique direito num baú: define o ponto de <b>entrega</b>.</li>
- *   <li>Agachado + clique direito no ar: limpa a seleção.</li>
+ *   <li>Qualquer modo: clique direito num golem seleciona o golem (a seleção é feita em {@link BaseGolem});
+ *       <b>clique esquerdo</b> limpa a seleção (e a Batuta nunca quebra blocos nem bate).</li>
+ *   <li><b>Modo rota:</b> clique num baú = ponto de <b>coleta</b>; agachado = ponto de <b>entrega</b>.
+ *       O mesmo bloco não pode ser as duas coisas. Num controlador: atribui o operador.</li>
+ *   <li><b>Modo filtro:</b> clique num ponto do golem (coleta ou entrega) abre o filtro daquele ponto.</li>
  * </ul>
  */
 public class CommandBatonItem extends Item {
@@ -66,21 +69,70 @@ public class CommandBatonItem extends Item {
             return InteractionResult.SUCCESS;
         }
 
+        if (ModDataComponents.batonMode(stack) == BatonMode.FILTER) {
+            openFilterAt(player, golem, pos);
+            return InteractionResult.SUCCESS;
+        }
+
         String coords = pos.toShortString();
         if (level.getBlockEntity(pos) instanceof StationControllerBlockEntity controller) {
             assignOperator(player, golem, controller);
             return InteractionResult.SUCCESS;
         }
+        boolean dropoff = player.isShiftKeyDown();
+        // O mesmo bloco não pode ser coleta e entrega do mesmo golem.
+        if (pos.equals(dropoff ? golem.getPickupPos() : golem.getDropoffPos())) {
+            player.displayClientMessage(Component.translatable(dropoff ? "golemmancy.message.already_pickup"
+                    : "golemmancy.message.already_dropoff").withStyle(ChatFormatting.RED), true);
+            level.playSound(null, pos, SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.PLAYERS, 0.6F, 0.6F);
+            return InteractionResult.SUCCESS;
+        }
         golem.setStationPos(null);
-        if (player.isShiftKeyDown()) {
+        if (dropoff) {
             golem.setDropoffPos(pos.immutable());
             player.displayClientMessage(Component.translatable("golemmancy.message.dropoff_set", coords), true);
         } else {
             golem.setPickupPos(pos.immutable());
             player.displayClientMessage(Component.translatable("golemmancy.message.pickup_set", coords), true);
         }
-        level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, player.isShiftKeyDown() ? 0.8F : 1.2F);
+        level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, dropoff ? 0.8F : 1.2F);
         return InteractionResult.SUCCESS;
+    }
+
+    /** Modo filtro: abre o filtro do ponto clicado (coleta ou entrega). */
+    private static void openFilterAt(Player player, BaseGolem golem, BlockPos pos) {
+        boolean pickup = pos.equals(golem.getPickupPos());
+        boolean dropoff = pos.equals(golem.getDropoffPos());
+        if (!pickup && !dropoff) {
+            player.displayClientMessage(Component.translatable("golemmancy.message.not_a_point"), true);
+            return;
+        }
+        if (player instanceof ServerPlayer serverPlayer) openFilter(serverPlayer, golem, dropoff);
+    }
+
+    /** Shift + rodinha: troca o modo da Batuta na mão principal. */
+    public static void cycleMode(Player player, int direction) {
+        ItemStack stack = player.getMainHandItem();
+        if (!(stack.getItem() instanceof CommandBatonItem)) return;
+        BatonMode mode = ModDataComponents.batonMode(stack).cycle(direction);
+        stack.set(ModDataComponents.BATON_MODE.get(), mode.ordinal());
+        player.displayClientMessage(Component.translatable("golemmancy.message.baton_mode", mode.label()), true);
+        player.level().playSound(null, player.blockPosition(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.3F, 1.4F);
+    }
+
+    /** O nome mostra o modo: "Batuta de Comando (Rota)". */
+    @Override
+    public Component getName(ItemStack stack) {
+        return Component.translatable(getDescriptionId(stack)).append(" (").append(ModDataComponents.batonMode(stack).label()).append(")");
+    }
+
+    private static void openFilter(ServerPlayer player, BaseGolem golem, boolean dropoff) {
+        Component title = Component.translatable(dropoff ? "golemmancy.screen.filter.title.dropoff" : "golemmancy.screen.filter.title.pickup");
+        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new PointFilterMenu(id, inventory, golem, dropoff), title),
+                buf -> {
+                    buf.writeBoolean(dropoff);
+                    buf.writeVarInt(golem.getFilterSize());
+                });
     }
 
     /**
@@ -103,25 +155,25 @@ public class CommandBatonItem extends Item {
                 && golem.getUUID().equals(previous.getOperatorId())) {
             previous.setOperator(null);
         }
-        controller.setOperator(golem.getUUID());
-        golem.setStationPos(pos);
+        // Uma estrutura tem um operador só: o anterior é dispensado.
+        controller.replaceOperator(golem);
         player.displayClientMessage(Component.translatable("golemmancy.message.operator_set",
                 golem.getDisplayName(), controller.getBlockState().getBlock().getName()), true);
         level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, 1.5F);
     }
 
-    /** Agachado + clique direito no ar: limpa a seleção. */
+    /** Clique esquerdo com a Batuta (vem do cliente): limpa a seleção. */
+    public static void clearSelection(Player player) {
+        ItemStack stack = player.getMainHandItem();
+        if (!(stack.getItem() instanceof CommandBatonItem) || !stack.has(ModDataComponents.SELECTED_GOLEM.get())) return;
+        stack.remove(ModDataComponents.SELECTED_GOLEM.get());
+        player.displayClientMessage(Component.translatable("golemmancy.message.selection_cleared"), true);
+    }
+
+    /** A Batuta não quebra blocos (evita quebrar um baú sem querer ao limpar a seleção). */
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        ItemStack stack = player.getItemInHand(hand);
-        if (player.isShiftKeyDown() && stack.has(ModDataComponents.SELECTED_GOLEM.get())) {
-            if (!level.isClientSide) {
-                stack.remove(ModDataComponents.SELECTED_GOLEM.get());
-                player.displayClientMessage(Component.translatable("golemmancy.message.selection_cleared"), true);
-            }
-            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
-        }
-        return InteractionResultHolder.pass(stack);
+    public boolean canAttackBlock(net.minecraft.world.level.block.state.BlockState state, Level level, BlockPos pos, Player player) {
+        return false;
     }
 
     /** Brilha quando há um golem selecionado. */
@@ -136,9 +188,14 @@ public class CommandBatonItem extends Item {
             tooltip.add(Component.translatable("item.golemmancy.command_baton.selected").withStyle(ChatFormatting.GOLD));
         }
         tooltip.add(Component.translatable("item.golemmancy.command_baton.tooltip.select").withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("item.golemmancy.command_baton.tooltip.pickup").withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("item.golemmancy.command_baton.tooltip.dropoff").withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("item.golemmancy.command_baton.tooltip.operator").withStyle(ChatFormatting.GRAY));
+        if (ModDataComponents.batonMode(stack) == BatonMode.FILTER) {
+            tooltip.add(Component.translatable("item.golemmancy.command_baton.tooltip.filter").withStyle(ChatFormatting.GRAY));
+        } else {
+            tooltip.add(Component.translatable("item.golemmancy.command_baton.tooltip.pickup").withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("item.golemmancy.command_baton.tooltip.dropoff").withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("item.golemmancy.command_baton.tooltip.operator").withStyle(ChatFormatting.GRAY));
+        }
         tooltip.add(Component.translatable("item.golemmancy.command_baton.tooltip.clear").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("item.golemmancy.command_baton.tooltip.mode").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

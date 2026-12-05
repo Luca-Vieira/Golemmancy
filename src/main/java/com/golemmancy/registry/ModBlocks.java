@@ -6,6 +6,7 @@ import com.golemmancy.structure.StationControllerBlock;
 import com.golemmancy.structure.StructurePartBlock;
 import com.golemmancy.structure.furnace.GreatFurnaceBlock;
 
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -28,6 +29,16 @@ public final class ModBlocks {
     /** Porto de golem: entrada e saída das estruturas. */
     public static final DeferredBlock<GolemPortBlock> GOLEM_PORT = BLOCKS.registerBlock("golem_port",
             GolemPortBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.5F)
+                    .sound(SoundType.WOOD));
+
+    /**
+     * Porto de upgrade: onde as estruturas vão receber upgrades. Por enquanto é só um bloco de construção
+     * (já pode ser usado nas formas dos multiblocos); a função vem depois.
+     */
+    public static final DeferredBlock<Block> UPGRADE_PORT = BLOCKS.registerSimpleBlock("upgrade_port",
+            BlockBehaviour.Properties.of()
                     .mapColor(MapColor.WOOD)
                     .strength(2.5F)
                     .sound(SoundType.WOOD));

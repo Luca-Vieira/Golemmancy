@@ -3,14 +3,24 @@ package com.golemmancy.structure;
 import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 
 /** Porto de golem: por onde os golems entregam e retiram itens de uma estrutura. */
 public class GolemPortBlock extends BaseEntityBlock {
+    /** Clique num porto ligado a uma estrutura montada: abre a tela da estrutura. */
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        BlockPos controller = level.getBlockEntity(pos) instanceof GolemPortBlockEntity port ? port.getControllerPos() : null;
+        return StationControllerBlock.openFromMember(level, controller, player);
+    }
+
     public static final MapCodec<GolemPortBlock> CODEC = simpleCodec(GolemPortBlock::new);
 
     public GolemPortBlock(Properties properties) {

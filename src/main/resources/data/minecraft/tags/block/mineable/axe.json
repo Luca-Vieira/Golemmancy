@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "golemmancy:golem_port"
+    "golemmancy:golem_port",
+    "golemmancy:upgrade_port"
   ]
 }

@@ -1,6 +1,7 @@
 package com.golemmancy.network;
 
 import com.golemmancy.client.structure.StructureOverlay;
+import com.golemmancy.item.CommandBatonItem;
 import com.golemmancy.structure.MultiblockDefinitions;
 
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
@@ -21,6 +22,10 @@ public final class ModNetwork {
                 (payload, context) -> context.enqueueWork(() -> StructureOverlay.setShapes(payload)));
         registrar.playToClient(StructureProblemsPayload.TYPE, StructureProblemsPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> StructureOverlay.setProblems(payload)));
+        registrar.playToServer(BatonModePayload.TYPE, BatonModePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> CommandBatonItem.cycleMode(context.player(), payload.direction())));
+        registrar.playToServer(BatonClearPayload.TYPE, BatonClearPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> CommandBatonItem.clearSelection(context.player())));
     }
 
     /** Ao entrar no mundo e a cada /reload: manda as formas dos multiblocos. */

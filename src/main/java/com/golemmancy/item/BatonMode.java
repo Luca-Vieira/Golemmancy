@@ -1,0 +1,35 @@
+package com.golemmancy.item;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+
+/**
+ * Os modos da Batuta de Comando. Troca com <b>Shift + rodinha do mouse</b>.
+ * Um modo por tarefa evita confusão (ex.: clicar num baú para abrir o filtro e acabar mudando a rota).
+ */
+public enum BatonMode {
+    /** Marca os pontos: clique = coleta, Shift + clique = entrega. Num controlador, atribui o operador. */
+    ROUTE(ChatFormatting.AQUA),
+    /** Clicar num ponto do golem (coleta ou entrega) abre o filtro daquele ponto. */
+    FILTER(ChatFormatting.LIGHT_PURPLE);
+
+    private final ChatFormatting color;
+
+    BatonMode(ChatFormatting color) {
+        this.color = color;
+    }
+
+    public Component label() {
+        return Component.translatable("item.golemmancy.command_baton.mode." + name().toLowerCase()).withStyle(color);
+    }
+
+    public BatonMode cycle(int direction) {
+        BatonMode[] all = values();
+        return all[Math.floorMod(ordinal() + direction, all.length)];
+    }
+
+    public static BatonMode byId(int id) {
+        BatonMode[] all = values();
+        return id >= 0 && id < all.length ? all[id] : ROUTE;
+    }
+}

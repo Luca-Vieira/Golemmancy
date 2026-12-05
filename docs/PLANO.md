@@ -29,7 +29,7 @@ Legenda: ✅ decidido · 💡 sugestão minha, ainda não aprovada · 🔨 já e
 
 ## 2. Regras gerais
 
-1. ✅ **Cheio = parar e esperar.** Quando o inventário, o tanque, o destino ou a estrutura enche, o golem **para e espera**.
+1. ✅ **Cheio = parar e esperar.** Quando o inventário, o tanque, o destino ou a estrutura enche, o golem **para e espera**. 🔨 Já vale para itens: com o destino cheio, o golem nem sai para buscar.
    - **Líquidos nunca são derramados.**
    - Itens nunca são derrubados para o golem continuar trabalhando.
 2. ✅ **O modo simples está sempre disponível em tudo:** filtros, caminhos, ordens e distribuição.
@@ -154,6 +154,11 @@ Legenda: ✅ decidido · 💡 sugestão minha, ainda não aprovada · 🔨 já e
 ### 4.2 Pontos e distribuição
 
 - 🔨 Pontos de **entrada (azul)** e **saída (laranja)**, marcados com a Batuta.
+- 🔨 **A Batuta tem modos**, trocados com **Shift + rodinha do mouse** (o nome do modo aparece no nome do item):
+  - **Rota:** clique = coleta; Shift + clique = entrega; clique num controlador = operador.
+  - **Filtro:** clique num ponto do golem (coleta **ou** entrega) abre o filtro daquele ponto.
+- 🔨 **O mesmo bloco não pode ser coleta e entrega** do mesmo golem (a Batuta recusa e avisa).
+- 🔨 **Clique esquerdo com a Batuta limpa a seleção.** A Batuta não quebra blocos nem bate.
 - ✅ **O modo complexo de distribuição vem sempre liberado.** Ele tem:
   - rodízio, mais próximo, mais distante, aleatório;
   - **prioridade** (encher um destino antes do próximo);
@@ -161,6 +166,14 @@ Legenda: ✅ decidido · 💡 sugestão minha, ainda não aprovada · 🔨 já e
 
 ### 4.3 Filtros
 
+- 🔨 **Já existe (versão simples):** no **modo filtro** da Batuta, clique num ponto do golem (coleta ou entrega) para abrir o filtro dele.
+  - Lista de permitidos ou de bloqueados; lista vazia = tudo passa.
+  - Quantidade: livre, por viagem, "deixar X na origem" (no ponto de coleta) ou "manter X no destino" (no ponto de entrega).
+  - 💡 Golem sem cérebro usa 3 espaços da lista; com cérebro, 9.
+  - Por enquanto compara só o item. Encantamento, durabilidade, nome e grupo vêm com os golems avançados.
+- 🔨 **Transporte inteligente:**
+  - o golem só pega o que o destino aceita e só quanto cabe lá (ex.: um Fornão fazendo ferro só recebe minério de ferro e combustível);
+  - se a ordem mudar e a carga não servir mais ao destino, ele devolve à origem.
 - ✅ Lista de permitidos e de bloqueados.
 - ✅ **Quantidade X**, em três opções:
   - levar X por viagem;
@@ -347,6 +360,8 @@ Já existe no jogo, com o **Fornão** como primeira estrutura (forma provisória
   - Já existe um modelo de exemplo do Fornão (`block/formed/great_furnace`), desligado. Para ver, troque `"formed_model": false` por `true` em `data/golemmancy/golemmancy_multiblock/great_furnace.json`.
 - 🔨 **Portos de golem:** entrada e saída dos itens.
   - Só respondem a golems: funis e canos não conseguem pôr nem tirar nada. Isso cumpre a regra "só golems abastecem".
+- 💡 **Animações por estação e upgrade:** possíveis no futuro com a biblioteca GeckoLib (animações feitas no próprio Blockbench). A parte parada do modelo continua no desenho normal do mundo; só a parte animada é desenhada a cada quadro, e só perto do jogador.
+- 🔨 **Porto de upgrade:** bloco já existe (receita: graveto, mesa de ferraria, graveto) para usar nas formas das estruturas. Por enquanto é só um bloco da casca; a função (receber upgrades) vem depois.
 - 🔨 **Operador:** clique no controlador com a Batuta (com um golem selecionado) para atribuir; com Shift, remove.
   - O operador vai para a frente do controlador e fica ali.
   - A estrutura só trabalha com ele **no posto, com cérebro e com a peça certa** (no Fornão, as **luvas de forno**).

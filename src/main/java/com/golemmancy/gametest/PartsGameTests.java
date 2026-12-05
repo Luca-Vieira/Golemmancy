@@ -157,8 +157,11 @@ public class PartsGameTests {
         StrawGolem golem = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(3, 1, 3));
         golem.setPickupPos(helper.absolutePos(pickup));
         golem.setDropoffPos(helper.absolutePos(dropoff));
+        // Ele já estava com o trigo quando a entrega encheu (com a entrega cheia, ele nem pegaria).
+        source.setItem(0, ItemStack.EMPTY);
+        golem.setCarried(new ItemStack(Items.WHEAT, 8));
 
-        // Espera o golem pegar o trigo e ficar preso na entrega cheia.
+        // Espera o golem ficar preso na entrega cheia.
         helper.runAfterDelay(150, () -> {
             helper.assertTrue(golem.getCarried().is(Items.WHEAT) && golem.getCarried().getCount() == 8,
                     "o golem deveria estar segurando 8 trigos, está com " + golem.getCarried());

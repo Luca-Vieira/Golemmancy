@@ -8,6 +8,7 @@ import com.golemmancy.client.render.StructurePartModel;
 import com.golemmancy.client.screen.GolemPartsScreen;
 import com.golemmancy.client.structure.StructureOverlay;
 import com.golemmancy.client.screen.GreatFurnaceScreen;
+import com.golemmancy.client.screen.PointFilterScreen;
 import com.golemmancy.registry.ModEntities;
 import com.golemmancy.registry.ModMenus;
 
@@ -35,11 +36,14 @@ public class GolemmancyClient {
         modEventBus.addListener(FormedStructureModel::wrapModels);
         NeoForge.EVENT_BUS.addListener(StructureOverlay::onRenderLevel);
         NeoForge.EVENT_BUS.addListener(StructureOverlay::onLoggingOut);
+        NeoForge.EVENT_BUS.addListener(BatonScrollHandler::onMouseScroll);
+        NeoForge.EVENT_BUS.addListener(BatonScrollHandler::onClickInput);
     }
 
     private static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.GOLEM_PARTS.get(), GolemPartsScreen::new);
         event.register(ModMenus.GREAT_FURNACE.get(), GreatFurnaceScreen::new);
+        event.register(ModMenus.POINT_FILTER.get(), PointFilterScreen::new);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
