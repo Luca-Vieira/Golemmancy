@@ -1,0 +1,42 @@
+{
+  "textures": {
+    "stick": "minecraft:block/oak_log",
+    "stick_end": "minecraft:block/oak_log_top",
+    "particle": "minecraft:block/oak_log"
+  },
+  "elements": [
+    {
+      "name": "arm",
+      "from": [
+        12,
+        5,
+        7
+      ],
+      "to": [
+        14,
+        12,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stick"
+        },
+        "south": {
+          "texture": "#stick"
+        },
+        "east": {
+          "texture": "#stick"
+        },
+        "west": {
+          "texture": "#stick"
+        },
+        "up": {
+          "texture": "#stick_end"
+        },
+        "down": {
+          "texture": "#stick_end"
+        }
+      }
+    }
+  ]
+}

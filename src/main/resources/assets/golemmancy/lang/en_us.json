@@ -1,0 +1,26 @@
+{
+  "itemGroup.golemmancy": "Golemmancy",
+
+  "entity.golemmancy.straw_golem": "Straw Golem",
+
+  "item.golemmancy.straw_hat": "Straw Hat",
+  "item.golemmancy.straw_hat.tooltip": "Use on two stacked hay bales to awaken a Straw Golem",
+  "item.golemmancy.straw_golem_spawn_egg": "Straw Golem Spawn Egg",
+
+  "item.golemmancy.command_baton": "Command Baton",
+  "item.golemmancy.command_baton.selected": "A golem is selected",
+  "item.golemmancy.command_baton.tooltip.select": "Right-click a golem: select it",
+  "item.golemmancy.command_baton.tooltip.pickup": "Right-click a container: pick-up point",
+  "item.golemmancy.command_baton.tooltip.dropoff": "Sneak + right-click a container: drop-off point",
+  "item.golemmancy.command_baton.tooltip.clear": "Sneak + right-click the air: clear selection",
+
+  "golemmancy.message.golem_selected": "%s selected",
+  "golemmancy.message.no_golem_selected": "Select a golem first: right-click it with the baton",
+  "golemmancy.message.golem_not_found": "The selected golem is not nearby",
+  "golemmancy.message.pickup_set": "Pick-up point set: %s",
+  "golemmancy.message.dropoff_set": "Drop-off point set: %s",
+  "golemmancy.message.selection_cleared": "Selection cleared",
+  "golemmancy.message.status": "Carrying: %s | Pick-up: %s | Drop-off: %s",
+  "golemmancy.message.nothing": "nothing",
+  "golemmancy.message.unset": "not set"
+}

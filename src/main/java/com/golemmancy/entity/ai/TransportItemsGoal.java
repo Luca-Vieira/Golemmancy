@@ -1,0 +1,162 @@
+package com.golemmancy.entity.ai;
+
+import java.util.EnumSet;
+
+import javax.annotation.Nullable;
+
+import com.golemmancy.entity.BaseGolem;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+
+/**
+ * Ordem simples de transporte: vai até o baú de coleta, pega itens, leva até o baú de entrega e guarda.
+ * Funciona com qualquer inventário que o NeoForge reconheça (baús, barris, máquinas de outros mods...).
+ */
+public class TransportItemsGoal extends Goal {
+    /** Depois de tentar alcançar um baú por este tempo (em ticks; 20 ticks = 1 segundo), desiste por um tempo. */
+    private static final int MAX_TRAVEL_TICKS = 400;
+
+    private final BaseGolem golem;
+    private final double speed;
+
+    private int checkCooldown;
+    private int repathCooldown;
+    private int travelTicks;
+    private int pauseTicks;
+
+    public TransportItemsGoal(BaseGolem golem, double speed) {
+        this.golem = golem;
+        this.speed = speed;
+        setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+    }
+
+    @Override
+    public boolean canUse() {
+        if (!golem.hasRoute()) return false;
+        // Olhar dentro do baú a cada tick seria desperdício: confere uma vez por segundo.
+        if (--checkCooldown > 0) return false;
+        checkCooldown = 20;
+        return golem.isCarrying() || hasSomethingToPickUp();
+    }
+
+    @Override
+    public boolean canContinueToUse() {
+        return golem.hasRoute()
+                && travelTicks < MAX_TRAVEL_TICKS
+                && (golem.isCarrying() || hasSomethingToPickUp());
+    }
+
+    @Override
+    public void start() {
+        travelTicks = 0;
+        repathCooldown = 0;
+        pauseTicks = 0;
+    }
+
+    @Override
+    public void stop() {
+        golem.getNavigation().stop();
+        if (travelTicks >= MAX_TRAVEL_TICKS) {
+            // Não conseguiu chegar: espera 10 segundos antes de tentar de novo.
+            checkCooldown = 200;
+        }
+    }
+
+    @Override
+    public boolean requiresUpdateEveryTick() {
+        return true;
+    }
+
+    @Override
+    public void tick() {
+        if (pauseTicks > 0) {
+            pauseTicks--;
+            return;
+        }
+
+        BlockPos target = golem.isCarrying() ? golem.getDropoffPos() : golem.getPickupPos();
+        if (target == null) return;
+
+        golem.getLookControl().setLookAt(Vec3.atCenterOf(target));
+
+        if (golem.isNear(target)) {
+            golem.getNavigation().stop();
+            travelTicks = 0;
+            if (golem.isCarrying()) {
+                dropOff(target);
+            } else {
+                pickUp(target);
+            }
+            return;
+        }
+
+        travelTicks++;
+        if (--repathCooldown <= 0) {
+            repathCooldown = 10;
+            golem.getNavigation().moveTo(target.getX() + 0.5, target.getY(), target.getZ() + 0.5, speed);
+        }
+    }
+
+    private void pickUp(BlockPos pos) {
+        IItemHandler inventory = inventoryAt(pos);
+        if (inventory == null) {
+            pauseTicks = 40;
+            return;
+        }
+        for (int slot = 0; slot < inventory.getSlots(); slot++) {
+            if (inventory.extractItem(slot, golem.getCarryCapacity(), true).isEmpty()) continue;
+            golem.setCarried(inventory.extractItem(slot, golem.getCarryCapacity(), false));
+            onHandled(pos);
+            return;
+        }
+    }
+
+    private void dropOff(BlockPos pos) {
+        IItemHandler inventory = inventoryAt(pos);
+        if (inventory == null) {
+            pauseTicks = 40;
+            return;
+        }
+        ItemStack carried = golem.getCarried();
+        ItemStack remainder = ItemHandlerHelper.insertItemStacked(inventory, carried.copy(), false);
+        if (remainder.getCount() == carried.getCount()) {
+            // Baú de entrega cheio: espera e tenta de novo.
+            pauseTicks = 40;
+            return;
+        }
+        golem.setCarried(remainder);
+        onHandled(pos);
+    }
+
+    private void onHandled(BlockPos pos) {
+        golem.swing(InteractionHand.MAIN_HAND);
+        golem.level().playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.NEUTRAL, 0.3F, 1.0F);
+        pauseTicks = 10;
+    }
+
+    private boolean hasSomethingToPickUp() {
+        BlockPos pos = golem.getPickupPos();
+        if (pos == null) return false;
+        IItemHandler inventory = inventoryAt(pos);
+        if (inventory == null) return false;
+        for (int slot = 0; slot < inventory.getSlots(); slot++) {
+            if (!inventory.extractItem(slot, 1, true).isEmpty()) return true;
+        }
+        return false;
+    }
+
+    @Nullable
+    private IItemHandler inventoryAt(BlockPos pos) {
+        if (!golem.level().isLoaded(pos)) return null;
+        return golem.level().getCapability(Capabilities.ItemHandler.BLOCK, pos, null);
+    }
+}

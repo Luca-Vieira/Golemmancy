@@ -1,0 +1,109 @@
+{
+  "textures": {
+    "side": "minecraft:block/hay_block_side",
+    "top": "minecraft:block/hay_block_top",
+    "eye": "minecraft:block/black_concrete",
+    "particle": "minecraft:block/hay_block_side"
+  },
+  "elements": [
+    {
+      "name": "head",
+      "from": [
+        5,
+        0,
+        5
+      ],
+      "to": [
+        11,
+        6,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#top"
+        }
+      }
+    },
+    {
+      "name": "left_eye",
+      "from": [
+        6,
+        3,
+        4.5
+      ],
+      "to": [
+        7,
+        4,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#eye"
+        },
+        "south": {
+          "texture": "#eye"
+        },
+        "east": {
+          "texture": "#eye"
+        },
+        "west": {
+          "texture": "#eye"
+        },
+        "up": {
+          "texture": "#eye"
+        },
+        "down": {
+          "texture": "#eye"
+        }
+      }
+    },
+    {
+      "name": "right_eye",
+      "from": [
+        9,
+        3,
+        4.5
+      ],
+      "to": [
+        10,
+        4,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#eye"
+        },
+        "south": {
+          "texture": "#eye"
+        },
+        "east": {
+          "texture": "#eye"
+        },
+        "west": {
+          "texture": "#eye"
+        },
+        "up": {
+          "texture": "#eye"
+        },
+        "down": {
+          "texture": "#eye"
+        }
+      }
+    }
+  ]
+}

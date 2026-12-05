@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " W ",
+    "WWW"
+  ],
+  "key": {
+    "W": { "item": "minecraft:wheat" }
+  },
+  "result": { "id": "golemmancy:straw_hat", "count": 1 }
+}

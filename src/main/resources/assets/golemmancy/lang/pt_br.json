@@ -1,0 +1,26 @@
+{
+  "itemGroup.golemmancy": "Golemmancy",
+
+  "entity.golemmancy.straw_golem": "Golem de Palha",
+
+  "item.golemmancy.straw_hat": "Chapéu de Palha",
+  "item.golemmancy.straw_hat.tooltip": "Use em dois fardos de feno empilhados para despertar um Golem de Palha",
+  "item.golemmancy.straw_golem_spawn_egg": "Ovo Gerador de Golem de Palha",
+
+  "item.golemmancy.command_baton": "Batuta de Comando",
+  "item.golemmancy.command_baton.selected": "Há um golem selecionado",
+  "item.golemmancy.command_baton.tooltip.select": "Clique direito num golem: seleciona",
+  "item.golemmancy.command_baton.tooltip.pickup": "Clique direito num baú: ponto de coleta",
+  "item.golemmancy.command_baton.tooltip.dropoff": "Agachado + clique direito num baú: ponto de entrega",
+  "item.golemmancy.command_baton.tooltip.clear": "Agachado + clique direito no ar: limpa a seleção",
+
+  "golemmancy.message.golem_selected": "%s selecionado",
+  "golemmancy.message.no_golem_selected": "Selecione um golem antes: clique nele com a batuta",
+  "golemmancy.message.golem_not_found": "O golem selecionado não está por perto",
+  "golemmancy.message.pickup_set": "Ponto de coleta: %s",
+  "golemmancy.message.dropoff_set": "Ponto de entrega: %s",
+  "golemmancy.message.selection_cleared": "Seleção limpa",
+  "golemmancy.message.status": "Carregando: %s | Coleta: %s | Entrega: %s",
+  "golemmancy.message.nothing": "nada",
+  "golemmancy.message.unset": "não definido"
+}
