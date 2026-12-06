@@ -2,6 +2,7 @@ package com.golemmancy.registry;
 
 import com.golemmancy.Golemmancy;
 import com.golemmancy.entity.StrawGolem;
+import com.golemmancy.entity.WoodGolem;
 import com.golemmancy.entity.WoolGolem;
 
 import net.minecraft.core.registries.Registries;
@@ -20,6 +21,13 @@ public final class ModEntities {
                     .sized(0.6F, 1.3F)
                     .clientTrackingRange(10)
                     .build("straw_golem"));
+
+    /** Golem de madeira: alto e fino, tipo tronco. Fazendas e coleta. */
+    public static final DeferredHolder<EntityType<?>, EntityType<WoodGolem>> WOOD_GOLEM =
+            ENTITY_TYPES.register("wood_golem", () -> EntityType.Builder.of(WoodGolem::new, MobCategory.MISC)
+                    .sized(0.6F, 1.8F)
+                    .clientTrackingRange(10)
+                    .build("wood_golem"));
 
     /** Golem de lã: balão que voa e serve ao armazenamento. */
     public static final DeferredHolder<EntityType<?>, EntityType<WoolGolem>> WOOL_GOLEM =

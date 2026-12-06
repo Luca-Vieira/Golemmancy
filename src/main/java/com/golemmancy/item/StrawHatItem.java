@@ -30,6 +30,7 @@ import net.minecraft.world.level.block.LevelEvent;
  * Usado em cima de dois blocos empilhados, desperta um golem (criação manual):
  * <ul>
  *   <li>dois fardos de feno: golem de palha;</li>
+ *   <li>dois troncos (de qualquer madeira): golem de madeira;</li>
  *   <li>dois blocos de lã (de qualquer cor): golem de lã.</li>
  * </ul>
  * Também encaixa na cabeça de um golem que perdeu o cérebro.
@@ -91,6 +92,7 @@ public class StrawHatItem extends GolemPartItem {
         var state = level.getBlockState(pos);
         if (state.is(Blocks.HAY_BLOCK)) return ModEntities.STRAW_GOLEM.get();
         if (state.is(BlockTags.WOOL)) return ModEntities.WOOL_GOLEM.get();
+        if (state.is(BlockTags.LOGS)) return ModEntities.WOOD_GOLEM.get();
         return null;
     }
 

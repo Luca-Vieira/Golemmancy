@@ -16,6 +16,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.core.registries.Registries;
@@ -175,7 +176,7 @@ public class FarmGoal extends Goal {
             repathCooldown = MIN_REPATH_INTERVAL;
             pathTarget = target;
             if (task == Task.HARVEST || task == Task.PLANT) {
-                BlockPos stand = standingSpot(target);
+                BlockPos stand = WorkSpots.standingSpot(golem, target);
                 if (stand == null) {
                     giveUpTarget();
                     return;
@@ -299,9 +300,9 @@ public class FarmGoal extends Goal {
         }
     }
 
-    /** Pode receber uma planta (arada, arável ou areia das almas). */
+    /** Pode receber uma planta (arada, terra de qualquer tipo ou areia das almas). */
     private static boolean isSoil(BlockState ground) {
-        return ground.is(Blocks.FARMLAND) || isTillable(ground) || ground.is(Blocks.SOUL_SAND);
+        return ground.is(Blocks.FARMLAND) || ground.is(BlockTags.DIRT) || ground.is(Blocks.SOUL_SAND);
     }
 
     /** Terra que o Plantador ara antes de plantar. */
@@ -426,7 +427,7 @@ public class FarmGoal extends Goal {
         if (!(stack.getItem() instanceof BlockItem item)) return false;
         Block block = item.getBlock();
         return block instanceof CropBlock || block instanceof StemBlock || block instanceof NetherWartBlock
-                || stack.is(PLANTABLE) || stack.is(ItemTags.VILLAGER_PLANTABLE_SEEDS);
+                || stack.is(PLANTABLE) || stack.is(ItemTags.VILLAGER_PLANTABLE_SEEDS) || stack.is(ItemTags.SAPLINGS);
     }
 
     /** A semente serve para algum desses lugares vazios? */
@@ -471,7 +472,8 @@ public class FarmGoal extends Goal {
         if (!isSeed(stack) || !(stack.getItem() instanceof BlockItem item)) return false;
         Block block = item.getBlock();
         BlockState ground = golem.level().getBlockState(spot.below());
-        if (isTillable(ground)) return block instanceof CropBlock || block instanceof StemBlock || stack.is(PLANTABLE);
+        if (ground.is(Blocks.FARMLAND) && stack.is(ItemTags.SAPLINGS)) return false; // arada é para plantação
+        if (isTillable(ground) && (block instanceof CropBlock || block instanceof StemBlock || stack.is(PLANTABLE))) return true;
         return block.defaultBlockState().canSurvive(golem.level(), spot);
     }
 
@@ -485,11 +487,12 @@ public class FarmGoal extends Goal {
         if (seed.isEmpty()) seed = golem.takeFromLoad(s -> canPlant(s, spot), 1);
         if (seed.isEmpty() || !(seed.getItem() instanceof BlockItem item)) return false;
         BlockPos below = spot.below();
-        if (isTillable(level.getBlockState(below))) {
+        BlockState planted = item.getBlock().defaultBlockState();
+        // Ara só se a planta não pega direto na terra (mudas vão na grama mesmo).
+        if (isTillable(level.getBlockState(below)) && !planted.canSurvive(level, spot)) {
             level.setBlock(below, Blocks.FARMLAND.defaultBlockState(), Block.UPDATE_ALL);
             level.playSound(null, below, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
-        BlockState planted = item.getBlock().defaultBlockState();
         if (!planted.canSurvive(level, spot)) {
             golem.addToLoad(seed); // não pegou: a semente volta
             return false;
@@ -568,41 +571,6 @@ public class FarmGoal extends Goal {
     }
 
     // ---------------------------------------------------------------- ajuda
-
-    /**
-     * Onde ficar de pé para mexer na planta: ao lado dela, na mesma altura ou um bloco abaixo (uma cana
-     * em cima da areia, por exemplo), o lugar mais perto do golem. Sem lugar ao lado, em cima da própria
-     * planta (dá para pisar numa plantação). Nulo = não há onde ficar.
-     */
-    @Nullable
-    private BlockPos standingSpot(BlockPos plant) {
-        BlockPos best = null;
-        double bestDistance = Double.MAX_VALUE;
-        for (int dy = 0; dy >= -1; dy--) {
-            for (var direction : net.minecraft.core.Direction.Plane.HORIZONTAL) {
-                BlockPos spot = plant.relative(direction).above(dy);
-                if (!canStand(spot)) continue;
-                double distance = golem.distanceToSqr(Vec3.atBottomCenterOf(spot));
-                if (distance < bestDistance) {
-                    best = spot;
-                    bestDistance = distance;
-                }
-            }
-        }
-        if (best == null && canStand(plant)) return plant;
-        return best;
-    }
-
-    /** Dá para ficar de pé aqui? (Passagem livre de dois blocos, sem água, com chão firme embaixo.) */
-    private boolean canStand(BlockPos pos) {
-        var level = golem.level();
-        BlockState feet = level.getBlockState(pos);
-        if (!feet.getCollisionShape(level, pos).isEmpty() || !feet.getFluidState().isEmpty()) return false;
-        BlockState head = level.getBlockState(pos.above());
-        if (!head.getCollisionShape(level, pos.above()).isEmpty()) return false;
-        BlockPos below = pos.below();
-        return !level.getBlockState(below).getCollisionShape(level, below).isEmpty();
-    }
 
     /** O ponto de coleta tem alguma semente (que passa no filtro) para os lugares vazios? */
     private boolean seedsAt(BlockPos pos) {

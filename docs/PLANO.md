@@ -57,7 +57,7 @@ Legenda: ✅ decidido · 💡 sugestão minha, ainda não aprovada · 🔨 já e
 | Material | Especialidade | Observações |
 |---|---|---|
 | **Palha** 🔨 | Começo de jogo: plantar, regar e levar pouco | Poucos upgrades; cérebro até o simples |
-| **Madeira** | Fazendas e coleta | Também faz **pesquisas de plantação** |
+| **Madeira** 🔨 | Fazendas e coleta | Também faz **pesquisas de plantação** |
 | **Argila** | Produção e pesquisa | Opera estruturas e a bancada de pesquisa |
 | **Cobre** | Energia, manutenção e líquidos | Também faz **pesquisas de líquidos** |
 | **Pedra** | Mineração e calor | Picareta, pá, lava; trabalha nas mineradoras |
@@ -91,7 +91,7 @@ Legenda: ✅ decidido · 💡 sugestão minha, ainda não aprovada · 🔨 já e
 | **Colocador avançado** | Vários blocos designados (ex.: mudas em posições escolhidas) |
 | **Quebrador de blocos** | Quebra um bloco |
 | **Plantador** 🔨 (= a antiga enxada) | Ara, planta e colhe plantas, cana, cacto e outros cultiváveis (seção 7) |
-| **Machado** | Derruba a **árvore inteira** de uma vez, não bloco por bloco. **Não replanta** (D106) |
+| **Machado** 🔨 | Derruba a **árvore inteira** de uma vez, não bloco por bloco. **Não replanta** (D106) |
 | **Regador** | Acelera o crescimento. **Só ele usa farinha de osso.** Aceita **upgrade de tanque**: com **suco**, acelera mais e gasta menos |
 | Tesoura | Tosquia lã |
 | Balde de madeira | Água e leite. Sem o upgrade de tanque, o leite sai em **baldes** e o golem precisa depositar num tanque |
@@ -124,6 +124,12 @@ Legenda: ✅ decidido · 💡 sugestão minha, ainda não aprovada · 🔨 já e
   - Carrega 16 itens (o cesto soma mais 8). Só o jogador (e o /kill) consegue feri-lo; não cai.
   - Voo em linha reta: sobe, cruza e desce no conector. Se um teto impede a subida, cruza logo abaixo dele; se uma parede bloqueia, sobe mais. Preso por muito tempo, desiste e tenta outro lugar.
   - Ainda falta: transportar energia (vem com as baterias) e desviar de obstáculos complicados (hoje ele só sobe ou passa por baixo).
+
+### 3.7 Golem de madeira
+
+- 🔨 **Já existe:** nasce com o **chapéu de palha sobre dois troncos** empilhados (qualquer madeira), ou pelo ovo gerador.
+  - Alto e fino, tipo tronco: vida 20, carrega 12 itens, tem pernas e 2 corações, aceita todos os cérebros.
+  - Com o **Plantador**, cuida de uma plantação como o golem de palha; com o **Machado**, derruba árvores (seção 7). Os braços são um par só: é um ou outro.
 - ✅ Balão com bracinhos, que **voa**.
 - ✅ Serve **só** para:
   - alimentar o **sistema de inventários** (seção 8.6);
@@ -309,7 +315,14 @@ Legenda: ✅ decidido · 💡 sugestão minha, ainda não aprovada · 🔨 já e
   - Golems **não pisoteiam** a terra arada.
   - Fica ao lado da planta para trabalhar; lugares que não alcança são pulados até a próxima olhada na área.
   - Sementes aceitas: as do jogo (trigo, cenoura, batata, beterraba, abóbora, melancia, fungo do Nether...) e o que estiver na etiqueta `golemmancy:plantable` (para outros mods e o KubeJS).
-  - Desempenho: olha a área a cada ~4 s; parado esperando a plantação crescer, custa ~2,5 µs por tick (150 golems: 0,38 ms por tick).
+  - **Mudas** também: o Plantador planta muda na terra ou na grama **sem arar** (e nunca na terra arada). Mudas vêm do baú de coleta, como as sementes.
+  - Desempenho: olha a área a cada ~4 s; parado esperando a plantação crescer, custa ~2,5–4 µs por tick (150 golems: ~0,4–0,6 ms por tick).
+- 🔨 **Já existe (golem de madeira + Machado):** área marcada no modo Área da Batuta e ponto de **entrega** (laranja).
+  - Derruba a **árvore inteira** de uma vez: troncos e folhas. Tudo o que sai (troncos, mudas, gravetos, maçãs) vai para o **inventário de árvores** do golem, separado da carga, com **64 itens**: uma árvore comum vai numa viagem só.
+  - Árvore grande demais: o resto fica **guardado no toco** (sem itens no chão) e o golem volta para buscar em mais viagens.
+  - Só derruba **árvores de verdade**: tronco sobre terra com **folhas naturais** em cima. Pilares e casas de tronco (e folhas colocadas pelo jogador) ficam de pé.
+  - **Não replanta:** as mudas vão para o baú; um golem com o Plantador as planta.
+  - Desempenho: parado numa área sem árvores, ~3–4 µs por tick, igual ao plantador parado.
 - ✅ O **plantador** (antiga enxada) ara, planta e colhe plantas, cana, cacto e outros cultiváveis.
 - ✅ **Árvores, duas formas** que convivem:
   - **modo simples:** plantador, com o jogador deixando livres só os blocos espaçados;

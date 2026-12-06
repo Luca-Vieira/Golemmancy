@@ -133,6 +133,29 @@ public class PerformanceGameTests {
         helper.runAtTickTime(MEASURE_AT, () -> report(helper, GOLEMS + " golems plantadores esperando a colheita", new Scene(), GOLEMS));
     }
 
+    /** Lenhadores numa área sem árvores (só grama e pilares de tronco, que são construções). */
+    @GameTest(template = AREA, batch = "perf_7_lumber_idle", timeoutTicks = MEASURE_AT + 50)
+    public static void perfWith150IdleLumberjacks(GameTestHelper helper) {
+        for (int x = 0; x < 32; x++) {
+            for (int z = 0; z < 32; z++) {
+                helper.setBlock(new BlockPos(x, 0, z), Blocks.GRASS_BLOCK);
+                if (x % 4 == 0 && z % 4 == 0) {
+                    helper.setBlock(new BlockPos(x, 1, z), Blocks.OAK_LOG);
+                    helper.setBlock(new BlockPos(x, 2, z), Blocks.OAK_LOG);
+                }
+            }
+        }
+        for (int i = 0; i < GOLEMS; i++) {
+            var golem = helper.spawn(ModEntities.WOOD_GOLEM.get(), new BlockPos(1 + (i % 28), 1, 1 + (i / 28) * 5 + 2));
+            golem.setPart(com.golemmancy.entity.part.PartSlot.ARMS_INDEX, new ItemStack(com.golemmancy.registry.ModItems.GOLEM_AXE.get()));
+            int ax = (i % 3) * 10;
+            int az = ((i / 3) % 3) * 10;
+            golem.setArea(helper.absolutePos(new BlockPos(ax + 4, 1, az + 4)), 4);
+        }
+        helper.runAtTickTime(WARMUP, GolemTickTimer::start);
+        helper.runAtTickTime(MEASURE_AT, () -> report(helper, GOLEMS + " golems lenhadores sem árvores", new Scene(), GOLEMS));
+    }
+
     /** Interface no meio do chão, com um conector encostado em cada baú de entrega. */
     private static StorageInterfaceBlockEntity buildNetwork(GameTestHelper helper, Scene scene) {
         BlockPos center = new BlockPos(16, 1, 16);

@@ -1,0 +1,200 @@
+package com.golemmancy.client.render;
+
+import java.util.List;
+
+import com.golemmancy.Golemmancy;
+import com.golemmancy.entity.BaseGolem;
+import com.golemmancy.entity.part.PartSlot;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * Desenha um golem "de pé" (cabeça, corpo, dois braços e duas pernas): palha, madeira...
+ * Cada parte do corpo é um modelo no formato de bloco do Minecraft (arquivos em models/entity/<golem>),
+ * usando as texturas dos blocos do próprio jogo. Aqui cada parte é posicionada e animada; cada material
+ * só diz as medidas dele ({@link Layout}).
+ * As peças encaixadas (cérebro, braços, coração) aparecem por cima do corpo.
+ */
+public class HumanoidGolemRenderer<T extends BaseGolem> extends EntityRenderer<T> {
+    /**
+     * As medidas de um golem, em pixels (16 = um bloco).
+     *
+     * @param folder       pasta dos modelos em models/entity
+     * @param legPivotY    altura do quadril (onde as pernas giram)
+     * @param leftLegX     x do quadril esquerdo (o direito é espelhado: 16 - x)
+     * @param armPivotY    altura do ombro
+     * @param leftArmX     x do ombro esquerdo (o direito é espelhado: 16 - x)
+     * @param headY        altura do pescoço (base da cabeça)
+     * @param armsPart     deslocamento da peça dos braços (cesto, luvas...): x, y, z
+     * @param corePart     deslocamento da peça do coração (placa...): x, y, z
+     * @param carried      onde a carga aparece: y, z (sem peça nos braços) e y, z (com peça)
+     */
+    public record Layout(String folder, float legPivotY, float leftLegX, float armPivotY, float leftArmX, float headY,
+                         float[] armsPart, float[] corePart, float[] carried, float shadow) {
+        public ModelResourceLocation model(String name) {
+            return ModelResourceLocation.standalone(Golemmancy.id("entity/" + folder + "/" + name));
+        }
+
+        /** Modelos do corpo (os das peças são registrados à parte, em {@link GolemPartModels}). */
+        public List<ModelResourceLocation> models() {
+            return List.of(model("body"), model("head"), model("left_arm"), model("right_arm"), model("left_leg"), model("right_leg"));
+        }
+    }
+
+    private final Layout layout;
+    private final ModelResourceLocation body;
+    private final ModelResourceLocation head;
+    private final ModelResourceLocation leftArm;
+    private final ModelResourceLocation rightArm;
+    private final ModelResourceLocation leftLeg;
+    private final ModelResourceLocation rightLeg;
+
+    /** Distância máxima (32 blocos, ao quadrado) em que a carga do golem é desenhada. */
+    private static final double ITEM_RENDER_DISTANCE_SQR = 32.0 * 32.0;
+
+    private final ItemRenderer itemRenderer;
+
+    public HumanoidGolemRenderer(EntityRendererProvider.Context context, Layout layout) {
+        super(context);
+        this.itemRenderer = context.getItemRenderer();
+        this.layout = layout;
+        this.shadowRadius = layout.shadow();
+        this.body = layout.model("body");
+        this.head = layout.model("head");
+        this.leftArm = layout.model("left_arm");
+        this.rightArm = layout.model("right_arm");
+        this.leftLeg = layout.model("left_leg");
+        this.rightLeg = layout.model("right_leg");
+    }
+
+    @Override
+    public void render(T golem, float entityYaw, float partialTick, PoseStack poseStack,
+                       MultiBufferSource buffers, int packedLight) {
+        poseStack.pushPose();
+
+        float bodyYaw = Mth.rotLerp(partialTick, golem.yBodyRotO, golem.yBodyRot);
+        float headYaw = Mth.rotLerp(partialTick, golem.yHeadRotO, golem.yHeadRot) - bodyYaw;
+        float headPitch = golem.getViewXRot(partialTick);
+
+        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - bodyYaw));
+        if (golem.deathTime > 0) {
+            // Tomba de lado ao morrer, como os mobs do jogo.
+            float fall = Math.min(1.0F, Mth.sqrt((golem.deathTime + partialTick - 1.0F) / 20.0F * 1.6F));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(fall * 90.0F));
+        }
+        // Os modelos vão de 0 a 16 pixels; centraliza no golem.
+        poseStack.translate(-0.5, 0.0, -0.5);
+
+        // ---- animação
+        float walkPos = golem.walkAnimation.position(partialTick);
+        float walkSpeed = Math.min(golem.walkAnimation.speed(partialTick), 1.0F);
+        float legSwing = Mth.cos(walkPos * 0.6662F) * 1.2F * walkSpeed;
+        float useArm = Mth.sin(golem.getAttackAnim(partialTick) * Mth.PI) * 1.0F;
+        ItemStack carried = golem.getShownCarried();
+        boolean carrying = !carried.isEmpty();
+        ItemStack headPart = golem.getPart(PartSlot.HEAD_INDEX);
+        ItemStack armsPart = golem.getPart(PartSlot.ARMS_INDEX);
+        ItemStack corePart = golem.getPart(PartSlot.FIRST_CORE_INDEX);
+        boolean holdsArmsPart = !armsPart.isEmpty();
+        // Carregando (ou segurando o cesto): braços esticados para frente. Andando sem nada: balançam.
+        boolean armsForward = carrying || holdsArmsPart;
+        float leftArmSwing = armsForward ? 1.1F : -legSwing * 0.6F;
+        float rightArmSwing = armsForward ? 1.1F : legSwing * 0.6F;
+
+        VertexConsumer vertices = buffers.getBuffer(Sheets.cutoutBlockSheet());
+        int overlay = LivingEntityRenderer.getOverlayCoords(golem, 0.0F);
+
+        Layout l = layout;
+        renderPart(poseStack, vertices, leftLeg, l.leftLegX(), l.legPivotY(), 8, legSwing, 0, packedLight, overlay);
+        renderPart(poseStack, vertices, rightLeg, 16 - l.leftLegX(), l.legPivotY(), 8, -legSwing, 0, packedLight, overlay);
+        renderPart(poseStack, vertices, body, 8, 0, 8, 0, 0, packedLight, overlay);
+        renderPart(poseStack, vertices, leftArm, l.leftArmX(), l.armPivotY(), 8, leftArmSwing + useArm, 0, packedLight, overlay);
+        renderPart(poseStack, vertices, rightArm, 16 - l.leftArmX(), l.armPivotY(), 8, rightArmSwing + useArm, 0, packedLight, overlay);
+
+        // Peças do corpo: os modelos delas têm o centro em x=8, z=8 e a base em y=0.
+        if (holdsArmsPart) {
+            // O cesto fica na frente do peito, entre as mãos.
+            renderOffset(poseStack, vertices, armsPart, l.armsPart()[0], l.armsPart()[1], l.armsPart()[2], packedLight, overlay);
+        }
+        if (!corePart.isEmpty()) {
+            // A placa fica presa no peito.
+            renderOffset(poseStack, vertices, corePart, l.corePart()[0], l.corePart()[1], l.corePart()[2], packedLight, overlay);
+        }
+
+        // Cabeça + cérebro (chapéu) giram juntos, seguindo o olhar.
+        poseStack.pushPose();
+        pivot(poseStack, 8, l.headY(), 8, -headPitch * Mth.DEG_TO_RAD, -headYaw * Mth.DEG_TO_RAD);
+        poseStack.translate(0.0, l.headY() / 16.0, 0.0);
+        renderModel(poseStack, vertices, head, packedLight, overlay);
+        if (!headPart.isEmpty()) {
+            poseStack.translate(0.0, 6 / 16.0, 0.0);
+            renderModel(poseStack, vertices, GolemPartModels.forPart(headPart.getItem()), packedLight, overlay);
+        }
+        poseStack.popPose();
+
+        // A carga aparece entre as mãos, ou dentro do cesto
+        // (só de perto: de longe ninguém vê, e cada item custa um desenho a mais).
+        if (carrying && entityRenderDispatcher.distanceToSqr(golem) < ITEM_RENDER_DISTANCE_SQR) {
+            poseStack.pushPose();
+            float[] at = l.carried();
+            poseStack.translate(0.5, (holdsArmsPart ? at[2] : at[0]) / 16.0, (holdsArmsPart ? at[3] : at[1]) / 16.0);
+            itemRenderer.renderStatic(carried, ItemDisplayContext.GROUND, packedLight, OverlayTexture.NO_OVERLAY,
+                    poseStack, buffers, golem.level(), golem.getId());
+            poseStack.popPose();
+        }
+
+        poseStack.popPose();
+        super.render(golem, entityYaw, partialTick, poseStack, buffers, packedLight);
+    }
+
+    /** Desenha uma parte girando em volta do ponto de articulação (em pixels). */
+    private static void renderPart(PoseStack poseStack, VertexConsumer vertices, ModelResourceLocation model,
+                                   float pivotX, float pivotY, float pivotZ, float pitch, float yaw,
+                                   int light, int overlay) {
+        poseStack.pushPose();
+        pivot(poseStack, pivotX, pivotY, pivotZ, pitch, yaw);
+        renderModel(poseStack, vertices, model, light, overlay);
+        poseStack.popPose();
+    }
+
+    /** Desenha a peça encaixada deslocada (em pixels) da posição do corpo. */
+    private static void renderOffset(PoseStack poseStack, VertexConsumer vertices, ItemStack part,
+                                     float x, float y, float z, int light, int overlay) {
+        poseStack.pushPose();
+        poseStack.translate(x / 16.0, y / 16.0, z / 16.0);
+        renderModel(poseStack, vertices, GolemPartModels.forPart(part.getItem()), light, overlay);
+        poseStack.popPose();
+    }
+
+    private static void pivot(PoseStack poseStack, float x, float y, float z, float pitch, float yaw) {
+        poseStack.translate(x / 16.0, y / 16.0, z / 16.0);
+        if (yaw != 0) poseStack.mulPose(Axis.YP.rotation(yaw));
+        if (pitch != 0) poseStack.mulPose(Axis.XP.rotation(pitch));
+        poseStack.translate(-x / 16.0, -y / 16.0, -z / 16.0);
+    }
+
+    private static void renderModel(PoseStack poseStack, VertexConsumer vertices, ModelResourceLocation location,
+                                    int light, int overlay) {
+        GolemPartModels.render(poseStack, vertices, location, light, overlay);
+    }
+
+    @Override
+    public ResourceLocation getTextureLocation(T golem) {
+        return TextureAtlas.LOCATION_BLOCKS;
+    }
+}

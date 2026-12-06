@@ -68,6 +68,10 @@ public abstract class BaseGolem extends PathfinderMob {
     private static final EntityDataAccessor<Optional<BlockPos>> DATA_DROPOFF =
             SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
 
+    /** O que aparece nas mãos quando a carga normal está vazia: a madeira do inventário de árvores. */
+    private static final EntityDataAccessor<ItemStack> DATA_TREE_BAG_ICON =
+            SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.ITEM_STACK);
+
     /** Área de trabalho: centro e raio. Sincronizados para a Batuta contornar. */
     private static final EntityDataAccessor<Optional<BlockPos>> DATA_AREA_CENTER =
             SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
@@ -233,6 +237,7 @@ public abstract class BaseGolem extends PathfinderMob {
         builder.define(DATA_CARRIED, ItemStack.EMPTY);
         builder.define(DATA_PICKUP, Optional.empty());
         builder.define(DATA_DROPOFF, Optional.empty());
+        builder.define(DATA_TREE_BAG_ICON, ItemStack.EMPTY);
         builder.define(DATA_AREA_CENTER, Optional.empty());
         builder.define(DATA_AREA_RADIUS, 0);
         for (EntityDataAccessor<ItemStack> part : DATA_PARTS) {
@@ -323,6 +328,71 @@ public abstract class BaseGolem extends PathfinderMob {
             else extraLoad.add(stack.copy());
         }
         setCarried(hands);
+    }
+
+    /** O que desenhar nas mãos: a carga, ou a madeira guardada no inventário de árvores. */
+    public ItemStack getShownCarried() {
+        ItemStack carried = getCarried();
+        return carried.isEmpty() ? this.entityData.get(DATA_TREE_BAG_ICON) : carried;
+    }
+
+    // ---------------------------------------------------------------- inventário de árvores
+
+    /** Quantos itens cabem no inventário de árvores (uma árvore comum inteira). */
+    public static final int TREE_BAG_CAPACITY = 64;
+
+    /**
+     * Inventário extra, só para o que sai de uma árvore derrubada: assim a árvore inteira vai de uma
+     * vez. Se ela der mais que isso, o resto fica guardado no toco ({@link #getTreePile()}) e o golem
+     * volta para buscar.
+     */
+    private final List<ItemStack> treeBag = new ArrayList<>();
+    /** O resto da árvore, guardado no toco (sem itens no chão). */
+    private final List<ItemStack> treePile = new ArrayList<>();
+    @Nullable private BlockPos treePilePos;
+
+    public List<ItemStack> getTreeBag() {
+        List<ItemStack> copy = new ArrayList<>(treeBag.size());
+        for (ItemStack stack : treeBag) copy.add(stack.copy());
+        return copy;
+    }
+
+    public int getTreeBagCount() {
+        return count(treeBag);
+    }
+
+    public void setTreeBag(List<ItemStack> items) {
+        treeBag.clear();
+        for (ItemStack stack : items) if (!stack.isEmpty()) treeBag.add(stack.copy());
+        this.entityData.set(DATA_TREE_BAG_ICON, treeBag.isEmpty() ? ItemStack.EMPTY : treeBag.get(0).copyWithCount(1));
+    }
+
+    public List<ItemStack> getTreePile() {
+        List<ItemStack> copy = new ArrayList<>(treePile.size());
+        for (ItemStack stack : treePile) copy.add(stack.copy());
+        return copy;
+    }
+
+    public int getTreePileCount() {
+        return count(treePile);
+    }
+
+    /** Onde está o resto da árvore (nulo = não sobrou nada). */
+    @Nullable
+    public BlockPos getTreePilePos() {
+        return treePile.isEmpty() ? null : treePilePos;
+    }
+
+    public void setTreePile(@Nullable BlockPos pos, List<ItemStack> items) {
+        treePile.clear();
+        for (ItemStack stack : items) if (!stack.isEmpty()) treePile.add(stack.copy());
+        treePilePos = treePile.isEmpty() || pos == null ? null : pos.immutable();
+    }
+
+    private static int count(List<ItemStack> stacks) {
+        int total = 0;
+        for (ItemStack stack : stacks) total += stack.getCount();
+        return total;
     }
 
     // ---------------------------------------------------------------- área de trabalho
@@ -456,6 +526,11 @@ public abstract class BaseGolem extends PathfinderMob {
         this.ordersChanged = true;
     }
 
+    /** Derruba árvores: tem uma área marcada e o Machado nos braços. */
+    public boolean isLumberjack() {
+        return hasArea() && getPart(PartSlot.ARMS).is(ModItems.GOLEM_AXE.get());
+    }
+
     /** Trabalha na plantação: tem uma área marcada e o Plantador nos braços. */
     public boolean isFarmer() {
         return hasArea() && getPart(PartSlot.ARMS).is(ModItems.PLANTER.get());
@@ -526,6 +601,12 @@ public abstract class BaseGolem extends PathfinderMob {
         BoundingBox area = getWorkArea();
         if (area != null) {
             Component size = Component.literal(area.getXSpan() + "×" + area.getZSpan());
+            if (isLumberjack()) {
+                Component pile = getTreePilePos() == null ? Component.translatable("golemmancy.message.nothing")
+                        : Component.literal(String.valueOf(getTreePileCount()));
+                return Component.translatable("golemmancy.message.status_lumber", size, getTreeBagCount(), TREE_BAG_CAPACITY,
+                        pile, describe(getDropoffPos()));
+            }
             if (!isFarmer()) return Component.translatable("golemmancy.message.status_area_no_tool", size);
             return Component.translatable("golemmancy.message.status_farm", size, getLoadCount(), getCarryCapacity(),
                     describe(getPickupPos()), describe(getDropoffPos()));
@@ -659,6 +740,17 @@ public abstract class BaseGolem extends PathfinderMob {
         super.dropCustomDeathLoot(level, damageSource, recentlyHit);
         for (ItemStack stack : getLoad()) spawnAtLocation(stack);
         setLoad(List.of());
+        for (ItemStack stack : getTreeBag()) spawnAtLocation(stack);
+        setTreeBag(List.of());
+        // O resto da árvore aparece no toco.
+        BlockPos pile = getTreePilePos();
+        if (pile != null) {
+            for (ItemStack stack : getTreePile()) {
+                level().addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level(),
+                        pile.getX() + 0.5, pile.getY() + 0.5, pile.getZ() + 0.5, stack));
+            }
+            setTreePile(null, List.of());
+        }
         // As peças voltam para o jogador montar outro golem.
         for (int i = 0; i < PartSlot.TOTAL; i++) {
             if (!getPart(i).isEmpty()) {
@@ -681,6 +773,11 @@ public abstract class BaseGolem extends PathfinderMob {
             ListTag extra = new ListTag();
             for (ItemStack stack : extraLoad) extra.add(stack.save(registryAccess()));
             tag.put("ExtraLoad", extra);
+        }
+        if (!treeBag.isEmpty()) tag.put("TreeBag", saveStacks(treeBag));
+        if (getTreePilePos() != null) {
+            tag.put("TreePile", saveStacks(treePile));
+            tag.putLong("TreePilePos", treePilePos.asLong());
         }
         if (hasArea()) {
             tag.putLong("AreaCenter", getAreaCenter().asLong());
@@ -724,6 +821,9 @@ public abstract class BaseGolem extends PathfinderMob {
             ItemStack stack = ItemStack.parseOptional(registryAccess(), extra.getCompound(n));
             if (!stack.isEmpty()) extraLoad.add(stack);
         }
+        setTreeBag(loadStacks(tag.getList("TreeBag", Tag.TAG_COMPOUND)));
+        setTreePile(tag.contains("TreePilePos") ? BlockPos.of(tag.getLong("TreePilePos")) : null,
+                loadStacks(tag.getList("TreePile", Tag.TAG_COMPOUND)));
         setArea(tag.contains("AreaCenter") ? BlockPos.of(tag.getLong("AreaCenter")) : null, tag.getInt("AreaRadius"));
         planted.clear();
         ListTag memory = tag.getList("Planted", Tag.TAG_COMPOUND);
@@ -743,5 +843,20 @@ public abstract class BaseGolem extends PathfinderMob {
                 if (i >= 0 && i < PartSlot.TOTAL) setPart(i, ItemStack.parseOptional(registryAccess(), entry));
             }
         }
+    }
+
+    private ListTag saveStacks(List<ItemStack> stacks) {
+        ListTag list = new ListTag();
+        for (ItemStack stack : stacks) list.add(stack.save(registryAccess()));
+        return list;
+    }
+
+    private List<ItemStack> loadStacks(ListTag list) {
+        List<ItemStack> stacks = new ArrayList<>();
+        for (int n = 0; n < list.size(); n++) {
+            ItemStack stack = ItemStack.parseOptional(registryAccess(), list.getCompound(n));
+            if (!stack.isEmpty()) stacks.add(stack);
+        }
+        return stacks;
     }
 }

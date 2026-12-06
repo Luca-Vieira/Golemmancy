@@ -41,6 +41,11 @@ public final class ModItems {
             ITEMS.registerItem("planter", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
                     new Item.Properties().stacksTo(16));
 
+    /** Braços: machado de golem. Derruba árvores inteiras numa área marcada com a Batuta. */
+    public static final DeferredItem<GolemPartItem> GOLEM_AXE =
+            ITEMS.registerItem("golem_axe", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
     // ---- blocos das estruturas
     public static final DeferredItem<BlockItem> GOLEM_PORT = ITEMS.registerSimpleBlockItem(ModBlocks.GOLEM_PORT);
     public static final DeferredItem<BlockItem> UPGRADE_PORT = ITEMS.registerSimpleBlockItem(ModBlocks.UPGRADE_PORT);
@@ -60,6 +65,10 @@ public final class ModItems {
     public static final DeferredItem<DeferredSpawnEggItem> STRAW_GOLEM_SPAWN_EGG =
             ITEMS.register("straw_golem_spawn_egg",
                     () -> new DeferredSpawnEggItem(ModEntities.STRAW_GOLEM, 0xE3C26B, 0x9C2B23, new Item.Properties()));
+
+    public static final DeferredItem<DeferredSpawnEggItem> WOOD_GOLEM_SPAWN_EGG =
+            ITEMS.register("wood_golem_spawn_egg",
+                    () -> new DeferredSpawnEggItem(ModEntities.WOOD_GOLEM, 0x6B5130, 0x3F7A2C, new Item.Properties()));
 
     public static final DeferredItem<DeferredSpawnEggItem> WOOL_GOLEM_SPAWN_EGG =
             ITEMS.register("wool_golem_spawn_egg",

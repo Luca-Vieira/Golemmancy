@@ -11,6 +11,7 @@ import com.golemmancy.client.screen.GreatFurnaceScreen;
 import com.golemmancy.client.screen.PointFilterScreen;
 import com.golemmancy.client.screen.ConnectorScreen;
 import com.golemmancy.client.screen.StorageScreen;
+import com.golemmancy.client.render.WoodGolemRenderer;
 import com.golemmancy.client.render.WoolGolemRenderer;
 import com.golemmancy.registry.ModEntities;
 import com.golemmancy.registry.ModMenus;
@@ -55,12 +56,14 @@ public class GolemmancyClient {
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.STRAW_GOLEM.get(), StrawGolemRenderer::new);
         event.registerEntityRenderer(ModEntities.WOOL_GOLEM.get(), WoolGolemRenderer::new);
+        event.registerEntityRenderer(ModEntities.WOOD_GOLEM.get(), WoodGolemRenderer::new);
     }
 
     /** Os modelos das partes dos golems não pertencem a nenhum bloco, então pedimos para o jogo carregá-los. */
     private static void registerModels(ModelEvent.RegisterAdditional event) {
         StrawGolemRenderer.MODELS.forEach(event::register);
         WoolGolemRenderer.MODELS.forEach(event::register);
+        WoodGolemRenderer.MODELS.forEach(event::register);
         GolemPartModels.registerPartModels(event);
         FormedStructureModel.registerFormedModels(event);
     }
