@@ -13,6 +13,7 @@ import com.golemmancy.storage.StorageInterfaceMenu;
 import com.golemmancy.storage.StorageMenu;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -22,6 +23,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
@@ -42,6 +44,9 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     private static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");
     private static final int SCROLL_X = StorageMenu.GRID_X + StorageMenu.COLUMNS * 18 + 4;
     private static final int SCROLL_WIDTH = 8;
+    /** Quanto tempo um aviso da interface fica na tela (e quanto dele é o sumiço gradual). */
+    private static final long MESSAGE_MILLIS = 4000;
+    private static final long MESSAGE_FADE_MILLIS = 600;
 
     private EditBox search;
     private List<StorageEntry> visible = List.of();
@@ -247,6 +252,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         refreshVisible();
         super.render(graphics, mouseX, mouseY, partialTick);
+        renderMessage(graphics);
         if (!ghost.isEmpty()) {
             // O fantasma segue o mouse, por cima de tudo (e sem dicas atrapalhando).
             graphics.pose().pushPose();
@@ -288,6 +294,34 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         } else {
             renderTooltip(graphics, mouseX, mouseY);
         }
+    }
+
+    /**
+     * O último aviso da interface ("faltam ingredientes", "crafting pedido"...), numa faixa na parte de
+     * baixo da lista. Some sozinho depois de {@link #MESSAGE_MILLIS}.
+     */
+    private void renderMessage(GuiGraphics graphics) {
+        if (network == null || network.getMessage() == null) return;
+        long age = Util.getMillis() - network.getMessageTime();
+        if (age >= MESSAGE_MILLIS) return;
+        float fade = Math.min(1F, (MESSAGE_MILLIS - age) / (float) MESSAGE_FADE_MILLIS);
+        int alpha = (int) (fade * 255);
+        if (alpha < 8) return; // o Font desenha opaco quando o alfa é quase zero
+        int width = StorageMenu.COLUMNS * 18;
+        List<FormattedCharSequence> lines = font.split(network.getMessage(), width - 8);
+        if (lines.size() > 3) lines = lines.subList(0, 3);
+        int height = lines.size() * 10 + 4;
+        int x = leftPos + StorageMenu.GRID_X - 1;
+        int y = topPos + StorageMenu.GRID_Y + rows() * 18 - 1 - height;
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, 250);
+        graphics.fill(x, y, x + width, y + height, (alpha * 0xE0 / 255) << 24 | 0x202020);
+        graphics.fill(x, y, x + width, y + 1, alpha << 24 | 0x8B8B8B);
+        for (int i = 0; i < lines.size(); i++) {
+            FormattedCharSequence line = lines.get(i);
+            graphics.drawString(font, line, x + (width - font.width(line)) / 2, y + 3 + i * 10, alpha << 24 | 0xFFFFFF, true);
+        }
+        graphics.pose().popPose();
     }
 
     @Override

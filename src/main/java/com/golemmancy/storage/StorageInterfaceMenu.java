@@ -5,9 +5,11 @@ import java.util.Map;
 
 import javax.annotation.Nullable;
 
+import com.golemmancy.network.StorageMessagePayload;
 import com.golemmancy.network.StorageQueuePayload;
 import com.golemmancy.registry.ModMenus;
 
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -69,6 +71,8 @@ public class StorageInterfaceMenu extends StorageMenu {
     private int queueTimer;
     /** Servidor: a última fila enviada. Cliente: a fila recebida. */
     private List<QueueEntry> queue = List.of();
+    @Nullable private Component message;
+    private long messageTime;
     private int queueVersion;
 
     /** Servidor. */
@@ -201,6 +205,31 @@ public class StorageInterfaceMenu extends StorageMenu {
         this.queueVersion++;
     }
 
+    // ---------------------------------------------------------------- avisos
+
+    /** Servidor: manda um aviso para a tela aberta (em vez da barra acima da hotbar). */
+    private void tell(Player player, Component text) {
+        if (player instanceof ServerPlayer serverPlayer) {
+            PacketDistributor.sendToPlayer(serverPlayer, new StorageMessagePayload(containerId, text));
+        }
+    }
+
+    /** Cliente: o aviso chegou; a tela mostra por alguns segundos. */
+    public void showMessage(Component text) {
+        this.message = text;
+        this.messageTime = Util.getMillis();
+    }
+
+    @Nullable
+    public Component getMessage() {
+        return message;
+    }
+
+    /** Quando o aviso chegou (relógio do cliente, em ms). */
+    public long getMessageTime() {
+        return messageTime;
+    }
+
     @Override
     public void broadcastChanges() {
         if (network != null) pending.set(Math.min(Short.MAX_VALUE, network.pendingCount()));
@@ -228,9 +257,9 @@ public class StorageInterfaceMenu extends StorageMenu {
                 if (item.isEmpty()) return;
                 int wanted = action == Action.TAKE_ONE ? 1 : item.getMaxStackSize();
                 int asked = network.request(item, wanted);
-                player.displayClientMessage(asked > 0
+                tell(player, asked > 0
                         ? Component.translatable("golemmancy.message.requested", asked, item.getHoverName())
-                        : Component.translatable("golemmancy.message.request_none", item.getHoverName()), true);
+                        : Component.translatable("golemmancy.message.request_none", item.getHoverName()));
             }
             case INSERT_CARRIED -> setCarried(StorageUtil.insert(network.getInput(), getCarried(), false));
             case INSERT_ONE -> {
@@ -261,7 +290,7 @@ public class StorageInterfaceMenu extends StorageMenu {
         }
         tab.set(TAB_CRAFTING);
         if (crafts > 0) {
-            player.displayClientMessage(network.orderCraft(Math.min(crafts, 64)), true);
+            tell(player, network.orderCraft(Math.min(crafts, 64)));
             queueTimer = 0;
         }
     }
@@ -314,7 +343,7 @@ public class StorageInterfaceMenu extends StorageMenu {
                 ItemStack result = network.getPatternResult().getStackInSlot(0);
                 int crafts = clickType == ClickType.QUICK_MOVE ? stackCrafts(result) : 1;
                 Component message = network.orderCraft(crafts);
-                player.displayClientMessage(message, true);
+                tell(player, message);
                 queueTimer = 0;
             }
             return;

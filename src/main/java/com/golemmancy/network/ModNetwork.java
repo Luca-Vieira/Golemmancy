@@ -42,6 +42,12 @@ public final class ModNetwork {
                         menu.setQueue(payload.entries());
                     }
                 }));
+        registrar.playToClient(StorageMessagePayload.TYPE, StorageMessagePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player().containerMenu instanceof StorageInterfaceMenu menu && menu.containerId == payload.containerId()) {
+                        menu.showMessage(payload.message());
+                    }
+                }));
         registrar.playToServer(StoragePatternPayload.TYPE, StoragePatternPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof StorageInterfaceMenu menu
