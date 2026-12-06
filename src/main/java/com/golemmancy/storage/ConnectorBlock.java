@@ -118,9 +118,9 @@ public class ConnectorBlock extends BaseEntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
         if (!(level.getBlockEntity(pos) instanceof ConnectorBlockEntity connector)) return InteractionResult.PASS;
-        StorageInterfaceBlockEntity network = connector.getInterface();
-        if (network == null) network = connector.linkToNearest(null);
-        player.displayClientMessage(describe(network), true);
+        if (connector.getInterface() == null) connector.linkToNearest(null);
+        // A tela mostra a rede, o filtro e a prioridade.
+        player.openMenu(connector, buf -> ConnectorMenu.writeOpenData(buf, connector));
         return InteractionResult.CONSUME;
     }
 

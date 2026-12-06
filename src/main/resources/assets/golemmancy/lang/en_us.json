@@ -156,5 +156,12 @@
   "golemmancy.message.craft_no_recipe": "This grid doesn't make any recipe",
   "golemmancy.message.craft_busy": "The interface is already crafting %s: wait or cancel it in the queue",
   "golemmancy.message.craft_missing": "Missing ingredients in the network: %s",
-  "golemmancy.message.craft_ordered": "Craft ordered: %sx %s (golems will fetch the ingredients)"
+  "golemmancy.message.craft_ordered": "Craft ordered: %sx %s (golems will fetch the ingredients)",
+  "golemmancy.screen.connector.linked": "Linked to the interface at %s",
+  "golemmancy.screen.connector.unlinked": "Loose: no interface within %s blocks",
+  "golemmancy.screen.connector.priority": "Priority",
+  "golemmancy.screen.connector.priority.tooltip": "Items go first to the highest-priority inventories. Shift: steps of 10",
+  "golemmancy.screen.connector.mode.tooltip": "Allow: only listed items are stored here. Deny: everything but them. Empty list: everything",
+  "golemmancy.screen.connector.hint.allow": "Stores here only (empty list = everything):",
+  "golemmancy.screen.connector.hint.deny": "Stores here everything except:"
 }

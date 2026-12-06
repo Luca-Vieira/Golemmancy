@@ -3,6 +3,7 @@ package com.golemmancy.registry;
 import com.golemmancy.Golemmancy;
 import com.golemmancy.menu.GolemPartsMenu;
 import com.golemmancy.menu.PointFilterMenu;
+import com.golemmancy.storage.ConnectorMenu;
 import com.golemmancy.storage.ShelfMenu;
 import com.golemmancy.storage.StorageInterfaceMenu;
 import com.golemmancy.structure.furnace.GreatFurnaceMenu;
@@ -31,6 +32,9 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<StorageInterfaceMenu>> STORAGE_INTERFACE =
             MENUS.register("storage_interface", () -> IMenuTypeExtension.create(StorageInterfaceMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ConnectorMenu>> CONNECTOR =
+            MENUS.register("connector", () -> IMenuTypeExtension.create(ConnectorMenu::new));
 
     private ModMenus() {}
 }

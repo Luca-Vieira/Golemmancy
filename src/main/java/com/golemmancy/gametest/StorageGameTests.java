@@ -206,6 +206,51 @@ public class StorageGameTests {
         helper.succeed();
     }
 
+    /** Prioridade maior ganha (mesmo de quem já tem o item); o filtro "permitir" barra o que não está na lista. */
+    @GameTest(template = EMPTY)
+    public static void connectorPriorityAndFilter(GameTestHelper helper) {
+        floor(helper);
+        StorageInterfaceBlockEntity network = placeInterface(helper);
+        ConnectorBlockEntity filtered = placeConnector(helper, new BlockPos(5, 1, 5), Direction.SOUTH);
+        helper.setBlock(new BlockPos(5, 1, 4), Blocks.CHEST);
+        placeConnector(helper, new BlockPos(3, 1, 5), Direction.SOUTH);
+        helper.setBlock(new BlockPos(3, 1, 4), Blocks.CHEST);
+        ChestBlockEntity general = helper.getBlockEntity(new BlockPos(3, 1, 4));
+        general.setItem(0, new ItemStack(Items.COBBLESTONE, 1));
+        filtered.getFilter().setPriority(5);
+        filtered.getFilter().add(new ItemStack(Items.COBBLESTONE));
+
+        var stone = network.findDepositTarget(new ItemStack(Items.COBBLESTONE, 10), java.util.Set.of());
+        helper.assertTrue(stone != null && stone.inventory().equals(helper.absolutePos(new BlockPos(5, 1, 4))),
+                "pedregulho devia ir para o conector de prioridade 5: " + stone);
+        var dirt = network.findDepositTarget(new ItemStack(Items.DIRT, 10), java.util.Set.of());
+        helper.assertTrue(dirt != null && dirt.inventory().equals(helper.absolutePos(new BlockPos(3, 1, 4))),
+                "terra não devia passar pelo filtro: " + dirt);
+        filtered.getFilter().setDeny(true);
+        stone = network.findDepositTarget(new ItemStack(Items.COBBLESTONE, 10), java.util.Set.of());
+        helper.assertTrue(stone != null && stone.inventory().equals(helper.absolutePos(new BlockPos(3, 1, 4))),
+                "bloqueado, o pedregulho ainda foi para lá: " + stone);
+        helper.succeed();
+    }
+
+    /** Baú encostado na interface: ela mesma atende o pedido e guarda a entrada, sem golem. */
+    @GameTest(template = EMPTY, timeoutTicks = 100)
+    public static void interfaceUsesAdjacentInventory(GameTestHelper helper) {
+        floor(helper);
+        StorageInterfaceBlockEntity network = placeInterface(helper);
+        helper.setBlock(new BlockPos(2, 1, 1), Blocks.CHEST);
+        ChestBlockEntity chest = helper.getBlockEntity(new BlockPos(2, 1, 1));
+        chest.setItem(0, new ItemStack(Items.IRON_INGOT, 20));
+        helper.assertTrue(network.request(new ItemStack(Items.IRON_INGOT), 10) == 10, "não pediu");
+        network.getInput().insertItem(0, new ItemStack(Items.COBBLESTONE, 5), false);
+        helper.succeedWhen(() -> {
+            int out = StorageUtil.count(network.getOutput(), ItemKey.of(new ItemStack(Items.IRON_INGOT)));
+            helper.assertTrue(out == 10, "ferro na saída: " + out);
+            helper.assertTrue(chest.countItem(Items.COBBLESTONE) == 5, "pedregulho no baú: " + chest.countItem(Items.COBBLESTONE));
+            helper.assertTrue(network.getInput().getStackInSlot(0).isEmpty(), "sobrou na entrada");
+        });
+    }
+
     // ---------------------------------------------------------------- golem de lã
 
     /** Dois golems não pegam o mesmo serviço: cada um fica com uma parte (reservas). */

@@ -7,13 +7,19 @@ import com.golemmancy.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Conector: guarda a qual interface ele pertence. */
-public class ConnectorBlockEntity extends BlockEntity {
+/** Conector: guarda a qual interface ele pertence, e o filtro e a prioridade do inventário ligado. */
+public class ConnectorBlockEntity extends BlockEntity implements MenuProvider {
     @Nullable private BlockPos interfacePos;
+    private final StorageFilter filter = new StorageFilter();
 
     public ConnectorBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.CONNECTOR.get(), pos, state);
@@ -55,15 +61,40 @@ public class ConnectorBlockEntity extends BlockEntity {
         return network;
     }
 
+    public StorageFilter getFilter() {
+        return filter;
+    }
+
+    /** Depois de mexer no filtro (só salva; a interface lê o filtro na hora de guardar). */
+    public void onFilterChanged() {
+        setChanged();
+    }
+
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         if (interfacePos != null) tag.putLong("Interface", interfacePos.asLong());
+        if (!filter.isDefault()) tag.put("Filter", filter.save(registries));
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         interfacePos = tag.contains("Interface") ? BlockPos.of(tag.getLong("Interface")) : null;
+        if (tag.contains("Filter")) filter.load(tag.getCompound("Filter"), registries);
+        else filter.load(new CompoundTag(), registries);
+    }
+
+    // ---------------------------------------------------------------- tela
+
+    @Override
+    public Component getDisplayName() {
+        return Component.translatable("block.golemmancy.connector");
+    }
+
+    @Nullable
+    @Override
+    public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
+        return new ConnectorMenu(containerId, inventory, this);
     }
 }

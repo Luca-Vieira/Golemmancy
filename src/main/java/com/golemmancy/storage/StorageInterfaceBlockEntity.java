@@ -3,7 +3,6 @@ package com.golemmancy.storage;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -64,7 +63,8 @@ import net.neoforged.neoforge.items.ItemStackHandler;
  *   <li><b>Crafting (D61):</b> o jogador desenha a receita na grade (sem gastar itens) e pede; os golems
  *       buscam os ingredientes, e a interface crafta e põe o resultado na saída.</li>
  * </ul>
- * Nada se teletransporta: tudo passa pelas mãos dos golems.
+ * Nada se teletransporta: tudo passa pelas mãos dos golems. Exceção: os inventários <b>encostados</b> na
+ * interface, que ela mesma usa (veja {@link #directWork()}).
  *
  * <p><b>Serviços divididos:</b> cada golem que pega um serviço fica com uma <b>reserva</b>: a parte do
  * pedido, os itens do baú de origem e os itens da entrada que ele vai levar. Outro golem só pega o que
@@ -165,10 +165,27 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
     public record Job(Kind kind, ItemStack item, @Nullable BlockPos connector, @Nullable BlockPos inventory,
                       int slot, boolean craft) {}
 
-    /** Um inventário da rede e o conector por onde os golems chegam nele. */
-    public record StoragePoint(BlockPos connector, BlockPos inventory, IItemHandler handler) {}
+    /**
+     * Um inventário da rede.
+     *
+     * @param connector por onde os golems chegam nele (a própria interface, se ele encosta nela)
+     * @param filter    o filtro do conector (nulo = aceita tudo, prioridade 0)
+     * @param direct    encosta na interface: ela mesma tira e guarda, sem golem
+     */
+    public record StoragePoint(BlockPos connector, BlockPos inventory, IItemHandler handler,
+                               @Nullable StorageFilter filter, boolean direct) {
+        public int priority() {
+            return filter == null ? 0 : filter.priority();
+        }
 
-    private record Neighbor(BlockPos connector, BlockCapabilityCache<IItemHandler, Direction> sided,
+        public boolean accepts(ItemStack stack) {
+            return filter == null || filter.accepts(stack);
+        }
+    }
+
+    /** {@code owner}: o conector (nulo = inventário encostado na interface). */
+    private record Neighbor(BlockPos connector, @Nullable ConnectorBlockEntity owner,
+                            BlockCapabilityCache<IItemHandler, Direction> sided,
                             BlockCapabilityCache<IItemHandler, Direction> any) {}
 
     private record QueueKey(ItemKey key, boolean craft) {}
@@ -247,7 +264,7 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
                     neighborsIncomplete = true;
                     continue;
                 }
-                if (!(serverLevel.getBlockEntity(connector) instanceof ConnectorBlockEntity)) {
+                if (!(serverLevel.getBlockEntity(connector) instanceof ConnectorBlockEntity owner)) {
                     it.remove(); // o conector sumiu
                     continue;
                 }
@@ -255,9 +272,16 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
                 BlockState state = serverLevel.getBlockState(connector);
                 BlockPos attached = ConnectorBlock.attachedPos(state, connector);
                 Direction face = state.hasProperty(ConnectorBlock.FACING) ? state.getValue(ConnectorBlock.FACING) : Direction.UP;
-                list.add(new Neighbor(connector,
+                list.add(new Neighbor(connector, owner,
                         BlockCapabilityCache.create(Capabilities.ItemHandler.BLOCK, serverLevel, attached, face),
                         BlockCapabilityCache.create(Capabilities.ItemHandler.BLOCK, serverLevel, attached, null)));
+            }
+            // Os blocos encostados na interface também entram (sem conector): ela mexe neles direto.
+            for (Direction direction : Direction.values()) {
+                BlockPos adjacent = worldPosition.relative(direction);
+                list.add(new Neighbor(worldPosition, null,
+                        BlockCapabilityCache.create(Capabilities.ItemHandler.BLOCK, serverLevel, adjacent, direction.getOpposite()),
+                        BlockCapabilityCache.create(Capabilities.ItemHandler.BLOCK, serverLevel, adjacent, null)));
             }
         }
         neighbors = list;
@@ -266,21 +290,39 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
 
     /**
      * Todos os inventários da rede, sem repetir (um baú com dois conectores conta uma vez; as duas
-     * metades de um baú grande e os vários blocos das prateleiras também).
+     * metades de um baú grande e os vários blocos das prateleiras também). Um inventário que também
+     * encosta na interface fica marcado como direto (e usa o filtro do conector, se tiver um).
      */
     public List<StoragePoint> points() {
         List<StoragePoint> points = new ArrayList<>();
         if (level == null) return points;
-        Set<BlockPos> seen = new HashSet<>();
-        Set<IItemHandler> seenHandlers = Collections.newSetFromMap(new IdentityHashMap<>());
+        Map<BlockPos, Integer> seen = new HashMap<>();
+        Map<IItemHandler, Integer> seenHandlers = new IdentityHashMap<>();
         for (Neighbor neighbor : neighbors()) {
+            if (neighbor.owner() != null && neighbor.owner().isRemoved()) {
+                neighbors = null; // o conector foi trocado: remonta na próxima vez
+                continue;
+            }
             BlockPos pos = neighbor.sided().pos();
             if (!level.isLoaded(pos)) continue;
             IItemHandler handler = neighbor.sided().getCapability();
             if (handler == null) handler = neighbor.any().getCapability();
             if (handler == null || !isStorage(pos)) continue;
-            if (!seen.add(canonical(pos)) || !seenHandlers.add(handler)) continue;
-            points.add(new StoragePoint(neighbor.connector(), pos, handler));
+            boolean direct = neighbor.owner() == null;
+            BlockPos key = canonical(pos);
+            Integer index = seen.get(key);
+            if (index == null) index = seenHandlers.get(handler);
+            if (index != null) {
+                StoragePoint old = points.get(index);
+                if (direct && !old.direct()) {
+                    points.set(index, new StoragePoint(old.connector(), old.inventory(), old.handler(), old.filter(), true));
+                }
+                continue;
+            }
+            seen.put(key, points.size());
+            seenHandlers.put(handler, points.size());
+            StorageFilter filter = neighbor.owner() == null ? null : neighbor.owner().getFilter();
+            points.add(new StoragePoint(direct ? worldPosition : neighbor.connector(), pos, handler, filter, direct));
         }
         return points;
     }
@@ -418,6 +460,7 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
             int bestAvailable = 0;
             double bestDistance = Double.MAX_VALUE;
             for (StoragePoint point : points()) {
+                if (point.direct()) continue; // a interface mesma tira dos inventários encostados nela
                 int there = StorageUtil.count(point.handler(), request.key) - reservedFrom(point.inventory(), request.key);
                 if (there <= 0) continue;
                 double distance = from.distanceToSqr(Vec3.atCenterOf(point.connector()));
@@ -443,7 +486,8 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
             int free = stack.getCount() - reservedSlot(slot);
             if (stack.isEmpty() || free <= 0) continue;
             int amount = Math.min(free, capacity);
-            if (findDepositTarget(stack.copyWithCount(amount), Set.of()) == null) continue;
+            StoragePoint target = findDepositTarget(stack.copyWithCount(amount), Set.of());
+            if (target == null || target.direct()) continue; // encostado na interface: ela mesma guarda
             Job job = new Job(Kind.DEPOSIT, stack.copyWithCount(amount), null, null, slot, false);
             assignments.put(golem, job);
             return job;
@@ -535,15 +579,24 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
     public StoragePoint findDepositTarget(ItemStack stack, Set<BlockPos> exclude) {
         if (stack.isEmpty()) return null;
         ItemKey key = ItemKey.of(stack);
-        StoragePoint firstWithRoom = null;
+        // A maior prioridade ganha; entre iguais, o que já tem o item; senão, o primeiro com espaço.
+        StoragePoint best = null;
+        int bestPriority = Integer.MIN_VALUE;
+        boolean bestHasItem = false;
         for (StoragePoint point : points()) {
-            if (exclude.contains(point.inventory())) continue;
+            if (exclude.contains(point.inventory()) || !point.accepts(stack)) continue;
+            int priority = point.priority();
+            if (best != null && (priority < bestPriority || (priority == bestPriority && bestHasItem))) continue;
             boolean fits = StorageUtil.insert(point.handler(), stack, true).getCount() < stack.getCount();
             if (!fits) continue;
-            if (StorageUtil.count(point.handler(), key) > 0) return point;
-            if (firstWithRoom == null) firstWithRoom = point;
+            boolean hasItem = StorageUtil.count(point.handler(), key) > 0;
+            if (best == null || priority > bestPriority || (hasItem && !bestHasItem)) {
+                best = point;
+                bestPriority = priority;
+                bestHasItem = hasItem;
+            }
         }
-        return firstWithRoom;
+        return best;
     }
 
     /**
@@ -694,6 +747,7 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
     /** Tick do servidor: só faz algo com um crafting em andamento (ou ingredientes sobrando). */
     public static void serverTick(Level level, BlockPos pos, BlockState state, StorageInterfaceBlockEntity network) {
         if ((level.getGameTime() + network.tickOffset) % CRAFT_INTERVAL != 0) return;
+        network.directWork();
         if (network.craftOrder != null) {
             for (int i = 0; i < CRAFTS_PER_CHECK && network.craftOrder != null && network.craftOnce(); i++) {
                 if (network.craftOrder.crafts <= 0) network.cancelCraft();
@@ -701,6 +755,61 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
         } else {
             network.flushCraftBuffer();
         }
+    }
+
+    // ---------------------------------------------------------------- inventários encostados
+
+    /**
+     * Inventários encostados na interface não precisam de golem: ela mesma atende os pedidos com o que
+     * eles têm e guarda neles a entrada (quando são o melhor lugar, pelas prioridades e filtros).
+     * Sem pedidos e com a entrada vazia, não faz nada.
+     */
+    private void directWork() {
+        if (requests.isEmpty() && isEmpty(input)) return;
+        List<StoragePoint> direct = new ArrayList<>();
+        for (StoragePoint point : points()) if (point.direct()) direct.add(point);
+        if (direct.isEmpty()) return;
+        boolean changed = false;
+        for (Iterator<Request> it = requests.iterator(); it.hasNext(); ) {
+            Request request = it.next();
+            ItemStackHandler destination = request.craft ? (craftOrder == null ? null : craftBuffer) : output;
+            if (destination == null) continue;
+            int want = Math.min(request.remaining, room(destination, request.key));
+            for (StoragePoint point : direct) {
+                while (want > 0) {
+                    ItemStack got = StorageUtil.extract(point.handler(), request.key, want, false);
+                    if (got.isEmpty()) break;
+                    ItemStack rest = StorageUtil.insert(destination, got, false);
+                    int moved = got.getCount() - rest.getCount();
+                    if (!rest.isEmpty()) StorageUtil.insert(point.handler(), rest, false);
+                    want -= moved;
+                    request.remaining -= moved;
+                    changed |= moved > 0;
+                    if (moved == 0) break;
+                }
+            }
+            if (request.remaining <= 0) it.remove();
+        }
+        for (int slot = 0; slot < BUFFER_SLOTS; slot++) {
+            ItemStack stack = input.getStackInSlot(slot);
+            int free = stack.getCount() - reservedSlot(slot);
+            if (stack.isEmpty() || free <= 0) continue;
+            StoragePoint target = findDepositTarget(stack.copyWithCount(free), Set.of());
+            if (target == null || !target.direct()) continue;
+            ItemStack moving = input.extractItem(slot, free, false);
+            ItemStack rest = StorageUtil.insert(target.handler(), moving, false);
+            if (!rest.isEmpty()) {
+                rest = input.insertItem(slot, rest, false);
+                if (!rest.isEmpty()) StorageUtil.insert(input, rest, false);
+            }
+            changed = true;
+        }
+        if (changed) setChanged();
+    }
+
+    private static boolean isEmpty(IItemHandler handler) {
+        for (int i = 0; i < handler.getSlots(); i++) if (!handler.getStackInSlot(i).isEmpty()) return false;
+        return true;
     }
 
     /** Crafta uma vez, se os ingredientes já chegaram e a saída tem espaço. */

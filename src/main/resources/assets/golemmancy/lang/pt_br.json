@@ -156,5 +156,12 @@
   "golemmancy.message.craft_no_recipe": "Essa grade não forma nenhuma receita",
   "golemmancy.message.craft_busy": "A interface já está craftando %s: espere ou cancele na fila",
   "golemmancy.message.craft_missing": "Faltam ingredientes na rede: %s",
-  "golemmancy.message.craft_ordered": "Crafting pedido: %sx %s (os golems vão buscar os ingredientes)"
+  "golemmancy.message.craft_ordered": "Crafting pedido: %sx %s (os golems vão buscar os ingredientes)",
+  "golemmancy.screen.connector.linked": "Ligado à interface em %s",
+  "golemmancy.screen.connector.unlinked": "Solto: nenhuma interface a até %s blocos",
+  "golemmancy.screen.connector.priority": "Prioridade",
+  "golemmancy.screen.connector.priority.tooltip": "Os itens vão primeiro para os inventários de maior prioridade. Shift: de 10 em 10",
+  "golemmancy.screen.connector.mode.tooltip": "Permitir: só os itens da lista são guardados aqui. Bloquear: tudo menos eles. Lista vazia: tudo",
+  "golemmancy.screen.connector.hint.allow": "Guarda aqui só (lista vazia = tudo):",
+  "golemmancy.screen.connector.hint.deny": "Guarda aqui tudo, menos:"
 }

@@ -9,6 +9,7 @@ import com.golemmancy.client.screen.GolemPartsScreen;
 import com.golemmancy.client.structure.StructureOverlay;
 import com.golemmancy.client.screen.GreatFurnaceScreen;
 import com.golemmancy.client.screen.PointFilterScreen;
+import com.golemmancy.client.screen.ConnectorScreen;
 import com.golemmancy.client.screen.StorageScreen;
 import com.golemmancy.client.render.WoolGolemRenderer;
 import com.golemmancy.registry.ModEntities;
@@ -48,6 +49,7 @@ public class GolemmancyClient {
         event.register(ModMenus.POINT_FILTER.get(), PointFilterScreen::new);
         event.register(ModMenus.SHELF.get(), StorageScreen::new);
         event.register(ModMenus.STORAGE_INTERFACE.get(), StorageScreen::new);
+        event.register(ModMenus.CONNECTOR.get(), ConnectorScreen::new);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
