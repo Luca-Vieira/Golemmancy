@@ -127,7 +127,7 @@ public class PerformanceGameTests {
             golem.setPart(com.golemmancy.entity.part.PartSlot.ARMS_INDEX, new ItemStack(com.golemmancy.registry.ModItems.PLANTER.get()));
             int ax = (i % 3) * 10;
             int az = ((i / 3) % 3) * 10;
-            golem.setArea(helper.absolutePos(new BlockPos(ax, 1, az)), helper.absolutePos(new BlockPos(ax + 8, 1, az + 8)));
+            golem.setArea(helper.absolutePos(new BlockPos(ax + 4, 1, az + 4)), 4);
         }
         helper.runAtTickTime(WARMUP, GolemTickTimer::start);
         helper.runAtTickTime(MEASURE_AT, () -> report(helper, GOLEMS + " golems plantadores esperando a colheita", new Scene(), GOLEMS));

@@ -168,15 +168,12 @@
   "item.golemmancy.planter.desc": "Tills, plants and harvests inside a marked area (Baton Area mode)",
   "item.golemmancy.oven_gloves.desc": "Lets the golem operate the Great Furnace",
   "item.golemmancy.command_baton.mode.area": "Area",
-  "item.golemmancy.command_baton.tooltip.area": "Click a corner, then the opposite corner: the golem's work area",
+  "item.golemmancy.command_baton.tooltip.area": "Click a block: center of the golem's area (click the center again: smaller radius)",
   "item.golemmancy.command_baton.tooltip.area_clear": "Sneak + click: removes the golem's area",
   "golemmancy.message.area_not_wool": "Wool golems don't work in areas",
   "golemmancy.message.area_cleared": "%s no longer has a work area",
-  "golemmancy.message.area_first_corner": "First corner: %s. Now click the opposite corner",
-  "golemmancy.message.area_too_big": "Area too big (%1$s×%2$s): this golem's brain handles up to %3$s×%3$s",
-  "golemmancy.message.area_too_tall": "The two corners can be at most %s blocks apart in height",
-  "golemmancy.message.area_set": "Area set: %s×%s",
-  "golemmancy.message.area_set_no_tool": "Area set: %s×%s. Equip the Planter on the golem's arms so it works there",
+  "golemmancy.message.area_set": "Area: radius %s (%s×%s). Click the center again to shrink it",
+  "golemmancy.message.area_set_no_tool": "Area: radius %s (%s×%s). Equip the Planter on the golem's arms so it works there",
   "golemmancy.message.status_farm": "Farm %s · load %s/%s · seeds from: %s · harvest to: %s",
   "golemmancy.message.status_area_no_tool": "Area %s set, but the Planter is missing from its arms"
 }

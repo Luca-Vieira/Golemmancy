@@ -168,15 +168,12 @@
   "item.golemmancy.planter.desc": "Ara, planta e colhe numa área marcada (modo Área da Batuta)",
   "item.golemmancy.oven_gloves.desc": "Deixa o golem operar o Fornão",
   "item.golemmancy.command_baton.mode.area": "Área",
-  "item.golemmancy.command_baton.tooltip.area": "Clique num canto e depois no canto oposto: área de trabalho do golem",
+  "item.golemmancy.command_baton.tooltip.area": "Clique num bloco: centro da área do golem (clique de novo no centro: diminui o raio)",
   "item.golemmancy.command_baton.tooltip.area_clear": "Agachado + clique: tira a área do golem",
   "golemmancy.message.area_not_wool": "O golem de lã não trabalha em áreas",
   "golemmancy.message.area_cleared": "%s não tem mais área de trabalho",
-  "golemmancy.message.area_first_corner": "Primeiro canto: %s. Agora clique no canto oposto",
-  "golemmancy.message.area_too_big": "Área grande demais (%1$s×%2$s): o cérebro deste golem aguenta até %3$s×%3$s",
-  "golemmancy.message.area_too_tall": "Os dois cantos podem ter no máximo %s blocos de diferença de altura",
-  "golemmancy.message.area_set": "Área marcada: %s×%s",
-  "golemmancy.message.area_set_no_tool": "Área marcada: %s×%s. Encaixe o Plantador nos braços para o golem trabalhar nela",
+  "golemmancy.message.area_set": "Área: raio %s (%s×%s). Clique de novo no centro para diminuir",
+  "golemmancy.message.area_set_no_tool": "Área: raio %s (%s×%s). Encaixe o Plantador nos braços para o golem trabalhar nela",
   "golemmancy.message.status_farm": "Plantação %s · carga %s/%s · sementes de: %s · colheita para: %s",
   "golemmancy.message.status_area_no_tool": "Área %s marcada, mas falta o Plantador nos braços"
 }

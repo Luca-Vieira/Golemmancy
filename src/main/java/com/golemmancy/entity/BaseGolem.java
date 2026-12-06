@@ -68,11 +68,11 @@ public abstract class BaseGolem extends PathfinderMob {
     private static final EntityDataAccessor<Optional<BlockPos>> DATA_DROPOFF =
             SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
 
-    /** Área de trabalho (dois cantos opostos). Sincronizada para a Batuta contornar. */
-    private static final EntityDataAccessor<Optional<BlockPos>> DATA_AREA_FROM =
+    /** Área de trabalho: centro e raio. Sincronizados para a Batuta contornar. */
+    private static final EntityDataAccessor<Optional<BlockPos>> DATA_AREA_CENTER =
             SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
-    private static final EntityDataAccessor<Optional<BlockPos>> DATA_AREA_TO =
-            SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
+    private static final EntityDataAccessor<Integer> DATA_AREA_RADIUS =
+            SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.INT);
 
     /** Peças encaixadas, uma entrada por posição de {@link PartSlot}. */
     @SuppressWarnings("unchecked")
@@ -170,6 +170,7 @@ public abstract class BaseGolem extends PathfinderMob {
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         // Cuidado: isto pode rodar antes do construtor desta classe terminar. Só marca, não calcula.
+        if (key == DATA_AREA_CENTER || key == DATA_AREA_RADIUS) workAreaDirty = true;
         for (EntityDataAccessor<ItemStack> part : DATA_PARTS) {
             if (part == key) {
                 partsDirty = true;
@@ -232,8 +233,8 @@ public abstract class BaseGolem extends PathfinderMob {
         builder.define(DATA_CARRIED, ItemStack.EMPTY);
         builder.define(DATA_PICKUP, Optional.empty());
         builder.define(DATA_DROPOFF, Optional.empty());
-        builder.define(DATA_AREA_FROM, Optional.empty());
-        builder.define(DATA_AREA_TO, Optional.empty());
+        builder.define(DATA_AREA_CENTER, Optional.empty());
+        builder.define(DATA_AREA_RADIUS, 0);
         for (EntityDataAccessor<ItemStack> part : DATA_PARTS) {
             builder.define(part, ItemStack.EMPTY);
         }
@@ -326,51 +327,56 @@ public abstract class BaseGolem extends PathfinderMob {
 
     // ---------------------------------------------------------------- área de trabalho
 
-    /** Um canto da área (nulo = sem área). */
+    /** Centro da área (nulo = sem área). */
     @Nullable
-    public BlockPos getAreaFrom() {
-        return this.entityData.get(DATA_AREA_FROM).orElse(null);
+    public BlockPos getAreaCenter() {
+        return this.entityData.get(DATA_AREA_CENTER).orElse(null);
     }
 
-    @Nullable
-    public BlockPos getAreaTo() {
-        return this.entityData.get(DATA_AREA_TO).orElse(null);
+    /** Raio da área: 1 = 3 × 3, 4 = 9 × 9. */
+    public int getAreaRadius() {
+        return this.entityData.get(DATA_AREA_RADIUS);
     }
 
     public boolean hasArea() {
-        return getAreaFrom() != null && getAreaTo() != null;
+        return getAreaCenter() != null;
     }
 
+    /** A área já montada (refeita só quando o centro ou o raio mudam). */
+    @Nullable private BoundingBox workArea;
+    private boolean workAreaDirty = true;
+
     /**
-     * A área de trabalho: entre os dois cantos marcados, mais uma camada em cima (os cantos costumam
-     * ser a terra arada; as plantas ficam no bloco de cima). Nulo = sem área.
+     * A área de trabalho: o quadrado em volta do centro, de um bloco abaixo a dois acima dele (o centro
+     * costuma ser a terra; as plantas ficam no bloco de cima; e aguenta um degrau). Nulo = sem área.
      */
     @Nullable
     public BoundingBox getWorkArea() {
-        BlockPos from = getAreaFrom();
-        BlockPos to = getAreaTo();
-        if (from == null || to == null) return null;
-        return new BoundingBox(Math.min(from.getX(), to.getX()), Math.min(from.getY(), to.getY()), Math.min(from.getZ(), to.getZ()),
-                Math.max(from.getX(), to.getX()), Math.max(from.getY(), to.getY()) + 1, Math.max(from.getZ(), to.getZ()));
+        if (workAreaDirty) {
+            workAreaDirty = false;
+            BlockPos center = getAreaCenter();
+            int r = getAreaRadius();
+            workArea = center == null ? null : new BoundingBox(center.getX() - r, center.getY() - 1, center.getZ() - r,
+                    center.getX() + r, center.getY() + 2, center.getZ() + r);
+        }
+        return workArea;
     }
 
-    /** Marca a área (ou tira, com nulos). Esquece o que plantou fora dela. */
-    public void setArea(@Nullable BlockPos from, @Nullable BlockPos to) {
-        this.entityData.set(DATA_AREA_FROM, Optional.ofNullable(from == null ? null : from.immutable()));
-        this.entityData.set(DATA_AREA_TO, Optional.ofNullable(to == null ? null : to.immutable()));
+    /** Marca a área (ou tira, com centro nulo). Esquece o que plantou fora dela. */
+    public void setArea(@Nullable BlockPos center, int radius) {
+        this.entityData.set(DATA_AREA_CENTER, Optional.ofNullable(center == null ? null : center.immutable()));
+        this.entityData.set(DATA_AREA_RADIUS, center == null ? 0 : Math.max(1, radius));
+        workAreaDirty = true;
         BoundingBox area = getWorkArea();
         if (area == null) planted.clear();
         else planted.keySet().removeIf(pos -> !area.isInside(pos));
         this.ordersChanged = true;
     }
 
-    /** Lado máximo da área (em blocos): o cérebro define. Chapéu de palha = 9; cérebros melhores, mais. */
-    public int getMaxAreaSize() {
-        return getBrainTier() >= 1 ? 15 : 9;
+    /** Raio máximo da área: o cérebro define. Chapéu de palha = 4 (9 × 9); cérebros melhores = 7 (15 × 15). */
+    public int getMaxAreaRadius() {
+        return getBrainTier() >= 1 ? 7 : 4;
     }
-
-    /** Altura máxima entre os dois cantos (terrenos com degraus). */
-    public static final int MAX_AREA_HEIGHT = 4;
 
     // ---------------------------------------------------------------- memória da plantação
 
@@ -677,8 +683,8 @@ public abstract class BaseGolem extends PathfinderMob {
             tag.put("ExtraLoad", extra);
         }
         if (hasArea()) {
-            tag.putLong("AreaFrom", getAreaFrom().asLong());
-            tag.putLong("AreaTo", getAreaTo().asLong());
+            tag.putLong("AreaCenter", getAreaCenter().asLong());
+            tag.putInt("AreaRadius", getAreaRadius());
         }
         if (!planted.isEmpty()) {
             ListTag memory = new ListTag();
@@ -718,8 +724,7 @@ public abstract class BaseGolem extends PathfinderMob {
             ItemStack stack = ItemStack.parseOptional(registryAccess(), extra.getCompound(n));
             if (!stack.isEmpty()) extraLoad.add(stack);
         }
-        setArea(tag.contains("AreaFrom") ? BlockPos.of(tag.getLong("AreaFrom")) : null,
-                tag.contains("AreaTo") ? BlockPos.of(tag.getLong("AreaTo")) : null);
+        setArea(tag.contains("AreaCenter") ? BlockPos.of(tag.getLong("AreaCenter")) : null, tag.getInt("AreaRadius"));
         planted.clear();
         ListTag memory = tag.getList("Planted", Tag.TAG_COMPOUND);
         for (int n = 0; n < memory.size(); n++) {

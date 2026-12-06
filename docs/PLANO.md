@@ -163,7 +163,7 @@ Legenda: ✅ decidido · 💡 sugestão minha, ainda não aprovada · 🔨 já e
   - **Rota:** clique = coleta; Shift + clique = entrega; clique num controlador = operador.
   - **Filtro:** clique num ponto do golem (coleta **ou** entrega) abre o filtro daquele ponto.
   - **Altura:** com um golem de lã selecionado, clique num bloco: a rede dele passa a voar naquela altura.
-  - 🔨 **Área:** clique num canto e depois no canto oposto: a área de trabalho do golem (contornada em verde). Agachado + clique tira a área. Tamanho máximo pelo cérebro: chapéu de palha 9 × 9, cérebros melhores 15 × 15; até 4 blocos de diferença de altura entre os cantos.
+  - 🔨 **Área (centro + raio):** clique num bloco: ele vira o **centro** da área do golem, com o **maior raio** que o cérebro aguenta (chapéu de palha: raio 4 = 9 × 9; cérebros melhores: raio 7 = 15 × 15). **Clicar de novo no mesmo centro diminui o raio** (do 1 volta ao máximo). Agachado + clique tira a área. A área vai de um bloco abaixo a dois acima do centro e aparece contornada em verde.
   - Com um golem de lã selecionado, o modo rota liga o golem a uma **interface** (a rede onde ele trabalha).
   - Prateleiras não têm operador: no modo rota, o controlador delas é um ponto de coleta ou entrega como um baú.
 - 🔨 **O mesmo bloco não pode ser coleta e entrega** do mesmo golem (a Batuta recusa e avisa).

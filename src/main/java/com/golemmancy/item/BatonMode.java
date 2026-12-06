@@ -18,8 +18,8 @@ public enum BatonMode {
      */
     ALTITUDE(ChatFormatting.YELLOW),
     /**
-     * Área de trabalho: clique num canto e depois no canto oposto. Shift + clique tira a área do golem.
-     * O tamanho máximo depende do cérebro.
+     * Área de trabalho: o bloco clicado vira o centro (raio máximo pelo cérebro); clicar de novo no mesmo
+     * centro diminui o raio. Shift + clique tira a área do golem.
      */
     AREA(ChatFormatting.GREEN);
 

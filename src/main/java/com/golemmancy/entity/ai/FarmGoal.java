@@ -55,7 +55,7 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
  * base); melancia e abóbora (deixa o caule); arbusto de frutas (deixa o arbusto); fungo do Nether e cacau
  * maduros (replanta). Lugares que ele não alcança são pulados até a próxima olhada na área.
  *
- * <p><b>Desempenho:</b> a área (no máximo 15 × 15 × 6 blocos) é lida inteira só de tempos em tempos
+ * <p><b>Desempenho:</b> a área (no máximo 15 × 15 × 4 blocos) é lida inteira só de tempos em tempos
  * ({@link #SCAN_INTERVAL}), espalhado entre os golems; entre uma leitura e outra ele trabalha na lista que
  * guardou, conferindo cada lugar só ao chegar. O objetivo roda a cada 2 ticks.
  */

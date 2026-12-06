@@ -38,7 +38,7 @@ public class FarmGameTests {
     private static StrawGolem farmer(GameTestHelper helper, BlockPos spawn) {
         StrawGolem golem = helper.spawn(ModEntities.STRAW_GOLEM.get(), spawn);
         golem.setPart(PartSlot.ARMS_INDEX, new ItemStack(ModItems.PLANTER.get()));
-        golem.setArea(helper.absolutePos(new BlockPos(1, 1, 1)), helper.absolutePos(new BlockPos(3, 1, 3)));
+        golem.setArea(helper.absolutePos(new BlockPos(2, 1, 2)), 1);
         return golem;
     }
 
@@ -125,7 +125,7 @@ public class FarmGameTests {
         });
     }
 
-    /** Sem o Plantador o golem não mexe na área (e o chapéu de palha limita a área a 9 × 9). */
+    /** Sem o Plantador o golem não mexe na área (e o chapéu de palha limita o raio a 4: 9 × 9). */
     @GameTest(template = EMPTY, timeoutTicks = 200)
     public static void areaNeedsPlanter(GameTestHelper helper) {
         buildPlot(helper, Blocks.FARMLAND.defaultBlockState());
@@ -133,7 +133,7 @@ public class FarmGameTests {
         helper.setBlock(new BlockPos(1, 2, 1), wheat.getStateForAge(wheat.getMaxAge()));
         StrawGolem golem = farmer(helper, new BlockPos(5, 1, 2));
         golem.setPart(PartSlot.ARMS_INDEX, ItemStack.EMPTY);
-        helper.assertTrue(golem.getMaxAreaSize() == 9, "o chapéu de palha deveria aguentar 9 × 9");
+        helper.assertTrue(golem.getMaxAreaRadius() == 4, "o chapéu de palha deveria aguentar raio 4 (9 × 9)");
         helper.runAtTickTime(150, () -> {
             helper.assertTrue(wheat.isMaxAge(helper.getBlockState(new BlockPos(1, 2, 1))), "colheu sem o Plantador");
             helper.succeed();

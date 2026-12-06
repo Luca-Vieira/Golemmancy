@@ -341,7 +341,7 @@ Cada etapa termina com algo **testável no jogo**.
 | 0 | **Projeto base** ✅ | O mod aparece na lista de mods do Minecraft |
 | 1 | **Primeiro golem** ✅ | Golem de palha com chapéu de palha leva itens de um baú para outro, marcados com a Batuta |
 | 2 | **Sistema modular** ✅ | Tela para trocar as peças; cada peça muda o visual e o comportamento |
-| 3a | **Plantação** ✅ | Plantador no golem de palha: área marcada com a Batuta (modo Área), colhe, replanta, ara e planta; sementes do baú de coleta, colheita no de entrega (ver `PLANO.md` §7) |
+| 3a | **Plantação** ✅ | Plantador no golem de palha: área por centro e raio na Batuta (modo Área), colhe, replanta, ara e planta; sementes do baú de coleta, colheita no de entrega (ver `PLANO.md` §7) |
 | 3b | **Golem de madeira + machado** | Golem de madeira; o machado derruba árvores inteiras e o plantador replanta as mudas |
 | 4 | **Energia + estação de mola** | Golems gastam energia, voltam para recarregar e recebem corda |
 | 3b | **Armazenamento** ✅ | Prateleiras com busca, conectores direcionais, interface com pedidos, **crafting** e **fila**, e vários **golems de lã** dividindo o serviço (ver `PLANO.md` §8.6) |
