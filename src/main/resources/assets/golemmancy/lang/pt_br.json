@@ -175,5 +175,6 @@
   "golemmancy.message.area_set": "Área: raio %s (%s×%s). Clique de novo no centro para diminuir",
   "golemmancy.message.area_set_no_tool": "Área: raio %s (%s×%s). Encaixe o Plantador nos braços para o golem trabalhar nela",
   "golemmancy.message.status_farm": "Plantação %s · carga %s/%s · sementes de: %s · colheita para: %s",
-  "golemmancy.message.status_area_no_tool": "Área %s marcada, mas falta o Plantador nos braços"
+  "golemmancy.message.status_area_no_tool": "Área %s marcada, mas falta o Plantador nos braços",
+  "golemmancy.message.craft_ordered_direct": "Crafting pedido: %sx %s"
 }

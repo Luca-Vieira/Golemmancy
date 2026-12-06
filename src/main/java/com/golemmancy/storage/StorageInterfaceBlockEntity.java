@@ -421,6 +421,18 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
         return asked;
     }
 
+    /**
+     * Quantos deste item estão nos inventários encostados na interface (os que ela atende sozinha,
+     * sem golem).
+     */
+    public long availableDirect(ItemKey key) {
+        long count = 0;
+        for (StoragePoint point : points()) {
+            if (point.direct()) count += StorageUtil.count(point.handler(), key);
+        }
+        return count;
+    }
+
     /** Cancela uma linha da fila (o que já está com um golem termina a viagem). */
     public void cancel(int kind, ItemStack item) {
         if (kind == QueueEntry.CRAFT) {
@@ -713,7 +725,13 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
             craftOrder.crafts += possible;
         }
         setChanged();
-        return Component.translatable("golemmancy.message.craft_ordered", possible, result.getHoverName());
+        // Todos os ingredientes estão encostados na interface: nenhum golem precisa buscar.
+        boolean direct = true;
+        for (Map.Entry<ItemKey, Integer> entry : perCraft.entrySet()) {
+            if (availableDirect(entry.getKey()) < (long) entry.getValue() * possible) direct = false;
+        }
+        return Component.translatable(direct ? "golemmancy.message.craft_ordered_direct" : "golemmancy.message.craft_ordered",
+                possible, result.getHoverName());
     }
 
     private static Map<ItemKey, Integer> perCraft(List<ItemStack> items) {

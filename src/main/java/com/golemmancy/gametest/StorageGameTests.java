@@ -241,6 +241,8 @@ public class StorageGameTests {
         helper.setBlock(new BlockPos(2, 1, 1), Blocks.CHEST);
         ChestBlockEntity chest = helper.getBlockEntity(new BlockPos(2, 1, 1));
         chest.setItem(0, new ItemStack(Items.IRON_INGOT, 20));
+        helper.assertTrue(network.availableDirect(ItemKey.of(new ItemStack(Items.IRON_INGOT))) == 20,
+                "o baú encostado não conta como direto");
         helper.assertTrue(network.request(new ItemStack(Items.IRON_INGOT), 10) == 10, "não pediu");
         network.getInput().insertItem(0, new ItemStack(Items.COBBLESTONE, 5), false);
         helper.succeedWhen(() -> {
@@ -324,6 +326,27 @@ public class StorageGameTests {
         helper.succeed();
     }
 
+    /** Crafting com os ingredientes num baú encostado: a interface busca sozinha e o aviso não fala em golem. */
+    @GameTest(template = EMPTY)
+    public static void craftFromAdjacentInventoryNeedsNoGolem(GameTestHelper helper) {
+        floor(helper);
+        StorageInterfaceBlockEntity network = placeInterface(helper);
+        helper.setBlock(new BlockPos(2, 1, 1), Blocks.CHEST);
+        ChestBlockEntity chest = helper.getBlockEntity(new BlockPos(2, 1, 1));
+        chest.setItem(0, new ItemStack(Items.OAK_LOG, 2));
+        network.getPattern().setStackInSlot(4, new ItemStack(Items.OAK_LOG));
+        String key = messageKey(network.orderCraft(2));
+        helper.assertTrue(key.equals("golemmancy.message.craft_ordered_direct"), "aviso errado: " + key);
+        helper.succeedWhen(() -> {
+            int planks = StorageUtil.count(network.getOutput(), ItemKey.of(new ItemStack(Items.OAK_PLANKS)));
+            helper.assertTrue(planks == 8, "tábuas na saída: " + planks);
+        });
+    }
+
+    private static String messageKey(net.minecraft.network.chat.Component message) {
+        return message.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t ? t.getKey() : "";
+    }
+
     /** Crafting: a grade só tem o desenho; os golems buscam os ingredientes e a interface crafta na saída. */
     @GameTest(template = EMPTY, timeoutTicks = 800)
     public static void interfaceCraftsWithFetchedIngredients(GameTestHelper helper) {
@@ -335,7 +358,8 @@ public class StorageGameTests {
         chest.setItem(0, new ItemStack(Items.OAK_LOG, 2));
         network.getPattern().setStackInSlot(4, new ItemStack(Items.OAK_LOG));
         helper.assertTrue(network.getPatternResult().getStackInSlot(0).is(Items.OAK_PLANKS), "a receita não foi reconhecida");
-        network.orderCraft(5); // só há troncos para 2
+        helper.assertTrue(messageKey(network.orderCraft(5)).equals("golemmancy.message.craft_ordered"), // só há troncos para 2
+                "o aviso deveria dizer que os golems vão buscar");
         helper.assertTrue(network.queue().stream().anyMatch(e -> e.kind() == QueueEntry.CRAFT && e.waiting() == 2),
                 "o crafting não entrou na fila: " + network.queue());
         helper.assertTrue(network.getPattern().getStackInSlot(4).getCount() == 1, "a grade gastou itens");

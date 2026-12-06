@@ -257,9 +257,12 @@ public class StorageInterfaceMenu extends StorageMenu {
                 if (item.isEmpty()) return;
                 int wanted = action == Action.TAKE_ONE ? 1 : item.getMaxStackSize();
                 int asked = network.request(item, wanted);
-                tell(player, asked > 0
-                        ? Component.translatable("golemmancy.message.requested", asked, item.getHoverName())
-                        : Component.translatable("golemmancy.message.request_none", item.getHoverName()));
+                if (asked <= 0) {
+                    tell(player, Component.translatable("golemmancy.message.request_none", item.getHoverName()));
+                } else if (network.availableDirect(ItemKey.of(item)) < asked) {
+                    // Só avisa quando um golem precisa ir buscar (de um inventário encostado o item chega sozinho).
+                    tell(player, Component.translatable("golemmancy.message.requested", asked, item.getHoverName()));
+                }
             }
             case INSERT_CARRIED -> setCarried(StorageUtil.insert(network.getInput(), getCarried(), false));
             case INSERT_ONE -> {

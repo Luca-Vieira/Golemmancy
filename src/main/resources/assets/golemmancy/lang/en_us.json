@@ -175,5 +175,6 @@
   "golemmancy.message.area_set": "Area: radius %s (%s×%s). Click the center again to shrink it",
   "golemmancy.message.area_set_no_tool": "Area: radius %s (%s×%s). Equip the Planter on the golem's arms so it works there",
   "golemmancy.message.status_farm": "Farm %s · load %s/%s · seeds from: %s · harvest to: %s",
-  "golemmancy.message.status_area_no_tool": "Area %s set, but the Planter is missing from its arms"
+  "golemmancy.message.status_area_no_tool": "Area %s set, but the Planter is missing from its arms",
+  "golemmancy.message.craft_ordered_direct": "Crafting ordered: %sx %s"
 }
