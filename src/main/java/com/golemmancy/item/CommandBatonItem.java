@@ -57,6 +57,10 @@ public class CommandBatonItem extends Item {
         if (player == null) return InteractionResult.PASS;
 
         BatonMode mode = ModDataComponents.batonMode(stack);
+        if (mode == BatonMode.AREA) {
+            if (!level.isClientSide) markArea(stack, player, (ServerLevel) level, pos);
+            return InteractionResult.SUCCESS;
+        }
         boolean station = level.getBlockEntity(pos) instanceof StationControllerBlockEntity;
         boolean network = level.getBlockEntity(pos) instanceof StorageInterfaceBlockEntity;
         // Só reage a controladores de estrutura, interfaces e blocos com inventário (no modo altura, a qualquer bloco).
@@ -149,6 +153,60 @@ public class CommandBatonItem extends Item {
         player.displayClientMessage(Component.translatable("golemmancy.message.wool_only_network"), true);
     }
 
+    /**
+     * Modo área: o primeiro clique guarda um canto; o segundo marca a área entre os dois.
+     * Agachado: tira a área do golem.
+     */
+    private static void markArea(ItemStack stack, Player player, ServerLevel level, BlockPos pos) {
+        UUID selected = stack.get(ModDataComponents.SELECTED_GOLEM.get());
+        if (selected == null) {
+            player.displayClientMessage(Component.translatable("golemmancy.message.no_golem_selected"), true);
+            return;
+        }
+        if (!(level.getEntity(selected) instanceof BaseGolem golem)) {
+            player.displayClientMessage(Component.translatable("golemmancy.message.golem_not_found"), true);
+            return;
+        }
+        if (golem instanceof WoolGolem) {
+            player.displayClientMessage(Component.translatable("golemmancy.message.area_not_wool"), true);
+            return;
+        }
+        if (player.isShiftKeyDown()) {
+            stack.remove(ModDataComponents.AREA_CORNER.get());
+            golem.setArea(null, null);
+            player.displayClientMessage(Component.translatable("golemmancy.message.area_cleared", golem.getDisplayName()), true);
+            level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, 0.6F);
+            return;
+        }
+        BlockPos corner = stack.get(ModDataComponents.AREA_CORNER.get());
+        if (corner == null) {
+            stack.set(ModDataComponents.AREA_CORNER.get(), pos.immutable());
+            player.displayClientMessage(Component.translatable("golemmancy.message.area_first_corner", pos.toShortString()), true);
+            level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, 1.2F);
+            return;
+        }
+        stack.remove(ModDataComponents.AREA_CORNER.get());
+        int sizeX = Math.abs(pos.getX() - corner.getX()) + 1;
+        int sizeZ = Math.abs(pos.getZ() - corner.getZ()) + 1;
+        int max = golem.getMaxAreaSize();
+        Component refusal = null;
+        if (sizeX > max || sizeZ > max) {
+            refusal = Component.translatable("golemmancy.message.area_too_big", sizeX, sizeZ, max);
+        } else if (Math.abs(pos.getY() - corner.getY()) > BaseGolem.MAX_AREA_HEIGHT) {
+            refusal = Component.translatable("golemmancy.message.area_too_tall", BaseGolem.MAX_AREA_HEIGHT);
+        }
+        if (refusal != null) {
+            player.displayClientMessage(refusal.copy().withStyle(ChatFormatting.RED), true);
+            level.playSound(null, pos, SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.PLAYERS, 0.6F, 0.6F);
+            return;
+        }
+        golem.setStationPos(null);
+        golem.setArea(corner, pos);
+        player.displayClientMessage(Component.translatable(golem.isFarmer() ? "golemmancy.message.area_set"
+                : "golemmancy.message.area_set_no_tool", sizeX, sizeZ), true);
+        level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, 1.6F);
+    }
+
     /** Modo filtro: abre o filtro do ponto clicado (coleta ou entrega). */
     private static void openFilterAt(Player player, BaseGolem golem, BlockPos pos) {
         boolean pickup = pos.equals(golem.getPickupPos());
@@ -217,6 +275,7 @@ public class CommandBatonItem extends Item {
         ItemStack stack = player.getMainHandItem();
         if (!(stack.getItem() instanceof CommandBatonItem) || !stack.has(ModDataComponents.SELECTED_GOLEM.get())) return;
         stack.remove(ModDataComponents.SELECTED_GOLEM.get());
+        stack.remove(ModDataComponents.AREA_CORNER.get());
         player.displayClientMessage(Component.translatable("golemmancy.message.selection_cleared"), true);
     }
 
@@ -240,6 +299,9 @@ public class CommandBatonItem extends Item {
         tooltip.add(Component.translatable("item.golemmancy.command_baton.tooltip.select").withStyle(ChatFormatting.GRAY));
         if (ModDataComponents.batonMode(stack) == BatonMode.FILTER) {
             tooltip.add(Component.translatable("item.golemmancy.command_baton.tooltip.filter").withStyle(ChatFormatting.GRAY));
+        } else if (ModDataComponents.batonMode(stack) == BatonMode.AREA) {
+            tooltip.add(Component.translatable("item.golemmancy.command_baton.tooltip.area").withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("item.golemmancy.command_baton.tooltip.area_clear").withStyle(ChatFormatting.GRAY));
         } else if (ModDataComponents.batonMode(stack) == BatonMode.ALTITUDE) {
             tooltip.add(Component.translatable("item.golemmancy.command_baton.tooltip.altitude").withStyle(ChatFormatting.GRAY));
         } else {

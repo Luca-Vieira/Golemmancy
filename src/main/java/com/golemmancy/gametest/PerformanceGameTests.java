@@ -109,6 +109,30 @@ public class PerformanceGameTests {
         });
     }
 
+    /**
+     * Golems de palha cuidando de plantações que ainda estão crescendo (o caso mais comum: quase todo o
+     * tempo eles só olham a área de vez em quando). Cada golem tem uma área de 9 × 9.
+     */
+    @GameTest(template = AREA, batch = "perf_6_farm_idle", timeoutTicks = MEASURE_AT + 50)
+    public static void perfWith150FarmGolems(GameTestHelper helper) {
+        for (int x = 0; x < 32; x++) {
+            for (int z = 0; z < 32; z++) {
+                helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+                helper.setBlock(new BlockPos(x, 1, z), Blocks.FARMLAND);
+                helper.setBlock(new BlockPos(x, 2, z), Blocks.WHEAT);
+            }
+        }
+        for (int i = 0; i < GOLEMS; i++) {
+            StrawGolem golem = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(2 + (i % 28), 2, 2 + (i / 28) * 5));
+            golem.setPart(com.golemmancy.entity.part.PartSlot.ARMS_INDEX, new ItemStack(com.golemmancy.registry.ModItems.PLANTER.get()));
+            int ax = (i % 3) * 10;
+            int az = ((i / 3) % 3) * 10;
+            golem.setArea(helper.absolutePos(new BlockPos(ax, 1, az)), helper.absolutePos(new BlockPos(ax + 8, 1, az + 8)));
+        }
+        helper.runAtTickTime(WARMUP, GolemTickTimer::start);
+        helper.runAtTickTime(MEASURE_AT, () -> report(helper, GOLEMS + " golems plantadores esperando a colheita", new Scene(), GOLEMS));
+    }
+
     /** Interface no meio do chão, com um conector encostado em cada baú de entrega. */
     private static StorageInterfaceBlockEntity buildNetwork(GameTestHelper helper, Scene scene) {
         BlockPos center = new BlockPos(16, 1, 16);

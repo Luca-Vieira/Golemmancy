@@ -16,7 +16,12 @@ public enum BatonMode {
      * Altura de cruzeiro: com um golem de lã selecionado, clicar num bloco faz a rede dele voar
      * naquela altura (em cima do bloco clicado).
      */
-    ALTITUDE(ChatFormatting.YELLOW);
+    ALTITUDE(ChatFormatting.YELLOW),
+    /**
+     * Área de trabalho: clique num canto e depois no canto oposto. Shift + clique tira a área do golem.
+     * O tamanho máximo depende do cérebro.
+     */
+    AREA(ChatFormatting.GREEN);
 
     private final ChatFormatting color;
 

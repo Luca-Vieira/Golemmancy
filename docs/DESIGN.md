@@ -64,6 +64,8 @@ Os encaixes são **cabeça** (cérebro), **braços** (um par), **pernas** e **co
 | Chapéu de palha | Cabeça | Cérebro nível 0 | 4 trigos |
 | Cesto de bambu | Braços | +8 itens por viagem (a palha vai de 8 para 16) | 5 gravetos |
 | Placa de armadura | Coração | +4 de armadura | 5 ferros + 1 couro |
+| Luvas de forno | Braços | Operar o Fornão | 2 couros + 2 lãs brancas |
+| Plantador | Braços | Arar, plantar e colher numa área marcada (`PLANO.md` §7) | 2 enxadas quaisquer + 1 trigo |
 
 ### 4.1 Cabeça: cérebro
 
@@ -339,7 +341,8 @@ Cada etapa termina com algo **testável no jogo**.
 | 0 | **Projeto base** ✅ | O mod aparece na lista de mods do Minecraft |
 | 1 | **Primeiro golem** ✅ | Golem de palha com chapéu de palha leva itens de um baú para outro, marcados com a Batuta |
 | 2 | **Sistema modular** ✅ | Tela para trocar as peças; cada peça muda o visual e o comportamento |
-| 3 | **Golem de madeira + fazendas** | Corta e replanta árvores, colhe e replanta plantações; o golem de palha leva a colheita ao baú. É a primeira linha de produção |
+| 3a | **Plantação** ✅ | Plantador no golem de palha: área marcada com a Batuta (modo Área), colhe, replanta, ara e planta; sementes do baú de coleta, colheita no de entrega (ver `PLANO.md` §7) |
+| 3b | **Golem de madeira + machado** | Golem de madeira; o machado derruba árvores inteiras e o plantador replanta as mudas |
 | 4 | **Energia + estação de mola** | Golems gastam energia, voltam para recarregar e recebem corda |
 | 3b | **Armazenamento** ✅ | Prateleiras com busca, conectores direcionais, interface com pedidos, **crafting** e **fila**, e vários **golems de lã** dividindo o serviço (ver `PLANO.md` §8.6) |
 | 4b | **Base das estruturas** ✅ | Multiblocos por arquivo de dados, portos de golem, operador pela Batuta, modelo montado; o **Fornão** funcionando (ver `PLANO.md` §8.0) |

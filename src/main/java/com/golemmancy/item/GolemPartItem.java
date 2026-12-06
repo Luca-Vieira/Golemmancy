@@ -53,6 +53,10 @@ public class GolemPartItem extends Item {
         if (stats.armor() != 0) {
             tooltip.add(Component.translatable("golemmancy.part.armor", stats.armor()).withStyle(ChatFormatting.BLUE));
         }
+        if (stats == Stats.NONE) {
+            // Ferramentas: uma linha dizendo o trabalho que a peça libera.
+            tooltip.add(Component.translatable(getDescriptionId() + ".desc").withStyle(ChatFormatting.GRAY));
+        }
     }
 
     /**

@@ -70,7 +70,8 @@ public class TransportItemsGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (!golem.hasRoute()) return false;
+        // Na plantação, coleta e entrega são as sementes e a colheita (veja FarmGoal).
+        if (!golem.hasRoute() || golem.isFarmer()) return false;
         if (golem.isCarrying()) return true;
         // Ordem nova: olha o baú na hora, sem esperar a vez.
         if (golem.consumeOrdersChanged()) checkCooldown = 0;
@@ -81,7 +82,7 @@ public class TransportItemsGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        return golem.hasRoute() && travelSteps < MAX_TRAVEL_STEPS && !sourceEmpty;
+        return golem.hasRoute() && !golem.isFarmer() && travelSteps < MAX_TRAVEL_STEPS && !sourceEmpty;
     }
 
     @Override

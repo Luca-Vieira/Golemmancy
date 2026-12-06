@@ -90,7 +90,7 @@ Legenda: ✅ decidido · 💡 sugestão minha, ainda não aprovada · 🔨 já e
 | **Colocador de blocos** | Coloca um bloco. Se o lugar estiver ocupado, devolve o item à entrada e espera |
 | **Colocador avançado** | Vários blocos designados (ex.: mudas em posições escolhidas) |
 | **Quebrador de blocos** | Quebra um bloco |
-| **Plantador** (= a antiga enxada) | Ara, planta e colhe plantas, cana, cacto e outros cultiváveis |
+| **Plantador** 🔨 (= a antiga enxada) | Ara, planta e colhe plantas, cana, cacto e outros cultiváveis (seção 7) |
 | **Machado** | Derruba a **árvore inteira** de uma vez, não bloco por bloco. **Não replanta** (D106) |
 | **Regador** | Acelera o crescimento. **Só ele usa farinha de osso.** Aceita **upgrade de tanque**: com **suco**, acelera mais e gasta menos |
 | Tesoura | Tosquia lã |
@@ -163,6 +163,7 @@ Legenda: ✅ decidido · 💡 sugestão minha, ainda não aprovada · 🔨 já e
   - **Rota:** clique = coleta; Shift + clique = entrega; clique num controlador = operador.
   - **Filtro:** clique num ponto do golem (coleta **ou** entrega) abre o filtro daquele ponto.
   - **Altura:** com um golem de lã selecionado, clique num bloco: a rede dele passa a voar naquela altura.
+  - 🔨 **Área:** clique num canto e depois no canto oposto: a área de trabalho do golem (contornada em verde). Agachado + clique tira a área. Tamanho máximo pelo cérebro: chapéu de palha 9 × 9, cérebros melhores 15 × 15; até 4 blocos de diferença de altura entre os cantos.
   - Com um golem de lã selecionado, o modo rota liga o golem a uma **interface** (a rede onde ele trabalha).
   - Prateleiras não têm operador: no modo rota, o controlador delas é um ponto de coleta ou entrega como um baú.
 - 🔨 **O mesmo bloco não pode ser coleta e entrega** do mesmo golem (a Batuta recusa e avisa).
@@ -299,6 +300,16 @@ Legenda: ✅ decidido · 💡 sugestão minha, ainda não aprovada · 🔨 já e
 
 ## 7. Plantação
 
+- 🔨 **Já existe (era 1, golem de palha):** Plantador nos braços + área marcada no **modo Área** da Batuta.
+  - O golem **colhe** o que está maduro e **replanta na hora** com a semente da própria colheita.
+  - Lugares vazios: **ara** a terra (terra e grama) e **planta**, lembrando o que havia em cada lugar.
+  - Sem sementes na carga, busca no ponto de **coleta** (azul); o filtro desse ponto escolhe a semente. Ele confere o baú de longe antes de ir.
+  - Leva a colheita ao ponto de **entrega** (laranja) quando a carga enche ou o serviço acaba. As sementes que ainda vão ser plantadas ficam com ele.
+  - Carrega vários tipos de item ao mesmo tempo (trigo + sementes), até a capacidade dele (8; 16 com o cesto).
+  - Golems **não pisoteiam** a terra arada.
+  - Fica ao lado da planta para trabalhar; lugares que não alcança são pulados até a próxima olhada na área.
+  - Sementes aceitas: as do jogo (trigo, cenoura, batata, beterraba, abóbora, melancia, fungo do Nether...) e o que estiver na etiqueta `golemmancy:plantable` (para outros mods e o KubeJS).
+  - Desempenho: olha a área a cada ~4 s; parado esperando a plantação crescer, custa ~2,5 µs por tick (150 golems: 0,38 ms por tick).
 - ✅ O **plantador** (antiga enxada) ara, planta e colhe plantas, cana, cacto e outros cultiváveis.
 - ✅ **Árvores, duas formas** que convivem:
   - **modo simples:** plantador, com o jogador deixando livres só os blocos espaçados;
@@ -316,8 +327,8 @@ Legenda: ✅ decidido · 💡 sugestão minha, ainda não aprovada · 🔨 já e
 | Arbustos de frutas | As frutas | O arbusto |
 | Fungo do Nether, cacau | Maduro | Replanta |
 
-- 💡 A lista de cultiváveis é por dados.
-- 💡 O golem lembra onde plantou e confere a área de tempos em tempos.
+- 💡 A lista de cultiváveis é por dados. (🔨 em parte: a etiqueta `golemmancy:plantable` para sementes.)
+- 🔨 O golem lembra onde plantou e confere a área de tempos em tempos.
 
 ---
 

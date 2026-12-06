@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "H H",
+    " W "
+  ],
+  "key": {
+    "H": {
+      "tag": "minecraft:hoes"
+    },
+    "W": {
+      "item": "minecraft:wheat"
+    }
+  },
+  "result": {
+    "id": "golemmancy:planter",
+    "count": 1
+  }
+}

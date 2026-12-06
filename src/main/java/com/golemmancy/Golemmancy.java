@@ -2,6 +2,7 @@ package com.golemmancy;
 
 import org.slf4j.Logger;
 
+import com.golemmancy.entity.BaseGolem;
 import com.golemmancy.entity.StrawGolem;
 import com.golemmancy.entity.WoolGolem;
 import com.golemmancy.network.ModNetwork;
@@ -22,6 +23,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 
 /**
  * Ponto de entrada do mod. O NeoForge cria esta classe quando o jogo carrega o Golemmancy.
@@ -48,6 +50,10 @@ public class Golemmancy {
         NeoForge.EVENT_BUS.addListener(MultiblockDefinitions::onAddReloadListeners);
         modEventBus.addListener(ModNetwork::register);
         NeoForge.EVENT_BUS.addListener(ModNetwork::onDatapackSync);
+        // Golems andam pela plantação sem pisotear a terra arada.
+        NeoForge.EVENT_BUS.addListener((BlockEvent.FarmlandTrampleEvent event) -> {
+            if (event.getEntity() instanceof BaseGolem) event.setCanceled(true);
+        });
     }
 
     /** Cria um identificador dentro do mod, ex.: id("straw_hat") = "golemmancy:straw_hat". */

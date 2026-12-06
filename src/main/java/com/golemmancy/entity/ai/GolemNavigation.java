@@ -28,10 +28,18 @@ public class GolemNavigation extends GroundPathNavigation {
 
     /** Anda até um bloco (ex.: um baú), calculando o caminho com alcance proporcional à distância. */
     public boolean moveToBlock(BlockPos target, double speed) {
+        return moveToBlock(target, speed, 1);
+    }
+
+    /**
+     * Igual, mas o caminho pode terminar a até {@code accuracy} blocos do alvo. Plantas usam 2: uma cana
+     * em cima da areia, por exemplo, não tem chão de pé a 1 bloco dela, mas o braço do golem alcança.
+     */
+    public boolean moveToBlock(BlockPos target, double speed, int accuracy) {
         float distance = (float) Math.sqrt(mob.blockPosition().distSqr(target));
         float range = Mth.clamp(distance + RANGE_MARGIN, MIN_RANGE, MAX_RANGE);
         setMaxVisitedNodesMultiplier(range / MIN_RANGE);
-        Path path = createPath(Set.of(target), 8, false, 1, range);
+        Path path = createPath(Set.of(target), 8, false, accuracy, range);
         resetMaxVisitedNodesMultiplier();
         return moveTo(path, speed);
     }

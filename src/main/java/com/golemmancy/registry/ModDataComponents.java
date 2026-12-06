@@ -6,6 +6,7 @@ import com.golemmancy.Golemmancy;
 import com.golemmancy.item.BatonMode;
 import com.mojang.serialization.Codec;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -30,6 +31,12 @@ public final class ModDataComponents {
             DATA_COMPONENTS.registerComponentType("baton_mode", builder -> builder
                     .persistent(Codec.INT)
                     .networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** Modo área: o primeiro canto já clicado (espera o canto oposto). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<BlockPos>> AREA_CORNER =
+            DATA_COMPONENTS.registerComponentType("area_corner", builder -> builder
+                    .persistent(BlockPos.CODEC)
+                    .networkSynchronized(BlockPos.STREAM_CODEC));
 
     public static BatonMode batonMode(ItemStack stack) {
         return BatonMode.byId(stack.getOrDefault(BATON_MODE.get(), 0));

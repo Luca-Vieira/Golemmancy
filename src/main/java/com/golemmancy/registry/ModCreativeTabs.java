@@ -24,6 +24,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.BASKET.get());
                         output.accept(ModItems.ARMOR_PLATE.get());
                         output.accept(ModItems.OVEN_GLOVES.get());
+                        output.accept(ModItems.PLANTER.get());
                         output.accept(ModItems.COMMAND_BATON.get());
                         output.accept(ModItems.STRAW_GOLEM_SPAWN_EGG.get());
                         output.accept(ModItems.GOLEM_PORT.get());

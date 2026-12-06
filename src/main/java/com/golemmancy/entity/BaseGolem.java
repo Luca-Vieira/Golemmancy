@@ -1,6 +1,11 @@
 package com.golemmancy.entity;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 import javax.annotation.Nullable;
 
@@ -15,6 +20,7 @@ import com.golemmancy.registry.ModDataComponents;
 import com.golemmancy.registry.ModItems;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -36,8 +42,10 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -58,6 +66,12 @@ public abstract class BaseGolem extends PathfinderMob {
     private static final EntityDataAccessor<Optional<BlockPos>> DATA_PICKUP =
             SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
     private static final EntityDataAccessor<Optional<BlockPos>> DATA_DROPOFF =
+            SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
+
+    /** Área de trabalho (dois cantos opostos). Sincronizada para a Batuta contornar. */
+    private static final EntityDataAccessor<Optional<BlockPos>> DATA_AREA_FROM =
+            SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
+    private static final EntityDataAccessor<Optional<BlockPos>> DATA_AREA_TO =
             SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
 
     /** Peças encaixadas, uma entrada por posição de {@link PartSlot}. */
@@ -82,6 +96,7 @@ public abstract class BaseGolem extends PathfinderMob {
     // (Começa "sujo": pode ser marcado antes mesmo deste construtor terminar.)
     private boolean partsDirty = true;
     private boolean hasBrain;
+    private int brainTier = GolemPartItem.NOT_A_BRAIN;
     private int partCarryBonus;
 
     protected BaseGolem(EntityType<? extends BaseGolem> type, Level level) {
@@ -170,14 +185,19 @@ public abstract class BaseGolem extends PathfinderMob {
         int carry = 0;
         int armor = 0;
         boolean brain = false;
+        int tier = GolemPartItem.NOT_A_BRAIN;
         for (int i = 0; i < PartSlot.TOTAL; i++) {
             if (!(getPart(i).getItem() instanceof GolemPartItem part)) continue;
             carry += part.getStats().carryBonus();
             armor += part.getStats().armor();
-            if (i == PartSlot.HEAD_INDEX && part.isBrain()) brain = true;
+            if (i == PartSlot.HEAD_INDEX && part.isBrain()) {
+                brain = true;
+                tier = part.getStats().brainTier();
+            }
         }
         this.partCarryBonus = carry;
         this.hasBrain = brain;
+        this.brainTier = tier;
 
         if (!level().isClientSide) {
             AttributeInstance armorAttribute = getAttribute(Attributes.ARMOR);
@@ -190,6 +210,12 @@ public abstract class BaseGolem extends PathfinderMob {
             }
             if (!brain) getNavigation().stop();
         }
+    }
+
+    /** Nível do cérebro encaixado (0 = chapéu de palha), ou {@link GolemPartItem#NOT_A_BRAIN}. */
+    public int getBrainTier() {
+        refreshPartsIfNeeded();
+        return brainTier;
     }
 
     /** Sem cérebro, o jogo nem chama a IA do golem (o que também é o mais barato possível). */
@@ -206,6 +232,8 @@ public abstract class BaseGolem extends PathfinderMob {
         builder.define(DATA_CARRIED, ItemStack.EMPTY);
         builder.define(DATA_PICKUP, Optional.empty());
         builder.define(DATA_DROPOFF, Optional.empty());
+        builder.define(DATA_AREA_FROM, Optional.empty());
+        builder.define(DATA_AREA_TO, Optional.empty());
         for (EntityDataAccessor<ItemStack> part : DATA_PARTS) {
             builder.define(part, ItemStack.EMPTY);
         }
@@ -221,6 +249,141 @@ public abstract class BaseGolem extends PathfinderMob {
 
     public boolean isCarrying() {
         return !getCarried().isEmpty();
+    }
+
+    // ---------------------------------------------------------------- carga variada
+
+    /**
+     * Itens a mais, além do que está nas mãos ({@link #getCarried()}). Colher trigo dá trigo e sementes:
+     * a carga do golem pode ter vários tipos de item, até a capacidade total ({@link #getCarryCapacity()}).
+     * O primeiro tipo fica nas mãos (aparece no modelo); os outros ficam aqui.
+     */
+    private final List<ItemStack> extraLoad = new ArrayList<>();
+
+    /** Toda a carga (cópias): as mãos primeiro, depois os outros tipos. */
+    public List<ItemStack> getLoad() {
+        List<ItemStack> load = new ArrayList<>(extraLoad.size() + 1);
+        if (isCarrying()) load.add(getCarried().copy());
+        for (ItemStack stack : extraLoad) load.add(stack.copy());
+        return load;
+    }
+
+    /** Quantos itens o golem carrega, somando todos os tipos. */
+    public int getLoadCount() {
+        int count = getCarried().getCount();
+        for (ItemStack stack : extraLoad) count += stack.getCount();
+        return count;
+    }
+
+    /** Quantos itens ainda cabem na carga. */
+    public int getLoadRoom() {
+        return Math.max(0, getCarryCapacity() - getLoadCount());
+    }
+
+    /** Põe na carga o quanto couber; devolve o que sobrou. */
+    public ItemStack addToLoad(ItemStack stack) {
+        if (stack.isEmpty()) return ItemStack.EMPTY;
+        int room = getLoadRoom();
+        if (room <= 0) return stack.copy();
+        int amount = Math.min(room, stack.getCount());
+        List<ItemStack> load = getLoad();
+        boolean merged = false;
+        for (ItemStack held : load) {
+            if (ItemStack.isSameItemSameComponents(held, stack)) {
+                held.grow(amount);
+                merged = true;
+                break;
+            }
+        }
+        if (!merged) load.add(stack.copyWithCount(amount));
+        setLoad(load);
+        return stack.copyWithCount(stack.getCount() - amount);
+    }
+
+    /** Tira da carga até {@code max} itens do primeiro tipo que passa no teste. */
+    public ItemStack takeFromLoad(Predicate<ItemStack> test, int max) {
+        List<ItemStack> load = getLoad();
+        for (ItemStack held : load) {
+            if (held.isEmpty() || !test.test(held)) continue;
+            ItemStack taken = held.split(Math.min(max, held.getCount()));
+            setLoad(load);
+            return taken;
+        }
+        return ItemStack.EMPTY;
+    }
+
+    /** Troca toda a carga (o primeiro tipo vai para as mãos). */
+    public void setLoad(List<ItemStack> load) {
+        extraLoad.clear();
+        ItemStack hands = ItemStack.EMPTY;
+        for (ItemStack stack : load) {
+            if (stack.isEmpty()) continue;
+            if (hands.isEmpty()) hands = stack;
+            else extraLoad.add(stack.copy());
+        }
+        setCarried(hands);
+    }
+
+    // ---------------------------------------------------------------- área de trabalho
+
+    /** Um canto da área (nulo = sem área). */
+    @Nullable
+    public BlockPos getAreaFrom() {
+        return this.entityData.get(DATA_AREA_FROM).orElse(null);
+    }
+
+    @Nullable
+    public BlockPos getAreaTo() {
+        return this.entityData.get(DATA_AREA_TO).orElse(null);
+    }
+
+    public boolean hasArea() {
+        return getAreaFrom() != null && getAreaTo() != null;
+    }
+
+    /**
+     * A área de trabalho: entre os dois cantos marcados, mais uma camada em cima (os cantos costumam
+     * ser a terra arada; as plantas ficam no bloco de cima). Nulo = sem área.
+     */
+    @Nullable
+    public BoundingBox getWorkArea() {
+        BlockPos from = getAreaFrom();
+        BlockPos to = getAreaTo();
+        if (from == null || to == null) return null;
+        return new BoundingBox(Math.min(from.getX(), to.getX()), Math.min(from.getY(), to.getY()), Math.min(from.getZ(), to.getZ()),
+                Math.max(from.getX(), to.getX()), Math.max(from.getY(), to.getY()) + 1, Math.max(from.getZ(), to.getZ()));
+    }
+
+    /** Marca a área (ou tira, com nulos). Esquece o que plantou fora dela. */
+    public void setArea(@Nullable BlockPos from, @Nullable BlockPos to) {
+        this.entityData.set(DATA_AREA_FROM, Optional.ofNullable(from == null ? null : from.immutable()));
+        this.entityData.set(DATA_AREA_TO, Optional.ofNullable(to == null ? null : to.immutable()));
+        BoundingBox area = getWorkArea();
+        if (area == null) planted.clear();
+        else planted.keySet().removeIf(pos -> !area.isInside(pos));
+        this.ordersChanged = true;
+    }
+
+    /** Lado máximo da área (em blocos): o cérebro define. Chapéu de palha = 9; cérebros melhores, mais. */
+    public int getMaxAreaSize() {
+        return getBrainTier() >= 1 ? 15 : 9;
+    }
+
+    /** Altura máxima entre os dois cantos (terrenos com degraus). */
+    public static final int MAX_AREA_HEIGHT = 4;
+
+    // ---------------------------------------------------------------- memória da plantação
+
+    /** O que o golem plantou em cada lugar: assim replanta a mesma coisa quando a planta some. */
+    private final Map<BlockPos, Item> planted = new HashMap<>();
+
+    @Nullable
+    public Item getPlanted(BlockPos pos) {
+        return planted.get(pos);
+    }
+
+    public void rememberPlanted(BlockPos pos, Item item) {
+        planted.put(pos.immutable(), item);
     }
 
     // ---------------------------------------------------------------- rota
@@ -287,6 +450,11 @@ public abstract class BaseGolem extends PathfinderMob {
         this.ordersChanged = true;
     }
 
+    /** Trabalha na plantação: tem uma área marcada e o Plantador nos braços. */
+    public boolean isFarmer() {
+        return hasArea() && getPart(PartSlot.ARMS).is(ModItems.PLANTER.get());
+    }
+
     public boolean hasRoute() {
         return getPickupPos() != null && getDropoffPos() != null;
     }
@@ -349,6 +517,13 @@ public abstract class BaseGolem extends PathfinderMob {
 
     /** O que o golem está fazendo (mostrado ao clicar nele com a mão vazia). */
     protected Component statusMessage() {
+        BoundingBox area = getWorkArea();
+        if (area != null) {
+            Component size = Component.literal(area.getXSpan() + "×" + area.getZSpan());
+            if (!isFarmer()) return Component.translatable("golemmancy.message.status_area_no_tool", size);
+            return Component.translatable("golemmancy.message.status_farm", size, getLoadCount(), getCarryCapacity(),
+                    describe(getPickupPos()), describe(getDropoffPos()));
+        }
         return Component.translatable("golemmancy.message.status",
                 isCarrying() ? describe(getCarried()) : Component.translatable("golemmancy.message.nothing"),
                 describe(getPickupPos()),
@@ -476,10 +651,8 @@ public abstract class BaseGolem extends PathfinderMob {
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource damageSource, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, damageSource, recentlyHit);
-        if (isCarrying()) {
-            spawnAtLocation(getCarried());
-            setCarried(ItemStack.EMPTY);
-        }
+        for (ItemStack stack : getLoad()) spawnAtLocation(stack);
+        setLoad(List.of());
         // As peças voltam para o jogador montar outro golem.
         for (int i = 0; i < PartSlot.TOTAL; i++) {
             if (!getPart(i).isEmpty()) {
@@ -498,6 +671,25 @@ public abstract class BaseGolem extends PathfinderMob {
         if (getDropoffPos() != null) tag.putLong("DropoffPos", getDropoffPos().asLong());
         if (stationPos != null) tag.putLong("StationPos", stationPos.asLong());
         if (isCarrying()) tag.put("Carried", getCarried().save(registryAccess()));
+        if (!extraLoad.isEmpty()) {
+            ListTag extra = new ListTag();
+            for (ItemStack stack : extraLoad) extra.add(stack.save(registryAccess()));
+            tag.put("ExtraLoad", extra);
+        }
+        if (hasArea()) {
+            tag.putLong("AreaFrom", getAreaFrom().asLong());
+            tag.putLong("AreaTo", getAreaTo().asLong());
+        }
+        if (!planted.isEmpty()) {
+            ListTag memory = new ListTag();
+            planted.forEach((pos, item) -> {
+                CompoundTag entry = new CompoundTag();
+                entry.putLong("Pos", pos.asLong());
+                entry.putString("Item", BuiltInRegistries.ITEM.getKey(item).toString());
+                memory.add(entry);
+            });
+            tag.put("Planted", memory);
+        }
         if (!pickupFilter.isDefault()) tag.put("PickupFilter", pickupFilter.save(registryAccess()));
         if (!dropoffFilter.isDefault()) tag.put("DropoffFilter", dropoffFilter.save(registryAccess()));
         // Sempre grava a lista (mesmo vazia): assim, ao carregar, sabemos que o golem já usa peças.
@@ -520,6 +712,22 @@ public abstract class BaseGolem extends PathfinderMob {
         pickupFilter = tag.contains("PickupFilter") ? PointFilter.load(tag.getCompound("PickupFilter"), registryAccess()) : new PointFilter();
         dropoffFilter = tag.contains("DropoffFilter") ? PointFilter.load(tag.getCompound("DropoffFilter"), registryAccess()) : new PointFilter();
         setCarried(tag.contains("Carried") ? ItemStack.parseOptional(registryAccess(), tag.getCompound("Carried")) : ItemStack.EMPTY);
+        extraLoad.clear();
+        ListTag extra = tag.getList("ExtraLoad", Tag.TAG_COMPOUND);
+        for (int n = 0; n < extra.size(); n++) {
+            ItemStack stack = ItemStack.parseOptional(registryAccess(), extra.getCompound(n));
+            if (!stack.isEmpty()) extraLoad.add(stack);
+        }
+        setArea(tag.contains("AreaFrom") ? BlockPos.of(tag.getLong("AreaFrom")) : null,
+                tag.contains("AreaTo") ? BlockPos.of(tag.getLong("AreaTo")) : null);
+        planted.clear();
+        ListTag memory = tag.getList("Planted", Tag.TAG_COMPOUND);
+        for (int n = 0; n < memory.size(); n++) {
+            CompoundTag entry = memory.getCompound(n);
+            ResourceLocation id = ResourceLocation.tryParse(entry.getString("Item"));
+            Item item = id == null ? null : BuiltInRegistries.ITEM.getOptional(id).orElse(null);
+            if (item != null) planted.put(BlockPos.of(entry.getLong("Pos")), item);
+        }
         // Golems salvos antes das peças existirem não têm a lista: ficam com as peças de fábrica (o chapéu).
         if (tag.contains("Parts", Tag.TAG_LIST)) {
             for (int i = 0; i < PartSlot.TOTAL; i++) setPart(i, ItemStack.EMPTY);
