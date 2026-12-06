@@ -194,6 +194,29 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         return (scrollRow + y / 18) * StorageMenu.COLUMNS + x / 18;
     }
 
+    /** Um item desenhado pela tela (não é um espaço de inventário), com a posição dele na tela. */
+    public record ShownItem(ItemStack item, int x, int y) {}
+
+    /**
+     * O item da lista (ou da fila) sob o mouse. A lista não usa espaços de inventário, então o JEI
+     * pergunta aqui para os atalhos (R, U, favoritos...) funcionarem.
+     */
+    @Nullable
+    public ShownItem itemUnderMouse(double mouseX, double mouseY) {
+        int queueRow = queueRowAt(mouseX, mouseY);
+        if (queueRow >= 0) {
+            ItemStack item = network.getQueue().get(queueRow).item();
+            if (item.isEmpty()) return null;
+            return new ShownItem(item, leftPos + StorageMenu.GRID_X, topPos + StorageMenu.GRID_Y + (queueRow - scrollRow) * 18);
+        }
+        int index = indexAt(mouseX, mouseY);
+        if (index < 0 || index >= visible.size()) return null;
+        int cell = index - scrollRow * StorageMenu.COLUMNS;
+        return new ShownItem(visible.get(index).item(),
+                leftPos + StorageMenu.GRID_X + (cell % StorageMenu.COLUMNS) * 18,
+                topPos + StorageMenu.GRID_Y + (cell / StorageMenu.COLUMNS) * 18);
+    }
+
     /** Fila: a linha sob o mouse (-1 = nenhuma). */
     private int queueRowAt(double mouseX, double mouseY) {
         if (!queueTab()) return -1;
@@ -417,6 +440,8 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        // Clicar fora da busca tira o foco dela (com a busca ativa, o JEI ignora os atalhos de tecla).
+        if (search.isFocused() && !search.isMouseOver(mouseX, mouseY)) setFocused(null);
         if (!ghost.isEmpty()) {
             int pattern = patternIndexAt(mouseX, mouseY);
             if (button == 1) {
