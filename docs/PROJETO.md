@@ -1,0 +1,261 @@
+# Golemmancy — Definição do projeto
+
+> Documento principal do projeto: **o que o mod é, para quem, como funciona e em que pé está.**
+> Os detalhes de cada sistema ficam no [`PLANO.md`](PLANO.md); as perguntas em aberto, no [`DUVIDAS.md`](DUVIDAS.md).
+> Mapa de todos os documentos: seção 15.
+
+---
+
+## 1. Em uma frase
+
+**Golemmancy** é um mod de **Minecraft 1.21.1 (NeoForge)** em que **golems modulares** fazem toda a logística da base: o jogador monta, equipa e dá ordens a golems de vários materiais, constrói **linhas de produção** com estruturas multibloco, **pesquisa** novas tecnologias e caminha até o objetivo final, **construir e derrotar a Golem Mãe**.
+
+## 2. Identidade
+
+| Campo | Valor |
+|---|---|
+| Nome | Golemmancy (id do mod: `golemmancy`) |
+| Jogo | Minecraft **1.21.1** |
+| Carregador | **NeoForge** 21.1.x · Java 21 |
+| Idioma do projeto | Português (BR); o jogo tem traduções `pt_br` e `en_us` |
+| Repositório | GitHub, ramo `main` |
+| Começo | 2026-12-02 |
+| Papéis | **O autor** decide o design (mecânicas, equilíbrio, visual) e testa no jogo. **O agente (Claude)** escreve todo o código, os testes e a documentação, e leva as decisões de design ao autor. Detalhes em [`AGENTS.md`](../AGENTS.md). |
+
+## 3. Visão
+
+- **Fantasia do jogador:** ser o "mancer" de uma oficina viva. No começo você desperta um espantalho de palha que leva trigo de um baú a outro. No fim, você comanda uma fábrica inteira de golems que mineram, plantam, cozinham, pesquisam, **fabricam outros golems** e lutam.
+- **Fábrica no estilo Satisfactory:** o foco é a **variedade de linhas de produção e de máquinas**. Cada estrutura de crafting tem uma **receita designada**. Upgrades existem, mas não são o centro.
+- **Golems são a logística.** O mod não tem canos, esteiras nem funis próprios: quem leva, busca, abastece e opera são os golems. Melhorar uma linha é melhorar os golems dela (quantos são, velocidade, carga por viagem, distância e energia).
+- **A base produz a própria força de trabalho:** as linhas fabricam as peças e os corpos dos próximos golems.
+- **Progressão por pesquisa:** cada tecnologia é um projeto que pede amostras entregues pelos golems, numa árvore que leva até a Golem Mãe.
+
+## 4. Pilares (as regras que decidem empates)
+
+1. **Golems são a logística.** Todo transporte e toda interação passam por eles. Só golems abastecem as estruturas do mod. Há duas exceções:
+   - as engrenagens compatíveis com o Create levam rotação até os carregadores;
+   - a interface de armazenamento mexe sozinha nos inventários encostados nela.
+2. **Especialização.** Cada material tem uma especialidade. Nenhum golem faz tudo bem; uma base boa precisa de vários tipos.
+3. **Modularidade visível.** Toda peça equipada aparece no corpo do golem.
+4. **Simples sempre disponível.** Todo sistema tem um modo simples que nunca some e nunca exige upgrade. O modo complexo é um extra.
+5. **Cheio = parar e esperar.** Nada é derramado nem derrubado no chão para o golem continuar trabalhando.
+6. **Desempenho em primeiro lugar.** O mundo vai ter muitos golems ao mesmo tempo. Cada golem precisa ser barato para o servidor e para a tela (seção 10).
+7. **Definido por dados.** Estruturas, listas de plantas e outros conteúdos vêm de arquivos de dados, para modpacks e o KubeJS poderem mudar (seção 11).
+8. **Visual do próprio Minecraft.** Texturas do jogo sempre que der; quem usa pacote de texturas vê os golems combinando.
+
+## 5. O que o mod é, e o que não é
+
+| É | Não é |
+|---|---|
+| Automação **com personagens**: dá para ver cada golem andando e trabalhando | Automação invisível, com canos e cabos |
+| Estruturas **multibloco**, uma de cada tipo, que melhoram com upgrades | Máquinas de um bloco com versões pequena, média e grande |
+| Armazenamento **fácil de acessar** (prateleiras com busca, interface com pedidos e crafting) | Teletransporte de itens: os golems de lã buscam e trazem de verdade |
+| Combate **estratégico com um pequeno exército** de golems (portal dimensional, Golem Mãe) | Ondas de defesa da base (a ideia antiga foi trocada pelo portal) |
+| Compatível com **qualquer inventário** de outros mods | Dependente de outros mods: o Golemmancy funciona sozinho |
+
+## 6. Como se joga (o ciclo principal)
+
+1. **Despertar:** coloca-se o **chapéu de palha** sobre dois blocos empilhados do material: feno = palha, troncos = madeira, lã = lã.
+2. **Equipar:** agachado + clique com a mão vazia abre a **tela de peças**. As peças vão nos encaixes (cabeça, braços, pernas, coração).
+3. **Dar ordens com a Batuta:** seleciona-se o golem e marcam-se, por modo:
+   - pontos de coleta (azul) e de entrega (laranja);
+   - filtros;
+   - uma área;
+   - a rede de armazenamento ou a altura de voo.
+4. **O golem trabalha sozinho:** transporta, planta, derruba árvores, opera uma estrutura. Quando algo enche, ele para e espera.
+5. **Encadear:** a saída de um golem é a entrada de outro. Assim nascem as **linhas de produção**.
+6. **Pesquisar e avançar de era:** as linhas produzem amostras para a pesquisa, que libera materiais, peças e estruturas novas.
+7. **Fim de jogo:** abastecer o montador da **Golem Mãe** com uma entrada de cada linha e vencê-la com um exército limitado.
+
+## 7. Os sistemas (resumo)
+
+Cada linha aponta para a seção do [`PLANO.md`](PLANO.md) com os detalhes.
+
+| Sistema | Resumo | Plano |
+|---|---|---|
+| **Golems e materiais** | 7 materiais: palha, madeira, argila, cobre, pedra, ferro e lã. O material define a vida, a carga, os encaixes e o cérebro máximo | §3 |
+| **Peças** | Cabeça = cérebro; braços = ferramenta (um par igual; dois encaixes nos golems de combate); pernas = movimento; coração = inventário, armadura, energia | §3.2–3.5 |
+| **Cérebros** | Chapéu de palha (um passo), cérebro simples (vários passos), cérebro avançado (programação). O cérebro também limita o tamanho da área | §3.3 |
+| **Ordens e logística** | Batuta com modos, pontos de coleta e entrega, filtros, distribuição entre vários pontos, caminhos, coleta do chão, copiar e colar, programação avançada | §4 |
+| **Receitas no mundo** | Habitats (ex.: farm de borboletas) e processamento de bloco (martelo, peneira) | §5 |
+| **Animais** | Reproduzir, ordenhar, tosquiar e abater numa área, com condições | §6 |
+| **Plantação e árvores** | Plantador (colhe, replanta, ara, planta mudas) e Machado (derruba a árvore inteira) | §7 |
+| **Estruturas** | Multiblocos por arquivo de dados, portos de golem, operador obrigatório, receita designada. Inclui o Fornão, as mineradoras, as bombas, o portal e outras | §8 |
+| **Armazenamento** | Prateleiras, Interface (pedidos, crafting, fila), Conectores e golems de lã | §8.6 |
+| **Energia** | A corda é a energia dos golems. Gerador com um golem correndo na roda, carregadores, upgrades de estrutura | §9 |
+| **Golem Mãe** | O objetivo final: montador por estágios e uma luta só com golems | §10 |
+| **Pesquisa e eras** | Árvore de pesquisa num livro, ramos por material, 6 eras + o fim | §11 |
+
+## 8. Progressão (eras)
+
+| Era | Golem novo | Marco |
+|---|---|---|
+| 1. Despertar | Palha | Chapéu, cesto, Batuta, plantador, bancada simples de pesquisa |
+| 2. Colheita | Madeira + Lã | Machado, animais, peneira e martelo, borboletas, **armazenamento** |
+| 3. Oficina | Argila | Fornão, mesa avançada, montadora, cérebros, gerador |
+| 4. Corrente | Cobre | Engrenagens, upgrades de energia e líquidos, bombas, eletrificador |
+| 5. Profundezas | Pedra | Mineradoras, bomba de lava, farm aquática, transporte distante |
+| 6. Indústria | Ferro | Mineradora avançada + Nether, portal, combate, cérebro avançado |
+| Fim | — | Montador da Golem Mãe |
+
+A ordem das eras ainda está sendo ajustada (D87). Tabela completa no `PLANO.md` §11.2.
+
+## 9. Direção visual
+
+- Estética **simples, mas bem cuidada**, com proporções bem diferentes entre os materiais. A palha é um espantalho pequeno, a madeira é alta e fina como um tronco, a lã é um balão com bracinhos.
+- O **corpo usa a textura do bloco do material** (fardo de feno, tora, terracota, cobre nos 4 estágios, pedra, ferro). As ferramentas usam os itens do jogo.
+- Texturas próprias só para o que o jogo não tem, no estilo 16×16.
+- Modelos no **Blockbench**. O agente cria os arquivos e o autor revisa no jogo. As estruturas montadas podem ganhar um modelo único.
+- Animações de estruturas e golems com **GeckoLib**: plano em [`ANIMACOES.md`](ANIMACOES.md), ainda não liberado.
+
+## 10. Requisitos de desempenho
+
+**Meta:** centenas de golems num mundo sem pesar o servidor. Referência: o servidor tem **50 ms por tick**; 150 golems trabalhando custam hoje ~1,5 ms.
+
+**Regras que o código segue:**
+1. **Golem sem trabalho descansa:** parado no chão, não recalcula física a cada tick (confere uma vez por segundo).
+2. **Golem sem ordens fica no posto:** não passeia nem calcula caminhos à toa.
+3. **Caminho calculado uma vez por trecho:** só é refeito se acabar ou travar.
+4. **Mundo e inventários consultados só quando preciso:** ao chegar, ou de tempos em tempos (~2–4 s), com os golems espalhados no tempo. Uma ordem nova faz o golem reagir na hora.
+5. **Replanejar só quando algo muda:** depois de uma leitura da área ou de uma ação. Parado, o golem não refaz a decisão a cada passo.
+6. **Golems não empurram ninguém** (os jogadores ainda empurram golems).
+7. **Peças só são recalculadas quando mudam;** golem sem cérebro nem roda a IA.
+8. **Estruturas e armazenamento parados não custam nada;** as telas só contam itens quando estão abertas.
+9. **Na tela:** as partes do golem ficam prontas para desenhar; nada é criado a cada quadro; a carga só é desenhada até 32 blocos.
+
+**Medições** (teste de carga, 150 golems, µs por golem por tick; o computador varia ~±30% entre rodadas):
+
+| Situação | Hoje |
+|---|---|
+| Golem de palha parado | ~1,5–2 |
+| Golem de palha trabalhando (transporte) | ~10–11 |
+| Plantador esperando a plantação | ~3,5–4 |
+| Lenhador sem árvores | ~3–4 |
+| Golem de lã parado no ar | ~4–5 |
+| Golem de lã trabalhando (60 golems) | ~9–12 |
+
+O que sobra no golem trabalhando é a física de andar do próprio Minecraft, igual para qualquer mob. **Toda mudança em código de golem é medida antes e depois** (ver `AGENTS.md`).
+
+## 11. Extensibilidade e compatibilidade
+
+- **Por dados, já hoje:**
+  - formas das estruturas: `data/<mod>/golemmancy_multiblock/<nome>.json`, como desenho em texto ou esquemática do Create;
+  - modelos de peças pela regra de nome `models/entity/parts/<item>.json`;
+  - sementes extras pela etiqueta `golemmancy:plantable`;
+  - receitas comuns do jogo.
+- **KubeJS (futuro, não prioritário):** golems, peças, upgrades e estações criados e ajustados por modpacks. Cada sistema novo nasce com dados simples para facilitar isso.
+- **Outros mods:** os golems mexem em qualquer inventário (baús, barris, máquinas de outros mods). As integrações de energia com outros mods (FE, Create, Ars Nouveau) estavam no plano antigo; se continuam, está em aberto (D112).
+- **Multijogador:** toda a lógica roda no servidor; o cliente só desenha e mostra telas. A Golem Mãe é única (por mundo ou por jogador: D91).
+
+## 12. Arquitetura do código
+
+Código em `src/main/java/com/golemmancy/`:
+
+| Pacote | O que tem |
+|---|---|
+| `Golemmancy.java` | Entrada do mod: registros, atributos, eventos |
+| `registry/` | Registro de itens, blocos, entidades, telas, abas e componentes de dados |
+| `entity/` | `BaseGolem` (base comum: peças, carga, pontos, área, inventário de árvores, gravar e carregar) e um arquivo por golem (`StrawGolem`, `WoodGolem`, `WoolGolem`) |
+| `entity/ai/` | Os comportamentos: transporte, operar estação, plantação (`FarmGoal`), lenhador (`LumberGoal`), golem de lã, navegação, lugar para ficar de pé (`WorkSpots`) |
+| `entity/part/` | Encaixes de peças |
+| `item/` | Chapéu de palha, peças, Batuta e modos, item do controlador |
+| `logistics/` | Filtros dos pontos |
+| `storage/` | Prateleiras, Interface, Conector, redes, chaves de item |
+| `structure/` | Multiblocos: definições por dados, controlador, portos, peças da casca, Fornão |
+| `menu/`, `client/screen/` | Telas (servidor e cliente) |
+| `network/` | Mensagens entre servidor e cliente |
+| `client/render/` | Desenho dos golems (`HumanoidGolemRenderer` genérico), destaques da Batuta, modelos montados |
+| `compat/jei/` | Integração com o JEI |
+| `debug/` | Cronômetro do tick dos golems (teste de carga) |
+| `gametest/` | Testes automáticos dentro do jogo, incluindo o de desempenho |
+
+Recursos em `src/main/resources/`:
+- `assets/golemmancy/`: modelos, texturas, traduções;
+- `data/golemmancy/`: receitas, etiquetas, formas das estruturas e moldes dos testes (`structure/`).
+
+## 13. Estado atual (o que já existe no jogo)
+
+**Golems:**
+
+| Golem | Como nasce | Vida | Carga | Encaixes | Cérebro máx. | Faz |
+|---|---|---|---|---|---|---|
+| Palha | Chapéu sobre 2 fardos de feno | 8 | 8 | cabeça, braços, 1 coração | nível 1 | Transporte, plantação, operar estrutura |
+| Madeira | Chapéu sobre 2 troncos | 20 | 12 | cabeça, braços, pernas, 2 corações | nível 2 | Plantação, derrubar árvores, transporte |
+| Lã | Chapéu sobre 2 lãs | 10 | 16 | cabeça, braços, 1 coração | nível 1 | Voa; trabalha na rede de armazenamento |
+
+**Peças:**
+
+| Peça | Encaixe | Efeito | Receita |
+|---|---|---|---|
+| Chapéu de palha | Cabeça | Cérebro nível 0 | 4 trigos |
+| Cesto de bambu | Braços | +8 itens por viagem | 5 gravetos |
+| Placa de armadura | Coração | +4 de armadura | 5 ferros + 1 couro |
+| Luvas de forno | Braços | Operar o Fornão | 2 couros + 2 lãs brancas |
+| Plantador | Braços | Plantação numa área | 2 enxadas + 1 trigo |
+| Machado de golem | Braços | Derrubar árvores numa área | 2 machados + 1 tronco |
+
+**Blocos e estruturas:**
+
+| Item | Receita | Uso |
+|---|---|---|
+| Batuta | 2 gravetos + 1 pepita de ouro | Seleciona golems e dá ordens; modos Rota, Filtro, Altura e Área |
+| Porto de golem | Barril entre 2 gravetos | Entrada e saída das estruturas |
+| Porto de upgrade | Graveto, mesa de ferraria, graveto | Peça da casca, por enquanto sem função |
+| Fornão | Fornalha cercada de tijolos | Estrutura: fornalha 2× mais rápida, com receita designada |
+| Prateleiras | Estantes, tábuas e baú | Estrutura: 216 montes com busca |
+| Interface | Tábuas, lã, baús e mesa de trabalho | Pedidos, crafting e fila da rede |
+| Conector | Lã, graveto e laje de madeira | Liga um inventário à rede |
+
+**Etapas concluídas:** projeto base → primeiro golem → peças → armazenamento → base das estruturas + Fornão → plantação → golem de madeira + machado. Há **61 testes automáticos**, todos passando.
+
+## 14. Roteiro
+
+Cada etapa termina com algo **testável no jogo**. A ordem das próximas é uma proposta e pode mudar com o autor.
+
+| # | Etapa | Estado | Resultado no jogo |
+|---|---|---|---|
+| 0 | Projeto base | ✅ | O mod aparece na lista de mods |
+| 1 | Primeiro golem | ✅ | Golem de palha leva itens entre baús, marcados com a Batuta |
+| 2 | Sistema modular | ✅ | Tela de peças; cada peça muda o visual e o comportamento |
+| 3 | Armazenamento | ✅ | Prateleiras, Interface (pedidos, crafting, fila), Conectores, golems de lã |
+| 4 | Base das estruturas | ✅ | Multiblocos por dados, portos, operador pela Batuta, modelo montado, Fornão |
+| 5 | Plantação | ✅ | Plantador, modo Área da Batuta (centro + raio) |
+| 6 | Golem de madeira + machado | ✅ | Árvores inteiras, inventário de árvores, mudas |
+| 7 | Energia (corda) + carregadores | — | Golems gastam corda, voltam para recarregar; gerador com roda |
+| 8 | Argila + estações da Oficina | — | Mesa avançada, montadora, operário e carregadores |
+| 9 | Golem de cobre | — | Energia, manutenção e líquidos |
+| 10 | Pedra, ferro e mineradoras | — | Os materiais completos; chunks especiais; mineradoras |
+| 11 | Pesquisa + cérebros | — | Bancada, livro da árvore, cultivador de cérebros, cérebros simples e avançados |
+| 12 | Ordens avançadas | — | Vários pontos, distribuição, caminhos, copiar e colar, programação |
+| 13 | Combate + portal dimensional | — | Peças de combate, blobs, arena |
+| 14 | Golem Mãe | — | Montador por estágios e a luta final |
+
+## 15. Mapa dos documentos
+
+| Arquivo | Para quê |
+|---|---|
+| [`docs/PROJETO.md`](PROJETO.md) | **Este:** definição, estado atual e roteiro |
+| [`docs/PLANO.md`](PLANO.md) | Design detalhado de cada sistema: o que existe, o que foi decidido, o que é sugestão |
+| [`docs/DUVIDAS.md`](DUVIDAS.md) | Perguntas em aberto (D90, D91...), para o autor responder |
+| [`docs/DUVIDAS-respondidas.md`](DUVIDAS-respondidas.md) | Histórico das respostas, já aplicadas no plano |
+| [`docs/ANIMACOES.md`](ANIMACOES.md) | Plano das animações com GeckoLib |
+| [`docs/arquivo/DESIGN-v1.md`](arquivo/DESIGN-v1.md) | Primeiro rascunho de design (histórico; superado por este e pelo plano) |
+| [`AGENTS.md`](../AGENTS.md) | Fluxo de trabalho do agente e boas práticas |
+| [`README.md`](../README.md) | Como rodar, testar e gerar o mod |
+
+## 16. Glossário
+
+| Termo | Significado |
+|---|---|
+| **Batuta** | A ferramenta de comando: seleciona golems e marca as ordens |
+| **Ponto de coleta / entrega** | Bloco de onde o golem pega (azul) / onde entrega (laranja) |
+| **Área** | Região de trabalho do golem, definida por centro + raio |
+| **Peça** | Item equipado num encaixe (cabeça, braços, pernas, coração) |
+| **Cérebro** | A peça da cabeça; define o que o golem consegue fazer e o tamanho da área |
+| **Estrutura** | Multibloco do mod; precisa de um golem operador |
+| **Porto de golem** | Bloco da estrutura por onde os golems põem e tiram itens |
+| **Receita designada** | A receita fixa que uma estrutura faz (no estilo Satisfactory) |
+| **Rede** | Inventários ligados a uma Interface por conectores |
+| **Inventário de árvores** | O espaço extra do lenhador (64 itens) só para o que sai de uma árvore |
+| **Corda** | A energia dos golems (ainda não existe no jogo) |
+| **Era** | Fase da progressão, marcada por um material novo de golem |

@@ -2,7 +2,10 @@
 
 Mod de golems modulares para **Minecraft 1.21.1** com **NeoForge**.
 
-O design do mod está em [docs/DESIGN.md](docs/DESIGN.md).
+- **O que é o mod, estado atual e roteiro:** [docs/PROJETO.md](docs/PROJETO.md)
+- **Design detalhado de cada sistema:** [docs/PLANO.md](docs/PLANO.md)
+- **Perguntas de design em aberto:** [docs/DUVIDAS.md](docs/DUVIDAS.md)
+- **Como os agentes de IA trabalham aqui:** [AGENTS.md](AGENTS.md)
 
 ## Como testar no jogo
 
@@ -32,7 +35,7 @@ Projeto criado a partir do [modelo oficial do NeoForge](https://github.com/NeoFo
 .\gradlew.bat runGameTestServer
 ```
 
-Roda os testes do jogo: transporte entre baús e o teste de carga com 150 golems. No log, procure as linhas `[desempenho]`.
+Roda todos os testes do jogo (transporte, peças, estruturas, armazenamento, plantação, lenhador) e os testes de carga com 150 golems. No log, procure as linhas `[desempenho]`.
 
 Para gravar um perfil e descobrir onde o tempo vai (arquivo `run/profile.jfr`):
 

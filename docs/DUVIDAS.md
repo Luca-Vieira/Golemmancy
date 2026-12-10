@@ -132,6 +132,25 @@ Como funciona o endereço?
 
 **Resposta:**
 
+### D110. Quando a corda acaba
+O que acontece com um golem que fica sem corda longe de uma estação de carregamento?
+- 💡 Ele "desliga" onde estiver até alguém dar corda (o jogador ou um golem com carregador). Não morre e não perde a carga.
+
+**Resposta:**
+
+### D111. Transporte pesado
+Quem leva cargas grandes nas linhas de produção, fora da rede de armazenamento? Qualquer golem com cesto ou barril, ou um material específico?
+- 💡 Qualquer golem com pernas e um barril no coração. Assim a vazão depende das peças, não do material.
+
+**Resposta:**
+
+### D112. Energia de outros mods
+O primeiro rascunho previa estações que convertem a energia de outros mods (FE/RF, rotação do Create, Source do Ars Nouveau) em corda. O plano novo fala só das engrenagens compatíveis com o Create.
+- Essas integrações continuam no plano?
+- Se sim, em que era?
+
+**Resposta:**
+
 ---
 
 ## Pendentes da rodada 1

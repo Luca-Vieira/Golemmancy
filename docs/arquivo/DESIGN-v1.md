@@ -1,4 +1,6 @@
-# Golemmancy — Documento de Design
+# Golemmancy — Documento de Design (versão 1, histórico)
+
+> ⚠️ **Arquivo histórico.** Este foi o primeiro rascunho de design. Ele foi **superado** pelo [`PROJETO.md`](../PROJETO.md) (definição, estado atual e roteiro) e pelo [`PLANO.md`](../PLANO.md) (design detalhado). Onde os dois discordam deste arquivo, valem eles. Fica guardado só para consulta.
 
 > **Jogo:** Minecraft 1.21.1 · NeoForge
 > **Status:** rascunho vivo. Muda conforme o mod cresce.
@@ -65,8 +67,8 @@ Os encaixes são **cabeça** (cérebro), **braços** (um par), **pernas** e **co
 | Cesto de bambu | Braços | +8 itens por viagem (a palha vai de 8 para 16) | 5 gravetos |
 | Placa de armadura | Coração | +4 de armadura | 5 ferros + 1 couro |
 | Luvas de forno | Braços | Operar o Fornão | 2 couros + 2 lãs brancas |
-| Plantador | Braços | Arar, plantar e colher numa área marcada (`PLANO.md` §7) | 2 enxadas quaisquer + 1 trigo |
-| Machado de golem | Braços | Derrubar árvores inteiras numa área marcada (`PLANO.md` §7) | 2 machados quaisquer + 1 tronco |
+| Plantador | Braços | Arar, plantar e colher numa área marcada (`../PLANO.md` §7) | 2 enxadas quaisquer + 1 trigo |
+| Machado de golem | Braços | Derrubar árvores inteiras numa área marcada (`../PLANO.md` §7) | 2 machados quaisquer + 1 tronco |
 
 ### 4.1 Cabeça: cérebro
 
@@ -342,11 +344,11 @@ Cada etapa termina com algo **testável no jogo**.
 | 0 | **Projeto base** ✅ | O mod aparece na lista de mods do Minecraft |
 | 1 | **Primeiro golem** ✅ | Golem de palha com chapéu de palha leva itens de um baú para outro, marcados com a Batuta |
 | 2 | **Sistema modular** ✅ | Tela para trocar as peças; cada peça muda o visual e o comportamento |
-| 3a | **Plantação** ✅ | Plantador no golem de palha: área por centro e raio na Batuta (modo Área), colhe, replanta, ara e planta; sementes do baú de coleta, colheita no de entrega (ver `PLANO.md` §7) |
-| 3b | **Golem de madeira + machado** ✅ | Golem de madeira (chapéu em dois troncos); o Machado derruba árvores inteiras para o inventário de árvores (o resto fica no toco); o Plantador planta as mudas (ver `PLANO.md` §3.7 e §7) |
+| 3a | **Plantação** ✅ | Plantador no golem de palha: área por centro e raio na Batuta (modo Área), colhe, replanta, ara e planta; sementes do baú de coleta, colheita no de entrega (ver `../PLANO.md` §7) |
+| 3b | **Golem de madeira + machado** ✅ | Golem de madeira (chapéu em dois troncos); o Machado derruba árvores inteiras para o inventário de árvores (o resto fica no toco); o Plantador planta as mudas (ver `../PLANO.md` §3.7 e §7) |
 | 4 | **Energia + estação de mola** | Golems gastam energia, voltam para recarregar e recebem corda |
-| 3b | **Armazenamento** ✅ | Prateleiras com busca, conectores direcionais, interface com pedidos, **crafting** e **fila**, e vários **golems de lã** dividindo o serviço (ver `PLANO.md` §8.6) |
-| 4b | **Base das estruturas** ✅ | Multiblocos por arquivo de dados, portos de golem, operador pela Batuta, modelo montado; o **Fornão** funcionando (ver `PLANO.md` §8.0) |
+| 3b | **Armazenamento** ✅ | Prateleiras com busca, conectores direcionais, interface com pedidos, **crafting** e **fila**, e vários **golems de lã** dividindo o serviço (ver `../PLANO.md` §8.6) |
+| 4b | **Base das estruturas** ✅ | Multiblocos por arquivo de dados, portos de golem, operador pela Batuta, modelo montado; o **Fornão** funcionando (ver `../PLANO.md` §8.0) |
 | 5 | **Argila + estações de trabalho** | Fornalha, mesa de trabalho, criação de golems; operário e carregadores |
 | 5b | **Golem de cobre** | Dá corda nas estações e recarrega golems em campo |
 | 6 | **Pedra, ferro e minas** | Os 6 materiais completos; minas com golems designados |
