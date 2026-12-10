@@ -78,6 +78,23 @@ public abstract class BaseGolem extends PathfinderMob {
     private static final EntityDataAccessor<Integer> DATA_AREA_RADIUS =
             SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.INT);
 
+    /** Corda restante do golem (sincronizada só a cada 1% ou ao desligar/religar, para não pesar na rede). */
+    private static final EntityDataAccessor<Integer> DATA_WIND =
+            SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.INT);
+    /** Estação de carregamento atribuída pela Batuta (nulo = busca automaticamente a mais próxima). */
+    private static final EntityDataAccessor<Optional<BlockPos>> DATA_CHARGER =
+            SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
+    /** Correndo na roda de um gerador (só para animar as pernas na tela). */
+    private static final EntityDataAccessor<Boolean> DATA_RUNNING_WHEEL =
+            SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.BOOLEAN);
+
+    /** Corda padrão (5 minutos de movimento contínuo com chapéu de palha). */
+    public static final int DEFAULT_MAX_WIND = 12000;
+    /** Quanto cada clique à mão enche de corda (+25%). */
+    public static final int MANUAL_WIND_AMOUNT = 3000;
+    /** Abaixo desta porcentagem, o golem volta sozinho para a estação de carregamento. */
+    public static final int LOW_WIND_PERCENT = 20;
+
     /** Peças encaixadas, uma entrada por posição de {@link PartSlot}. */
     @SuppressWarnings("unchecked")
     private static final EntityDataAccessor<ItemStack>[] DATA_PARTS = new EntityDataAccessor[PartSlot.TOTAL];
@@ -103,8 +120,18 @@ public abstract class BaseGolem extends PathfinderMob {
     private int brainTier = GolemPartItem.NOT_A_BRAIN;
     private int partCarryBonus;
 
+    // Corda (energia dos golems): mantida em campo no servidor para não sincronizar a cada tick.
+    private int wind = DEFAULT_MAX_WIND;
+    private int lastSyncedWind = DEFAULT_MAX_WIND;
+
     protected BaseGolem(EntityType<? extends BaseGolem> type, Level level) {
         super(type, level);
+        int base = getBaseMaxWind();
+        this.wind = base;
+        this.lastSyncedWind = base;
+        if (!level.isClientSide && base != DEFAULT_MAX_WIND) {
+            this.entityData.set(DATA_WIND, base);
+        }
     }
 
     // ---------------------------------------------------------------- o que cada material define
@@ -125,6 +152,128 @@ public abstract class BaseGolem extends PathfinderMob {
     public int getCarryCapacity() {
         refreshPartsIfNeeded();
         return getBaseCarryCapacity() + partCarryBonus;
+    }
+
+    /** Corda máxima do corpo, sem contar baterias. */
+    protected int getBaseMaxWind() {
+        return DEFAULT_MAX_WIND;
+    }
+
+    /** Corda máxima total (corpo + futuras baterias). */
+    public int getMaxWind() {
+        return getBaseMaxWind();
+    }
+
+    /** Este golem pode correr dentro da roda do Gerador? (Golems que voam respondem não.) */
+    public boolean canRunGenerator() {
+        return true;
+    }
+
+    /** Rotação gerada por tick quando corre na roda do Gerador (golems leves/rápidos rendem mais). */
+    public int getGeneratorOutput() {
+        return 12;
+    }
+
+    /** Quanto de vida este item recupera ao consertar este golem (0 = item não serve para este material). */
+    public float getRepairAmount(ItemStack stack) {
+        return 0.0F;
+    }
+
+    // ---------------------------------------------------------------- corda e conserto
+
+    public int getWind() {
+        return level().isClientSide ? this.entityData.get(DATA_WIND) : wind;
+    }
+
+    public int getWindPercent() {
+        int max = getMaxWind();
+        if (max <= 0) return 0;
+        return Math.clamp((int) Math.round(getWind() * 100.0 / max), 0, 100);
+    }
+
+    /** Sem corda: o golem desliga parado onde estiver até alguém dar corda (D110). */
+    public boolean isWoundDown() {
+        return getWind() <= 0;
+    }
+
+    /** Corda baixa: hora de procurar uma estação de carregamento. */
+    public boolean needsRecharge() {
+        return getWind() <= getMaxWind() * LOW_WIND_PERCENT / 100;
+    }
+
+    /** Ferido o bastante para ir se consertar na estação de carregamento (D101). */
+    public boolean needsRepair() {
+        return getHealth() <= getMaxHealth() * 0.75F;
+    }
+
+    /** Falta qualquer ponto de vida? */
+    public boolean isDamaged() {
+        return getHealth() < getMaxHealth();
+    }
+
+    public void setWind(int amount) {
+        int max = getMaxWind();
+        int clamped = Math.clamp(amount, 0, max);
+        boolean crossedZero = (this.wind <= 0) != (clamped <= 0);
+        this.wind = clamped;
+        if (!level().isClientSide) {
+            int step = Math.max(1, max / 100);
+            if (crossedZero || clamped == 0 || clamped == max || Math.abs(clamped - lastSyncedWind) >= step) {
+                lastSyncedWind = clamped;
+                this.entityData.set(DATA_WIND, clamped);
+            }
+            if (clamped <= 0) {
+                getNavigation().stop();
+                setRunningWheel(false);
+            }
+        }
+    }
+
+    /** Dá corda até o limite; devolve quanto realmente adicionou. */
+    public int addWind(int amount) {
+        if (amount <= 0) return 0;
+        int before = getWind();
+        setWind(before + amount);
+        return getWind() - before;
+    }
+
+    /** Gasta corda (só no servidor). */
+    public void drainWind(int amount) {
+        if (amount <= 0 || level().isClientSide || wind <= 0) return;
+        setWind(wind - amount);
+    }
+
+    /** Gasto por tick andando/voando: cresce com o nível do cérebro. */
+    protected int getMovementWindDrain() {
+        int tier = getBrainTier();
+        if (tier >= 2) return 4;
+        if (tier == 1) return 3;
+        return 2;
+    }
+
+    /** Está se movendo neste tick (para gastar corda)? Golems parados descansando não gastam nada. */
+    protected boolean isMovingForWind() {
+        return !isResting() && (!getNavigation().isDone() || getDeltaMovement().horizontalDistanceSqr() > 1.0E-4);
+    }
+
+    public boolean isRunningWheel() {
+        return this.entityData.get(DATA_RUNNING_WHEEL);
+    }
+
+    public void setRunningWheel(boolean running) {
+        if (this.entityData.get(DATA_RUNNING_WHEEL) != running) {
+            this.entityData.set(DATA_RUNNING_WHEEL, running);
+        }
+    }
+
+    @Nullable
+    public BlockPos getChargerPos() {
+        return this.entityData.get(DATA_CHARGER).orElse(null);
+    }
+
+    public void setChargerPos(@Nullable BlockPos pos) {
+        this.entityData.set(DATA_CHARGER, Optional.ofNullable(pos == null ? null : pos.immutable()));
+        this.ordersChanged = true;
     }
 
     // ---------------------------------------------------------------- peças
@@ -223,10 +372,10 @@ public abstract class BaseGolem extends PathfinderMob {
         return brainTier;
     }
 
-    /** Sem cérebro, o jogo nem chama a IA do golem (o que também é o mais barato possível). */
+    /** Sem cérebro ou sem corda, o jogo nem chama a IA do golem (barato e desliga parado onde estiver). */
     @Override
     protected boolean isImmobile() {
-        return super.isImmobile() || !hasBrain();
+        return super.isImmobile() || !hasBrain() || isWoundDown();
     }
 
     // ---------------------------------------------------------------- carga
@@ -240,6 +389,9 @@ public abstract class BaseGolem extends PathfinderMob {
         builder.define(DATA_TREE_BAG_ICON, ItemStack.EMPTY);
         builder.define(DATA_AREA_CENTER, Optional.empty());
         builder.define(DATA_AREA_RADIUS, 0);
+        builder.define(DATA_WIND, DEFAULT_MAX_WIND);
+        builder.define(DATA_CHARGER, Optional.empty());
+        builder.define(DATA_RUNNING_WHEEL, false);
         for (EntityDataAccessor<ItemStack> part : DATA_PARTS) {
             builder.define(part, ItemStack.EMPTY);
         }
@@ -561,11 +713,17 @@ public abstract class BaseGolem extends PathfinderMob {
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
 
-        // Batuta de Comando: seleciona este golem para receber ordens.
+        // Batuta de Comando: seleciona este golem para receber ordens (e dá corda se precisar).
         if (held.is(ModItems.COMMAND_BATON.get())) {
             if (!level().isClientSide) {
                 held.set(ModDataComponents.SELECTED_GOLEM.get(), getUUID());
-                player.displayClientMessage(Component.translatable("golemmancy.message.golem_selected", getDisplayName()), true);
+                if (getWind() < getMaxWind()) {
+                    windByHand();
+                    player.displayClientMessage(Component.translatable("golemmancy.message.golem_selected_wound",
+                            getDisplayName(), getWindPercent()), true);
+                } else {
+                    player.displayClientMessage(Component.translatable("golemmancy.message.golem_selected", getDisplayName()), true);
+                }
             }
             return InteractionResult.sidedSuccess(level().isClientSide);
         }
@@ -581,11 +739,17 @@ public abstract class BaseGolem extends PathfinderMob {
             return equipFromHand(player, held);
         }
 
-        // Mão vazia: mostra o que o golem está fazendo.
+        // Mão vazia (em pé): dá corda se precisar; se já estiver cheia, mostra o que o golem está fazendo.
         if (held.isEmpty()) {
             if (!level().isClientSide) {
                 if (!hasBrain()) {
                     player.displayClientMessage(Component.translatable("golemmancy.message.no_brain", getDisplayName()), true);
+                    return InteractionResult.SUCCESS;
+                }
+                if (getWind() < getMaxWind()) {
+                    windByHand();
+                    player.displayClientMessage(Component.translatable("golemmancy.message.wound_by_hand",
+                            getDisplayName(), getWindPercent()), true);
                     return InteractionResult.SUCCESS;
                 }
                 player.displayClientMessage(statusMessage(), true);
@@ -594,6 +758,13 @@ public abstract class BaseGolem extends PathfinderMob {
         }
 
         return super.mobInteract(player, hand);
+    }
+
+    /** Dá corda à mão: soma um quarto da capacidade e toca o clique de catraca. */
+    private void windByHand() {
+        addWind(MANUAL_WIND_AMOUNT);
+        float pitch = 0.8F + (getWindPercent() / 100.0F) * 0.7F;
+        playSound(SoundEvents.LEVER_CLICK, 0.7F, pitch);
     }
 
     /** O que o golem está fazendo (mostrado ao clicar nele com a mão vazia). */
@@ -681,6 +852,9 @@ public abstract class BaseGolem extends PathfinderMob {
         // Mobs comuns não atualizam a animação de "usar a mão"; os golems precisam dela.
         updateSwingTime();
         super.aiStep();
+        if (!level().isClientSide && hasBrain() && !isWoundDown() && isMovingForWind()) {
+            drainWind(getMovementWindDrain());
+        }
     }
 
     @Override
@@ -768,6 +942,8 @@ public abstract class BaseGolem extends PathfinderMob {
         if (getPickupPos() != null) tag.putLong("PickupPos", getPickupPos().asLong());
         if (getDropoffPos() != null) tag.putLong("DropoffPos", getDropoffPos().asLong());
         if (stationPos != null) tag.putLong("StationPos", stationPos.asLong());
+        if (getChargerPos() != null) tag.putLong("ChargerPos", getChargerPos().asLong());
+        tag.putInt("Wind", wind);
         if (isCarrying()) tag.put("Carried", getCarried().save(registryAccess()));
         if (!extraLoad.isEmpty()) {
             ListTag extra = new ListTag();
@@ -812,6 +988,9 @@ public abstract class BaseGolem extends PathfinderMob {
         setPickupPos(tag.contains("PickupPos") ? BlockPos.of(tag.getLong("PickupPos")) : null);
         setDropoffPos(tag.contains("DropoffPos") ? BlockPos.of(tag.getLong("DropoffPos")) : null);
         stationPos = tag.contains("StationPos") ? BlockPos.of(tag.getLong("StationPos")) : null;
+        setChargerPos(tag.contains("ChargerPos") ? BlockPos.of(tag.getLong("ChargerPos")) : null);
+        // Mundos salvos antes da corda existirem acordam com a corda cheia.
+        setWind(tag.contains("Wind") ? tag.getInt("Wind") : getMaxWind());
         pickupFilter = tag.contains("PickupFilter") ? PointFilter.load(tag.getCompound("PickupFilter"), registryAccess()) : new PointFilter();
         dropoffFilter = tag.contains("DropoffFilter") ? PointFilter.load(tag.getCompound("DropoffFilter"), registryAccess()) : new PointFilter();
         setCarried(tag.contains("Carried") ? ItemStack.parseOptional(registryAccess(), tag.getCompound("Carried")) : ItemStack.EMPTY);

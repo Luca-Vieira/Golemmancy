@@ -3,6 +3,7 @@ package com.golemmancy.entity;
 import com.golemmancy.entity.ai.FarmGoal;
 import com.golemmancy.entity.ai.LumberGoal;
 import com.golemmancy.entity.ai.OperateStationGoal;
+import com.golemmancy.entity.ai.RechargeAndRepairGoal;
 import com.golemmancy.entity.ai.TransportItemsGoal;
 import com.golemmancy.entity.part.PartSlot;
 import com.golemmancy.registry.ModItems;
@@ -10,6 +11,7 @@ import com.golemmancy.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -67,12 +69,25 @@ public class WoodGolem extends BaseGolem {
     }
 
     @Override
+    public int getGeneratorOutput() {
+        return 12;
+    }
+
+    @Override
+    public float getRepairAmount(ItemStack stack) {
+        if (stack.is(ItemTags.LOGS)) return 10.0F;
+        if (stack.is(ItemTags.PLANKS)) return 5.0F;
+        return 0.0F;
+    }
+
+    @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(1, new TransportItemsGoal(this, 1.0));
-        this.goalSelector.addGoal(1, new OperateStationGoal(this, 1.0));
-        this.goalSelector.addGoal(1, new FarmGoal(this, 1.0));
-        this.goalSelector.addGoal(1, new LumberGoal(this, 1.0));
+        this.goalSelector.addGoal(1, new RechargeAndRepairGoal(this, 1.0));
+        this.goalSelector.addGoal(2, new TransportItemsGoal(this, 1.0));
+        this.goalSelector.addGoal(2, new OperateStationGoal(this, 1.0));
+        this.goalSelector.addGoal(2, new FarmGoal(this, 1.0));
+        this.goalSelector.addGoal(2, new LumberGoal(this, 1.0));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6.0F));
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
     }

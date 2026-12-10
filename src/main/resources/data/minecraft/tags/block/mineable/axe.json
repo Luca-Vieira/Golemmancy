@@ -4,6 +4,8 @@
     "golemmancy:golem_port",
     "golemmancy:upgrade_port",
     "golemmancy:shelf",
-    "golemmancy:storage_interface"
+    "golemmancy:storage_interface",
+    "golemmancy:power_generator",
+    "golemmancy:gearbox"
   ]
 }

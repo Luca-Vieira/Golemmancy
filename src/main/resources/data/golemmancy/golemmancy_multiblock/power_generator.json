@@ -1,0 +1,27 @@
+{
+  "_comentario": "Forma PROVISÓRIA do Gerador de Energia (3x3x3 de pedregulho e tábuas). Troque por \"schematic\": \"golemmancy:power_generator\" quando a esquemática do Create estiver pronta.",
+  "controller": "golemmancy:power_generator",
+  "formed_model": false,
+  "pattern": [
+    [
+      "SSS",
+      "SSS",
+      "SSS"
+    ],
+    [
+      "PCP",
+      "P P",
+      "PPP"
+    ],
+    [
+      "PPP",
+      "PPP",
+      "PPP"
+    ]
+  ],
+  "key": {
+    "S": "minecraft:cobblestone",
+    "P": "minecraft:oak_planks",
+    "C": "golemmancy:power_generator"
+  }
+}

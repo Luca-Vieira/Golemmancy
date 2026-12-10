@@ -6,6 +6,8 @@ import com.golemmancy.storage.ShelfBlockEntity;
 import com.golemmancy.storage.StorageInterfaceBlockEntity;
 import com.golemmancy.structure.GolemPortBlockEntity;
 import com.golemmancy.structure.StructurePartBlockEntity;
+import com.golemmancy.structure.energy.ChargingStationBlockEntity;
+import com.golemmancy.structure.energy.PowerGeneratorBlockEntity;
 import com.golemmancy.structure.furnace.GreatFurnaceBlockEntity;
 
 import net.minecraft.core.registries.Registries;
@@ -49,6 +51,16 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConnectorBlockEntity>> CONNECTOR =
             BLOCK_ENTITIES.register("connector", () -> BlockEntityType.Builder
                     .of(ConnectorBlockEntity::new, ModBlocks.CONNECTOR.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PowerGeneratorBlockEntity>> POWER_GENERATOR =
+            BLOCK_ENTITIES.register("power_generator", () -> BlockEntityType.Builder
+                    .of(PowerGeneratorBlockEntity::new, ModBlocks.POWER_GENERATOR.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ChargingStationBlockEntity>> CHARGING_STATION =
+            BLOCK_ENTITIES.register("charging_station", () -> BlockEntityType.Builder
+                    .of(ChargingStationBlockEntity::new, ModBlocks.CHARGING_STATION.get()).build(null));
 
     /**
      * Os golems enxergam o porto como um inventário. Regra do mod: <b>só golems abastecem as estruturas</b>.

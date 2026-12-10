@@ -2,6 +2,7 @@ package com.golemmancy.entity;
 
 import javax.annotation.Nullable;
 
+import com.golemmancy.entity.ai.RechargeAndRepairGoal;
 import com.golemmancy.entity.ai.WoolGolemWorkGoal;
 import com.golemmancy.entity.part.PartSlot;
 import com.golemmancy.registry.ModItems;
@@ -14,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -133,8 +135,24 @@ public class WoolGolem extends BaseGolem {
     }
 
     @Override
+    public boolean canRunGenerator() {
+        return false;
+    }
+
+    @Override
+    public float getRepairAmount(ItemStack stack) {
+        return stack.is(ItemTags.WOOL) ? 5.0F : 0.0F;
+    }
+
+    @Override
+    protected boolean isMovingForWind() {
+        return getDeltaMovement().lengthSqr() > 1.0E-4;
+    }
+
+    @Override
     protected void registerGoals() {
-        this.goalSelector.addGoal(1, new WoolGolemWorkGoal(this));
+        this.goalSelector.addGoal(1, new RechargeAndRepairGoal(this, 1.0));
+        this.goalSelector.addGoal(2, new WoolGolemWorkGoal(this));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6.0F));
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
     }
@@ -340,6 +358,10 @@ public class WoolGolem extends BaseGolem {
      */
     @Override
     public void travel(Vec3 travelVector) {
+        if (isWoundDown()) {
+            setDeltaMovement(Vec3.ZERO);
+            return;
+        }
         Vec3 motion = getDeltaMovement();
         if (motion.lengthSqr() < 1.0E-6) return;
         move(MoverType.SELF, motion);

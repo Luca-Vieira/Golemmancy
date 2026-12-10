@@ -7,7 +7,6 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 
 import com.golemmancy.registry.ModBlockEntities;
-import com.golemmancy.structure.StationControllerBlock;
 import com.golemmancy.structure.StationControllerBlockEntity;
 import com.golemmancy.structure.StationStatus;
 
@@ -27,7 +26,6 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
@@ -208,6 +206,11 @@ public class GreatFurnaceBlockEntity extends StationControllerBlockEntity implem
 
         burnTime--;
         setLit(true);
+        // Operar uma estrutura comum gasta corda devagar (1 ponto a cada 2 ticks).
+        if (level != null && (level.getGameTime() & 1L) == 0) {
+            var operator = getOperatorGolem();
+            if (operator != null) operator.drainWind(1);
+        }
         cookTotal = Math.max(1, recipe.value().getCookingTime() / 2);
         if (++progress >= cookTotal) {
             progress = 0;
@@ -232,14 +235,6 @@ public class GreatFurnaceBlockEntity extends StationControllerBlockEntity implem
     @Override
     protected void onIdle() {
         setLit(false);
-    }
-
-    private void setLit(boolean lit) {
-        if (level == null) return;
-        BlockState state = getBlockState();
-        if (state.getBlock() instanceof StationControllerBlock && state.getValue(StationControllerBlock.LIT) != lit) {
-            level.setBlock(worldPosition, state.setValue(StationControllerBlock.LIT, lit), Block.UPDATE_CLIENTS);
-        }
     }
 
     // ---------------------------------------------------------------- portos

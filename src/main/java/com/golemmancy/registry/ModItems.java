@@ -58,6 +58,13 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> STORAGE_INTERFACE = ITEMS.registerSimpleBlockItem(ModBlocks.STORAGE_INTERFACE);
     public static final DeferredItem<BlockItem> CONNECTOR = ITEMS.registerSimpleBlockItem(ModBlocks.CONNECTOR);
 
+    // ---- energia
+    public static final DeferredItem<StationControllerItem> POWER_GENERATOR = ITEMS.registerItem("power_generator",
+            properties -> new StationControllerItem(ModBlocks.POWER_GENERATOR.get(), properties));
+    public static final DeferredItem<StationControllerItem> CHARGING_STATION = ITEMS.registerItem("charging_station",
+            properties -> new StationControllerItem(ModBlocks.CHARGING_STATION.get(), properties));
+    public static final DeferredItem<BlockItem> GEARBOX = ITEMS.registerSimpleBlockItem(ModBlocks.GEARBOX);
+
     /** Ferramenta de ordens simples: seleciona golems e marca baús de coleta e entrega. */
     public static final DeferredItem<CommandBatonItem> COMMAND_BATON =
             ITEMS.registerItem("command_baton", CommandBatonItem::new, new Item.Properties().stacksTo(1));

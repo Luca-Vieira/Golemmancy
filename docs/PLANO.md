@@ -201,7 +201,7 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 
   | Modo | Clique | Shift + clique / agachado |
   |---|---|---|
-  | **Rota** | Marca a coleta. Num controlador de estrutura, atribui o operador. Com golem de lã, liga o golem a uma **interface** | Marca a entrega. No controlador, remove o operador |
+  | **Rota** | Marca a coleta. Num controlador de estrutura, atribui o operador. Numa Estação de Carregamento, marca onde o golem recarrega. Com golem de lã, liga o golem a uma **interface** (ou carregador) | Marca a entrega. No controlador, remove o operador (ou o carregador) |
   | **Filtro** | Num ponto do golem (coleta ou entrega), abre o filtro daquele ponto | — |
   | **Altura** | Com um golem de lã: a rede dele passa a voar naquela altura | — |
   | **Área** | O bloco vira o **centro** da área, com o maior raio que o cérebro aguenta. Clicar de novo no mesmo centro **diminui o raio** (do 1 volta ao máximo) | Tira a área |
@@ -472,8 +472,8 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
 | **Cultivador de cérebros** | Itens e líquidos | Cérebros | Mais eficiente ao lado da bancada de pesquisa |
 | **Mesa avançada** | Itens da receita | Resultado | Receita designada; os golems colocam os itens e retiram o resultado. Upgrades de líquido e energia liberam receitas novas |
 | **Montadora de golems** | Itens e líquidos | Golems e upgrades | Operada por golem de **ferro com mãos hábeis** |
-| **Estações de carregamento** | Rotação ou energia | Golems recarregados **e consertados** | Para 1, 2 ou 3 golems. O **conserto gasta ingredientes** (D101) |
-| **Gerador de energia** | Um golem **correndo dentro da roda** | Rotação; com upgrade, energia | §9.2 |
+| **Estações de carregamento** 🔨 | Rotação + ingredientes de conserto | Golems recarregados **e consertados** | Forma provisória 3×2×3 com 2 portos de golem. Conserta com material do golem (trigo, madeira, lã) |
+| **Gerador de energia** 🔨 | Um golem terrestre **correndo na roda** | Rotação (com reserva interna) | Forma provisória 3×3×3. Golems leves/rápidos (palha) rendem mais (§9.2) |
 | **Estoques** | Itens, líquidos ou energia | — | §8.7 |
 | **Portal dimensional** | Itens, energia, líquidos | Blobs de carne | §8.4 |
 | **Transporte distante** | Itens, energia, líquidos | Entrega na estação ligada | §8.5 |
@@ -570,21 +570,22 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
 
 ### 9.2 Energia
 
-- ✅ **A corda é a única energia dos golems.**
-  - A **manivela** é a "corda" aplicada às estruturas.
-  - A **rotação** só leva a energia do gerador até as estações de carregamento.
-- ✅ Golems gastam corda ao andar e trabalhar; o custo cresce com o nível do cérebro. Com pouca corda, o golem **volta sozinho** a uma estação de carregamento, a não ser que um golem com **carregador** o recarregue em campo.
-- ✅ **Gerador de energia:** um golem fica **correndo dentro da roda**.
-  - O corredor gasta **menos energia** que os outros golems, mas **ainda precisa recarregar**.
-  - Um **pequeno estoque de rotação** no gerador segura a produção enquanto ele sai para recarregar.
-  - Gera rotação para as estações de carregamento; com o upgrade de energia, gera energia para estruturas com upgrade de energia.
-- ✅ Caixas de engrenagens **próprias**, que se conectam com as do Create.
-- ✅ O **golem de lã** leva energia entre os upgrades de energia.
-- ✅ O **eletrificador** também produz energia.
-- ✅ **Estoques de energia**, pequenos e grandes (§8.7).
-- ✅ Os golems podem ter **baterias** e **motor a combustão** no coração; mesmo assim, as estações são mais eficientes.
+- 🔨 **Já existe (corda, recarga, gerador e engrenagens):**
+  - **Corda (energia dos golems):** capacidade padrão de 12.000 pontos (~5 min andando sem parar com chapéu). Parado no descanso não gasta nada; andando/voando gasta conforme o cérebro (chapéu = 2/t, simples = 3/t, avançado = 4/t); operando o Fornão gasta 1 a cada 2 ticks.
+  - **Dar corda à mão:** clique direito em pé com a mão vazia (ou com a Batuta) dá +25% de corda por clique. Na tela de peças aparece a porcentagem da corda e a vida.
+  - **Quando a corda acaba:** o golem **desliga parado onde estiver** (cabeça baixa; golem de lã para inclinado no ar), sem morrer e sem perder a carga, até alguém dar corda.
+  - **Retorno automático e conserto:** abaixo de 20% de corda ou 75% de vida, o golem vai até a **Estação de Carregamento** marcada pela Batuta (ou automaticamente a mais próxima em até 32 blocos).
+  - **Estação de Carregamento** (forma provisória 3×2×3 de tijolos de pedra, tábuas e 2 portos): guarda até 2.400 de rotação, recarrega golems em ~5 s (inclusive golems de lã voando) e **conserta golems feridos** consumindo ingredientes do material deles (trigo/feno para palha, tábuas/troncos para madeira, lã para lã), abastecíveis pelos portos.
+  - **Gerador de Energia** (forma provisória 3×3×3 de pedregulho e tábuas): aceita qualquer golem terrestre (golem de lã não pode). Golems mais leves/rápidos rendem mais (palha = 16 rot/t, madeira = 12 rot/t). O corredor gasta menos corda (1 a cada 2 ticks), e a **reserva interna** (3.200 de rotação) segura os carregadores enquanto ele sai para recarregar e volta.
+  - **Caixa de Engrenagens:** bloco simples (receita faz 4) que transmite rotação em qualquer direção entre Geradores e Estações de Carregamento (encostada em qualquer bloco da estrutura).
+  - **Desempenho:** 150 golems sem corda custam ~1,2–1,6 µs/tick (0,18 ms total); caixas de engrenagens não têm tick e a rede de rotação fica em cache até algum bloco mudar.
+- ✅ **Ainda falta nesta área:**
+  - compatibilidade direta das caixas de engrenagens com a rotação do Create;
+  - golem com peça **carregador** para recarregar outros golems em campo;
+  - upgrade de energia no gerador (para estruturas com upgrade de energia) e **golem de lã** levando energia entre upgrades de energia;
+  - **eletrificador**, **estoques de energia** (§8.7), **baterias** e **motor a combustão** no coração;
+  - estações de carregamento para 2 ou 3 golems ao mesmo tempo.
 - Em aberto:
-  - o que acontece quando a corda acaba (D110);
   - se as integrações com a energia de outros mods continuam (D112).
 
 ---

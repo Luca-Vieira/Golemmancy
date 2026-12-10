@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "golemmancy:great_furnace"
+    "golemmancy:great_furnace",
+    "golemmancy:charging_station"
   ]
 }

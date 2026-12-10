@@ -127,10 +127,11 @@ A ordem das eras ainda está sendo ajustada (D87). Tabela completa no `PLANO.md`
 
 | Situação | Hoje |
 |---|---|
+| Golem sem corda (desligado) | ~1,2–1,6 |
 | Golem de palha parado | ~1,5–2 |
-| Golem de palha trabalhando (transporte) | ~10–11 |
+| Golem de palha trabalhando (transporte) | ~10–12 |
 | Plantador esperando a plantação | ~3,5–4 |
-| Lenhador sem árvores | ~3–4 |
+| Lenhador sem árvores | ~3–4,5 |
 | Golem de lã parado no ar | ~4–5 |
 | Golem de lã trabalhando (60 golems) | ~9–12 |
 
@@ -156,12 +157,12 @@ Código em `src/main/java/com/golemmancy/`:
 | `Golemmancy.java` | Entrada do mod: registros, atributos, eventos |
 | `registry/` | Registro de itens, blocos, entidades, telas, abas e componentes de dados |
 | `entity/` | `BaseGolem` (base comum: peças, carga, pontos, área, inventário de árvores, gravar e carregar) e um arquivo por golem (`StrawGolem`, `WoodGolem`, `WoolGolem`) |
-| `entity/ai/` | Os comportamentos: transporte, operar estação, plantação (`FarmGoal`), lenhador (`LumberGoal`), golem de lã, navegação, lugar para ficar de pé (`WorkSpots`) |
+| `entity/ai/` | Os comportamentos: recarga e conserto (`RechargeAndRepairGoal`), transporte, operar estação, plantação (`FarmGoal`), lenhador (`LumberGoal`), golem de lã, navegação, lugar para ficar de pé (`WorkSpots`) |
 | `entity/part/` | Encaixes de peças |
 | `item/` | Chapéu de palha, peças, Batuta e modos, item do controlador |
 | `logistics/` | Filtros dos pontos |
 | `storage/` | Prateleiras, Interface, Conector, redes, chaves de item |
-| `structure/` | Multiblocos: definições por dados, controlador, portos, peças da casca, Fornão |
+| `structure/` | Multiblocos: definições por dados, controlador, portos, peças da casca, Fornão, Gerador de Energia, Estação de Carregamento, Caixa de Engrenagens e rede de rotação |
 | `menu/`, `client/screen/` | Telas (servidor e cliente) |
 | `network/` | Mensagens entre servidor e cliente |
 | `client/render/` | Desenho dos golems (`HumanoidGolemRenderer` genérico), destaques da Batuta, modelos montados |
@@ -202,11 +203,14 @@ Recursos em `src/main/resources/`:
 | Porto de golem | Barril entre 2 gravetos | Entrada e saída das estruturas |
 | Porto de upgrade | Graveto, mesa de ferraria, graveto | Peça da casca, por enquanto sem função |
 | Fornão | Fornalha cercada de tijolos | Estrutura: fornalha 2× mais rápida, com receita designada |
+| Gerador de Energia | Pedregulho, tábuas e ferro | Estrutura: golem terrestre corre na roda e gera rotação (com reserva interna) |
+| Estação de Carregamento | Tijolos de pedra, tábuas, redstone, ferro e baú | Estrutura: recarrega a corda dos golems e conserta feridos com ingredientes |
+| Caixa de Engrenagens | Tábuas, gravetos e ferro (faz 4) | Transmite rotação entre o Gerador e as Estações de Carregamento |
 | Prateleiras | Estantes, tábuas e baú | Estrutura: 216 montes com busca |
 | Interface | Tábuas, lã, baús e mesa de trabalho | Pedidos, crafting e fila da rede |
 | Conector | Lã, graveto e laje de madeira | Liga um inventário à rede |
 
-**Etapas concluídas:** projeto base → primeiro golem → peças → armazenamento → base das estruturas + Fornão → plantação → golem de madeira + machado. Há **61 testes automáticos**, todos passando.
+**Etapas concluídas:** projeto base → primeiro golem → peças → armazenamento → base das estruturas + Fornão → plantação → golem de madeira + machado → energia (corda), gerador, engrenagens e carregador com conserto. Há **72 testes automáticos**, todos passando.
 
 ## 14. Roteiro
 
@@ -221,7 +225,7 @@ Cada etapa termina com algo **testável no jogo**. A ordem das próximas é uma 
 | 4 | Base das estruturas | ✅ | Multiblocos por dados, portos, operador pela Batuta, modelo montado, Fornão |
 | 5 | Plantação | ✅ | Plantador, modo Área da Batuta (centro + raio) |
 | 6 | Golem de madeira + machado | ✅ | Árvores inteiras, inventário de árvores, mudas |
-| 7 | Energia (corda) + carregadores | — | Golems gastam corda, voltam para recarregar; gerador com roda |
+| 7 | Energia (corda) + carregadores | ✅ | Corda dos golems, recarga à mão, Gerador com roda, Engrenagens e Estação de Carregamento com conserto |
 | 8 | Argila + estações da Oficina | — | Mesa avançada, montadora, operário e carregadores |
 | 9 | Golem de cobre | — | Energia, manutenção e líquidos |
 | 10 | Pedra, ferro e mineradoras | — | Os materiais completos; chunks especiais; mineradoras |
@@ -257,5 +261,5 @@ Cada etapa termina com algo **testável no jogo**. A ordem das próximas é uma 
 | **Receita designada** | A receita fixa que uma estrutura faz (no estilo Satisfactory) |
 | **Rede** | Inventários ligados a uma Interface por conectores |
 | **Inventário de árvores** | O espaço extra do lenhador (64 itens) só para o que sai de uma árvore |
-| **Corda** | A energia dos golems (ainda não existe no jogo) |
+| **Corda** | A energia dos golems: gasta ao andar e trabalhar; recarregada à mão ou na Estação de Carregamento |
 | **Era** | Fase da progressão, marcada por um material novo de golem |

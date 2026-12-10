@@ -69,14 +69,6 @@ A maioria das peças que mexem com itens terá um pequeno inventário interno. Q
 
 **Resposta:**
 
-### D101. Conserto na estação de carregamento
-- Os ingredientes do conserto dependem do **material** do golem (palha conserta com trigo, ferro com lingotes...)?
-- 💡 Sim. Os golems levam os ingredientes até a estação, como qualquer entrada.
-- O golem vai **sozinho** consertar quando está com pouca vida, como já faz com pouca energia?
-- 💡 Sim.
-
-**Resposta:**
-
 ### D102. Pesquisa no começo de jogo
 - Que tipo de **minigame**? Ex.: ligar símbolos, encaixar peças, montar um padrão.
 - O minigame aparece **só** na bancada simples (começo de jogo), ou em toda pesquisa?
@@ -119,22 +111,11 @@ Você disse que deve ser o mais cedo possível.
 
 **Resposta:**
 
-### D108. Material do golem do gerador
-Qual golem pode correr na roda do gerador? Qualquer um, ou só alguns (ex.: o mais leve corre mais rápido)?
-
-**Resposta:**
-
 ### D109. Ligar estações por endereço
 Como funciona o endereço?
 - (a) O jogador **dá um nome** à estação e escolhe o destino numa lista de nomes.
 - (b) Um **número** gerado sozinho.
 - 💡 (a): dar nome é mais fácil de lembrar.
-
-**Resposta:**
-
-### D110. Quando a corda acaba
-O que acontece com um golem que fica sem corda longe de uma estação de carregamento?
-- 💡 Ele "desliga" onde estiver até alguém dar corda (o jogador ou um golem com carregador). Não morre e não perde a carga.
 
 **Resposta:**
 

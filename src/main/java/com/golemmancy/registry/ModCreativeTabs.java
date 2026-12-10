@@ -32,6 +32,9 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.GOLEM_PORT.get());
                         output.accept(ModItems.UPGRADE_PORT.get());
                         output.accept(ModItems.GREAT_FURNACE.get());
+                        output.accept(ModItems.POWER_GENERATOR.get());
+                        output.accept(ModItems.CHARGING_STATION.get());
+                        output.accept(ModItems.GEARBOX.get());
                         output.accept(ModItems.SHELF.get());
                         output.accept(ModItems.STORAGE_INTERFACE.get());
                         output.accept(ModItems.CONNECTOR.get());

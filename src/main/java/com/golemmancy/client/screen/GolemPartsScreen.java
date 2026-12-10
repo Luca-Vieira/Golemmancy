@@ -76,7 +76,7 @@ public class GolemPartsScreen extends AbstractContainerScreen<GolemPartsMenu> {
         BaseGolem golem = this.menu.getGolem();
         if (golem == null) return;
         int textX = 80;
-        int textY = 40;
+        int textY = 20;
         // Rótulo "Carga" em cima do encaixe da carga (canto superior direito).
         Component cargo = Component.translatable("golemmancy.screen.parts.cargo");
         graphics.drawString(this.font, cargo, GolemPartsMenu.CARRIED_X + 17 - this.font.width(cargo),
@@ -85,10 +85,17 @@ public class GolemPartsScreen extends AbstractContainerScreen<GolemPartsMenu> {
                 ? Component.translatable("golemmancy.screen.parts.brain_ok")
                 : Component.translatable("golemmancy.screen.parts.brain_missing");
         graphics.drawString(this.font, brain, textX, textY, golem.hasBrain() ? TEXT_COLOR : 0xAA2222, false);
-        graphics.drawString(this.font, Component.translatable("golemmancy.screen.parts.carry", golem.getCarryCapacity()),
-                textX, textY + 10, TEXT_COLOR, false);
-        graphics.drawString(this.font, Component.translatable("golemmancy.screen.parts.armor", golem.getArmorValue()),
+        Component wind = golem.isWoundDown()
+                ? Component.translatable("golemmancy.screen.parts.wind_empty")
+                : Component.translatable("golemmancy.screen.parts.wind", golem.getWindPercent());
+        graphics.drawString(this.font, wind, textX, textY + 10, golem.isWoundDown() ? 0xAA2222 : TEXT_COLOR, false);
+        graphics.drawString(this.font, Component.translatable("golemmancy.screen.parts.health",
+                        (int) Math.ceil(golem.getHealth()), (int) Math.ceil(golem.getMaxHealth())),
                 textX, textY + 20, TEXT_COLOR, false);
+        graphics.drawString(this.font, Component.translatable("golemmancy.screen.parts.carry", golem.getCarryCapacity()),
+                textX, textY + 30, TEXT_COLOR, false);
+        graphics.drawString(this.font, Component.translatable("golemmancy.screen.parts.armor", golem.getArmorValue()),
+                textX, textY + 40, TEXT_COLOR, false);
     }
 
     /** Ao passar o mouse num encaixe vazio, diz qual é. */

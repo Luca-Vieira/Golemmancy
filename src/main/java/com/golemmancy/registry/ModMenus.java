@@ -6,6 +6,8 @@ import com.golemmancy.menu.PointFilterMenu;
 import com.golemmancy.storage.ConnectorMenu;
 import com.golemmancy.storage.ShelfMenu;
 import com.golemmancy.storage.StorageInterfaceMenu;
+import com.golemmancy.structure.energy.ChargingStationMenu;
+import com.golemmancy.structure.energy.PowerGeneratorMenu;
 import com.golemmancy.structure.furnace.GreatFurnaceMenu;
 
 import net.minecraft.core.registries.Registries;
@@ -35,6 +37,12 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<ConnectorMenu>> CONNECTOR =
             MENUS.register("connector", () -> IMenuTypeExtension.create(ConnectorMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<PowerGeneratorMenu>> POWER_GENERATOR =
+            MENUS.register("power_generator", () -> IMenuTypeExtension.create(PowerGeneratorMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ChargingStationMenu>> CHARGING_STATION =
+            MENUS.register("charging_station", () -> IMenuTypeExtension.create(ChargingStationMenu::new));
 
     private ModMenus() {}
 }

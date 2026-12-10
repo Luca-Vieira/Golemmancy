@@ -2,6 +2,7 @@ package com.golemmancy.entity;
 
 import com.golemmancy.entity.ai.FarmGoal;
 import com.golemmancy.entity.ai.OperateStationGoal;
+import com.golemmancy.entity.ai.RechargeAndRepairGoal;
 import com.golemmancy.entity.ai.TransportItemsGoal;
 import com.golemmancy.entity.part.PartSlot;
 import com.golemmancy.registry.ModItems;
@@ -19,6 +20,7 @@ import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -64,12 +66,26 @@ public class StrawGolem extends BaseGolem {
         return 1;
     }
 
+    /** Leve e rápido: rende mais correndo na roda do Gerador (D108). */
+    @Override
+    public int getGeneratorOutput() {
+        return 16;
+    }
+
+    @Override
+    public float getRepairAmount(ItemStack stack) {
+        if (stack.is(Items.WHEAT)) return 4.0F;
+        if (stack.is(Items.HAY_BLOCK)) return 8.0F;
+        return 0.0F;
+    }
+
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(1, new TransportItemsGoal(this, 1.0));
-        this.goalSelector.addGoal(1, new OperateStationGoal(this, 1.0));
-        this.goalSelector.addGoal(1, new FarmGoal(this, 1.0));
+        this.goalSelector.addGoal(1, new RechargeAndRepairGoal(this, 1.0));
+        this.goalSelector.addGoal(2, new TransportItemsGoal(this, 1.0));
+        this.goalSelector.addGoal(2, new OperateStationGoal(this, 1.0));
+        this.goalSelector.addGoal(2, new FarmGoal(this, 1.0));
         // Sem ordens, o golem fica no posto esperando (não sai passeando). Isso também o deixa
         // entrar no "modo descanso", que é bem mais barato para o servidor.
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6.0F));

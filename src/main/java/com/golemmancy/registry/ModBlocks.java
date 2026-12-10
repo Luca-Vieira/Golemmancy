@@ -7,6 +7,9 @@ import com.golemmancy.structure.StructurePartBlock;
 import com.golemmancy.storage.ConnectorBlock;
 import com.golemmancy.storage.ShelfBlock;
 import com.golemmancy.storage.StorageInterfaceBlock;
+import com.golemmancy.structure.energy.ChargingStationBlock;
+import com.golemmancy.structure.energy.GearboxBlock;
+import com.golemmancy.structure.energy.PowerGeneratorBlock;
 import com.golemmancy.structure.furnace.GreatFurnaceBlock;
 
 import net.minecraft.world.level.block.Block;
@@ -77,6 +80,30 @@ public final class ModBlocks {
                     .strength(0.8F)
                     .sound(SoundType.WOOL)
                     .noOcclusion());
+
+    // ---- energia
+
+    /** Controlador do Gerador de Energia (roda onde um golem corre para gerar rotação). */
+    public static final DeferredBlock<PowerGeneratorBlock> POWER_GENERATOR = BLOCKS.registerBlock("power_generator",
+            PowerGeneratorBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(3.0F)
+                    .sound(SoundType.WOOD));
+
+    /** Controlador da Estação de Carregamento (recarrega corda e conserta golems). */
+    public static final DeferredBlock<ChargingStationBlock> CHARGING_STATION = BLOCKS.registerBlock("charging_station",
+            ChargingStationBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .requiresCorrectToolForDrops()
+                    .strength(3.0F)
+                    .lightLevel(state -> state.getValue(StationControllerBlock.LIT) ? 7 : 0));
+
+    /** Caixa de Engrenagens: leva rotação do Gerador até as Estações de Carregamento. */
+    public static final DeferredBlock<GearboxBlock> GEARBOX = BLOCKS.registerBlock("gearbox",
+            GearboxBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.0F)
+                    .sound(SoundType.WOOD));
 
     private ModBlocks() {}
 }

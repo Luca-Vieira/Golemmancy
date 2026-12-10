@@ -1,0 +1,336 @@
+package com.golemmancy.gametest;
+
+import com.golemmancy.Golemmancy;
+import com.golemmancy.entity.BaseGolem;
+import com.golemmancy.entity.StrawGolem;
+import com.golemmancy.entity.WoodGolem;
+import com.golemmancy.entity.WoolGolem;
+import com.golemmancy.registry.ModBlocks;
+import com.golemmancy.registry.ModEntities;
+import com.golemmancy.registry.ModItems;
+import com.golemmancy.structure.StationControllerBlock;
+import com.golemmancy.structure.StationStatus;
+import com.golemmancy.structure.energy.ChargingStationBlockEntity;
+import com.golemmancy.structure.energy.PowerGeneratorBlockEntity;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.items.IItemHandler;
+
+/**
+ * Testes da Etapa 7: corda dos golems, dar corda à mão, Gerador de Energia, Caixas de Engrenagens,
+ * Estação de Carregamento e conserto com ingredientes (D101, D108, D110).
+ */
+@GameTestHolder(Golemmancy.MODID)
+@PrefixGameTestTemplate(false)
+public class EnergyGameTests {
+    private static final String SMALL = "empty_7x4x7";
+    private static final String MEDIUM = "empty_11x12x11";
+
+    /** Chão de pedra num molde de tamanho {@code size} × {@code size}. */
+    private static void floor(GameTestHelper helper, int size) {
+        for (int x = 0; x < size; x++) {
+            for (int z = 0; z < size; z++) helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+        }
+    }
+
+    /** Constrói e monta um Gerador de Energia com frente para o norte; controlador em {@code ctrl} (camada y=2). */
+    private static PowerGeneratorBlockEntity buildGenerator(GameTestHelper helper, BlockPos ctrl) {
+        int cx = ctrl.getX();
+        int cy = ctrl.getY();
+        int cz = ctrl.getZ();
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = 0; dz <= 2; dz++) {
+                helper.setBlock(new BlockPos(cx + dx, cy - 1, cz + dz), Blocks.COBBLESTONE);
+                helper.setBlock(new BlockPos(cx + dx, cy + 1, cz + dz), Blocks.OAK_PLANKS);
+                if (dx == 0 && dz == 1) continue; // miolo aberto
+                helper.setBlock(new BlockPos(cx + dx, cy, cz + dz), Blocks.OAK_PLANKS);
+            }
+        }
+        helper.setBlock(ctrl, ModBlocks.POWER_GENERATOR.get().defaultBlockState()
+                .setValue(StationControllerBlock.FACING, Direction.NORTH));
+        PowerGeneratorBlockEntity gen = helper.getBlockEntity(ctrl);
+        gen.tryForm();
+        helper.assertTrue(gen.isFormed(), "Gerador de Energia não montou");
+        return gen;
+    }
+
+    /** Constrói e monta uma Estação de Carregamento com frente para o norte; controlador em {@code ctrl} (camada y=2). */
+    private static ChargingStationBlockEntity buildCharger(GameTestHelper helper, BlockPos ctrl) {
+        int cx = ctrl.getX();
+        int cy = ctrl.getY();
+        int cz = ctrl.getZ();
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = 0; dz <= 2; dz++) {
+                helper.setBlock(new BlockPos(cx + dx, cy - 1, cz + dz), Blocks.STONE_BRICKS);
+                if (dx == 0 && dz == 1) continue; // baia aberta
+                helper.setBlock(new BlockPos(cx + dx, cy, cz + dz), Blocks.OAK_PLANKS);
+            }
+        }
+        helper.setBlock(new BlockPos(cx - 1, cy, cz + 1), ModBlocks.GOLEM_PORT.get());
+        helper.setBlock(new BlockPos(cx + 1, cy, cz + 1), ModBlocks.GOLEM_PORT.get());
+        helper.setBlock(ctrl, ModBlocks.CHARGING_STATION.get().defaultBlockState()
+                .setValue(StationControllerBlock.FACING, Direction.NORTH));
+        ChargingStationBlockEntity charger = helper.getBlockEntity(ctrl);
+        charger.tryForm();
+        helper.assertTrue(charger.isFormed(), "Estação de Carregamento não montou");
+        return charger;
+    }
+
+    /** Golem andando gasta corda; golem parado não gasta nada. */
+    @GameTest(template = SMALL, timeoutTicks = 200)
+    public static void walkingDrainsWindAndIdleDoesNot(GameTestHelper helper) {
+        floor(helper, 7);
+        BlockPos from = new BlockPos(1, 1, 1);
+        BlockPos to = new BlockPos(5, 1, 5);
+        helper.setBlock(from, Blocks.CHEST);
+        helper.setBlock(to, Blocks.CHEST);
+        ChestBlockEntity src = helper.getBlockEntity(from);
+        src.setItem(0, new ItemStack(Items.COBBLESTONE, 64));
+
+        StrawGolem walker = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(1, 1, 3));
+        walker.setPickupPos(helper.absolutePos(from));
+        walker.setDropoffPos(helper.absolutePos(to));
+
+        StrawGolem idle = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(5, 1, 1));
+        int initial = walker.getMaxWind();
+
+        helper.runAtTickTime(120, () -> {
+            helper.assertTrue(walker.getWind() < initial, "golem andando não gastou corda: " + walker.getWind());
+            helper.assertTrue(idle.getWind() == initial, "golem parado gastou corda: " + idle.getWind());
+            Golemmancy.LOGGER.info("[teste] gasto de corda: andando={} parado={}", walker.getWind(), idle.getWind());
+            helper.succeed();
+        });
+    }
+
+    /** Sem corda o golem desliga parado sem perder a carga; dar corda com a mão vazia religa (D110). */
+    @GameTest(template = SMALL, timeoutTicks = 400)
+    public static void woundDownStopsAndHandWindRevives(GameTestHelper helper) {
+        floor(helper, 7);
+        BlockPos from = new BlockPos(1, 1, 3);
+        BlockPos to = new BlockPos(5, 1, 3);
+        helper.setBlock(from, Blocks.CHEST);
+        helper.setBlock(to, Blocks.CHEST);
+        ChestBlockEntity src = helper.getBlockEntity(from);
+        ChestBlockEntity dst = helper.getBlockEntity(to);
+        src.setItem(0, new ItemStack(Items.WHEAT, 8));
+
+        StrawGolem golem = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(3, 1, 3));
+        golem.setPickupPos(helper.absolutePos(from));
+        golem.setDropoffPos(helper.absolutePos(to));
+        golem.setCarried(new ItemStack(Items.APPLE, 2));
+        golem.setWind(0);
+
+        helper.runAtTickTime(80, () -> {
+            helper.assertTrue(golem.isWoundDown(), "golem não continuou sem corda");
+            helper.assertTrue(dst.countItem(Items.APPLE) == 0, "entregou mesmo desligado");
+            helper.assertTrue(golem.getCarried().getCount() == 2, "perdeu a carga ao desligar");
+
+            // Jogador clica com a mão vazia (em pé) para dar corda.
+            Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            golem.interact(player, InteractionHand.MAIN_HAND);
+            helper.assertFalse(golem.isWoundDown(), "dar corda à mão não religou o golem");
+            helper.assertTrue(golem.getWind() == BaseGolem.MANUAL_WIND_AMOUNT, "corda após 1 clique: " + golem.getWind());
+        });
+
+        helper.succeedWhen(() -> {
+            helper.assertTrue(dst.countItem(Items.APPLE) == 2, "não retomou a entrega depois de religar");
+            Golemmancy.LOGGER.info("[teste] golem desligado religou à mão e entregou no tick {}", helper.getTick());
+        });
+    }
+
+    /** Clicar com a Batuta também dá corda quando o golem não está em 100%. */
+    @GameTest(template = SMALL)
+    public static void batonWindsGolemOnClick(GameTestHelper helper) {
+        floor(helper, 7);
+        StrawGolem golem = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(3, 1, 3));
+        golem.setWind(1000);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.COMMAND_BATON.get()));
+        golem.interact(player, InteractionHand.MAIN_HAND);
+        helper.assertTrue(golem.getWind() == 1000 + BaseGolem.MANUAL_WIND_AMOUNT,
+                "Batuta não deu corda: " + golem.getWind());
+        helper.succeed();
+    }
+
+    /** Gerador → Caixas de Engrenagens → Estação de Carregamento transmite rotação; quebrar engrenagem corta. */
+    @GameTest(template = MEDIUM, timeoutTicks = 300)
+    public static void generatorTransmitsRotationThroughGearboxes(GameTestHelper helper) {
+        floor(helper, 11);
+        PowerGeneratorBlockEntity gen = buildGenerator(helper, new BlockPos(2, 2, 5));
+        ChargingStationBlockEntity charger = buildCharger(helper, new BlockPos(8, 2, 5));
+
+        // 3 engrenagens ligando o lado leste do Gerador (x=3) ao lado oeste da Estação (x=7).
+        helper.setBlock(new BlockPos(4, 1, 6), ModBlocks.GEARBOX.get());
+        helper.setBlock(new BlockPos(5, 1, 6), ModBlocks.GEARBOX.get());
+        helper.setBlock(new BlockPos(6, 1, 6), ModBlocks.GEARBOX.get());
+
+        StrawGolem runner = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(2, 1, 4));
+        gen.replaceOperator(runner);
+
+        helper.runAtTickTime(80, () -> {
+            helper.assertTrue(gen.getConnectedChargerCount() == 1, "carregadores ligados: " + gen.getConnectedChargerCount());
+            helper.assertTrue(charger.getRotation() > 200, "estação não recebeu rotação pelas engrenagens: " + charger.getRotation());
+            // Quebra a engrenagem do meio: a rede precisa se atualizar e desconectar.
+            helper.setBlock(new BlockPos(5, 1, 6), Blocks.AIR);
+            int before = charger.getRotation();
+            helper.runAfterDelay(30, () -> {
+                helper.assertTrue(gen.getConnectedChargerCount() == 0, "não desconectou após quebrar engrenagem");
+                helper.assertTrue(charger.getRotation() == before, "recebeu rotação sem engrenagem");
+                Golemmancy.LOGGER.info("[teste] engrenagens transmitiram {} de rotação e desconectaram ao quebrar", before);
+                helper.succeed();
+            });
+        });
+    }
+
+    /** Golem de palha gera mais rotação que o de madeira (D108); golem de lã não pode correr na roda. */
+    @GameTest(template = MEDIUM, timeoutTicks = 200)
+    public static void strawProducesMoreThanWoodAndWoolRejected(GameTestHelper helper) {
+        floor(helper, 11);
+        PowerGeneratorBlockEntity genA = buildGenerator(helper, new BlockPos(2, 2, 5));
+        PowerGeneratorBlockEntity genB = buildGenerator(helper, new BlockPos(8, 2, 5));
+
+        StrawGolem straw = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(2, 1, 4));
+        WoodGolem wood = helper.spawn(ModEntities.WOOD_GOLEM.get(), new BlockPos(8, 1, 4));
+        WoolGolem wool = helper.spawn(ModEntities.WOOL_GOLEM.get(), new BlockPos(5, 2, 2));
+
+        helper.assertTrue(genA.canOperate(straw), "palha devia poder correr no gerador");
+        helper.assertTrue(genB.canOperate(wood), "madeira devia poder correr no gerador");
+        helper.assertFalse(genA.canOperate(wool), "golem de lã não devia poder correr no gerador");
+
+        genA.replaceOperator(straw);
+        genB.replaceOperator(wood);
+
+        helper.runAtTickTime(80, () -> {
+            helper.assertTrue(genA.getBuffer() > genB.getBuffer(),
+                    "palha (" + genA.getBuffer() + ") devia gerar mais que madeira (" + genB.getBuffer() + ")");
+            helper.assertTrue(straw.isRunningWheel(), "animação de corrida não ligou");
+            Golemmancy.LOGGER.info("[teste] produção no gerador: palha={} madeira={}", genA.getBuffer(), genB.getBuffer());
+            helper.succeed();
+        });
+    }
+
+    /** Golem com corda baixa vai sozinho à Estação de Carregamento, enche 100% e retoma o transporte. */
+    @GameTest(template = MEDIUM, timeoutTicks = 600)
+    public static void golemAutoRechargesAndResumesTransport(GameTestHelper helper) {
+        floor(helper, 11);
+        ChargingStationBlockEntity charger = buildCharger(helper, new BlockPos(5, 2, 7));
+        charger.receiveRotation(ChargingStationBlockEntity.MAX_ROTATION);
+
+        BlockPos from = new BlockPos(1, 1, 2);
+        BlockPos to = new BlockPos(9, 1, 2);
+        helper.setBlock(from, Blocks.CHEST);
+        helper.setBlock(to, Blocks.CHEST);
+        ChestBlockEntity src = helper.getBlockEntity(from);
+        ChestBlockEntity dst = helper.getBlockEntity(to);
+        src.setItem(0, new ItemStack(Items.COBBLESTONE, 4));
+
+        StrawGolem golem = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(5, 1, 3));
+        golem.setPickupPos(helper.absolutePos(from));
+        golem.setDropoffPos(helper.absolutePos(to));
+        golem.setWind(1500); // 12,5% — abaixo dos 20%, deve ir recarregar primeiro.
+
+        helper.succeedWhen(() -> {
+            helper.assertTrue(golem.getWind() > 10000, "não recarregou: corda=" + golem.getWind());
+            helper.assertTrue(dst.countItem(Items.COBBLESTONE) == 4, "não retomou entrega: " + dst.countItem(Items.COBBLESTONE));
+            Golemmancy.LOGGER.info("[teste] golem recarregou e entregou tudo no tick {} (corda={})", helper.getTick(), golem.getWind());
+        });
+    }
+
+    /** Golem de lã com corda baixa voa até a Estação de Carregamento e recarrega até 100%. */
+    @GameTest(template = MEDIUM, timeoutTicks = 400)
+    public static void woolGolemFliesToChargerAndRecharges(GameTestHelper helper) {
+        floor(helper, 11);
+        ChargingStationBlockEntity charger = buildCharger(helper, new BlockPos(5, 2, 7));
+        charger.receiveRotation(ChargingStationBlockEntity.MAX_ROTATION);
+
+        WoolGolem wool = helper.spawn(ModEntities.WOOL_GOLEM.get(), new BlockPos(2, 3, 2));
+        wool.setWind(1000);
+
+        helper.succeedWhen(() -> {
+            helper.assertTrue(wool.getWind() == wool.getMaxWind(), "golem de lã não encheu a corda: " + wool.getWind());
+            Golemmancy.LOGGER.info("[teste] golem de lã voou e recarregou no tick {}", helper.getTick());
+        });
+    }
+
+    /** Corredor do Gerador com corda baixa sai, recarrega na Estação (mantida pela reserva) e volta a correr. */
+    @GameTest(template = MEDIUM, timeoutTicks = 600)
+    public static void generatorRunnerRechargesAndReturns(GameTestHelper helper) {
+        floor(helper, 11);
+        PowerGeneratorBlockEntity gen = buildGenerator(helper, new BlockPos(3, 2, 6));
+        ChargingStationBlockEntity charger = buildCharger(helper, new BlockPos(7, 2, 6));
+        helper.setBlock(new BlockPos(5, 1, 7), ModBlocks.GEARBOX.get());
+
+        StrawGolem runner = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(3, 1, 5));
+        gen.replaceOperator(runner);
+        // Dá um pequeno avanço na reserva e deixa o corredor quase na hora de recarregar.
+        runner.setWind(2300); // < 20%
+        charger.receiveRotation(1500);
+
+        helper.succeedWhen(() -> {
+            helper.assertTrue(runner.getWind() > 11000, "corredor não recarregou: " + runner.getWind());
+            helper.assertTrue(gen.getStatus() == StationStatus.WORKING && runner.isRunningWheel(),
+                    "corredor não voltou para o gerador (status=" + gen.getStatus() + ")");
+            Golemmancy.LOGGER.info("[teste] corredor recarregou e voltou para a roda no tick {}", helper.getTick());
+        });
+    }
+
+    /** Golem ferido vai à Estação de Carregamento e se conserta consumindo ingrediente do próprio material (D101). */
+    @GameTest(template = MEDIUM, timeoutTicks = 400)
+    public static void hurtGolemsRepairWithOwnMaterial(GameTestHelper helper) {
+        floor(helper, 11);
+        ChargingStationBlockEntity charger = buildCharger(helper, new BlockPos(5, 2, 6));
+        // Abastece pelo porto de golem: trigo (palha) e tábuas (madeira). Pedra é recusada.
+        IItemHandler port = charger.getPortItemHandler();
+        helper.assertTrue(port.insertItem(0, new ItemStack(Items.COBBLESTONE, 4), false).getCount() == 4,
+                "porto aceitou pedra como ingrediente de conserto");
+        helper.assertTrue(port.insertItem(0, new ItemStack(Items.WHEAT, 2), false).isEmpty(), "porto recusou trigo");
+        helper.assertTrue(port.insertItem(1, new ItemStack(Items.OAK_PLANKS, 2), false).isEmpty(), "porto recusou tábuas");
+
+        StrawGolem straw = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(4, 1, 4));
+        straw.setHealth(4.0F); // metade de 8 → precisa de 1 trigo (+4)
+        WoodGolem wood = helper.spawn(ModEntities.WOOD_GOLEM.get(), new BlockPos(6, 1, 4));
+        wood.setHealth(12.0F); // abaixo de 75% de 20 → precisa de 2 tábuas (+10)
+
+        helper.succeedWhen(() -> {
+            helper.assertTrue(straw.getHealth() == straw.getMaxHealth(), "palha não curou: " + straw.getHealth());
+            helper.assertTrue(wood.getHealth() == wood.getMaxHealth(), "madeira não curou: " + wood.getHealth());
+            helper.assertTrue(charger.getItems().getStackInSlot(0).getCount() == 1, "trigo sobrando errado");
+            helper.assertTrue(charger.getItems().getStackInSlot(1).isEmpty(), "tábuas deviam ter sido usadas");
+            Golemmancy.LOGGER.info("[teste] palha e madeira se consertaram com seus materiais no tick {}", helper.getTick());
+        });
+    }
+
+    /** Corda e estação atribuída sobrevivem a gravar e carregar do NBT. */
+    @GameTest(template = SMALL)
+    public static void windAndChargerSavedInNbt(GameTestHelper helper) {
+        floor(helper, 7);
+        StrawGolem original = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(2, 1, 2));
+        BlockPos chargerPos = helper.absolutePos(new BlockPos(5, 2, 5));
+        original.setWind(4321);
+        original.setChargerPos(chargerPos);
+
+        CompoundTag tag = new CompoundTag();
+        original.addAdditionalSaveData(tag);
+
+        StrawGolem loaded = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(4, 1, 2));
+        loaded.readAdditionalSaveData(tag);
+
+        helper.assertTrue(loaded.getWind() == 4321, "corda carregada: " + loaded.getWind());
+        helper.assertTrue(chargerPos.equals(loaded.getChargerPos()), "carregador carregado: " + loaded.getChargerPos());
+        helper.succeed();
+    }
+}

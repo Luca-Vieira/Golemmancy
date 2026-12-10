@@ -1,0 +1,23 @@
+{
+  "_comentario": "Forma PROVISÓRIA da Estação de Carregamento (3x2x3 de tijolos de pedra, tábuas e portos de golem). Troque por \"schematic\": \"golemmancy:charging_station\" quando a esquemática do Create estiver pronta.",
+  "controller": "golemmancy:charging_station",
+  "formed_model": false,
+  "pattern": [
+    [
+      "BBB",
+      "BBB",
+      "BBB"
+    ],
+    [
+      "PCP",
+      "O O",
+      "PPP"
+    ]
+  ],
+  "key": {
+    "B": "minecraft:stone_bricks",
+    "P": "minecraft:oak_planks",
+    "O": "golemmancy:golem_port",
+    "C": "golemmancy:charging_station"
+  }
+}

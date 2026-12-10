@@ -45,6 +45,8 @@ public final class RouteHighlighter {
     private static final float[] OUTPUT_COLOR = {1.0F, 0.55F, 0.1F};
     /** Verde: área de trabalho (plantação). */
     private static final float[] AREA_COLOR = {0.35F, 0.95F, 0.35F};
+    /** Amarelo: estação de carregamento atribuída ao golem. */
+    private static final float[] CHARGER_COLOR = {1.0F, 0.9F, 0.25F};
     /** Contorno discreto em volta do próprio golem selecionado. */
     private static final float[] GOLEM_COLOR = {1.0F, 1.0F, 1.0F};
 
@@ -90,8 +92,10 @@ public final class RouteHighlighter {
 
         BlockPos pickup = golem.getPickupPos();
         BlockPos dropoff = golem.getDropoffPos();
+        BlockPos charger = golem.getChargerPos();
         if (pickup != null) box(poseStack, lines, new AABB(pickup).inflate(0.004), INPUT_COLOR, 1.0F);
         if (dropoff != null) box(poseStack, lines, new AABB(dropoff).inflate(0.004), OUTPUT_COLOR, 1.0F);
+        if (charger != null) box(poseStack, lines, new AABB(charger).inflate(0.006), CHARGER_COLOR, 1.0F);
         BoundingBox area = golem.getWorkArea();
         if (area != null) {
             box(poseStack, lines, new AABB(area.minX(), area.minY(), area.minZ(), area.maxX() + 1, area.maxY() + 1, area.maxZ() + 1)

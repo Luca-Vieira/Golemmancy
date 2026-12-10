@@ -11,7 +11,11 @@ public enum StationStatus {
     NO_RECIPE(0x8A6D00),
     NO_INPUT(0x404040),
     NO_FUEL(0x8A6D00),
-    OUTPUT_FULL(0x8A6D00);
+    OUTPUT_FULL(0x8A6D00),
+    OPERATOR_WOUND_DOWN(0xAA2222),
+    NO_ROTATION(0x8A6D00),
+    READY(0x2E7D32),
+    BUFFER_RUNNING(0x8A6D00);
 
     private final int color;
 

@@ -723,3 +723,16 @@ Vamos discutindo aos poucos
 
 **Resposta:** vale para qualquer situação que você quer controlar seu golem, limite razoável, era avançada
 
+### D101. Conserto na estação de carregamento
+
+**Resposta:** ok (ingredientes dependem do material do golem e podem ser entregues pelos portos; o golem vai sozinho se consertar quando está ferido)
+
+### D108. Material do golem do gerador
+
+**Resposta:** qualquer golem terrestre; golems mais leves/rápidos (como palha) geram um pouco mais de rotação
+
+### D110. Quando a corda acaba
+
+**Resposta:** desliga parado onde estiver até o jogador (mão vazia ou Batuta) ou um golem carregador dar corda; não morre nem perde a carga
+
+

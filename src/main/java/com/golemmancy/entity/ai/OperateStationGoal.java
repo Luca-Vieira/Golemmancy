@@ -54,6 +54,7 @@ public class OperateStationGoal extends Goal {
     @Override
     public void stop() {
         golem.getNavigation().stop();
+        golem.setRunningWheel(false);
     }
 
     @Override

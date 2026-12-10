@@ -5,11 +5,13 @@ import com.golemmancy.client.render.FormedStructureModel;
 import com.golemmancy.client.render.GolemPartModels;
 import com.golemmancy.client.render.StrawGolemRenderer;
 import com.golemmancy.client.render.StructurePartModel;
+import com.golemmancy.client.screen.ChargingStationScreen;
+import com.golemmancy.client.screen.ConnectorScreen;
 import com.golemmancy.client.screen.GolemPartsScreen;
 import com.golemmancy.client.structure.StructureOverlay;
 import com.golemmancy.client.screen.GreatFurnaceScreen;
 import com.golemmancy.client.screen.PointFilterScreen;
-import com.golemmancy.client.screen.ConnectorScreen;
+import com.golemmancy.client.screen.PowerGeneratorScreen;
 import com.golemmancy.client.screen.StorageScreen;
 import com.golemmancy.client.render.WoodGolemRenderer;
 import com.golemmancy.client.render.WoolGolemRenderer;
@@ -51,6 +53,8 @@ public class GolemmancyClient {
         event.register(ModMenus.SHELF.get(), StorageScreen::new);
         event.register(ModMenus.STORAGE_INTERFACE.get(), StorageScreen::new);
         event.register(ModMenus.CONNECTOR.get(), ConnectorScreen::new);
+        event.register(ModMenus.POWER_GENERATOR.get(), PowerGeneratorScreen::new);
+        event.register(ModMenus.CHARGING_STATION.get(), ChargingStationScreen::new);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {

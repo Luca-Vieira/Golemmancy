@@ -156,6 +156,20 @@ public class PerformanceGameTests {
         helper.runAtTickTime(MEASURE_AT, () -> report(helper, GOLEMS + " golems lenhadores sem árvores", new Scene(), GOLEMS));
     }
 
+    /** Golems desligados (sem corda): ficam inertes e quase não custam nada ao servidor. */
+    @GameTest(template = AREA, batch = "perf_8_wound_down", timeoutTicks = MEASURE_AT + 50)
+    public static void perfWith150WoundDownGolems(GameTestHelper helper) {
+        Scene scene = buildScene(helper);
+        for (int i = 0; i < GOLEMS; i++) {
+            StrawGolem golem = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(2 + (i % 28), 1, 4 + (i / 28) * 4));
+            golem.setPickupPos(helper.absolutePos(scene.pickups.get(i % CHESTS_PER_SIDE)));
+            golem.setDropoffPos(helper.absolutePos(scene.dropoffs.get((i * 7) % CHESTS_PER_SIDE)));
+            golem.setWind(0);
+        }
+        helper.runAtTickTime(WARMUP, GolemTickTimer::start);
+        helper.runAtTickTime(MEASURE_AT, () -> report(helper, GOLEMS + " golems sem corda", new Scene(), GOLEMS));
+    }
+
     /** Interface no meio do chão, com um conector encostado em cada baú de entrega. */
     private static StorageInterfaceBlockEntity buildNetwork(GameTestHelper helper, Scene scene) {
         BlockPos center = new BlockPos(16, 1, 16);

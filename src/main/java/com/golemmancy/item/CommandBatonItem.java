@@ -9,6 +9,7 @@ import com.golemmancy.storage.StorageInterfaceBlockEntity;
 import com.golemmancy.menu.PointFilterMenu;
 import com.golemmancy.registry.ModDataComponents;
 import com.golemmancy.structure.StationControllerBlockEntity;
+import com.golemmancy.structure.energy.ChargingStationBlockEntity;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -99,6 +100,10 @@ public class CommandBatonItem extends Item {
         }
 
         String coords = pos.toShortString();
+        if (level.getBlockEntity(pos) instanceof ChargingStationBlockEntity charger) {
+            assignCharger(player, golem, charger);
+            return InteractionResult.SUCCESS;
+        }
         if (level.getBlockEntity(pos) instanceof StationControllerBlockEntity controller && controller.needsOperator()) {
             assignOperator(player, golem, controller);
             return InteractionResult.SUCCESS;
@@ -148,6 +153,10 @@ public class CommandBatonItem extends Item {
             player.displayClientMessage(Component.translatable("golemmancy.message.wool_network_set",
                     golem.getDisplayName(), network.getBlockPos().toShortString()), true);
             level.playSound(null, network.getBlockPos(), SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, 1.5F);
+            return;
+        }
+        if (target instanceof ChargingStationBlockEntity charger && mode == BatonMode.ROUTE) {
+            assignCharger(player, golem, charger);
             return;
         }
         player.displayClientMessage(Component.translatable("golemmancy.message.wool_only_network"), true);
@@ -238,6 +247,12 @@ public class CommandBatonItem extends Item {
             level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, 0.6F);
             return;
         }
+        if (!controller.canOperate(golem)) {
+            player.displayClientMessage(Component.translatable("golemmancy.message.cannot_operate",
+                    golem.getDisplayName(), controller.getBlockState().getBlock().getName()), true);
+            level.playSound(null, pos, SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.PLAYERS, 0.6F, 0.6F);
+            return;
+        }
         // Um golem opera uma estrutura por vez: sai do posto antigo.
         BlockPos old = golem.getStationPos();
         if (old != null && !old.equals(pos) && level.getBlockEntity(old) instanceof StationControllerBlockEntity previous
@@ -249,6 +264,22 @@ public class CommandBatonItem extends Item {
         player.displayClientMessage(Component.translatable("golemmancy.message.operator_set",
                 golem.getDisplayName(), controller.getBlockState().getBlock().getName()), true);
         level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, 1.5F);
+    }
+
+    /** Clique numa Estação de Carregamento: marca onde o golem recarrega (agachado: volta ao automático). */
+    private static void assignCharger(Player player, BaseGolem golem, ChargingStationBlockEntity charger) {
+        BlockPos pos = charger.getBlockPos();
+        Level level = charger.getLevel();
+        if (player.isShiftKeyDown()) {
+            golem.setChargerPos(null);
+            player.displayClientMessage(Component.translatable("golemmancy.message.charger_cleared", golem.getDisplayName()), true);
+            if (level != null) level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, 0.6F);
+            return;
+        }
+        golem.setChargerPos(pos);
+        player.displayClientMessage(Component.translatable("golemmancy.message.charger_set",
+                golem.getDisplayName(), pos.toShortString()), true);
+        if (level != null) level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, 1.3F);
     }
 
     /** Clique esquerdo com a Batuta (vem do cliente): limpa a seleção. */

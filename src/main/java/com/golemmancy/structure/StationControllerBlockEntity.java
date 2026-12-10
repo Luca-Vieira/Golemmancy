@@ -98,6 +98,47 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
     protected void onIdle() {
     }
 
+    /** Chamado a cada tick montada quando o operador não está no posto (ex.: reserva do Gerador). */
+    protected void passiveTick() {
+    }
+
+    /** Chamado logo depois de montar (para atualizar redes de rotação etc.). */
+    protected void onFormed() {
+    }
+
+    /** Chamado logo depois de desmontar. */
+    protected void onUnformed() {
+    }
+
+    /** Este golem pode operar esta estrutura? (Ex.: o Gerador não aceita golems que voam.) */
+    public boolean canOperate(BaseGolem golem) {
+        return true;
+    }
+
+    /** Todos os blocos que fazem parte da estrutura montada (além do controlador). */
+    public List<BlockPos> getMembers() {
+        return java.util.Collections.unmodifiableList(members);
+    }
+
+    protected void setStatus(StationStatus status) {
+        this.status = status;
+    }
+
+    protected void setLit(boolean lit) {
+        if (level == null) return;
+        BlockState state = getBlockState();
+        if (state.getBlock() instanceof StationControllerBlock && state.getValue(StationControllerBlock.LIT) != lit) {
+            level.setBlock(worldPosition, state.setValue(StationControllerBlock.LIT, lit), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    /** O golem operador (nulo se não estiver carregado). */
+    @Nullable
+    protected BaseGolem getOperatorGolem() {
+        if (operatorId == null || !(level instanceof ServerLevel serverLevel)) return null;
+        return serverLevel.getEntity(operatorId) instanceof BaseGolem golem && golem.isAlive() ? golem : null;
+    }
+
     /**
      * A estrutura precisa de um golem operador para funcionar? Estruturas passivas (como as prateleiras)
      * respondem que não: a Batuta trata o controlador delas como um baú comum.
@@ -255,10 +296,11 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
                 .setValue(StationControllerBlock.FORMED, true)
                 .setValue(StationControllerBlock.HIDDEN, formedModel != null), Block.UPDATE_ALL);
         level.playSound(null, worldPosition, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.6F, 1.4F);
-        status = StationStatus.NO_OPERATOR;
+        status = needsOperator() ? StationStatus.NO_OPERATOR : StationStatus.READY;
         level.invalidateCapabilities(worldPosition);
         // As peças passam a responder pela estrutura (ex.: inventário das Prateleiras).
         for (BlockPos member : members) level.invalidateCapabilities(member);
+        onFormed();
         setChanged();
     }
 
@@ -288,6 +330,7 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
                     .setValue(StationControllerBlock.HIDDEN, false), Block.UPDATE_ALL);
         }
         level.invalidateCapabilities(worldPosition);
+        onUnformed();
         setChanged();
     }
 
@@ -354,6 +397,14 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
             status = StationStatus.NO_OPERATOR;
             return false;
         }
+        if (golem.isWoundDown()) {
+            status = StationStatus.OPERATOR_WOUND_DOWN;
+            return false;
+        }
+        if (!canOperate(golem)) {
+            status = StationStatus.WRONG_PART;
+            return false;
+        }
         MultiblockDefinition definition = getDefinition();
         Item required = definition == null ? null : definition.operatorPart();
         if (required != null && !golem.getPart(PartSlot.ARMS_INDEX).is(required)) {
@@ -373,12 +424,19 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
     public static void serverTick(net.minecraft.world.level.Level level, BlockPos pos, BlockState state,
                                   StationControllerBlockEntity station) {
         if (!station.formed) return;
+        if (!station.needsOperator()) {
+            station.status = station.work();
+            return;
+        }
         if ((level.getGameTime() + station.tickOffset) % OPERATOR_CHECK_INTERVAL == 0) {
             boolean wasReady = station.operatorReady;
             station.operatorReady = station.checkOperator();
             if (wasReady && !station.operatorReady) station.onIdle();
         }
-        if (!station.operatorReady) return;
+        if (!station.operatorReady) {
+            station.passiveTick();
+            return;
+        }
         station.status = station.work();
     }
 

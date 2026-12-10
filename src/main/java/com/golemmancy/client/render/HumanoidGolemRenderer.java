@@ -88,8 +88,9 @@ public class HumanoidGolemRenderer<T extends BaseGolem> extends EntityRenderer<T
         poseStack.pushPose();
 
         float bodyYaw = Mth.rotLerp(partialTick, golem.yBodyRotO, golem.yBodyRot);
-        float headYaw = Mth.rotLerp(partialTick, golem.yHeadRotO, golem.yHeadRot) - bodyYaw;
-        float headPitch = golem.getViewXRot(partialTick);
+        boolean woundDown = golem.isWoundDown();
+        float headYaw = woundDown ? 0.0F : Mth.rotLerp(partialTick, golem.yHeadRotO, golem.yHeadRot) - bodyYaw;
+        float headPitch = woundDown ? 35.0F : golem.getViewXRot(partialTick);
 
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - bodyYaw));
         if (golem.deathTime > 0) {
@@ -101,9 +102,16 @@ public class HumanoidGolemRenderer<T extends BaseGolem> extends EntityRenderer<T
         poseStack.translate(-0.5, 0.0, -0.5);
 
         // ---- animação
-        float walkPos = golem.walkAnimation.position(partialTick);
-        float walkSpeed = Math.min(golem.walkAnimation.speed(partialTick), 1.0F);
-        float legSwing = Mth.cos(walkPos * 0.6662F) * 1.2F * walkSpeed;
+        float legSwing;
+        if (woundDown) {
+            legSwing = 0.0F;
+        } else if (golem.isRunningWheel()) {
+            legSwing = Mth.cos((golem.tickCount + partialTick) * 0.7F) * 1.1F;
+        } else {
+            float walkPos = golem.walkAnimation.position(partialTick);
+            float walkSpeed = Math.min(golem.walkAnimation.speed(partialTick), 1.0F);
+            legSwing = Mth.cos(walkPos * 0.6662F) * 1.2F * walkSpeed;
+        }
         float useArm = Mth.sin(golem.getAttackAnim(partialTick) * Mth.PI) * 1.0F;
         ItemStack carried = golem.getShownCarried();
         boolean carrying = !carried.isEmpty();

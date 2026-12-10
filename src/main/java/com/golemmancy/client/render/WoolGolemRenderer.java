@@ -54,11 +54,14 @@ public class WoolGolemRenderer extends EntityRenderer<WoolGolem> {
         poseStack.pushPose();
         float time = golem.tickCount + partialTick + golem.getId() * 7.0F;
         float bodyYaw = Mth.rotLerp(partialTick, golem.yBodyRotO, golem.yBodyRot);
+        boolean woundDown = golem.isWoundDown();
 
-        // Balança devagar, como um balão.
-        poseStack.translate(0.0, Mth.sin(time * 0.08F) * 0.04, 0.0);
+        // Balança devagar, como um balão (sem corda, fica parado e meio caído de lado).
+        if (!woundDown) {
+            poseStack.translate(0.0, Mth.sin(time * 0.08F) * 0.04, 0.0);
+        }
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - bodyYaw));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.sin(time * 0.05F) * 3.0F));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(woundDown ? 12.0F : Mth.sin(time * 0.05F) * 3.0F));
         if (golem.deathTime > 0) {
             float shrink = Math.max(0.0F, 1.0F - (golem.deathTime + partialTick) / 20.0F);
             poseStack.scale(shrink, shrink, shrink);
