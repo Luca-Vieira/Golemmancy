@@ -1,6 +1,7 @@
 package com.golemmancy.registry;
 
 import com.golemmancy.Golemmancy;
+import com.golemmancy.entity.ClayGolem;
 import com.golemmancy.entity.StrawGolem;
 import com.golemmancy.entity.WoodGolem;
 import com.golemmancy.entity.WoolGolem;
@@ -35,6 +36,13 @@ public final class ModEntities {
                     .sized(0.7F, 0.95F)
                     .clientTrackingRange(10)
                     .build("wool_golem"));
+
+    /** Golem de argila: humanoide médio de terracota. Produção e pesquisa. */
+    public static final DeferredHolder<EntityType<?>, EntityType<ClayGolem>> CLAY_GOLEM =
+            ENTITY_TYPES.register("clay_golem", () -> EntityType.Builder.of(ClayGolem::new, MobCategory.MISC)
+                    .sized(0.65F, 1.55F)
+                    .clientTrackingRange(10)
+                    .build("clay_golem"));
 
     private ModEntities() {}
 }

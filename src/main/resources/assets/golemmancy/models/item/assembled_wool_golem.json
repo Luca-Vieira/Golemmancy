@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "body": "minecraft:block/white_wool",
+    "hat": "minecraft:block/hay_block_top",
+    "particle": "minecraft:block/white_wool"
+  },
+  "elements": [
+    {"from": [4, 3, 4], "to": [12, 12, 12], "faces": {"north": {"texture": "#body"}, "south": {"texture": "#body"}, "east": {"texture": "#body"}, "west": {"texture": "#body"}, "up": {"texture": "#body"}, "down": {"texture": "#body"}}},
+    {"from": [3, 12, 3], "to": [13, 13.5, 13], "faces": {"north": {"texture": "#hat"}, "south": {"texture": "#hat"}, "east": {"texture": "#hat"}, "west": {"texture": "#hat"}, "up": {"texture": "#hat"}, "down": {"texture": "#hat"}}}
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TBT",
+    "BSB",
+    "TBT"
+  ],
+  "key": {
+    "T": { "tag": "minecraft:terracotta" },
+    "B": { "item": "minecraft:stone_bricks" },
+    "S": { "item": "minecraft:smithing_table" }
+  },
+  "result": {
+    "id": "golemmancy:golem_assembler",
+    "count": 1
+  }
+}

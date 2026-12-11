@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SPS",
+    "PTP",
+    "SPS"
+  ],
+  "key": {
+    "S": { "item": "minecraft:smooth_stone" },
+    "P": { "tag": "minecraft:planks" },
+    "T": { "item": "minecraft:crafting_table" }
+  },
+  "result": {
+    "id": "golemmancy:advanced_table",
+    "count": 1
+  }
+}

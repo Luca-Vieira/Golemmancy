@@ -2,6 +2,7 @@ package com.golemmancy.registry;
 
 import com.golemmancy.Golemmancy;
 import com.golemmancy.entity.part.PartSlot;
+import com.golemmancy.item.AssembledGolemItem;
 import com.golemmancy.item.CommandBatonItem;
 import com.golemmancy.item.GolemPartItem;
 import com.golemmancy.item.StationControllerItem;
@@ -46,6 +47,21 @@ public final class ModItems {
             ITEMS.registerItem("golem_axe", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
                     new Item.Properties().stacksTo(16));
 
+    /** Braços: luvas de couro. Exigidas para operar a Mesa Avançada. */
+    public static final DeferredItem<GolemPartItem> LEATHER_GLOVES =
+            ITEMS.registerItem("leather_gloves", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
+    /** Braços: mãos hábeis. Exigidas para operar a Montadora de Golems. */
+    public static final DeferredItem<GolemPartItem> NIMBLE_HANDS =
+            ITEMS.registerItem("nimble_hands", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
+    /** Braços: carregador de campo. Recarrega outros golems numa área marcada com a Batuta. */
+    public static final DeferredItem<GolemPartItem> FIELD_CHARGER =
+            ITEMS.registerItem("field_charger", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
     // ---- blocos das estruturas
     public static final DeferredItem<BlockItem> GOLEM_PORT = ITEMS.registerSimpleBlockItem(ModBlocks.GOLEM_PORT);
     public static final DeferredItem<BlockItem> UPGRADE_PORT = ITEMS.registerSimpleBlockItem(ModBlocks.UPGRADE_PORT);
@@ -65,6 +81,22 @@ public final class ModItems {
             properties -> new StationControllerItem(ModBlocks.CHARGING_STATION.get(), properties));
     public static final DeferredItem<BlockItem> GEARBOX = ITEMS.registerSimpleBlockItem(ModBlocks.GEARBOX);
 
+    // ---- oficina
+    public static final DeferredItem<StationControllerItem> ADVANCED_TABLE = ITEMS.registerItem("advanced_table",
+            properties -> new StationControllerItem(ModBlocks.ADVANCED_TABLE.get(), properties));
+    public static final DeferredItem<StationControllerItem> GOLEM_ASSEMBLER = ITEMS.registerItem("golem_assembler",
+            properties -> new StationControllerItem(ModBlocks.GOLEM_ASSEMBLER.get(), properties));
+
+    // ---- golems montados (produzidos na Montadora de Golems)
+    public static final DeferredItem<AssembledGolemItem> ASSEMBLED_STRAW_GOLEM = ITEMS.registerItem("assembled_straw_golem",
+            props -> new AssembledGolemItem(props, ModEntities.STRAW_GOLEM), new Item.Properties().stacksTo(16));
+    public static final DeferredItem<AssembledGolemItem> ASSEMBLED_WOOD_GOLEM = ITEMS.registerItem("assembled_wood_golem",
+            props -> new AssembledGolemItem(props, ModEntities.WOOD_GOLEM), new Item.Properties().stacksTo(16));
+    public static final DeferredItem<AssembledGolemItem> ASSEMBLED_WOOL_GOLEM = ITEMS.registerItem("assembled_wool_golem",
+            props -> new AssembledGolemItem(props, ModEntities.WOOL_GOLEM), new Item.Properties().stacksTo(16));
+    public static final DeferredItem<AssembledGolemItem> ASSEMBLED_CLAY_GOLEM = ITEMS.registerItem("assembled_clay_golem",
+            props -> new AssembledGolemItem(props, ModEntities.CLAY_GOLEM), new Item.Properties().stacksTo(16));
+
     /** Ferramenta de ordens simples: seleciona golems e marca baús de coleta e entrega. */
     public static final DeferredItem<CommandBatonItem> COMMAND_BATON =
             ITEMS.registerItem("command_baton", CommandBatonItem::new, new Item.Properties().stacksTo(1));
@@ -80,6 +112,10 @@ public final class ModItems {
     public static final DeferredItem<DeferredSpawnEggItem> WOOL_GOLEM_SPAWN_EGG =
             ITEMS.register("wool_golem_spawn_egg",
                     () -> new DeferredSpawnEggItem(ModEntities.WOOL_GOLEM, 0xF2F2F2, 0xE3C26B, new Item.Properties()));
+
+    public static final DeferredItem<DeferredSpawnEggItem> CLAY_GOLEM_SPAWN_EGG =
+            ITEMS.register("clay_golem_spawn_egg",
+                    () -> new DeferredSpawnEggItem(ModEntities.CLAY_GOLEM, 0x985E43, 0x6E4230, new Item.Properties()));
 
     private ModItems() {}
 }

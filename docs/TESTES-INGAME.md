@@ -1,0 +1,91 @@
+# Golemmancy — Lista do que testar no jogo
+
+> Lista organizada por etapa e por tópico com tudo o que entrou de novo para você testar dentro do Minecraft.
+> Em cada tópico há um espaço **`Observação:`** para você anotar mudanças, ajustes de equilíbrio/visual ou bugs que encontrar.
+
+---
+
+## Etapa 7 — Energia (corda), Gerador, Engrenagens e Carregador
+
+### 7.1 Corda dos golems e desligamento (D110)
+- Crie ou use um golem trabalhando (transporte, plantação ou Fornão) e acompanhe a corda caindo na tela de peças (`agachado + mão vazia`).
+- Verifique se um golem parado no descanso **não** gasta corda.
+- Quando a corda zera, o golem deve **desligar parado** (cabeça baixa; golem de lã para inclinado no ar), sem morrer e sem soltar os itens que carrega.
+
+**Observação:**
+
+### 7.2 Dar corda à mão
+- Clique direito em pé com a **mão vazia** num golem que já gastou corda: deve subir **+25%** por clique com som de catraca e avisar na barra de ação.
+- Teste também clicando com a **Batuta** num golem com corda abaixo de 100%: deve selecionar e já dar corda junto.
+- Abra a tela de peças (`agachado + mão vazia`) e confira as linhas novas de **Corda** e **Vida**.
+
+**Observação:**
+
+### 7.3 Gerador de Energia (forma provisória 3×3×3)
+- Receita do controlador: pedregulho nos cantos, tábuas nas bordas, 1 lingote de ferro no centro.
+- Forma provisória: base 3×3 de pedregulho, paredes e teto de tábuas de carvalho (miolo aberto) — `Shift + clique direito` no controlador constrói automático.
+- Atribua um **Golem de Palha** com a Batuta (modo Rota) no controlador: ele deve correr na frente da roda (perninhas animadas), gastar menos corda e encher a reserva de rotação.
+- Teste atribuir um **Golem de Madeira** (deve gerar um pouco menos que a Palha) e tente atribuir um **Golem de Lã** (deve ser recusado).
+- Abra a tela do Gerador e confira: estado, barra de reserva de rotação, produção (`+rot/tick`) e contagem de carregadores ligados.
+
+**Observação:**
+
+### 7.4 Caixa de Engrenagens e Estação de Carregamento (forma provisória 3×2×3)
+- Receita da **Caixa de Engrenagens** (faz 4): tábuas nos cantos, gravetos nas bordas, 1 ferro no centro.
+- Receita da **Estação de Carregamento**: tijolos de pedra nos cantos, tábua em cima, baú embaixo, 2 redstones nas laterais, 1 ferro no centro.
+- Forma provisória da Estação: base 3×3 de tijolos de pedra, topo de tábuas com 2 **Portos de Golem** nas laterais e miolo aberto.
+- Ligue o Gerador à Estação com Caixas de Engrenagens (encostadas em qualquer bloco da estrutura) e veja a barra de rotação encher na tela da Estação. Quebrar uma engrenagem deve cortar o fornecimento.
+- Teste marcar uma Estação específica para um golem com a **Batuta (modo Rota)** (deve destacar em **amarelo**; `Shift + clique` limpa e volta ao automático de 32 blocos).
+- Deixe golems terrestres e de lã chegarem abaixo de 20% de corda e veja se vão sozinhos recarregar e voltam ao trabalho (inclusive o corredor do Gerador saindo enquanto a reserva segura a rede).
+
+**Observação:**
+
+### 7.5 Conserto com ingredientes na Estação de Carregamento (D101)
+- Coloque ingredientes nos 3 espaços da Estação (ou mande um golem entregar pelos Portos de Golem): **trigo/feno** (Palha), **tábuas/troncos** (Madeira), **lã** (Lã), **argila/tijolo/terracota** (Argila).
+- Dê um tapinha num golem até ficar abaixo de 75% de vida e veja se ele vai sozinho à Estação, consome o ingrediente do material dele e recupera a vida cheia.
+
+**Observação:**
+
+---
+
+## Etapa 8 — Golem de Argila e estações da Oficina
+
+### 8.1 Golem de Argila
+- Empilhe **2 blocos de Terracota** (natural ou colorida) e use o **Chapéu de Palha**: deve despertar o **Golem de Argila** (corpo médio de terracota, 16 de vida, 12 de carga, pernas, 2 corações, aceita cérebro até nível 2).
+- Compare o visual dele ao lado dos golems de Palha e Madeira (proporções, altura, olhos, peças encaixadas).
+- Teste ele operando o **Fornão** (com Luvas de Forno): deve cozinhar **25% mais rápido** que o Golem de Palha.
+
+**Observação:**
+
+### 8.2 Crafting livre mais lento (D97)
+- No **Fornão**, compare cozinhar com **receita designada** vs botão **Livre: SIM** — o modo livre deve ser ~25% mais lento.
+
+**Observação:**
+
+### 8.3 Mesa Avançada e Luvas de Couro (forma provisória 3×2×3)
+- Receita das **Luvas de Couro**: 4 couros + 1 fio. Confira o visual 3D das luvas equipadas no golem.
+- Receita do controlador da **Mesa Avançada**: pedra lisa nos cantos, tábuas nas bordas, 1 mesa de trabalho no centro.
+- Forma provisória: base 3×3 de tábuas de carvalho, camada de cima com pedra lisa, **mesa de trabalho no centro**, controlador na frente e 2 **Portos de Golem** nas laterais.
+- Atribua um golem com **Luvas de Couro** no controlador.
+- Abra a tela: clique com itens na grade 3×3 da esquerda para desenhar uma receita (ou teste o botão **`+` do JEI**!) e confira a prévia dourada.
+- Coloque golems levando ingredientes do baú para o porto e retirando do outro porto: verifique se os portos recusam itens fora da receita e não entopem um ingrediente com outro.
+- Teste também ligar o botão **Livre: SIM** e colocar ingredientes direto na grade de entrada 3×3 da direita.
+
+**Observação:**
+
+### 8.4 Montadora de Golems, Mãos Hábeis e Golems Montados (forma provisória 3×3×3)
+- Receita das **Mãos Hábeis**: 2 lingotes de ferro em cima, 2 couros e 1 redstone embaixo. Confira o visual 3D no golem.
+- Receita do controlador da **Montadora de Golems**: terracota nos cantos, tijolos de pedra nas bordas, 1 mesa de ferraria no centro.
+- Forma provisória: base 3×3 de tijolos de pedra, meio de terracota com 2 **Portos de Golem** nas laterais (miolo aberto), teto 3×3 de tábuas de carvalho.
+- Tente atribuir um Golem de Palha (deve recusar) e depois atribua um **Golem de Argila com Mãos Hábeis**.
+- Na tela, use `<` e `>` para navegar nas 13 receitas (4 corpos de golems mais baratos + 9 peças) e confira os ícones fantasma dos ingredientes acima dos 4 espaços de entrada.
+- Produza um **Golem Montado** (ex.: `Golem de Palha (Montado)` com 1 fardo + 2 trigos) e clique direito no chão com ele para despertar o golem pronto.
+
+**Observação:**
+
+### 8.5 Peça Carregador de Campo
+- Receita: 2 ferros + 3 redstones + 1 Caixa de Engrenagens + 1 lingote de cobre. Confira o visual 3D no golem.
+- Equipe num golem, marque uma área com a **Batuta (modo Área)** e deixe outro golem dentro da área ficar com pouca corda (ou zerar).
+- Verifique se o Carregador de Campo vai até o colega, religa e enche até ~90% sem o colega fugir no meio da recarga, e depois volta para uma Estação de Carregamento quando ele próprio cair abaixo de 20%.
+
+**Observação:**

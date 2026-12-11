@@ -206,12 +206,16 @@ public class GreatFurnaceBlockEntity extends StationControllerBlockEntity implem
 
         burnTime--;
         setLit(true);
+        var operator = getOperatorGolem();
         // Operar uma estrutura comum gasta corda devagar (1 ponto a cada 2 ticks).
-        if (level != null && (level.getGameTime() & 1L) == 0) {
-            var operator = getOperatorGolem();
-            if (operator != null) operator.drainWind(1);
+        if (level != null && (level.getGameTime() & 1L) == 0 && operator != null) {
+            operator.drainWind(1);
         }
-        cookTotal = Math.max(1, recipe.value().getCookingTime() / 2);
+        int baseCook = Math.max(1, recipe.value().getCookingTime() / 2);
+        // Crafting livre é ~25% mais lento (D97); Golem de Argila trabalha 25% mais rápido.
+        if (freeCrafting) baseCook = baseCook * 5 / 4;
+        float speed = operator != null ? operator.getStationSpeedMultiplier() : 1.0F;
+        cookTotal = Math.max(1, Math.round(baseCook / speed));
         if (++progress >= cookTotal) {
             progress = 0;
             items.extractItem(slot, 1, false);

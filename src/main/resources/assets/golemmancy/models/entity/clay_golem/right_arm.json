@@ -1,0 +1,21 @@
+{
+  "textures": {
+    "clay": "minecraft:block/terracotta",
+    "particle": "minecraft:block/terracotta"
+  },
+  "elements": [
+    {
+      "name": "right_arm",
+      "from": [12, 8, 6.5],
+      "to": [14.5, 17, 9.5],
+      "faces": {
+        "north": {"texture": "#clay"},
+        "south": {"texture": "#clay"},
+        "east": {"texture": "#clay"},
+        "west": {"texture": "#clay"},
+        "up": {"texture": "#clay"},
+        "down": {"texture": "#clay"}
+      }
+    }
+  ]
+}

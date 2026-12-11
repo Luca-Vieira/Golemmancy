@@ -6,6 +6,7 @@
     "golemmancy:shelf",
     "golemmancy:storage_interface",
     "golemmancy:power_generator",
-    "golemmancy:gearbox"
+    "golemmancy:gearbox",
+    "golemmancy:advanced_table"
   ]
 }

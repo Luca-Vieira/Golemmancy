@@ -179,7 +179,7 @@ public class StationGameTests {
     }
 
     /** Sem receita designada (e sem crafting livre), não cozinha nada. */
-    @GameTest(template = EMPTY, timeoutTicks = 200)
+    @GameTest(template = EMPTY, timeoutTicks = 260)
     public static void furnaceNeedsARecipe(GameTestHelper helper) {
         GreatFurnaceBlockEntity furnace = formFurnace(helper);
         spawnOperator(helper, furnace, true);
@@ -190,7 +190,8 @@ public class StationGameTests {
         helper.runAfterDelay(80, () -> {
             helper.assertTrue(furnace.getStatus() == StationStatus.NO_RECIPE, "estado: " + furnace.getStatus());
             furnace.toggleFreeCrafting();
-            helper.runAfterDelay(120, () -> {
+            // Crafting livre é ~25% mais lento que o designado (125 ticks em vez de 100 — D97).
+            helper.runAfterDelay(150, () -> {
                 helper.assertTrue(countOutputs(furnace) >= 1, "crafting livre não cozinhou");
                 helper.succeed();
             });

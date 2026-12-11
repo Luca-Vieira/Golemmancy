@@ -54,15 +54,6 @@ Entendi assim: é um bloco onde **você coloca itens à mão** e os golems de l�
 
 **Resposta:**
 
-### D97. Crafting livre
-Com o botão ligado, a estrutura faz qualquer receita que combine com os itens recebidos.
-- Se os itens servem para **mais de uma receita**, qual ela faz?
-  - 💡 A primeira receita completa que os itens permitem. O jogador pode travar a escolha designando a receita.
-- O crafting livre é **mais lento** que o designado?
-  - 💡 Sim, um pouco: dá motivo para designar receitas nas linhas fixas.
-
-**Resposta:**
-
 ### D99. Inventário interno das peças
 A maioria das peças que mexem com itens terá um pequeno inventário interno. Quanto cabe?
 - 💡 1 pilha (64 itens) nas peças simples. O **barril** de coração aumenta.

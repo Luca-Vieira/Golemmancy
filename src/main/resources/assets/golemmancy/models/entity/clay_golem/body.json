@@ -1,0 +1,22 @@
+{
+  "textures": {
+    "clay": "minecraft:block/terracotta",
+    "trim": "minecraft:block/clay",
+    "particle": "minecraft:block/terracotta"
+  },
+  "elements": [
+    {
+      "name": "body",
+      "from": [4, 7, 5],
+      "to": [12, 18, 11],
+      "faces": {
+        "north": {"texture": "#clay"},
+        "south": {"texture": "#clay"},
+        "east": {"texture": "#clay"},
+        "west": {"texture": "#clay"},
+        "up": {"texture": "#trim"},
+        "down": {"texture": "#trim"}
+      }
+    }
+  ]
+}

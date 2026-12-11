@@ -1,0 +1,34 @@
+{
+  "textures": {
+    "coil": "minecraft:block/copper_block",
+    "core": "minecraft:block/redstone_block",
+    "grip": "minecraft:block/iron_block",
+    "particle": "minecraft:block/copper_block"
+  },
+  "elements": [
+    {
+      "from": [5, 1, 5.5],
+      "to": [11, 5, 10.5],
+      "faces": {
+        "north": {"texture": "#coil"},
+        "south": {"texture": "#coil"},
+        "east": {"texture": "#grip"},
+        "west": {"texture": "#grip"},
+        "up": {"texture": "#core"},
+        "down": {"texture": "#grip"}
+      }
+    },
+    {
+      "from": [7, 5, 7],
+      "to": [9, 7, 9],
+      "faces": {
+        "north": {"texture": "#core"},
+        "south": {"texture": "#core"},
+        "east": {"texture": "#core"},
+        "west": {"texture": "#core"},
+        "up": {"texture": "#core"},
+        "down": {"texture": "#core"}
+      }
+    }
+  ]
+}

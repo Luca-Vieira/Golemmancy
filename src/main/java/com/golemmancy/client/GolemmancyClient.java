@@ -1,12 +1,15 @@
 package com.golemmancy.client;
 
 import com.golemmancy.Golemmancy;
+import com.golemmancy.client.render.ClayGolemRenderer;
 import com.golemmancy.client.render.FormedStructureModel;
 import com.golemmancy.client.render.GolemPartModels;
 import com.golemmancy.client.render.StrawGolemRenderer;
 import com.golemmancy.client.render.StructurePartModel;
+import com.golemmancy.client.screen.AdvancedTableScreen;
 import com.golemmancy.client.screen.ChargingStationScreen;
 import com.golemmancy.client.screen.ConnectorScreen;
+import com.golemmancy.client.screen.GolemAssemblerScreen;
 import com.golemmancy.client.screen.GolemPartsScreen;
 import com.golemmancy.client.structure.StructureOverlay;
 import com.golemmancy.client.screen.GreatFurnaceScreen;
@@ -55,12 +58,15 @@ public class GolemmancyClient {
         event.register(ModMenus.CONNECTOR.get(), ConnectorScreen::new);
         event.register(ModMenus.POWER_GENERATOR.get(), PowerGeneratorScreen::new);
         event.register(ModMenus.CHARGING_STATION.get(), ChargingStationScreen::new);
+        event.register(ModMenus.ADVANCED_TABLE.get(), AdvancedTableScreen::new);
+        event.register(ModMenus.GOLEM_ASSEMBLER.get(), GolemAssemblerScreen::new);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.STRAW_GOLEM.get(), StrawGolemRenderer::new);
         event.registerEntityRenderer(ModEntities.WOOL_GOLEM.get(), WoolGolemRenderer::new);
         event.registerEntityRenderer(ModEntities.WOOD_GOLEM.get(), WoodGolemRenderer::new);
+        event.registerEntityRenderer(ModEntities.CLAY_GOLEM.get(), ClayGolemRenderer::new);
     }
 
     /** Os modelos das partes dos golems não pertencem a nenhum bloco, então pedimos para o jogo carregá-los. */
@@ -68,6 +74,7 @@ public class GolemmancyClient {
         StrawGolemRenderer.MODELS.forEach(event::register);
         WoolGolemRenderer.MODELS.forEach(event::register);
         WoodGolemRenderer.MODELS.forEach(event::register);
+        ClayGolemRenderer.MODELS.forEach(event::register);
         GolemPartModels.registerPartModels(event);
         FormedStructureModel.registerFormedModels(event);
     }

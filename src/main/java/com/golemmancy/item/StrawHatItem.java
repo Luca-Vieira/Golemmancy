@@ -93,6 +93,7 @@ public class StrawHatItem extends GolemPartItem {
         if (state.is(Blocks.HAY_BLOCK)) return ModEntities.STRAW_GOLEM.get();
         if (state.is(BlockTags.WOOL)) return ModEntities.WOOL_GOLEM.get();
         if (state.is(BlockTags.LOGS)) return ModEntities.WOOD_GOLEM.get();
+        if (state.is(BlockTags.TERRACOTTA)) return ModEntities.CLAY_GOLEM.get();
         return null;
     }
 

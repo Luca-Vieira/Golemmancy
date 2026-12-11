@@ -1,6 +1,7 @@
 package com.golemmancy.entity;
 
 import com.golemmancy.entity.ai.FarmGoal;
+import com.golemmancy.entity.ai.FieldChargeGoal;
 import com.golemmancy.entity.ai.LumberGoal;
 import com.golemmancy.entity.ai.OperateStationGoal;
 import com.golemmancy.entity.ai.RechargeAndRepairGoal;
@@ -88,6 +89,7 @@ public class WoodGolem extends BaseGolem {
         this.goalSelector.addGoal(2, new OperateStationGoal(this, 1.0));
         this.goalSelector.addGoal(2, new FarmGoal(this, 1.0));
         this.goalSelector.addGoal(2, new LumberGoal(this, 1.0));
+        this.goalSelector.addGoal(2, new FieldChargeGoal(this, 1.0));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6.0F));
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
     }

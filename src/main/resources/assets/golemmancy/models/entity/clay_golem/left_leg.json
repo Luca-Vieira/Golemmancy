@@ -1,0 +1,21 @@
+{
+  "textures": {
+    "clay": "minecraft:block/brown_terracotta",
+    "particle": "minecraft:block/brown_terracotta"
+  },
+  "elements": [
+    {
+      "name": "left_leg",
+      "from": [4.25, 0, 6.5],
+      "to": [7.25, 7, 9.5],
+      "faces": {
+        "north": {"texture": "#clay"},
+        "south": {"texture": "#clay"},
+        "east": {"texture": "#clay"},
+        "west": {"texture": "#clay"},
+        "up": {"texture": "#clay"},
+        "down": {"texture": "#clay"}
+      }
+    }
+  ]
+}

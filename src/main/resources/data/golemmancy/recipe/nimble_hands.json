@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "I I",
+    "LRL"
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "L": { "item": "minecraft:leather" },
+    "R": { "item": "minecraft:redstone" }
+  },
+  "result": {
+    "id": "golemmancy:nimble_hands",
+    "count": 1
+  }
+}

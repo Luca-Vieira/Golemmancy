@@ -1,0 +1,63 @@
+package com.golemmancy.item;
+
+import java.util.List;
+import java.util.function.Supplier;
+
+import com.golemmancy.entity.BaseGolem;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+
+/**
+ * Corpo de golem pronto, produzido na Montadora de Golems (mais barato que acordar à mão).
+ * Clique direito num bloco coloca o golem no mundo, já com o chapéu de palha.
+ */
+public class AssembledGolemItem extends Item {
+    private final Supplier<? extends EntityType<? extends BaseGolem>> entityType;
+
+    public AssembledGolemItem(Properties properties, Supplier<? extends EntityType<? extends BaseGolem>> entityType) {
+        super(properties);
+        this.entityType = entityType;
+    }
+
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        Level level = context.getLevel();
+        BlockPos place = context.getClickedPos().relative(context.getClickedFace());
+        if (level instanceof ServerLevel serverLevel) {
+            BaseGolem golem = entityType.get().create(serverLevel);
+            if (golem == null) return InteractionResult.FAIL;
+            Player player = context.getPlayer();
+            float yaw = player != null ? player.getYRot() + 180.0F : 0.0F;
+            golem.moveTo(place.getX() + 0.5, place.getY(), place.getZ() + 0.5, yaw, 0.0F);
+            golem.setYHeadRot(yaw);
+            golem.setYBodyRot(yaw);
+            serverLevel.addFreshEntity(golem);
+            serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+                    place.getX() + 0.5, place.getY() + 0.8, place.getZ() + 0.5, 10, 0.3, 0.4, 0.3, 0.0);
+            level.playSound(null, place, SoundEvents.ALLAY_ITEM_TAKEN, SoundSource.NEUTRAL, 0.9F, 1.0F);
+            if (player == null || !player.hasInfiniteMaterials()) {
+                context.getItemInHand().shrink(1);
+            }
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable("item.golemmancy.assembled_golem.tooltip").withStyle(ChatFormatting.GRAY));
+    }
+}

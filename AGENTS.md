@@ -139,7 +139,7 @@ O mundo vai ter muitos golems. Regras para todo código que roda por tick ou por
 
 | Mudou... | Atualize |
 |---|---|
-| Algo passou a existir no jogo | `PLANO.md`: marque 🔨 e descreva como funciona |
+| Algo passou a existir no jogo | `PLANO.md`: marque 🔨 e descreva como funciona; adicione tópicos com espaço `**Observação:**` em `docs/TESTES-INGAME.md` |
 | Etapa terminou | `PROJETO.md`: estado atual (§13) e roteiro (§14) |
 | Desempenho medido | `PROJETO.md` §10 e a linha de desempenho do tema no `PLANO.md` |
 | O autor respondeu uma dúvida | Aplique no `PLANO.md`; mova a dúvida do `DUVIDAS.md` para o `DUVIDAS-respondidas.md` |
@@ -177,6 +177,6 @@ O mundo vai ter muitos golems. Regras para todo código que roda por tick ou por
 - [ ] Testes novos escritos; **todos** os testes passando
 - [ ] Desempenho medido antes e depois, sem piora
 - [ ] Traduções `pt_br` e `en_us` completas
-- [ ] `PLANO.md`, `PROJETO.md` e `DUVIDAS.md` atualizados
+- [ ] `PLANO.md`, `PROJETO.md`, `DUVIDAS.md` e `TESTES-INGAME.md` atualizados
 - [ ] Commit + push
-- [ ] Resumo para o autor e oferta de abrir o jogo
+- [ ] Resumo para o autor com lista por tópicos + espaço de observações e oferta de abrir o jogo

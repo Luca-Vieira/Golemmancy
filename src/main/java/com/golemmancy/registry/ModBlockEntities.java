@@ -6,9 +6,11 @@ import com.golemmancy.storage.ShelfBlockEntity;
 import com.golemmancy.storage.StorageInterfaceBlockEntity;
 import com.golemmancy.structure.GolemPortBlockEntity;
 import com.golemmancy.structure.StructurePartBlockEntity;
+import com.golemmancy.structure.assembler.GolemAssemblerBlockEntity;
 import com.golemmancy.structure.energy.ChargingStationBlockEntity;
 import com.golemmancy.structure.energy.PowerGeneratorBlockEntity;
 import com.golemmancy.structure.furnace.GreatFurnaceBlockEntity;
+import com.golemmancy.structure.table.AdvancedTableBlockEntity;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -61,6 +63,16 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ChargingStationBlockEntity>> CHARGING_STATION =
             BLOCK_ENTITIES.register("charging_station", () -> BlockEntityType.Builder
                     .of(ChargingStationBlockEntity::new, ModBlocks.CHARGING_STATION.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AdvancedTableBlockEntity>> ADVANCED_TABLE =
+            BLOCK_ENTITIES.register("advanced_table", () -> BlockEntityType.Builder
+                    .of(AdvancedTableBlockEntity::new, ModBlocks.ADVANCED_TABLE.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GolemAssemblerBlockEntity>> GOLEM_ASSEMBLER =
+            BLOCK_ENTITIES.register("golem_assembler", () -> BlockEntityType.Builder
+                    .of(GolemAssemblerBlockEntity::new, ModBlocks.GOLEM_ASSEMBLER.get()).build(null));
 
     /**
      * Os golems enxergam o porto como um inventário. Regra do mod: <b>só golems abastecem as estruturas</b>.

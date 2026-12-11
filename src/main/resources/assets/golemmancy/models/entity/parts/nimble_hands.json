@@ -1,0 +1,58 @@
+{
+  "textures": {
+    "iron": "minecraft:block/iron_block",
+    "leather": "minecraft:block/brown_wool",
+    "gem": "minecraft:block/redstone_block",
+    "particle": "minecraft:block/iron_block"
+  },
+  "elements": [
+    {
+      "from": [1.5, 1, 6],
+      "to": [4.5, 4, 9],
+      "faces": {
+        "north": {"texture": "#iron"},
+        "south": {"texture": "#iron"},
+        "east": {"texture": "#iron"},
+        "west": {"texture": "#iron"},
+        "up": {"texture": "#gem"},
+        "down": {"texture": "#iron"}
+      }
+    },
+    {
+      "from": [1.25, 4, 5.75],
+      "to": [4.75, 5, 9.25],
+      "faces": {
+        "north": {"texture": "#leather"},
+        "south": {"texture": "#leather"},
+        "east": {"texture": "#leather"},
+        "west": {"texture": "#leather"},
+        "up": {"texture": "#leather"},
+        "down": {"texture": "#leather"}
+      }
+    },
+    {
+      "from": [11.5, 1, 6],
+      "to": [14.5, 4, 9],
+      "faces": {
+        "north": {"texture": "#iron"},
+        "south": {"texture": "#iron"},
+        "east": {"texture": "#iron"},
+        "west": {"texture": "#iron"},
+        "up": {"texture": "#gem"},
+        "down": {"texture": "#iron"}
+      }
+    },
+    {
+      "from": [11.25, 4, 5.75],
+      "to": [14.75, 5, 9.25],
+      "faces": {
+        "north": {"texture": "#leather"},
+        "south": {"texture": "#leather"},
+        "east": {"texture": "#leather"},
+        "west": {"texture": "#leather"},
+        "up": {"texture": "#leather"},
+        "down": {"texture": "#leather"}
+      }
+    }
+  ]
+}

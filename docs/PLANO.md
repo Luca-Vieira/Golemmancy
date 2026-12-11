@@ -63,14 +63,14 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 | **Palha** | Começo de jogo: plantar, regar e levar pouco. Poucos upgrades; cérebro até o simples | Pequeno e leve, tipo espantalho | 🔨 |
 | **Madeira** | Fazendas e coleta. Também faz **pesquisas de plantação** | Alto e fino, tipo tronco | 🔨 |
 | **Lã** | **Só** o sistema de inventários e o transporte de energia | Balão com bracinhos, **voa** | 🔨 |
-| **Argila** | Produção e pesquisa. Opera estruturas e a bancada de pesquisa | Humanoide médio | ✅ |
+| **Argila** | Produção e pesquisa. Opera estruturas (+25% mais rápido) e a bancada de pesquisa | Humanoide médio | 🔨 |
 | **Cobre** | Energia, manutenção e líquidos. Também faz **pesquisas de líquidos**. Não oxida | Compacto, com bobina nas costas 💡 | ✅ |
 | **Pedra** | Mineração e calor: picareta, pá, lava; trabalha nas mineradoras | Largo, baixo, pesado | ✅ |
 | **Ferro** | Versão eficiente da argila; combate. Também faz **pesquisas de combate**; opera a montadora | Robusto | ✅ |
 
 - ✅ O **golem balão** do transporte distante é parecido com o golem de lã (§8.5).
-- 🔨 **Como nasce:** o **chapéu de palha** sobre **dois blocos empilhados** do material (fardo de feno, tronco de qualquer madeira, lã de qualquer cor), ou pelo ovo gerador. Os blocos somem e o golem aparece no lugar.
-- ✅ Os golems seguintes de cada material saem mais baratos pela **montadora de golems** (§8.3).
+- 🔨 **Como nasce:** o **chapéu de palha** sobre **dois blocos empilhados** do material (fardo de feno, tronco de qualquer madeira, lã de qualquer cor, terracota de qualquer cor), ou pelo ovo gerador. Os blocos somem e o golem aparece no lugar.
+- 🔨 Os golems seguintes de cada material saem mais baratos pela **montadora de golems** (§8.3), em formato de item pronto para despertar no chão.
 
 **Golems que já existem** 🔨:
 
@@ -79,6 +79,7 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 | Palha | 8 | 8 | cabeça, braços, 1 coração | simples | 0,28 |
 | Madeira | 20 | 12 | cabeça, braços, pernas, 2 corações | avançado | 0,25 |
 | Lã | 10 | 16 | cabeça, braços, 1 coração | simples | voo 0,2 |
+| Argila | 16 | 12 | cabeça, braços, pernas, 2 corações | avançado | 0,26 |
 
 ### 3.2 Encaixes de peças
 
@@ -127,8 +128,11 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 | **Chave inglesa** | Opera a **bomba de suco** | ✅ |
 | **Picaretas em níveis** | Operam as mineradoras | ✅ |
 | **Pá, balde de ferro, vara de pesca** | Cavar, lava, pescar | ✅ |
-| **Luvas de couro, pena e tinteiro, mãos hábeis** | Operar estruturas e pesquisar (D38) | ✅ |
-| **Tanque de líquido, carregador** | Levar fluido; recarregar golems | ✅ |
+| **Luvas de couro** | Operar a Mesa Avançada | 🔨 |
+| **Mãos hábeis** | Operar a Montadora de Golems | 🔨 |
+| **Carregador de campo** | Recarrega outros golems numa área marcada (religa até desligados) | 🔨 |
+| **Pena e tinteiro** | Pesquisar na bancada (D38) | ✅ |
+| **Tanque de líquido** | Levar fluido | ✅ |
 | **Combate:** espadas, escudos, lanças, bestas, lança-chamas | Mão principal + mão secundária. Combinações: lança + escudo, espada + espada, espada + escudo | ✅ |
 
 ### 3.5 Peças de coração e pernas
@@ -447,9 +451,9 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
 
 ### 8.2 Crafting nas estruturas
 
-- 🔨 No Fornão: **receita designada** + botão **crafting livre**.
-- ✅ **Cada estrutura de crafting tem uma receita designada:** o jogador escolhe o que ela faz, e ela só faz aquilo.
-- ✅ **Crafting livre:** ligado, a estrutura faz **qualquer receita** que combine com os itens recebidos. Dúvida: itens que servem para mais de uma receita. (D97)
+- 🔨 No Fornão e na Mesa Avançada: **receita designada** + botão **crafting livre**.
+- 🔨 **Cada estrutura de crafting tem uma receita designada:** o jogador escolhe o que ela faz, e ela só faz aquilo (com velocidade cheia e transporte inteligente nos portos).
+- 🔨 **Crafting livre (D97):** ligado, a estrutura faz a primeira receita completa que os itens recebidos formam, **~25% mais devagar** que a receita designada.
 
 ### 8.3 Todas as estruturas
 
@@ -470,8 +474,8 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
 | **Processador de madeira** | Madeira | Itens processados | |
 | **Mobtrap** | Itens e líquidos | Itens e líquidos | Sem mobs de verdade: sorteia os drops, com uma **animação simples** |
 | **Cultivador de cérebros** | Itens e líquidos | Cérebros | Mais eficiente ao lado da bancada de pesquisa |
-| **Mesa avançada** | Itens da receita | Resultado | Receita designada; os golems colocam os itens e retiram o resultado. Upgrades de líquido e energia liberam receitas novas |
-| **Montadora de golems** | Itens e líquidos | Golems e upgrades | Operada por golem de **ferro com mãos hábeis** |
+| **Mesa avançada** 🔨 | Itens da receita | Resultado | Forma provisória 3×2×3. Grade 3×3 designada (+ JEI) ou crafting livre; operada com **Luvas de Couro** (Argila +25% rápido). Upgrades de líquido e energia vêm depois |
+| **Montadora de golems** 🔨 | Itens (líquidos depois) | Golems montados (mais baratos) e peças | Forma provisória 3×3×3. Operada por **Argila com Mãos Hábeis** (e no futuro também Ferro) |
 | **Estações de carregamento** 🔨 | Rotação + ingredientes de conserto | Golems recarregados **e consertados** | Forma provisória 3×2×3 com 2 portos de golem. Conserta com material do golem (trigo, madeira, lã) |
 | **Gerador de energia** 🔨 | Um golem terrestre **correndo na roda** | Rotação (com reserva interna) | Forma provisória 3×3×3. Golems leves/rápidos (palha) rendem mais (§9.2) |
 | **Estoques** | Itens, líquidos ou energia | — | §8.7 |
@@ -579,9 +583,9 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
   - **Gerador de Energia** (forma provisória 3×3×3 de pedregulho e tábuas): aceita qualquer golem terrestre (golem de lã não pode). Golems mais leves/rápidos rendem mais (palha = 16 rot/t, madeira = 12 rot/t). O corredor gasta menos corda (1 a cada 2 ticks), e a **reserva interna** (3.200 de rotação) segura os carregadores enquanto ele sai para recarregar e volta.
   - **Caixa de Engrenagens:** bloco simples (receita faz 4) que transmite rotação em qualquer direção entre Geradores e Estações de Carregamento (encostada em qualquer bloco da estrutura).
   - **Desempenho:** 150 golems sem corda custam ~1,2–1,6 µs/tick (0,18 ms total); caixas de engrenagens não têm tick e a rede de rotação fica em cache até algum bloco mudar.
+  - **Carregador de campo:** peça de braço que faz o golem vigiar uma área marcada e recarregar colegas com corda baixa ou desligados até 90% (pausando o retorno do colega durante a recarga). Desempenho: 150 carregadores vigiando custam ~2,7–3,5 µs/tick.
 - ✅ **Ainda falta nesta área:**
   - compatibilidade direta das caixas de engrenagens com a rotação do Create;
-  - golem com peça **carregador** para recarregar outros golems em campo;
   - upgrade de energia no gerador (para estruturas com upgrade de energia) e **golem de lã** levando energia entre upgrades de energia;
   - **eletrificador**, **estoques de energia** (§8.7), **baterias** e **motor a combustão** no coração;
   - estações de carregamento para 2 ou 3 golems ao mesmo tempo.

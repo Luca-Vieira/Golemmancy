@@ -123,6 +123,8 @@ public abstract class BaseGolem extends PathfinderMob {
     // Corda (energia dos golems): mantida em campo no servidor para não sincronizar a cada tick.
     private int wind = DEFAULT_MAX_WIND;
     private int lastSyncedWind = DEFAULT_MAX_WIND;
+    /** Até qual tick este golem está recebendo corda de um Carregador de Campo (evita fugir no meio da recarga). */
+    private long fieldChargedUntil;
 
     protected BaseGolem(EntityType<? extends BaseGolem> type, Level level) {
         super(type, level);
@@ -177,6 +179,11 @@ public abstract class BaseGolem extends PathfinderMob {
     /** Quanto de vida este item recupera ao consertar este golem (0 = item não serve para este material). */
     public float getRepairAmount(ItemStack stack) {
         return 0.0F;
+    }
+
+    /** Multiplicador de velocidade quando este golem opera uma estrutura (ex.: Argila = 1,25×). */
+    public float getStationSpeedMultiplier() {
+        return 1.0F;
     }
 
     // ---------------------------------------------------------------- corda e conserto
@@ -274,6 +281,15 @@ public abstract class BaseGolem extends PathfinderMob {
     public void setChargerPos(@Nullable BlockPos pos) {
         this.entityData.set(DATA_CHARGER, Optional.ofNullable(pos == null ? null : pos.immutable()));
         this.ordersChanged = true;
+    }
+
+    /** Marca que um Carregador de Campo está dando corda agora (assim o colega espera terminar). */
+    public void markFieldCharged() {
+        this.fieldChargedUntil = level().getGameTime() + 40L;
+    }
+
+    public boolean isBeingFieldCharged() {
+        return level().getGameTime() < fieldChargedUntil;
     }
 
     // ---------------------------------------------------------------- peças
@@ -688,6 +704,11 @@ public abstract class BaseGolem extends PathfinderMob {
         return hasArea() && getPart(PartSlot.ARMS).is(ModItems.PLANTER.get());
     }
 
+    /** Carregador de campo: tem uma área marcada e a peça Carregador de Campo nos braços. */
+    public boolean isFieldCharger() {
+        return hasArea() && getPart(PartSlot.ARMS).is(ModItems.FIELD_CHARGER.get());
+    }
+
     public boolean hasRoute() {
         return getPickupPos() != null && getDropoffPos() != null;
     }
@@ -777,6 +798,9 @@ public abstract class BaseGolem extends PathfinderMob {
                         : Component.literal(String.valueOf(getTreePileCount()));
                 return Component.translatable("golemmancy.message.status_lumber", size, getTreeBagCount(), TREE_BAG_CAPACITY,
                         pile, describe(getDropoffPos()));
+            }
+            if (isFieldCharger()) {
+                return Component.translatable("golemmancy.message.status_charger", size, getWindPercent());
             }
             if (!isFarmer()) return Component.translatable("golemmancy.message.status_area_no_tool", size);
             return Component.translatable("golemmancy.message.status_farm", size, getLoadCount(), getCarryCapacity(),

@@ -6,9 +6,11 @@ import com.golemmancy.menu.PointFilterMenu;
 import com.golemmancy.storage.ConnectorMenu;
 import com.golemmancy.storage.ShelfMenu;
 import com.golemmancy.storage.StorageInterfaceMenu;
+import com.golemmancy.structure.assembler.GolemAssemblerMenu;
 import com.golemmancy.structure.energy.ChargingStationMenu;
 import com.golemmancy.structure.energy.PowerGeneratorMenu;
 import com.golemmancy.structure.furnace.GreatFurnaceMenu;
+import com.golemmancy.structure.table.AdvancedTableMenu;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
@@ -43,6 +45,12 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<ChargingStationMenu>> CHARGING_STATION =
             MENUS.register("charging_station", () -> IMenuTypeExtension.create(ChargingStationMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<AdvancedTableMenu>> ADVANCED_TABLE =
+            MENUS.register("advanced_table", () -> IMenuTypeExtension.create(AdvancedTableMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<GolemAssemblerMenu>> GOLEM_ASSEMBLER =
+            MENUS.register("golem_assembler", () -> IMenuTypeExtension.create(GolemAssemblerMenu::new));
 
     private ModMenus() {}
 }

@@ -735,4 +735,9 @@ Vamos discutindo aos poucos
 
 **Resposta:** desliga parado onde estiver até o jogador (mão vazia ou Batuta) ou um golem carregador dar corda; não morre nem perde a carga
 
+### D97. Crafting livre
+
+**Resposta:** ok (~25% mais lento que a receita designada e escolhe a primeira receita completa que os itens formam)
+
+
 

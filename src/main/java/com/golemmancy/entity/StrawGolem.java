@@ -1,6 +1,7 @@
 package com.golemmancy.entity;
 
 import com.golemmancy.entity.ai.FarmGoal;
+import com.golemmancy.entity.ai.FieldChargeGoal;
 import com.golemmancy.entity.ai.OperateStationGoal;
 import com.golemmancy.entity.ai.RechargeAndRepairGoal;
 import com.golemmancy.entity.ai.TransportItemsGoal;
@@ -86,6 +87,7 @@ public class StrawGolem extends BaseGolem {
         this.goalSelector.addGoal(2, new TransportItemsGoal(this, 1.0));
         this.goalSelector.addGoal(2, new OperateStationGoal(this, 1.0));
         this.goalSelector.addGoal(2, new FarmGoal(this, 1.0));
+        this.goalSelector.addGoal(2, new FieldChargeGoal(this, 1.0));
         // Sem ordens, o golem fica no posto esperando (não sai passeando). Isso também o deixa
         // entrar no "modo descanso", que é bem mais barato para o servidor.
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6.0F));

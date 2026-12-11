@@ -7,10 +7,12 @@ import com.golemmancy.structure.StructurePartBlock;
 import com.golemmancy.storage.ConnectorBlock;
 import com.golemmancy.storage.ShelfBlock;
 import com.golemmancy.storage.StorageInterfaceBlock;
+import com.golemmancy.structure.assembler.GolemAssemblerBlock;
 import com.golemmancy.structure.energy.ChargingStationBlock;
 import com.golemmancy.structure.energy.GearboxBlock;
 import com.golemmancy.structure.energy.PowerGeneratorBlock;
 import com.golemmancy.structure.furnace.GreatFurnaceBlock;
+import com.golemmancy.structure.table.AdvancedTableBlock;
 
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -104,6 +106,22 @@ public final class ModBlocks {
                     .mapColor(MapColor.WOOD)
                     .strength(2.0F)
                     .sound(SoundType.WOOD));
+
+    // ---- oficina (Era 3)
+
+    /** Controlador da Mesa Avançada (crafting automático 3×3 com receita designada ou livre). */
+    public static final DeferredBlock<AdvancedTableBlock> ADVANCED_TABLE = BLOCKS.registerBlock("advanced_table",
+            AdvancedTableBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.5F)
+                    .sound(SoundType.WOOD));
+
+    /** Controlador da Montadora de Golems (produz golems prontos mais baratos e peças). */
+    public static final DeferredBlock<GolemAssemblerBlock> GOLEM_ASSEMBLER = BLOCKS.registerBlock("golem_assembler",
+            GolemAssemblerBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .requiresCorrectToolForDrops()
+                    .strength(3.5F));
 
     private ModBlocks() {}
 }

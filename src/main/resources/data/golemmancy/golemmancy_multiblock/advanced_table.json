@@ -1,0 +1,25 @@
+{
+  "_comentario": "Forma PROVISÓRIA da Mesa Avançada (3x2x3 de tábuas, pedra lisa, bancada no centro e 2 portos). Troque por \"schematic\" quando a esquemática do Create estiver pronta.",
+  "controller": "golemmancy:advanced_table",
+  "operator_part": "golemmancy:leather_gloves",
+  "formed_model": false,
+  "pattern": [
+    [
+      "PPP",
+      "PPP",
+      "PPP"
+    ],
+    [
+      "SCS",
+      "OTO",
+      "SSS"
+    ]
+  ],
+  "key": {
+    "P": "minecraft:oak_planks",
+    "S": "minecraft:smooth_stone",
+    "T": "minecraft:crafting_table",
+    "O": "golemmancy:golem_port",
+    "C": "golemmancy:advanced_table"
+  }
+}

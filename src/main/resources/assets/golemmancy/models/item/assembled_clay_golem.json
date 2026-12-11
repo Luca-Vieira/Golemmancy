@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "body": "minecraft:block/terracotta",
+    "hat": "minecraft:block/hay_block_top",
+    "particle": "minecraft:block/terracotta"
+  },
+  "elements": [
+    {"from": [4.5, 1, 5], "to": [11.5, 8.5, 11], "faces": {"north": {"texture": "#body"}, "south": {"texture": "#body"}, "east": {"texture": "#body"}, "west": {"texture": "#body"}, "up": {"texture": "#body"}, "down": {"texture": "#body"}}},
+    {"from": [5.5, 8.5, 5.5], "to": [10.5, 13.5, 10.5], "faces": {"north": {"texture": "#body"}, "south": {"texture": "#body"}, "east": {"texture": "#body"}, "west": {"texture": "#body"}, "up": {"texture": "#body"}, "down": {"texture": "#body"}}},
+    {"from": [4, 13.5, 4], "to": [12, 15, 12], "faces": {"north": {"texture": "#hat"}, "south": {"texture": "#hat"}, "east": {"texture": "#hat"}, "west": {"texture": "#hat"}, "up": {"texture": "#hat"}, "down": {"texture": "#hat"}}}
+  ]
+}

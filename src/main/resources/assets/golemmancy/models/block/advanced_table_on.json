@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "minecraft:block/crafter_north",
+    "side": "minecraft:block/crafting_table_side",
+    "top": "minecraft:block/crafter_top"
+  }
+}

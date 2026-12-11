@@ -52,7 +52,7 @@ public class RechargeAndRepairGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (!golem.hasBrain() || golem.isWoundDown()) return false;
+        if (!golem.hasBrain() || golem.isWoundDown() || golem.isBeingFieldCharged()) return false;
         boolean wantWind = golem.needsRecharge();
         boolean wantRepair = golem.needsRepair();
         if (!wantWind && !wantRepair) return false;

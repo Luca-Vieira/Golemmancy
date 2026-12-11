@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "IRI",
+    "RGR",
+    " C "
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "R": { "item": "minecraft:redstone" },
+    "G": { "item": "golemmancy:gearbox" },
+    "C": { "item": "minecraft:copper_ingot" }
+  },
+  "result": {
+    "id": "golemmancy:field_charger",
+    "count": 1
+  }
+}
