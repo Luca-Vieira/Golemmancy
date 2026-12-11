@@ -34,7 +34,7 @@ public final class MultiblockDefinition {
     /** Um bloco exigido pela forma, na posição relativa ao controlador (estrutura virada para o norte). */
     public record Entry(BlockPos offset, Block block, Role role) {}
 
-    public enum Role { CASING, PORT }
+    public enum Role { CASING, PORT, ROTATION_PORT, UPGRADE_PORT }
 
     /**
      * Uma diferença entre o que foi construído e a forma (para avisar o jogador).

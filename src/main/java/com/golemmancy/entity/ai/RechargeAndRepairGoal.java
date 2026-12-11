@@ -73,7 +73,7 @@ public class RechargeAndRepairGoal extends Goal {
     public boolean canContinueToUse() {
         if (targetPos == null || !golem.hasBrain() || golem.isWoundDown()) return false;
         ChargingStationBlockEntity station = stationAt(targetPos);
-        if (station == null) return false;
+        if (station == null || !station.canAccept(golem)) return false;
         return wantsService(station, golem.getWind() < golem.getMaxWind(), golem.isDamaged());
     }
 
@@ -83,10 +83,18 @@ public class RechargeAndRepairGoal extends Goal {
         failedPaths = 0;
         lastDistSqr = Double.MAX_VALUE;
         golem.setRunningWheel(false);
+        ChargingStationBlockEntity station = targetPos == null ? null : stationAt(targetPos);
+        if (station == null || !station.claimSlot(golem)) {
+            targetPos = null;
+        }
     }
 
     @Override
     public void stop() {
+        if (targetPos != null) {
+            ChargingStationBlockEntity station = stationAt(targetPos);
+            if (station != null) station.releaseSlot(golem);
+        }
         targetPos = null;
         if (golem instanceof WoolGolem wool) wool.hover();
         else golem.getNavigation().stop();
@@ -95,7 +103,7 @@ public class RechargeAndRepairGoal extends Goal {
     @Override
     public void tick() {
         ChargingStationBlockEntity station = targetPos == null ? null : stationAt(targetPos);
-        if (station == null) {
+        if (station == null || !station.claimSlot(golem)) {
             targetPos = null;
             return;
         }
@@ -104,16 +112,18 @@ public class RechargeAndRepairGoal extends Goal {
             return;
         }
 
-        BlockPos spot = station.getChargingSpot();
+        BlockPos spot = station.getChargingSpotFor(golem);
         Vec3 spotCenter = Vec3.atBottomCenterOf(spot);
 
         if (golem instanceof WoolGolem wool) {
-            tickWool(wool, station, spotCenter);
+            tickWool(wool, station, spot, spotCenter);
             return;
         }
 
         double distSqr = golem.position().distanceToSqr(spotCenter);
-        if (distSqr > SERVICE_RANGE_SQR && !golem.isNear(targetPos)) {
+        double rangeSqr = station.getCapacity() > 1 ? 1.8 * 1.8 : SERVICE_RANGE_SQR;
+        boolean closeEnough = distSqr <= rangeSqr || (station.getCapacity() == 1 && golem.isNear(targetPos));
+        if (!closeEnough) {
             if (repathCooldown > 0) repathCooldown--;
             if (golem.getNavigation().isDone() && repathCooldown == 0) {
                 repathCooldown = REPATH_INTERVAL;
@@ -136,18 +146,21 @@ public class RechargeAndRepairGoal extends Goal {
         station.serviceGolem(golem);
     }
 
-    private void tickWool(WoolGolem wool, ChargingStationBlockEntity station, Vec3 spotCenter) {
+    private void tickWool(WoolGolem wool, ChargingStationBlockEntity station, BlockPos spot, Vec3 spotCenter) {
         StorageInterfaceBlockEntity network = wool.getNetwork();
         int cruiseY = network != null ? network.getCruiseY()
                 : Math.max(targetPos.getY() + 2, (int) Math.ceil(wool.getY()));
-        Vec3 approach = wool.approachPoint(targetPos, station.getFacing());
+        Vec3 approach = station.getCapacity() > 1
+                ? Vec3.atCenterOf(spot.above())
+                : wool.approachPoint(targetPos, station.getFacing());
         WoolGolem.Flight flight = wool.flyTo(approach, cruiseY);
         if (flight == WoolGolem.Flight.STUCK) {
             targetPos = null;
             return;
         }
-        if (flight == WoolGolem.Flight.MOVING && !wool.isNear(targetPos)
-                && wool.position().distanceToSqr(spotCenter) > SERVICE_RANGE_SQR) {
+        boolean closeEnough = wool.position().distanceToSqr(spotCenter) <= SERVICE_RANGE_SQR
+                || (station.getCapacity() == 1 && wool.isNear(targetPos));
+        if (flight == WoolGolem.Flight.MOVING && !closeEnough) {
             return;
         }
         wool.hover();
@@ -159,13 +172,15 @@ public class RechargeAndRepairGoal extends Goal {
         BlockPos assigned = golem.getChargerPos();
         if (assigned != null) {
             ChargingStationBlockEntity station = stationAt(assigned);
-            return station != null && wantsService(station, wantWind, wantRepair) ? station : null;
+            return station != null && station.canAccept(golem) && wantsService(station, wantWind, wantRepair)
+                    ? station : null;
         }
         ChargingStationBlockEntity best = null;
         double bestDist = Double.MAX_VALUE;
         for (ChargingStationBlockEntity candidate : StorageNetworks.findInRange(
                 golem.level(), golem.blockPosition(), ChargingStationBlockEntity.class)) {
-            if (!candidate.isFormed() || !wantsService(candidate, wantWind, wantRepair)) continue;
+            if (!candidate.isFormed() || !candidate.canAccept(golem)
+                    || !wantsService(candidate, wantWind, wantRepair)) continue;
             double dist = candidate.getBlockPos().distSqr(golem.blockPosition());
             if (dist < bestDist) {
                 bestDist = dist;

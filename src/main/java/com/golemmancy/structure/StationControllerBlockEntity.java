@@ -47,6 +47,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import com.golemmancy.network.StructureProblemsPayload;
 import com.golemmancy.registry.ModBlocks;
+import com.golemmancy.structure.energy.RotationPortBlockEntity;
 
 /**
  * O "cérebro" de uma estrutura de vários blocos. Cuida do que toda estrutura tem em comum:
@@ -68,6 +69,8 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
 
     private boolean formed;
     private final List<BlockPos> members = new ArrayList<>();
+    private final List<BlockPos> rotationPorts = new ArrayList<>();
+    private final List<BlockPos> upgradePorts = new ArrayList<>();
     private boolean unforming;
     @Nullable private UUID operatorId;
     private boolean operatorReady;
@@ -118,6 +121,16 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
     /** Todos os blocos que fazem parte da estrutura montada (além do controlador). */
     public List<BlockPos> getMembers() {
         return java.util.Collections.unmodifiableList(members);
+    }
+
+    /** Portos de Rotação desta estrutura montada (onde Caixas de Engrenagens conectam). */
+    public List<BlockPos> getRotationPorts() {
+        return java.util.Collections.unmodifiableList(rotationPorts);
+    }
+
+    /** Portos de Upgrade desta estrutura montada (onde estruturas de upgrade adjacentes conectam). */
+    public List<BlockPos> getUpgradePorts() {
+        return java.util.Collections.unmodifiableList(upgradePorts);
     }
 
     protected void setStatus(StationStatus status) {
@@ -202,7 +215,9 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
         for (MultiblockDefinition.Mismatch problem : definition.mismatches(level, worldPosition,
                 definition.closestRotation(level, worldPosition, facing))) {
             (problem.obstructed() ? obstructed : missing).add(problem.pos());
-            if (problem.expected() == ModBlocks.GOLEM_PORT.get()) ports.add(problem.pos());
+            if (problem.expected() == ModBlocks.GOLEM_PORT.get()
+                    || problem.expected() == ModBlocks.ROTATION_PORT.get()
+                    || problem.expected() == ModBlocks.UPGRADE_PORT.get()) ports.add(problem.pos());
         }
         PacketDistributor.sendToPlayer(player, new StructureProblemsPayload(worldPosition, missing, obstructed, ports));
     }
@@ -271,14 +286,25 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
 
     private void form(MultiblockDefinition definition, Rotation rotation) {
         members.clear();
+        rotationPorts.clear();
+        upgradePorts.clear();
         BlockState partState = ModBlocks.STRUCTURE_PART.get().defaultBlockState()
                 .setValue(StructurePartBlock.HIDDEN, definition.hasFormedModel());
         for (MultiblockDefinition.Entry entry : definition.entries()) {
             BlockPos pos = MultiblockDefinition.worldPos(worldPosition, entry.offset(), rotation);
-            members.add(pos.immutable());
+            BlockPos immutable = pos.immutable();
+            members.add(immutable);
             if (entry.role() == MultiblockDefinition.Role.PORT) {
                 if (level.getBlockEntity(pos) instanceof GolemPortBlockEntity port) port.link(worldPosition);
                 continue;
+            }
+            if (entry.role() == MultiblockDefinition.Role.ROTATION_PORT) {
+                rotationPorts.add(immutable);
+                if (level.getBlockEntity(pos) instanceof RotationPortBlockEntity port) port.link(worldPosition);
+                continue;
+            }
+            if (entry.role() == MultiblockDefinition.Role.UPGRADE_PORT) {
+                upgradePorts.add(immutable);
             }
             BlockState original = level.getBlockState(pos);
             if (!MultiblockDefinition.canBecomePart(original.getBlock())) continue;
@@ -314,9 +340,13 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
                 if (worldPosition.equals(part.getControllerPos())) level.setBlock(pos, part.getOriginal(), Block.UPDATE_ALL);
             } else if (level.getBlockEntity(pos) instanceof GolemPortBlockEntity port) {
                 if (worldPosition.equals(port.getControllerPos())) port.link(null);
+            } else if (level.getBlockEntity(pos) instanceof RotationPortBlockEntity port) {
+                if (worldPosition.equals(port.getControllerPos())) port.link(null);
             }
         }
         members.clear();
+        rotationPorts.clear();
+        upgradePorts.clear();
         formed = false;
         formedModel = null;
         unforming = false;
@@ -449,6 +479,16 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
         ListTag list = new ListTag();
         for (BlockPos pos : members) list.add(LongTag.valueOf(pos.asLong()));
         tag.put("Members", list);
+        if (!rotationPorts.isEmpty()) {
+            ListTag rot = new ListTag();
+            for (BlockPos pos : rotationPorts) rot.add(LongTag.valueOf(pos.asLong()));
+            tag.put("RotationPorts", rot);
+        }
+        if (!upgradePorts.isEmpty()) {
+            ListTag upg = new ListTag();
+            for (BlockPos pos : upgradePorts) upg.add(LongTag.valueOf(pos.asLong()));
+            tag.put("UpgradePorts", upg);
+        }
         if (operatorId != null) tag.putUUID("Operator", operatorId);
         if (formedModel != null) tag.put("FormedModel", formedModel.save());
     }
@@ -460,6 +500,10 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
         members.clear();
         ListTag list = tag.getList("Members", Tag.TAG_LONG);
         for (Tag entry : list) members.add(BlockPos.of(((LongTag) entry).getAsLong()));
+        rotationPorts.clear();
+        for (Tag entry : tag.getList("RotationPorts", Tag.TAG_LONG)) rotationPorts.add(BlockPos.of(((LongTag) entry).getAsLong()));
+        upgradePorts.clear();
+        for (Tag entry : tag.getList("UpgradePorts", Tag.TAG_LONG)) upgradePorts.add(BlockPos.of(((LongTag) entry).getAsLong()));
         operatorId = tag.hasUUID("Operator") ? tag.getUUID("Operator") : null;
         status = formed ? StationStatus.NO_OPERATOR : StationStatus.NOT_FORMED;
         formedModel = formed && tag.contains("FormedModel") ? FormedModel.load(tag.getCompound("FormedModel")) : null;

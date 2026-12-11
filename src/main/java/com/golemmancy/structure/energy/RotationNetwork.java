@@ -8,9 +8,7 @@ import java.util.Queue;
 import java.util.Set;
 
 import com.golemmancy.registry.ModBlocks;
-import com.golemmancy.structure.GolemPortBlockEntity;
 import com.golemmancy.structure.StationControllerBlockEntity;
-import com.golemmancy.structure.StructurePartBlockEntity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -18,11 +16,15 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 /**
- * Rede de rotação: liga Geradores de Energia às Estações de Carregamento por contato direto
- * ou por linhas de Caixas de Engrenagens.
+ * Rede de rotação: liga os <b>Portos de Rotação</b> de um Gerador de Energia aos <b>Portos de
+ * Rotação</b> das Estações de Carregamento, por contato direto entre portos ou por linhas de
+ * Caixas de Engrenagens.
  *
- * <p><b>Desempenho:</b> a busca só roda quando uma engrenagem, gerador ou carregador muda no mundo
- * (versão global {@link #topologyVersion()}). Em regime normal, o gerador só lê a lista em cache.
+ * <p>A casca e o controlador não transmitem rotação: a Caixa de Engrenagens precisa tocar o Porto
+ * de Rotação de cada estrutura.
+ *
+ * <p><b>Desempenho:</b> a busca só roda quando uma engrenagem, gerador, carregador ou porto muda
+ * no mundo (versão global {@link #topologyVersion()}). Em regime normal, o gerador só lê a lista em cache.
  */
 public final class RotationNetwork {
     /** Limite de caixas de engrenagens percorridas a partir de um gerador (evita buscas infinitas). */
@@ -42,20 +44,20 @@ public final class RotationNetwork {
     }
 
     /**
-     * Descobre todas as Estações de Carregamento montadas ligadas a este gerador (encostadas em
-     * qualquer bloco dele ou conectadas por Caixas de Engrenagens).
+     * Descobre todas as Estações de Carregamento montadas ligadas aos Portos de Rotação deste
+     * gerador (diretamente porto com porto, ou por Caixas de Engrenagens).
      */
     public static List<BlockPos> findConnectedChargers(Level level, PowerGeneratorBlockEntity generator) {
+        List<BlockPos> sources = generator.getRotationPorts();
+        if (sources.isEmpty()) return List.of();
+
         Set<BlockPos> visited = new HashSet<>();
         Queue<BlockPos> queue = new ArrayDeque<>();
         Set<BlockPos> chargers = new HashSet<>();
 
-        // Começa em todos os blocos da estrutura do gerador (controlador + casca).
-        BlockPos controllerPos = generator.getBlockPos();
-        visited.add(controllerPos);
-        queue.add(controllerPos);
-        for (BlockPos member : generator.getMembers()) {
-            if (visited.add(member)) queue.add(member);
+        // Só sai rotação dos Portos de Rotação do gerador.
+        for (BlockPos port : sources) {
+            if (visited.add(port)) queue.add(port);
         }
 
         int gearboxes = 0;
@@ -70,7 +72,7 @@ public final class RotationNetwork {
                     continue;
                 }
 
-                ChargingStationBlockEntity charger = chargerAt(level, neighbor);
+                ChargingStationBlockEntity charger = chargerAtRotationPort(level, neighbor);
                 if (charger != null) {
                     chargers.add(charger.getBlockPos().immutable());
                 }
@@ -79,13 +81,11 @@ public final class RotationNetwork {
         return new ArrayList<>(chargers);
     }
 
-    /** Se este bloco pertence a uma Estação de Carregamento montada (controlador, casca ou porto), devolve o controlador. */
-    private static ChargingStationBlockEntity chargerAt(Level level, BlockPos pos) {
+    /** Só aceita entrada de rotação num Porto de Rotação pertencente a uma Estação de Carregamento montada. */
+    private static ChargingStationBlockEntity chargerAtRotationPort(Level level, BlockPos pos) {
         BlockEntity be = level.getBlockEntity(pos);
-        if (be instanceof ChargingStationBlockEntity charger && charger.isFormed()) return charger;
-        StationControllerBlockEntity controller = null;
-        if (be instanceof StructurePartBlockEntity part) controller = part.getController();
-        else if (be instanceof GolemPortBlockEntity port) controller = port.getController();
+        if (!(be instanceof RotationPortBlockEntity port)) return null;
+        StationControllerBlockEntity controller = port.getController();
         return controller instanceof ChargingStationBlockEntity charger && charger.isFormed() ? charger : null;
     }
 }

@@ -28,8 +28,10 @@ public record StructureShapesPayload(List<Shape> shapes) implements CustomPacket
     public record Shape(Block controller, List<MultiblockDefinition.Entry> entries, Optional<Item> operatorPart) {}
 
     private static final StreamCodec<ByteBuf, MultiblockDefinition.Role> ROLE =
-            ByteBufCodecs.BOOL.map(port -> port ? MultiblockDefinition.Role.PORT : MultiblockDefinition.Role.CASING,
-                    role -> role == MultiblockDefinition.Role.PORT);
+            ByteBufCodecs.VAR_INT.map(
+                    i -> i >= 0 && i < MultiblockDefinition.Role.values().length
+                            ? MultiblockDefinition.Role.values()[i] : MultiblockDefinition.Role.CASING,
+                    Enum::ordinal);
 
     private static final StreamCodec<RegistryFriendlyByteBuf, MultiblockDefinition.Entry> ENTRY = StreamCodec.composite(
             BlockPos.STREAM_CODEC, MultiblockDefinition.Entry::offset,

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "OAO",
+    "CRC",
+    "OOO"
+  ],
+  "key": {
+    "O": { "item": "minecraft:gold_ingot" },
+    "A": { "item": "golemmancy:rotation_port" },
+    "C": { "item": "golemmancy:charging_station_2" },
+    "R": { "item": "minecraft:redstone_block" }
+  },
+  "result": {
+    "id": "golemmancy:charging_station_4",
+    "count": 1
+  }
+}

@@ -9,6 +9,7 @@ import com.golemmancy.structure.StructurePartBlockEntity;
 import com.golemmancy.structure.assembler.GolemAssemblerBlockEntity;
 import com.golemmancy.structure.energy.ChargingStationBlockEntity;
 import com.golemmancy.structure.energy.PowerGeneratorBlockEntity;
+import com.golemmancy.structure.energy.RotationPortBlockEntity;
 import com.golemmancy.structure.furnace.GreatFurnaceBlockEntity;
 import com.golemmancy.structure.table.AdvancedTableBlockEntity;
 
@@ -62,7 +63,16 @@ public final class ModBlockEntities {
     @SuppressWarnings("DataFlowIssue")
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ChargingStationBlockEntity>> CHARGING_STATION =
             BLOCK_ENTITIES.register("charging_station", () -> BlockEntityType.Builder
-                    .of(ChargingStationBlockEntity::new, ModBlocks.CHARGING_STATION.get()).build(null));
+                    .of(ChargingStationBlockEntity::new,
+                            ModBlocks.CHARGING_STATION.get(),
+                            ModBlocks.CHARGING_STATION_2.get(),
+                            ModBlocks.CHARGING_STATION_4.get())
+                    .build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RotationPortBlockEntity>> ROTATION_PORT =
+            BLOCK_ENTITIES.register("rotation_port", () -> BlockEntityType.Builder
+                    .of(RotationPortBlockEntity::new, ModBlocks.ROTATION_PORT.get()).build(null));
 
     @SuppressWarnings("DataFlowIssue")
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AdvancedTableBlockEntity>> ADVANCED_TABLE =

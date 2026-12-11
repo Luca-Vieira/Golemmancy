@@ -1,0 +1,29 @@
+{
+  "_comentario": "Estação de Carregamento Quádrupla (5x2x5): carrega até 4 golems ao mesmo tempo, com 2 Portos de Rotação e 2 Portos de Upgrade.",
+  "controller": "golemmancy:charging_station_4",
+  "formed_model": false,
+  "pattern": [
+    [
+      "BBBBB",
+      "BBBBB",
+      "BBBBB",
+      "BBBBB",
+      "BBBBB"
+    ],
+    [
+      "PPCPP",
+      "O   O",
+      "P   P",
+      "U   U",
+      "PRPRP"
+    ]
+  ],
+  "key": {
+    "B": "minecraft:stone_bricks",
+    "P": "minecraft:oak_planks",
+    "O": "golemmancy:golem_port",
+    "R": "golemmancy:rotation_port",
+    "U": "golemmancy:upgrade_port",
+    "C": "golemmancy:charging_station_4"
+  }
+}

@@ -60,6 +60,7 @@ public class StationGameTests {
         }
         helper.setBlock(PORT_WEST, ModBlocks.GOLEM_PORT.get());
         helper.setBlock(PORT_EAST, ModBlocks.GOLEM_PORT.get());
+        helper.setBlock(new BlockPos(3, 2, 5), ModBlocks.UPGRADE_PORT.get());
         BlockState controller = ModBlocks.GREAT_FURNACE.get().defaultBlockState()
                 .setValue(StationControllerBlock.FACING, Direction.NORTH);
         helper.setBlock(CONTROLLER, controller);
@@ -70,6 +71,8 @@ public class StationGameTests {
         GreatFurnaceBlockEntity furnace = helper.getBlockEntity(CONTROLLER);
         furnace.tryForm();
         helper.assertTrue(furnace.isFormed(), "o Fornão não montou");
+        helper.assertTrue(furnace.getUpgradePorts().size() == 1,
+                "Fornão devia registrar 1 Porto de Upgrade: " + furnace.getUpgradePorts().size());
         return furnace;
     }
 
@@ -137,6 +140,7 @@ public class StationGameTests {
         }
         helper.setBlock(new BlockPos(3, 2, 2), ModBlocks.GOLEM_PORT.get());
         helper.setBlock(new BlockPos(3, 2, 4), ModBlocks.GOLEM_PORT.get());
+        helper.setBlock(new BlockPos(2, 2, 3), ModBlocks.UPGRADE_PORT.get());
         BlockPos controllerPos = new BlockPos(4, 2, 3);
         helper.setBlock(controllerPos, ModBlocks.GREAT_FURNACE.get().defaultBlockState()
                 .setValue(StationControllerBlock.FACING, Direction.NORTH));
@@ -251,12 +255,14 @@ public class StationGameTests {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         player.getInventory().add(new ItemStack(Items.BRICKS, 30));
         player.getInventory().add(new ItemStack(ModItems.GOLEM_PORT.get(), 2));
+        player.getInventory().add(new ItemStack(ModItems.UPGRADE_PORT.get(), 1));
         furnace.autoBuild(player);
         furnace.tryForm();
         helper.assertTrue(furnace.isFormed(), "não montou depois de construir sozinho");
-        helper.assertTrue(player.getInventory().countItem(Items.BRICKS) == 30 - 23,
+        helper.assertTrue(player.getInventory().countItem(Items.BRICKS) == 30 - 22,
                 "tijolos gastos errado: sobraram " + player.getInventory().countItem(Items.BRICKS));
         helper.assertTrue(player.getInventory().countItem(ModItems.GOLEM_PORT.get()) == 0, "não usou os portos");
+        helper.assertTrue(player.getInventory().countItem(ModItems.UPGRADE_PORT.get()) == 0, "não usou o porto de upgrade");
         helper.succeed();
     }
 
@@ -276,7 +282,7 @@ public class StationGameTests {
                 net.minecraft.world.level.block.Rotation.NONE);
         long obstructed = problems.stream().filter(m -> m.obstructed()).count();
         helper.assertTrue(obstructed == 1, "blocos no caminho: " + obstructed);
-        helper.assertTrue(problems.size() == 1 + (23 - 1 - 10) + 2, "problemas: " + problems.size());
+        helper.assertTrue(problems.size() == 1 + (22 - 1 - 10) + 2 + 1, "problemas: " + problems.size());
         helper.succeed();
     }
 

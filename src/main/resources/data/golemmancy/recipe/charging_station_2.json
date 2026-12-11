@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IGI",
+    "CRC",
+    "III"
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "G": { "item": "golemmancy:gearbox" },
+    "C": { "item": "golemmancy:charging_station" },
+    "R": { "item": "minecraft:redstone_block" }
+  },
+  "result": {
+    "id": "golemmancy:charging_station_2",
+    "count": 1
+  }
+}

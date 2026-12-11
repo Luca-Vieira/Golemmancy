@@ -64,6 +64,8 @@ public final class StructureOverlay {
     private static final int PREVIEW = 0xC0FFFFFF;
     private static final int PREVIEW_CONTROLLER = 0xFFFFFFFF;
     private static final int PORT = 0xF060B0FF;
+    private static final int ROTATION_PORT = 0xF0FFAA30;
+    private static final int UPGRADE_PORT = 0xF0C070FF;
     private static final int MISSING = 0xF0FFD040;
     private static final int OBSTRUCTED = 0xFFFF3030;
     private static final int ALREADY_OK = 0xA040FF60;
@@ -179,7 +181,12 @@ public final class StructureOverlay {
                 int color;
                 if (state.is(entry.block())) color = ALREADY_OK;
                 else if (!state.canBeReplaced()) color = OBSTRUCTED;
-                else color = entry.role() == MultiblockDefinition.Role.PORT ? PORT : PREVIEW;
+                else color = switch (entry.role()) {
+                    case PORT -> PORT;
+                    case ROTATION_PORT -> ROTATION_PORT;
+                    case UPGRADE_PORT -> UPGRADE_PORT;
+                    case CASING -> PREVIEW;
+                };
                 cells.put(pos, color);
             }
             for (BlockPos offset : SOLID_CACHE.computeIfAbsent(new SolidKey(shape, rotation), StructureOverlay::computeSolid)) {

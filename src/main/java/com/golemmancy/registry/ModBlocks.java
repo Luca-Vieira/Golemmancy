@@ -11,6 +11,7 @@ import com.golemmancy.structure.assembler.GolemAssemblerBlock;
 import com.golemmancy.structure.energy.ChargingStationBlock;
 import com.golemmancy.structure.energy.GearboxBlock;
 import com.golemmancy.structure.energy.PowerGeneratorBlock;
+import com.golemmancy.structure.energy.RotationPortBlock;
 import com.golemmancy.structure.furnace.GreatFurnaceBlock;
 import com.golemmancy.structure.table.AdvancedTableBlock;
 
@@ -92,13 +93,36 @@ public final class ModBlocks {
                     .strength(3.0F)
                     .sound(SoundType.WOOD));
 
-    /** Controlador da Estação de Carregamento (recarrega corda e conserta golems). */
+    /** Controlador da Estação de Carregamento (1 vaga — recarrega corda e conserta golems). */
     public static final DeferredBlock<ChargingStationBlock> CHARGING_STATION = BLOCKS.registerBlock("charging_station",
-            ChargingStationBlock::new, BlockBehaviour.Properties.of()
+            props -> new ChargingStationBlock(props, 1), BlockBehaviour.Properties.of()
                     .mapColor(MapColor.STONE)
                     .requiresCorrectToolForDrops()
                     .strength(3.0F)
                     .lightLevel(state -> state.getValue(StationControllerBlock.LIT) ? 7 : 0));
+
+    /** Controlador da Estação de Carregamento Dupla (2 vagas simultâneas). */
+    public static final DeferredBlock<ChargingStationBlock> CHARGING_STATION_2 = BLOCKS.registerBlock("charging_station_2",
+            props -> new ChargingStationBlock(props, 2), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .requiresCorrectToolForDrops()
+                    .strength(3.0F)
+                    .lightLevel(state -> state.getValue(StationControllerBlock.LIT) ? 7 : 0));
+
+    /** Controlador da Estação de Carregamento Quádrupla (4 vagas simultâneas). */
+    public static final DeferredBlock<ChargingStationBlock> CHARGING_STATION_4 = BLOCKS.registerBlock("charging_station_4",
+            props -> new ChargingStationBlock(props, 4), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .requiresCorrectToolForDrops()
+                    .strength(3.5F)
+                    .lightLevel(state -> state.getValue(StationControllerBlock.LIT) ? 7 : 0));
+
+    /** Porto de Rotação: ponto exato onde Caixas de Engrenagens entram/saem em Geradores e Carregadores. */
+    public static final DeferredBlock<RotationPortBlock> ROTATION_PORT = BLOCKS.registerBlock("rotation_port",
+            RotationPortBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.5F)
+                    .sound(SoundType.WOOD));
 
     /** Caixa de Engrenagens: leva rotação do Gerador até as Estações de Carregamento. */
     public static final DeferredBlock<GearboxBlock> GEARBOX = BLOCKS.registerBlock("gearbox",

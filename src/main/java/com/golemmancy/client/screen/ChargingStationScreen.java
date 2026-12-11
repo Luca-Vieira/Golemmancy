@@ -70,6 +70,11 @@ public class ChargingStationScreen extends AbstractContainerScreen<ChargingStati
         graphics.drawString(font, Component.translatable("golemmancy.screen.charger.rotation", pct),
                 BAR_X, BAR_Y - 9, 0x404040, false);
 
+        int active = menu.getData(ChargingStationBlockEntity.DATA_ACTIVE_GOLEMS);
+        int capacity = Math.max(1, menu.getData(ChargingStationBlockEntity.DATA_CAPACITY));
+        Component slotsLabel = Component.translatable("golemmancy.screen.charger.slots", active, capacity);
+        graphics.drawString(font, slotsLabel, BAR_X + BAR_W - font.width(slotsLabel), BAR_Y - 9, 0x404040, false);
+
         Component repair = Component.translatable("golemmancy.screen.charger.repair");
         graphics.drawString(font, repair, (imageWidth - font.width(repair)) / 2, 40, 0x404040, false);
     }

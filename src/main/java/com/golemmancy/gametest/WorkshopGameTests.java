@@ -71,11 +71,16 @@ public class WorkshopGameTests {
         helper.setBlock(new BlockPos(cx, cy, cz + 1), Blocks.CRAFTING_TABLE);
         helper.setBlock(new BlockPos(cx - 1, cy, cz + 1), ModBlocks.GOLEM_PORT.get());
         helper.setBlock(new BlockPos(cx + 1, cy, cz + 1), ModBlocks.GOLEM_PORT.get());
+        helper.setBlock(new BlockPos(cx - 1, cy, cz + 2), ModBlocks.UPGRADE_PORT.get());
+        helper.setBlock(new BlockPos(cx, cy, cz + 2), ModBlocks.UPGRADE_PORT.get());
+        helper.setBlock(new BlockPos(cx + 1, cy, cz + 2), ModBlocks.UPGRADE_PORT.get());
         helper.setBlock(ctrl, ModBlocks.ADVANCED_TABLE.get().defaultBlockState()
                 .setValue(StationControllerBlock.FACING, Direction.NORTH));
         AdvancedTableBlockEntity table = helper.getBlockEntity(ctrl);
         table.tryForm();
         helper.assertTrue(table.isFormed(), "Mesa Avançada não montou");
+        helper.assertTrue(table.getUpgradePorts().size() == 3,
+                "Mesa Avançada devia ter 3 Portos de Upgrade: " + table.getUpgradePorts().size());
         return table;
     }
 
@@ -94,11 +99,15 @@ public class WorkshopGameTests {
         }
         helper.setBlock(new BlockPos(cx - 1, cy, cz + 1), ModBlocks.GOLEM_PORT.get());
         helper.setBlock(new BlockPos(cx + 1, cy, cz + 1), ModBlocks.GOLEM_PORT.get());
+        helper.setBlock(new BlockPos(cx - 1, cy, cz + 2), ModBlocks.UPGRADE_PORT.get());
+        helper.setBlock(new BlockPos(cx + 1, cy, cz + 2), ModBlocks.UPGRADE_PORT.get());
         helper.setBlock(ctrl, ModBlocks.GOLEM_ASSEMBLER.get().defaultBlockState()
                 .setValue(StationControllerBlock.FACING, Direction.NORTH));
         GolemAssemblerBlockEntity assembler = helper.getBlockEntity(ctrl);
         assembler.tryForm();
         helper.assertTrue(assembler.isFormed(), "Montadora de Golems não montou");
+        helper.assertTrue(assembler.getUpgradePorts().size() == 2,
+                "Montadora devia ter 2 Portos de Upgrade: " + assembler.getUpgradePorts().size());
         return assembler;
     }
 
@@ -117,6 +126,7 @@ public class WorkshopGameTests {
         }
         helper.setBlock(new BlockPos(cx - 1, cy, cz + 1), ModBlocks.GOLEM_PORT.get());
         helper.setBlock(new BlockPos(cx + 1, cy, cz + 1), ModBlocks.GOLEM_PORT.get());
+        helper.setBlock(new BlockPos(cx, cy, cz + 2), ModBlocks.UPGRADE_PORT.get());
         helper.setBlock(ctrl, ModBlocks.GREAT_FURNACE.get().defaultBlockState()
                 .setValue(StationControllerBlock.FACING, Direction.NORTH));
         GreatFurnaceBlockEntity furnace = helper.getBlockEntity(ctrl);
@@ -346,7 +356,8 @@ public class WorkshopGameTests {
             }
         }
         helper.setBlock(new BlockPos(4, 2, 7), ModBlocks.GOLEM_PORT.get());
-        helper.setBlock(new BlockPos(6, 2, 7), ModBlocks.GOLEM_PORT.get());
+        helper.setBlock(new BlockPos(6, 2, 7), ModBlocks.UPGRADE_PORT.get());
+        helper.setBlock(new BlockPos(5, 2, 8), ModBlocks.ROTATION_PORT.get());
         helper.setBlock(ctrl, ModBlocks.CHARGING_STATION.get().defaultBlockState()
                 .setValue(StationControllerBlock.FACING, Direction.NORTH));
         ChargingStationBlockEntity station = helper.getBlockEntity(ctrl);

@@ -1,0 +1,25 @@
+{
+  "_comentario": "Estação de Carregamento Dupla (5x2x3): carrega até 2 golems ao mesmo tempo, com 1 Porto de Rotação e 1 Porto de Upgrade.",
+  "controller": "golemmancy:charging_station_2",
+  "formed_model": false,
+  "pattern": [
+    [
+      "BBBBB",
+      "BBBBB",
+      "BBBBB"
+    ],
+    [
+      "PPCPP",
+      "O   O",
+      "PPRUP"
+    ]
+  ],
+  "key": {
+    "B": "minecraft:stone_bricks",
+    "P": "minecraft:oak_planks",
+    "O": "golemmancy:golem_port",
+    "R": "golemmancy:rotation_port",
+    "U": "golemmancy:upgrade_port",
+    "C": "golemmancy:charging_station_2"
+  }
+}

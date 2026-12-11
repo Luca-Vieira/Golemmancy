@@ -385,7 +385,7 @@ Golem de madeira com o Machado + área marcada no modo Área + ponto de **entreg
 
 - ✅ **Só existe um tipo de cada estrutura**, sempre multibloco. **Não há versões pequenas.** Elas melhoram com upgrades, mas o foco é a variedade de máquinas e de linhas de produção.
 - 🔨 O autor desenha as formas com a **esquemática do Create** (`run/schematics/<nome>.nbt`).
-- 🔨 Entrada e saída pelos **portos de golem**.
+- 🔨 Entrada e saída de itens pelos **portos de golem**. A maioria das estruturas também recebe **portos de upgrade** (em quantidades diferentes por estrutura, conforme quantos upgrades ela aceita).
 - ✅ **Toda estrutura precisa de um golem atribuído.**
 - Ainda falta definir o operador de cada estrutura (material e peça); isso entra nas fichas. (D38)
 
@@ -403,12 +403,16 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
 - **A base de toda estrutura fica no nível do chão.** Ao colocar o controlador, ele sobe sozinho o necessário (no Fornão, 1 bloco). Exceção: se a estrutura já estiver construída em volta do buraco do controlador, ele fica no buraco.
 - **Ajudas para construir:**
   - **Silhueta:** segurando um controlador, aparecem em branco as **arestas** do espaço da estrutura, com a frente virada para você.
-    - Azul = onde vão os portos.
+    - Azul = onde vão os **Portos de Golem**.
+    - Âmbar/laranja = onde vão os **Portos de Rotação**.
+    - Roxo = onde vão os **Portos de Upgrade**.
     - Vermelho = bloco no caminho.
     - Verde = bloco que já está certo.
   - **Destaques:** clicar num controlador incompleto destaca por 15 segundos o que falta.
     - Amarelo = bloco faltando.
-    - Azul = porto faltando.
+    - Azul = porto de golem faltando.
+    - Âmbar/laranja = porto de rotação faltando.
+    - Roxo = porto de upgrade faltando.
     - Vermelho = bloco no caminho.
   - **Construir sozinho:** **Shift + clique** com a mão vazia no controlador preenche os lugares vazios com os blocos do inventário (de graça no criativo) e depois tenta montar. Blocos no caminho não são quebrados; se faltar item, a mensagem diz quais e quantos.
 - **Montada:** os blocos da casca viram "peças" com a mesma cara. Quebrar qualquer bloco desmonta tudo, e os outros voltam a ser os blocos originais.
@@ -422,7 +426,8 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
   - O modelo entra no desenho normal do mundo e não pesa a cada quadro.
   - Exemplo: o modelo do Fornão (`block/formed/great_furnace`), desligado. Para ver, troque `"formed_model": false` por `true` em `data/golemmancy/golemmancy_multiblock/great_furnace.json`.
 - **Portos de golem:** entrada e saída dos itens. Só respondem a golems: funis e canos não põem nem tiram nada.
-- **Porto de upgrade:** o bloco existe para usar nas formas, mas por enquanto é só casca; a função (receber upgrades) vem depois.
+- **Porto de rotação** 🔨: ponto exato onde a **Caixa de Engrenagens** (e no futuro a rotação do Create) entra e sai no **Gerador de Energia** e nas **Estações de Carregamento**. A casca e o controlador não transmitem rotação.
+- **Porto de upgrade** 🔨: já faz parte das formas dos multiblocos em quantidades específicas por estrutura (Fornão: 1 · Gerador: 1 · Carregador 1/2/4: 1/1/2 · Montadora: 2 · Mesa Avançada: 3), com posições gravadas no controlador; os upgrades adjacentes chegam na próxima etapa.
 - **Operador:** clique no controlador com a Batuta (modo Rota, golem selecionado) para atribuir; com Shift, remove.
   - O operador vai para a frente do controlador e fica ali.
   - A estrutura só trabalha com ele **no posto, com cérebro e com a peça certa** (no Fornão, as **luvas de forno**).
@@ -476,10 +481,10 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
 | **Processador de madeira** | Madeira | Itens processados | |
 | **Mobtrap** | Itens e líquidos | Itens e líquidos | Sem mobs de verdade: sorteia os drops, com uma **animação simples** |
 | **Cultivador de cérebros** | Itens e líquidos | Cérebros | Mais eficiente ao lado da bancada de pesquisa |
-| **Mesa avançada** 🔨 | Itens da receita | Resultado | Forma provisória 3×2×3. Grade 3×3 designada (+ JEI) ou crafting livre; operada com **Luvas de Couro** (Argila +25% rápido). Upgrades de líquido e energia vêm depois |
+| **Mesa avançada** 🔨 | Itens (+ líquidos e energia via upgrades) | Resultado | Forma provisória 3×2×3. Grade 3×3 designada (+ JEI) ou crafting livre; operada com **Luvas de Couro** (Argila +25% rápido). Aceita upgrades de desempenho (ex.: Manivela) e upgrades de líquido e energia que **desbloqueiam novas receitas** consumindo líquidos e energia |
 | **Montadora de golems** 🔨 | Itens + catalisador opcional (suco depois) | Golems montados (mais baratos e com buffs), peças e receitas customizadas | Forma provisória 3×3×3. Receitas por dados (`golemmancy:golem_assembly`, aceita datapacks e KubeJS) + aba e botão `+` no JEI. Operada por **Argila com Mãos Hábeis** (e no futuro também Ferro). Catalisador (também via porto): **Redstone** = +50% velocidade; **Pó de Pedra Luminosa** = golem **Vigoroso** (+25% corda máxima, +20% vida). Futuro: **suco** dará buffs ainda maiores |
-| **Estações de carregamento** 🔨 | Rotação + ingredientes de conserto | Golems recarregados **e consertados** | Forma provisória 3×2×3 com 2 portos de golem. Conserta com material do golem (trigo, madeira, lã) |
-| **Gerador de energia** 🔨 | Um golem terrestre **correndo na roda** | Rotação (com reserva interna) | Forma provisória 3×3×3. Golems leves/rápidos (palha) rendem mais (§9.2) |
+| **Estações de carregamento** 🔨 | Rotação (pelo Porto de Rotação) + ingredientes de conserto | Golems recarregados **e consertados** | **3 estruturas diferentes** (para **1, 2 ou 4 golems** ao mesmo tempo, todas no jogo): 1 vaga (`3×2×3`, 2.400 rot, 1R+1U), Dupla (`5×2×3`, 4.800 rot, 1R+1U) e Quádrupla (`5×2×5`, 9.600 rot, 2R+2U). Cada golem ocupa sua própria vaga na frente. Conserta com material do golem (trigo, madeira, lã, argila/terracota) |
+| **Gerador de energia** 🔨 | Um golem terrestre **correndo na roda** | Rotação pelo **Porto de Rotação** (com reserva interna) | Forma provisória 3×3×3 (1 Porto de Rotação + 1 Porto de Upgrade). Golems leves/rápidos (palha) rendem mais (§9.2) |
 | **Estoques** | Itens, líquidos ou energia | — | §8.7 |
 | **Portal dimensional** | Itens, energia, líquidos | Blobs de carne | §8.4 |
 | **Transporte distante** | Itens, energia, líquidos | Entrega na estação ligada | §8.5 |
@@ -561,8 +566,8 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
 
 ### 9.1 Upgrades de estrutura
 
-- ✅ Os upgrades são **estruturas adjacentes** à principal (D103): **manivela**, **combustão**, **energia**, **líquidos** e **Nether** (só na mineradora avançada).
-- ✅ **Só 1 upgrade por estrutura.** Exceção: estruturas de crafting que aceitam líquidos, energia etc.
+- ✅ Os upgrades são **estruturas adjacentes** à principal (D103), encostadas num **Porto de Upgrade** da estrutura (cada estrutura define quantos portos de upgrade tem): **manivela**, **combustão**, **energia**, **líquidos** e **Nether** (só na mineradora avançada).
+- ✅ **Limite por estrutura:** definido pelo número de **Portos de Upgrade** dela (a maioria aceita 1; estruturas de crafting como a Mesa Avançada e a Montadora aceitam mais para combinar desempenho + líquidos + energia).
 - ✅ **Um upgrade encostado em duas estruturas** funciona nas duas, com **metade da eficiência** em cada. A manivela só pode ser ligada a uma estrutura.
 - ✅ **Os golems abastecem os upgrades** diretamente (combustível, líquido).
 
@@ -581,16 +586,15 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
   - **Dar corda à mão:** clique direito em pé com a mão vazia (ou com a Batuta) dá +25% de corda por clique. Na tela de peças aparece a porcentagem da corda e a vida.
   - **Quando a corda acaba:** o golem **desliga parado onde estiver** (cabeça baixa; golem de lã para inclinado no ar), sem morrer e sem perder a carga, até alguém dar corda.
   - **Retorno automático e conserto:** abaixo de 20% de corda ou 75% de vida, o golem vai até a **Estação de Carregamento** marcada pela Batuta (ou automaticamente a mais próxima em até 32 blocos).
-  - **Estação de Carregamento** (forma provisória 3×2×3 de tijolos de pedra, tábuas e 2 portos): guarda até 2.400 de rotação, recarrega golems em ~5 s (inclusive golems de lã voando) e **conserta golems feridos** consumindo ingredientes do material deles (trigo/feno para palha, tábuas/troncos para madeira, lã para lã), abastecíveis pelos portos.
-  - **Gerador de Energia** (forma provisória 3×3×3 de pedregulho e tábuas): aceita qualquer golem terrestre (golem de lã não pode). Golems mais leves/rápidos rendem mais (palha = 16 rot/t, madeira = 12 rot/t). O corredor gasta menos corda (1 a cada 2 ticks), e a **reserva interna** (3.200 de rotação) segura os carregadores enquanto ele sai para recarregar e volta.
-  - **Caixa de Engrenagens:** bloco simples (receita faz 4) que transmite rotação em qualquer direção entre Geradores e Estações de Carregamento (encostada em qualquer bloco da estrutura).
-  - **Desempenho:** 150 golems sem corda custam ~1,2–1,6 µs/tick (0,18 ms total); caixas de engrenagens não têm tick e a rede de rotação fica em cache até algum bloco mudar.
+  - **Estações de Carregamento (1, 2 ou 4 vagas)** 🔨: três estruturas distintas — **Simples** (`3×2×3`, 1 vaga, 2.400 rot, 1 Porto de Rotação + 1 de Upgrade), **Dupla** (`5×2×3`, 2 vagas, 4.800 rot, 1 Porto de Rotação + 1 de Upgrade) e **Quádrupla** (`5×2×5`, 4 vagas, 9.600 rot, 2 Portos de Rotação + 2 de Upgrade). Recarregam golems em ~5 s (cada golem numa vaga separada na frente; inclusive golems de lã voando) e **consertam golems feridos** consumindo ingredientes do material deles (trigo/feno, tábuas/troncos, lã, argila/tijolo/terracota), abastecíveis pelos Portos de Golem. A tela mostra rotação e `Vagas: X/Y`.
+  - **Gerador de Energia** 🔨 (`3×3×3`, 1 Porto de Rotação + 1 de Upgrade): aceita qualquer golem terrestre (golem de lã não pode). Golems mais leves/rápidos rendem mais (palha = 16 rot/t, madeira = 12 rot/t, argila = 10 rot/t). O corredor gasta menos corda (1 a cada 2 ticks), e a **reserva interna** (3.200 de rotação) segura os carregadores enquanto ele sai para recarregar e volta.
+  - **Porto de Rotação e Caixa de Engrenagens** 🔨: a rotação só sai/entra pelos **Portos de Rotação** (diretamente porto com porto, ou ligada por linhas de Caixas de Engrenagens). A casca não transmite rotação.
+  - **Desempenho:** 150 golems sem corda custam ~1,2–1,6 µs/tick (0,18–0,22 ms total); caixas de engrenagens não têm tick e a rede de rotação fica em cache até algum bloco mudar.
   - **Carregador de campo:** peça de braço que faz o golem vigiar uma área marcada e recarregar colegas com corda baixa ou desligados até 90% (pausando o retorno do colega durante a recarga). Desempenho: 150 carregadores vigiando custam ~2,7–3,5 µs/tick.
 - ✅ **Ainda falta nesta área:**
-  - compatibilidade direta das caixas de engrenagens com a rotação do Create;
+  - compatibilidade direta das caixas de engrenagens / Portos de Rotação com a rotação do Create;
   - upgrade de energia no gerador (para estruturas com upgrade de energia) e **golem de lã** levando energia entre upgrades de energia;
-  - **eletrificador**, **estoques de energia** (§8.7), **baterias** e **motor a combustão** no coração;
-  - estações de carregamento para 2 ou 3 golems ao mesmo tempo.
+  - **eletrificador**, **estoques de energia** (§8.7), **baterias** e **motor a combustão** no coração.
 - Em aberto:
   - se as integrações com a energia de outros mods continuam (D112).
 

@@ -121,8 +121,11 @@ public final class MultiblockDefinitions extends SimpleJsonResourceReloadListene
         List<MultiblockDefinition.Entry> entries = new ArrayList<>();
         blocks.forEach((offset, block) -> {
             if (block == controller) return;
-            MultiblockDefinition.Role role = block == ModBlocks.GOLEM_PORT.get()
-                    ? MultiblockDefinition.Role.PORT : MultiblockDefinition.Role.CASING;
+            MultiblockDefinition.Role role;
+            if (block == ModBlocks.GOLEM_PORT.get()) role = MultiblockDefinition.Role.PORT;
+            else if (block == ModBlocks.ROTATION_PORT.get()) role = MultiblockDefinition.Role.ROTATION_PORT;
+            else if (block == ModBlocks.UPGRADE_PORT.get()) role = MultiblockDefinition.Role.UPGRADE_PORT;
+            else role = MultiblockDefinition.Role.CASING;
             entries.add(new MultiblockDefinition.Entry(offset, block, role));
         });
         return new MultiblockDefinition(id, controller, entries, readFormedModel(id, json, blocks.keySet()), operatorPart);

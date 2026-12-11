@@ -40,12 +40,15 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.ASSEMBLED_WOOL_GOLEM.get());
                         output.accept(ModItems.ASSEMBLED_CLAY_GOLEM.get());
                         output.accept(ModItems.GOLEM_PORT.get());
+                        output.accept(ModItems.ROTATION_PORT.get());
                         output.accept(ModItems.UPGRADE_PORT.get());
                         output.accept(ModItems.GREAT_FURNACE.get());
                         output.accept(ModItems.ADVANCED_TABLE.get());
                         output.accept(ModItems.GOLEM_ASSEMBLER.get());
                         output.accept(ModItems.POWER_GENERATOR.get());
                         output.accept(ModItems.CHARGING_STATION.get());
+                        output.accept(ModItems.CHARGING_STATION_2.get());
+                        output.accept(ModItems.CHARGING_STATION_4.get());
                         output.accept(ModItems.GEARBOX.get());
                         output.accept(ModItems.SHELF.get());
                         output.accept(ModItems.STORAGE_INTERFACE.get());

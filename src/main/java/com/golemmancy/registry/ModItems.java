@@ -84,6 +84,11 @@ public final class ModItems {
             properties -> new StationControllerItem(ModBlocks.POWER_GENERATOR.get(), properties));
     public static final DeferredItem<StationControllerItem> CHARGING_STATION = ITEMS.registerItem("charging_station",
             properties -> new StationControllerItem(ModBlocks.CHARGING_STATION.get(), properties));
+    public static final DeferredItem<StationControllerItem> CHARGING_STATION_2 = ITEMS.registerItem("charging_station_2",
+            properties -> new StationControllerItem(ModBlocks.CHARGING_STATION_2.get(), properties));
+    public static final DeferredItem<StationControllerItem> CHARGING_STATION_4 = ITEMS.registerItem("charging_station_4",
+            properties -> new StationControllerItem(ModBlocks.CHARGING_STATION_4.get(), properties));
+    public static final DeferredItem<BlockItem> ROTATION_PORT = ITEMS.registerSimpleBlockItem(ModBlocks.ROTATION_PORT);
     public static final DeferredItem<BlockItem> GEARBOX = ITEMS.registerSimpleBlockItem(ModBlocks.GEARBOX);
 
     // ---- oficina

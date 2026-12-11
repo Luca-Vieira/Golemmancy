@@ -1,5 +1,7 @@
 package com.golemmancy.structure.energy;
 
+import java.util.UUID;
+
 import javax.annotation.Nullable;
 
 import com.golemmancy.entity.BaseGolem;
@@ -29,13 +31,17 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 /**
- * Estação de Carregamento: recebe rotação de um Gerador (encostado ou por Caixas de Engrenagens),
- * recarrega a corda dos golems e conserta golems feridos usando ingredientes do material deles (D101).
+ * Estação de Carregamento: recebe rotação de um Gerador pelos Portos de Rotação, recarrega a corda
+ * dos golems e conserta golems feridos usando ingredientes do material deles (D101).
  *
- * <p>Não precisa de operador próprio: os golems vêm até a frente dela quando precisam.
+ * <p>Existe em três tamanhos ({@link #getCapacity()} = 1, 2 ou 4): o estoque de rotação e o número
+ * de golems atendidos ao mesmo tempo crescem com o tamanho da estrutura. Não precisa de operador
+ * próprio: os golems vêm até as vagas na frente dela quando precisam.
  */
 public class ChargingStationBlockEntity extends StationControllerBlockEntity implements MenuProvider {
-    /** Rotação máxima guardada (equivale a 24.000 de corda: recarrega 2 golems inteiros do zero). */
+    /** Maior número de vagas suportado por qualquer variante da estação. */
+    public static final int MAX_CAPACITY = 4;
+    /** Rotação máxima guardada por vaga (2.400 = 24.000 de corda por vaga). */
     public static final int MAX_ROTATION = 2400;
     /** Quanta corda cada unidade de rotação gera. */
     public static final int WIND_PER_ROTATION = 10;
@@ -43,13 +49,17 @@ public class ChargingStationBlockEntity extends StationControllerBlockEntity imp
     public static final int CHARGE_RATE_ROTATION = 12;
     /** Intervalo em ticks entre cada ingrediente gasto no conserto (1 segundo). */
     public static final int REPAIR_INTERVAL = 20;
-    /** Espaços para ingredientes de conserto (trigo, madeira, lã...). */
+    /** Espaços para ingredientes de conserto (trigo, madeira, lã, argila...). */
     public static final int REPAIR_SLOTS = 3;
+    /** Tempo sem contato até uma vaga reservada expirar (evita vaga presa se o golem morrer ou sumir). */
+    private static final long SLOT_TIMEOUT = 30L;
 
     public static final int DATA_ROTATION = 0;
     public static final int DATA_MAX_ROTATION = 1;
     public static final int DATA_STATUS = 2;
-    public static final int DATA_COUNT = 3;
+    public static final int DATA_ACTIVE_GOLEMS = 3;
+    public static final int DATA_CAPACITY = 4;
+    public static final int DATA_COUNT = 5;
 
     private final ItemStackHandler items = new ItemStackHandler(REPAIR_SLOTS) {
         @Override
@@ -61,14 +71,18 @@ public class ChargingStationBlockEntity extends StationControllerBlockEntity imp
 
     private int rotation;
     private int activeTicks;
+    private final UUID[] slotOwners = new UUID[MAX_CAPACITY];
+    private final long[] slotLastTick = new long[MAX_CAPACITY];
 
     private final ContainerData data = new ContainerData() {
         @Override
         public int get(int index) {
             return switch (index) {
                 case DATA_ROTATION -> rotation;
-                case DATA_MAX_ROTATION -> MAX_ROTATION;
+                case DATA_MAX_ROTATION -> getMaxRotation();
                 case DATA_STATUS -> getStatus().ordinal();
+                case DATA_ACTIVE_GOLEMS -> getActiveGolemCount();
+                case DATA_CAPACITY -> getCapacity();
                 default -> 0;
             };
         }
@@ -92,6 +106,16 @@ public class ChargingStationBlockEntity extends StationControllerBlockEntity imp
         return false;
     }
 
+    /** Quantos golems esta estação consegue recarregar ao mesmo tempo (1, 2 ou 4). */
+    public int getCapacity() {
+        return getBlockState().getBlock() instanceof ChargingStationBlock block ? block.getCapacity() : 1;
+    }
+
+    /** Rotação máxima acumulada (escala com o tamanho da estação: 2.400 / 4.800 / 9.600). */
+    public int getMaxRotation() {
+        return MAX_ROTATION * getCapacity();
+    }
+
     public ItemStackHandler getItems() {
         return items;
     }
@@ -108,15 +132,127 @@ public class ChargingStationBlockEntity extends StationControllerBlockEntity imp
         return getBlockState().getValue(StationControllerBlock.FACING);
     }
 
-    /** Onde o golem para para recarregar e ser consertado (na frente do controlador, no chão). */
+    /** Vaga principal (na frente do controlador, no chão). */
     public BlockPos getChargingSpot() {
         return getOperatorSpot();
     }
 
+    /**
+     * Devolve o ponto de parada próprio deste golem na frente da estação, para que vários golems
+     * não fiquem empilhados no mesmo bloco em carregadores de 2 ou 4 vagas.
+     */
+    public BlockPos getChargingSpotFor(BaseGolem golem) {
+        int capacity = getCapacity();
+        if (capacity <= 1) return getOperatorSpot();
+        int slot = findSlotIndex(golem.getUUID());
+        if (slot < 0) slot = Math.floorMod(golem.getId(), capacity);
+        return getSlotSpot(slot, capacity);
+    }
+
+    private BlockPos getSlotSpot(int slot, int capacity) {
+        BlockPos base = getOperatorSpot();
+        Direction right = getFacing().getClockWise();
+        if (capacity == 2) {
+            return base.relative(right, slot == 0 ? -1 : 1);
+        }
+        int offset = switch (slot) {
+            case 0 -> -2;
+            case 1 -> -1;
+            case 2 -> 1;
+            default -> 2;
+        };
+        return base.relative(right, offset);
+    }
+
+    /** Há vaga livre (ou o próprio golem já tem uma vaga reservada)? */
+    public boolean canAccept(BaseGolem golem) {
+        if (!isFormed()) return false;
+        pruneExpiredSlots();
+        UUID id = golem.getUUID();
+        int cap = getCapacity();
+        for (int i = 0; i < cap; i++) {
+            if (id.equals(slotOwners[i])) return true;
+        }
+        for (int i = 0; i < cap; i++) {
+            if (slotOwners[i] == null) return true;
+        }
+        return false;
+    }
+
+    /** Reserva ou renova a vaga deste golem. Devolve false se todas as vagas estiverem ocupadas. */
+    public boolean claimSlot(BaseGolem golem) {
+        if (!isFormed() || level == null) return false;
+        pruneExpiredSlots();
+        UUID id = golem.getUUID();
+        long now = level.getGameTime();
+        int cap = getCapacity();
+        int free = -1;
+        for (int i = 0; i < cap; i++) {
+            if (id.equals(slotOwners[i])) {
+                slotLastTick[i] = now;
+                return true;
+            }
+            if (free < 0 && slotOwners[i] == null) free = i;
+        }
+        if (free < 0) return false;
+        slotOwners[free] = id;
+        slotLastTick[free] = now;
+        return true;
+    }
+
+    /** Libera imediatamente a vaga ocupada por este golem. */
+    public void releaseSlot(BaseGolem golem) {
+        UUID id = golem.getUUID();
+        for (int i = 0; i < MAX_CAPACITY; i++) {
+            if (id.equals(slotOwners[i])) {
+                slotOwners[i] = null;
+                slotLastTick[i] = 0L;
+            }
+        }
+    }
+
+    /** Quantas vagas estão ocupadas neste momento. */
+    public int getActiveGolemCount() {
+        pruneExpiredSlots();
+        int count = 0;
+        int cap = getCapacity();
+        for (int i = 0; i < cap; i++) {
+            if (slotOwners[i] != null) count++;
+        }
+        return count;
+    }
+
+    private int findSlotIndex(UUID id) {
+        int cap = getCapacity();
+        for (int i = 0; i < cap; i++) {
+            if (id.equals(slotOwners[i])) return i;
+        }
+        return -1;
+    }
+
+    private void pruneExpiredSlots() {
+        if (level == null) return;
+        long now = level.getGameTime();
+        for (int i = 0; i < MAX_CAPACITY; i++) {
+            if (slotOwners[i] != null && now - slotLastTick[i] > SLOT_TIMEOUT) {
+                slotOwners[i] = null;
+                slotLastTick[i] = 0L;
+            }
+        }
+    }
+
+    private void clearSlots() {
+        for (int i = 0; i < MAX_CAPACITY; i++) {
+            slotOwners[i] = null;
+            slotLastTick[i] = 0L;
+        }
+    }
+
     /** Recebe rotação de um Gerador; devolve quanto realmente coube. */
     public int receiveRotation(int amount) {
-        if (!isFormed() || amount <= 0 || rotation >= MAX_ROTATION) return 0;
-        int accepted = Math.min(amount, MAX_ROTATION - rotation);
+        int maxRot = getMaxRotation();
+        if (!isFormed() || amount <= 0 || rotation >= maxRot) return 0;
+        int accepted = Math.min(amount, maxRot - rotation);
         rotation += accepted;
         setChanged();
         return accepted;
@@ -132,11 +268,12 @@ public class ChargingStationBlockEntity extends StationControllerBlockEntity imp
     }
 
     /**
-     * Atende um golem que está no posto: dá corda usando a rotação acumulada e, se estiver ferido,
-     * consome um ingrediente compatível para curá-lo.
+     * Atende um golem que está na sua vaga: dá corda usando a rotação acumulada e, se estiver ferido,
+     * consome um ingrediente compatível para curá-lo. Respeita o limite de vagas simultâneas.
      */
     public void serviceGolem(BaseGolem golem) {
         if (!isFormed() || level == null || level.isClientSide) return;
+        if (!claimSlot(golem)) return;
         boolean worked = false;
 
         if (golem.getWind() < golem.getMaxWind() && rotation > 0) {
@@ -198,6 +335,9 @@ public class ChargingStationBlockEntity extends StationControllerBlockEntity imp
 
     @Override
     protected StationStatus work() {
+        if (level != null && (level.getGameTime() % 20L) == 0) {
+            pruneExpiredSlots();
+        }
         if (activeTicks > 0) {
             activeTicks--;
             setLit(true);
@@ -215,6 +355,7 @@ public class ChargingStationBlockEntity extends StationControllerBlockEntity imp
     @Override
     protected void onUnformed() {
         activeTicks = 0;
+        clearSlots();
         RotationNetwork.markTopologyDirty();
     }
 
@@ -289,6 +430,6 @@ public class ChargingStationBlockEntity extends StationControllerBlockEntity imp
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         if (tag.contains("Items")) items.deserializeNBT(registries, tag.getCompound("Items"));
-        rotation = Math.clamp(tag.getInt("Rotation"), 0, MAX_ROTATION);
+        rotation = Math.clamp(tag.getInt("Rotation"), 0, getMaxRotation());
     }
 }

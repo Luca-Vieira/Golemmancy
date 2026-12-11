@@ -87,8 +87,12 @@ public class GolemmancyJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.GOLEM_ASSEMBLER.get()), MultiblockCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.POWER_GENERATOR.get()), MultiblockCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.CHARGING_STATION.get()), MultiblockCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.CHARGING_STATION_2.get()), MultiblockCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.CHARGING_STATION_4.get()), MultiblockCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.SHELF.get()), MultiblockCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.GOLEM_PORT.get()), MultiblockCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.ROTATION_PORT.get()), MultiblockCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.UPGRADE_PORT.get()), MultiblockCategory.TYPE);
 
         // Despertar no mundo.
         registration.addRecipeCatalyst(new ItemStack(ModItems.STRAW_HAT.get()), AwakeningCategory.TYPE);
@@ -97,6 +101,9 @@ public class GolemmancyJeiPlugin implements IModPlugin {
         // Energia, Conserto e Catalisadores.
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.POWER_GENERATOR.get()), GolemProcessCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.CHARGING_STATION.get()), GolemProcessCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.CHARGING_STATION_2.get()), GolemProcessCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.CHARGING_STATION_4.get()), GolemProcessCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.ROTATION_PORT.get()), GolemProcessCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.GEARBOX.get()), GolemProcessCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModItems.FIELD_CHARGER.get()), GolemProcessCategory.TYPE);
     }

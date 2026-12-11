@@ -207,19 +207,20 @@ Recursos em `src/main/resources/`:
 |---|---|---|
 | Batuta | 2 gravetos + 1 pepita de ouro | Seleciona golems e dá ordens; modos Rota, Filtro, Altura e Área |
 | Coração de Despertar | 4 ferros + 4 redstones + 1 ouro | Item caro consumido para despertar Madeira, Lã e Argila à mão no mundo |
-| Porto de golem | Barril entre 2 gravetos | Entrada e saída das estruturas |
-| Porto de upgrade | Graveto, mesa de ferraria, graveto | Peça da casca, por enquanto sem função |
-| Fornão | Fornalha cercada de tijolos | Estrutura: fornalha 2× mais rápida, com receita designada e crafting livre |
-| Mesa Avançada | Pedra lisa, tábuas e mesa de trabalho | Estrutura: crafting automático 3×3 com receita designada (+ JEI) ou crafting livre |
-| Montadora de Golems | Terracota, tijolos de pedra e mesa de ferraria | Estrutura: produz corpos de golems (mais baratos), peças e aceita Catalisadores (Redstone = +50% vel.; Glowstone = Vigoroso) |
-| Gerador de Energia | Pedregulho, tábuas e ferro | Estrutura: golem terrestre corre na roda e gera rotação (com reserva interna) |
-| Estação de Carregamento | Tijolos de pedra, tábuas, redstone, ferro e baú | Estrutura: recarrega a corda dos golems e conserta feridos com ingredientes |
-| Caixa de Engrenagens | Tábuas, gravetos e ferro (faz 4) | Transmite rotação entre o Gerador e as Estações de Carregamento |
+| Porto de golem | Barril entre 2 gravetos | Entrada e saída de itens das estruturas |
+| Porto de rotação | Tábuas, ferro e Caixa de Engrenagens (faz 2) | Ponto de entrada/saída de rotação em Geradores e Carregadores |
+| Porto de upgrade | Graveto, mesa de ferraria, graveto | Ponto de encaixe de upgrades nas estruturas (1 no Fornão/Gerador/Carregador 1 e 2; 2 na Montadora/Carregador 4; 3 na Mesa Avançada) |
+| Fornão | Fornalha cercada de tijolos | Estrutura: fornalha 2× mais rápida, com receita designada, crafting livre e 1 Porto de Upgrade |
+| Mesa Avançada | Pedra lisa, tábuas e mesa de trabalho | Estrutura: crafting automático 3×3 com receita designada (+ JEI), crafting livre e 3 Portos de Upgrade (desempenho, líquido e energia) |
+| Montadora de Golems | Terracota, tijolos de pedra e mesa de ferraria | Estrutura: produz golems prontos (mais baratos), peças, aceita Catalisadores (Redstone = +50% vel.; Glowstone = Vigoroso) e tem 2 Portos de Upgrade |
+| Gerador de Energia | Pedregulho, tábuas e ferro | Estrutura: golem terrestre corre na roda e gera rotação pelo Porto de Rotação (com reserva interna e 1 Porto de Upgrade) |
+| Estações de Carregamento (1 / 2 / 4 vagas) | Tijolos/ferro/redstone (1); 2× Carregador + ferro + engrenagem (2); 2× Duplo + ouro + porto de rotação (4) | 3 estruturas distintas (`3×2×3`, `5×2×3` e `5×2×5`) que recebem rotação pelo Porto de Rotação, recarregam 1, 2 ou 4 golems simultaneamente e consertam feridos |
+| Caixa de Engrenagens | Tábuas, gravetos e ferro (faz 4) | Transmite rotação entre Portos de Rotação do Gerador e dos Carregadores |
 | Prateleiras | Estantes, tábuas e baú | Estrutura: 216 montes com busca |
 | Interface | Tábuas, lã, baús e mesa de trabalho | Pedidos, crafting e fila da rede |
 | Conector | Lã, graveto e laje de madeira | Liga um inventário à rede |
 
-**Etapas concluídas:** projeto base → primeiro golem → peças → armazenamento → base das estruturas + Fornão → plantação → golem de madeira + machado → energia (corda), gerador, engrenagens e carregador → argila + Mesa Avançada + Montadora (receitas por dados, catalisadores e Coração de Despertar) + Carregador de campo + integração completa no JEI. Há **82 testes automáticos**, todos passando.
+**Etapas concluídas:** projeto base → primeiro golem → peças → armazenamento → base das estruturas + Fornão → plantação → golem de madeira + machado → energia (corda), gerador, engrenagens, Porto de Rotação e Carregadores (1, 2 e 4 vagas) → argila + Mesa Avançada + Montadora (receitas por dados, catalisadores e Coração de Despertar) + Carregador de campo + Portos de Upgrade nas estruturas + integração completa no JEI. Há **85 testes automáticos**, todos passando.
 
 ## 14. Roteiro
 

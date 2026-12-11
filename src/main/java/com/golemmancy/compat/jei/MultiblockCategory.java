@@ -14,6 +14,7 @@ import com.golemmancy.network.StructureShapesPayload;
 import com.golemmancy.registry.ModBlocks;
 import com.golemmancy.structure.MultiblockDefinition;
 import com.golemmancy.structure.MultiblockDefinitions;
+import com.golemmancy.structure.energy.ChargingStationBlock;
 
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -172,7 +173,7 @@ public class MultiblockCategory implements IRecipeCategory<MultiblockCategory.In
     }
 
     private static Component operatorRuleFor(Block controller) {
-        if (controller == ModBlocks.SHELF.get() || controller == ModBlocks.CHARGING_STATION.get()) {
+        if (controller == ModBlocks.SHELF.get() || controller instanceof ChargingStationBlock) {
             return Component.translatable("golemmancy.jei.multiblock.op.none");
         }
         if (controller == ModBlocks.GOLEM_ASSEMBLER.get()) {
@@ -185,11 +186,17 @@ public class MultiblockCategory implements IRecipeCategory<MultiblockCategory.In
     }
 
     private static Component tipFor(Block controller) {
-        if (controller == ModBlocks.CHARGING_STATION.get()) {
-            return Component.translatable("golemmancy.jei.multiblock.tip.charger");
+        if (controller instanceof ChargingStationBlock charger) {
+            return Component.translatable("golemmancy.jei.multiblock.tip.charger_slots", charger.getCapacity());
         }
         if (controller == ModBlocks.POWER_GENERATOR.get()) {
             return Component.translatable("golemmancy.jei.multiblock.tip.generator");
+        }
+        if (controller == ModBlocks.ADVANCED_TABLE.get()) {
+            return Component.translatable("golemmancy.jei.multiblock.tip.advanced_table");
+        }
+        if (controller == ModBlocks.GOLEM_ASSEMBLER.get()) {
+            return Component.translatable("golemmancy.jei.multiblock.tip.assembler");
         }
         if (controller == ModBlocks.SHELF.get()) {
             return Component.translatable("golemmancy.jei.multiblock.tip.shelf");

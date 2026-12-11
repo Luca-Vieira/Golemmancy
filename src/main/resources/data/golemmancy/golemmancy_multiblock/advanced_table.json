@@ -12,7 +12,7 @@
     [
       "SCS",
       "OTO",
-      "SSS"
+      "UUU"
     ]
   ],
   "key": {
@@ -20,6 +20,7 @@
     "S": "minecraft:smooth_stone",
     "T": "minecraft:crafting_table",
     "O": "golemmancy:golem_port",
+    "U": "golemmancy:upgrade_port",
     "C": "golemmancy:advanced_table"
   }
 }

@@ -105,3 +105,32 @@
 - **Receitas customizadas (datapack/KubeJS):** qualquer receita JSON com `"type": "golemmancy:golem_assembly"` (com `ingredients`, `result`, `ticks` e opcional `allow_vigor`) passa a entrar automaticamente na tela da Montadora e no JEI.
 
 **Observação:**
+
+### 8.7 Porto de Rotação e conexão exata das Caixas de Engrenagens
+*(Atenção: estruturas antigas já montadas no mundo precisarão ser desmontadas e remontadas com os novos portos — use `Shift + clique` no controlador ou veja a lista exata no JEI.)*
+- **Receita do Porto de Rotação (faz 2):** 4 tábuas nos cantos, 4 lingotes de ferro nas bordas, 1 Caixa de Engrenagens no centro.
+- Segure o controlador do **Gerador de Energia** ou de qualquer **Estação de Carregamento**: confira a silhueta com cores distintas por tipo de porto — **azul** = Porto de Golem, **âmbar/laranja** = Porto de Rotação, **roxo** = Porto de Upgrade.
+- Teste encostar uma linha de **Caixas de Engrenagens** na casca normal do Gerador ou Carregador: a rotação **não** deve passar.
+- Agora ligue o **Porto de Rotação** do Gerador ao **Porto de Rotação** do Carregador (diretamente ou via Caixas de Engrenagens): a rotação deve fluir normalmente e a tela do Gerador deve contar o carregador ligado.
+
+**Observação:**
+
+### 8.8 Estações de Carregamento de 1, 2 e 4 vagas simultâneas
+- **Carregador Simples (1 vaga, `3×2×3`, 2.400 rot):** 1 Porto de Golem (esquerda), 1 Porto de Upgrade (direita), 1 Porto de Rotação (atrás).
+- **Carregador Duplo (2 vagas, `5×2×3`, 4.800 rot):** receita = 2× Estação de Carregamento + 5 ferros + 1 Caixa de Engrenagens + 1 Bloco de Redstone. Tem 2 Portos de Golem nas laterais, 1 Porto de Rotação e 1 Porto de Upgrade atrás.
+- **Carregador Quádruplo (4 vagas, `5×2×5`, 9.600 rot):** receita = 2× Carregador Duplo + 5 ouros + 1 Porto de Rotação + 1 Bloco de Redstone. Tem 2 Portos de Golem, 2 Portos de Upgrade nas laterais de trás e 2 Portos de Rotação na parede traseira.
+- Abra a tela de qualquer carregador e confira o novo contador **`Vagas: X/Y`** no topo direito da barra de rotação.
+- Deixe 2 golems com corda baixa irem ao **Carregador Duplo** (ou 4 golems no **Quádruplo**): confira se eles param em **vagas separadas lado a lado na frente da estrutura** e recarregam todos ao mesmo tempo sem empilhar.
+- Confira as 3 estruturas na aba **Estruturas Multibloco** do JEI (pressione `R` ou `U` no Porto de Rotação, Porto de Upgrade ou nos controladores).
+
+**Observação:**
+
+### 8.9 Portos de Upgrade nas estruturas existentes
+- Confira a silhueta (blocos **roxos**) e a aba de **Estruturas Multibloco** no JEI para todas as estruturas atualizadas:
+  - **Fornão:** 1 Porto de Upgrade (centro da parede de trás).
+  - **Gerador de Energia:** 1 Porto de Upgrade (lateral esquerda) + 1 Porto de Rotação (atrás).
+  - **Estações de Carregamento:** 1 Porto de Upgrade (1 e 2 vagas) ou 2 Portos de Upgrade (4 vagas).
+  - **Montadora de Golems:** 2 Portos de Upgrade (parede de trás — para desempenho + Suco/líquidos).
+  - **Mesa Avançada:** 3 Portos de Upgrade (parede de trás — para desempenho + líquido + energia, que vão desbloquear novos craftings na próxima etapa).
+
+**Observação:**

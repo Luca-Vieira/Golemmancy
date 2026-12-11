@@ -12,7 +12,7 @@
     [
       "BCB",
       "P P",
-      "BBB"
+      "BUB"
     ],
     [
       "BBB",
@@ -23,6 +23,7 @@
   "key": {
     "B": "minecraft:bricks",
     "P": "golemmancy:golem_port",
+    "U": "golemmancy:upgrade_port",
     "C": "golemmancy:great_furnace"
   }
 }

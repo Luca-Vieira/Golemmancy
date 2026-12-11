@@ -175,7 +175,8 @@ public class PowerGeneratorBlockEntity extends StationControllerBlockEntity impl
             if (buffer <= 0) break;
             if (!level.isLoaded(pos)) continue;
             if (level.getBlockEntity(pos) instanceof ChargingStationBlockEntity charger && charger.isFormed()) {
-                int sent = charger.receiveRotation(Math.min(SEND_PER_STATION, buffer));
+                int maxSend = SEND_PER_STATION * charger.getCapacity();
+                int sent = charger.receiveRotation(Math.min(maxSend, buffer));
                 buffer -= sent;
             }
         }

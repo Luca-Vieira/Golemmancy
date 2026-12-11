@@ -10,8 +10,8 @@
     ],
     [
       "PCP",
-      "P P",
-      "PPP"
+      "U P",
+      "PRP"
     ],
     [
       "PPP",
@@ -22,6 +22,8 @@
   "key": {
     "S": "minecraft:cobblestone",
     "P": "minecraft:oak_planks",
+    "R": "golemmancy:rotation_port",
+    "U": "golemmancy:upgrade_port",
     "C": "golemmancy:power_generator"
   }
 }

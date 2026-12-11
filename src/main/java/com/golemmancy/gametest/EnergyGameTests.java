@@ -59,15 +59,19 @@ public class EnergyGameTests {
                 helper.setBlock(new BlockPos(cx + dx, cy, cz + dz), Blocks.OAK_PLANKS);
             }
         }
+        helper.setBlock(new BlockPos(cx - 1, cy, cz + 1), ModBlocks.UPGRADE_PORT.get());
+        helper.setBlock(new BlockPos(cx, cy, cz + 2), ModBlocks.ROTATION_PORT.get());
         helper.setBlock(ctrl, ModBlocks.POWER_GENERATOR.get().defaultBlockState()
                 .setValue(StationControllerBlock.FACING, Direction.NORTH));
         PowerGeneratorBlockEntity gen = helper.getBlockEntity(ctrl);
         gen.tryForm();
         helper.assertTrue(gen.isFormed(), "Gerador de Energia não montou");
+        helper.assertTrue(gen.getRotationPorts().size() == 1, "Gerador devia ter 1 Porto de Rotação");
+        helper.assertTrue(gen.getUpgradePorts().size() == 1, "Gerador devia ter 1 Porto de Upgrade");
         return gen;
     }
 
-    /** Constrói e monta uma Estação de Carregamento com frente para o norte; controlador em {@code ctrl} (camada y=2). */
+    /** Constrói e monta uma Estação de Carregamento (1 vaga) com frente para o norte; controlador em {@code ctrl}. */
     private static ChargingStationBlockEntity buildCharger(GameTestHelper helper, BlockPos ctrl) {
         int cx = ctrl.getX();
         int cy = ctrl.getY();
@@ -80,12 +84,65 @@ public class EnergyGameTests {
             }
         }
         helper.setBlock(new BlockPos(cx - 1, cy, cz + 1), ModBlocks.GOLEM_PORT.get());
-        helper.setBlock(new BlockPos(cx + 1, cy, cz + 1), ModBlocks.GOLEM_PORT.get());
+        helper.setBlock(new BlockPos(cx + 1, cy, cz + 1), ModBlocks.UPGRADE_PORT.get());
+        helper.setBlock(new BlockPos(cx, cy, cz + 2), ModBlocks.ROTATION_PORT.get());
         helper.setBlock(ctrl, ModBlocks.CHARGING_STATION.get().defaultBlockState()
                 .setValue(StationControllerBlock.FACING, Direction.NORTH));
         ChargingStationBlockEntity charger = helper.getBlockEntity(ctrl);
         charger.tryForm();
         helper.assertTrue(charger.isFormed(), "Estação de Carregamento não montou");
+        helper.assertTrue(charger.getRotationPorts().size() == 1, "Carregador 1 devia ter 1 Porto de Rotação");
+        helper.assertTrue(charger.getUpgradePorts().size() == 1, "Carregador 1 devia ter 1 Porto de Upgrade");
+        return charger;
+    }
+
+    /** Constrói e monta uma Estação de Carregamento Dupla (2 vagas, 5×2×3) com frente para o norte. */
+    private static ChargingStationBlockEntity buildCharger2(GameTestHelper helper, BlockPos ctrl) {
+        int cx = ctrl.getX();
+        int cy = ctrl.getY();
+        int cz = ctrl.getZ();
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = 0; dz <= 2; dz++) {
+                helper.setBlock(new BlockPos(cx + dx, cy - 1, cz + dz), Blocks.STONE_BRICKS);
+                if (dz == 1 && dx >= -1 && dx <= 1) continue; // baia aberta
+                helper.setBlock(new BlockPos(cx + dx, cy, cz + dz), Blocks.OAK_PLANKS);
+            }
+        }
+        helper.setBlock(new BlockPos(cx - 2, cy, cz + 1), ModBlocks.GOLEM_PORT.get());
+        helper.setBlock(new BlockPos(cx + 2, cy, cz + 1), ModBlocks.GOLEM_PORT.get());
+        helper.setBlock(new BlockPos(cx, cy, cz + 2), ModBlocks.ROTATION_PORT.get());
+        helper.setBlock(new BlockPos(cx + 1, cy, cz + 2), ModBlocks.UPGRADE_PORT.get());
+        helper.setBlock(ctrl, ModBlocks.CHARGING_STATION_2.get().defaultBlockState()
+                .setValue(StationControllerBlock.FACING, Direction.NORTH));
+        ChargingStationBlockEntity charger = helper.getBlockEntity(ctrl);
+        charger.tryForm();
+        helper.assertTrue(charger.isFormed(), "Estação de Carregamento Dupla não montou");
+        return charger;
+    }
+
+    /** Constrói e monta uma Estação de Carregamento Quádrupla (4 vagas, 5×2×5) com frente para o norte. */
+    private static ChargingStationBlockEntity buildCharger4(GameTestHelper helper, BlockPos ctrl) {
+        int cx = ctrl.getX();
+        int cy = ctrl.getY();
+        int cz = ctrl.getZ();
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = 0; dz <= 4; dz++) {
+                helper.setBlock(new BlockPos(cx + dx, cy - 1, cz + dz), Blocks.STONE_BRICKS);
+                if (dz >= 1 && dz <= 3 && dx >= -1 && dx <= 1) continue; // interior aberto
+                helper.setBlock(new BlockPos(cx + dx, cy, cz + dz), Blocks.OAK_PLANKS);
+            }
+        }
+        helper.setBlock(new BlockPos(cx - 2, cy, cz + 1), ModBlocks.GOLEM_PORT.get());
+        helper.setBlock(new BlockPos(cx + 2, cy, cz + 1), ModBlocks.GOLEM_PORT.get());
+        helper.setBlock(new BlockPos(cx - 2, cy, cz + 3), ModBlocks.UPGRADE_PORT.get());
+        helper.setBlock(new BlockPos(cx + 2, cy, cz + 3), ModBlocks.UPGRADE_PORT.get());
+        helper.setBlock(new BlockPos(cx - 1, cy, cz + 4), ModBlocks.ROTATION_PORT.get());
+        helper.setBlock(new BlockPos(cx + 1, cy, cz + 4), ModBlocks.ROTATION_PORT.get());
+        helper.setBlock(ctrl, ModBlocks.CHARGING_STATION_4.get().defaultBlockState()
+                .setValue(StationControllerBlock.FACING, Direction.NORTH));
+        ChargingStationBlockEntity charger = helper.getBlockEntity(ctrl);
+        charger.tryForm();
+        helper.assertTrue(charger.isFormed(), "Estação de Carregamento Quádrupla não montou");
         return charger;
     }
 
@@ -166,17 +223,17 @@ public class EnergyGameTests {
         helper.succeed();
     }
 
-    /** Gerador → Caixas de Engrenagens → Estação de Carregamento transmite rotação; quebrar engrenagem corta. */
+    /** Gerador → Porto de Rotação → Caixas de Engrenagens → Porto de Rotação → Carregador; quebrar engrenagem corta. */
     @GameTest(template = MEDIUM, timeoutTicks = 300)
     public static void generatorTransmitsRotationThroughGearboxes(GameTestHelper helper) {
         floor(helper, 11);
         PowerGeneratorBlockEntity gen = buildGenerator(helper, new BlockPos(2, 2, 5));
         ChargingStationBlockEntity charger = buildCharger(helper, new BlockPos(8, 2, 5));
 
-        // 3 engrenagens ligando o lado leste do Gerador (x=3) ao lado oeste da Estação (x=7).
-        helper.setBlock(new BlockPos(4, 1, 6), ModBlocks.GEARBOX.get());
-        helper.setBlock(new BlockPos(5, 1, 6), ModBlocks.GEARBOX.get());
-        helper.setBlock(new BlockPos(6, 1, 6), ModBlocks.GEARBOX.get());
+        // Engrenagens ligando o Porto de Rotação do Gerador (2,2,7) ao do Carregador (8,2,7) pela traseira (z=8).
+        for (int x = 2; x <= 8; x++) {
+            helper.setBlock(new BlockPos(x, 2, 8), ModBlocks.GEARBOX.get());
+        }
 
         StrawGolem runner = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(2, 1, 4));
         gen.replaceOperator(runner);
@@ -185,12 +242,49 @@ public class EnergyGameTests {
             helper.assertTrue(gen.getConnectedChargerCount() == 1, "carregadores ligados: " + gen.getConnectedChargerCount());
             helper.assertTrue(charger.getRotation() > 200, "estação não recebeu rotação pelas engrenagens: " + charger.getRotation());
             // Quebra a engrenagem do meio: a rede precisa se atualizar e desconectar.
-            helper.setBlock(new BlockPos(5, 1, 6), Blocks.AIR);
+            helper.setBlock(new BlockPos(5, 2, 8), Blocks.AIR);
             int before = charger.getRotation();
             helper.runAfterDelay(30, () -> {
                 helper.assertTrue(gen.getConnectedChargerCount() == 0, "não desconectou após quebrar engrenagem");
                 helper.assertTrue(charger.getRotation() == before, "recebeu rotação sem engrenagem");
                 Golemmancy.LOGGER.info("[teste] engrenagens transmitiram {} de rotação e desconectaram ao quebrar", before);
+                helper.succeed();
+            });
+        });
+    }
+
+    /** Engrenagem encostada na casca NÃO transmite; só funciona conectada nos Portos de Rotação. */
+    @GameTest(template = MEDIUM, timeoutTicks = 260)
+    public static void gearboxOnlyConnectsViaRotationPort(GameTestHelper helper) {
+        floor(helper, 11);
+        PowerGeneratorBlockEntity gen = buildGenerator(helper, new BlockPos(2, 2, 5));
+        ChargingStationBlockEntity charger = buildCharger(helper, new BlockPos(8, 2, 5));
+
+        // Engrenagens ligando apenas a casca lateral (x=4..6, y=1, z=6), sem tocar nenhum Porto de Rotação.
+        helper.setBlock(new BlockPos(4, 1, 6), ModBlocks.GEARBOX.get());
+        helper.setBlock(new BlockPos(5, 1, 6), ModBlocks.GEARBOX.get());
+        helper.setBlock(new BlockPos(6, 1, 6), ModBlocks.GEARBOX.get());
+
+        StrawGolem runner = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(2, 1, 4));
+        gen.replaceOperator(runner);
+
+        helper.runAtTickTime(50, () -> {
+            helper.assertTrue(gen.getConnectedChargerCount() == 0,
+                    "engrenagem na casca não devia conectar carregadores: " + gen.getConnectedChargerCount());
+            helper.assertTrue(charger.getRotation() == 0,
+                    "carregador não devia receber rotação pela casca: " + charger.getRotation());
+
+            // Agora liga pelos Portos de Rotação na traseira (z=8).
+            for (int x = 2; x <= 8; x++) {
+                helper.setBlock(new BlockPos(x, 2, 8), ModBlocks.GEARBOX.get());
+            }
+            helper.runAfterDelay(40, () -> {
+                helper.assertTrue(gen.getConnectedChargerCount() == 1,
+                        "não conectou pelos Portos de Rotação: " + gen.getConnectedChargerCount());
+                helper.assertTrue(charger.getRotation() > 0,
+                        "não recebeu rotação pelo Porto de Rotação: " + charger.getRotation());
+                Golemmancy.LOGGER.info("[teste] rotação bloqueada na casca e transmitida pelos Portos de Rotação ({})",
+                        charger.getRotation());
                 helper.succeed();
             });
         });
@@ -272,7 +366,9 @@ public class EnergyGameTests {
         floor(helper, 11);
         PowerGeneratorBlockEntity gen = buildGenerator(helper, new BlockPos(3, 2, 6));
         ChargingStationBlockEntity charger = buildCharger(helper, new BlockPos(7, 2, 6));
-        helper.setBlock(new BlockPos(5, 1, 7), ModBlocks.GEARBOX.get());
+        for (int x = 3; x <= 7; x++) {
+            helper.setBlock(new BlockPos(x, 2, 9), ModBlocks.GEARBOX.get());
+        }
 
         StrawGolem runner = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(3, 1, 5));
         gen.replaceOperator(runner);
@@ -332,5 +428,79 @@ public class EnergyGameTests {
         helper.assertTrue(loaded.getWind() == 4321, "corda carregada: " + loaded.getWind());
         helper.assertTrue(chargerPos.equals(loaded.getChargerPos()), "carregador carregado: " + loaded.getChargerPos());
         helper.succeed();
+    }
+
+    /** Carregador de 1 vaga bloqueia 2º golem simultâneo; Carregador Duplo (5×2×3) recarrega 2 ao mesmo tempo. */
+    @GameTest(template = MEDIUM, timeoutTicks = 450)
+    public static void singleAndDoubleChargingStationCapacities(GameTestHelper helper) {
+        floor(helper, 11);
+        ChargingStationBlockEntity single = buildCharger(helper, new BlockPos(2, 2, 7));
+        ChargingStationBlockEntity dbl = buildCharger2(helper, new BlockPos(7, 2, 7));
+
+        helper.assertTrue(single.getCapacity() == 1 && single.getMaxRotation() == 2400, "capacidade 1 errada");
+        helper.assertTrue(dbl.getCapacity() == 2 && dbl.getMaxRotation() == 4800, "capacidade 2 errada");
+        helper.assertTrue(dbl.getRotationPorts().size() == 1 && dbl.getUpgradePorts().size() == 1,
+                "portos do Carregador Duplo errados");
+
+        dbl.receiveRotation(dbl.getMaxRotation());
+
+        StrawGolem a = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(6, 1, 4));
+        StrawGolem b = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(8, 1, 4));
+        // Confere limite de 1 vaga no carregador simples.
+        helper.assertTrue(single.claimSlot(a), "carregador 1 devia aceitar o 1º golem");
+        helper.assertFalse(single.canAccept(b), "carregador 1 não devia aceitar 2º golem simultâneo");
+        single.releaseSlot(a);
+        helper.assertTrue(single.canAccept(b), "carregador 1 devia aceitar 2º golem após liberar vaga");
+
+        // Ambos vão ao Carregador Duplo ao mesmo tempo, em vagas diferentes.
+        a.setChargerPos(dbl.getBlockPos());
+        b.setChargerPos(dbl.getBlockPos());
+        a.setWind(1500);
+        b.setWind(1500);
+
+        helper.succeedWhen(() -> {
+            helper.assertTrue(a.getWind() == a.getMaxWind() && b.getWind() == b.getMaxWind(),
+                    "os 2 golems não encheram no Carregador Duplo: a=" + a.getWind() + " b=" + b.getWind());
+            Golemmancy.LOGGER.info("[teste] Carregador Duplo recarregou 2 golems no tick {}", helper.getTick());
+        });
+    }
+
+    /** Carregador Quádruplo (5×2×5) monta com 2 Portos de Rotação + 2 de Upgrade e recarrega 4 golems juntos. */
+    @GameTest(template = MEDIUM, timeoutTicks = 500)
+    public static void quadChargingStationRechargesFourGolems(GameTestHelper helper) {
+        floor(helper, 11);
+        ChargingStationBlockEntity quad = buildCharger4(helper, new BlockPos(5, 2, 5));
+
+        helper.assertTrue(quad.getCapacity() == 4, "capacidade: " + quad.getCapacity());
+        helper.assertTrue(quad.getMaxRotation() == 9600, "rotação máx.: " + quad.getMaxRotation());
+        helper.assertTrue(quad.getRotationPorts().size() == 2, "portos de rotação: " + quad.getRotationPorts().size());
+        helper.assertTrue(quad.getUpgradePorts().size() == 2, "portos de upgrade: " + quad.getUpgradePorts().size());
+
+        quad.receiveRotation(quad.getMaxRotation());
+
+        StrawGolem[] golems = new StrawGolem[4];
+        int[] xs = {3, 4, 6, 7};
+        for (int i = 0; i < 4; i++) {
+            golems[i] = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(xs[i], 1, 2));
+            golems[i].setChargerPos(quad.getBlockPos());
+            golems[i].setWind(1500);
+        }
+
+        // Confere que o Carregador Quádruplo consegue reservar as 4 vagas distintas.
+        for (StrawGolem g : golems) {
+            helper.assertTrue(quad.claimSlot(g), "não reservou vaga no Carregador Quádruplo");
+        }
+        helper.assertTrue(quad.getActiveGolemCount() == 4, "vagas ativas: " + quad.getActiveGolemCount());
+        helper.assertFalse(quad.getChargingSpotFor(golems[0]).equals(quad.getChargingSpotFor(golems[1])),
+                "vagas 0 e 1 não deviam ser no mesmo bloco");
+        for (StrawGolem g : golems) quad.releaseSlot(g);
+
+        helper.succeedWhen(() -> {
+            for (int i = 0; i < 4; i++) {
+                helper.assertTrue(golems[i].getWind() == golems[i].getMaxWind(),
+                        "golem " + i + " não recarregou: " + golems[i].getWind());
+            }
+            Golemmancy.LOGGER.info("[teste] Carregador Quádruplo recarregou 4 golems no tick {}", helper.getTick());
+        });
     }
 }

@@ -12,7 +12,7 @@
     [
       "TCT",
       "O O",
-      "TTT"
+      "UTU"
     ],
     [
       "PPP",
@@ -25,6 +25,7 @@
     "T": "minecraft:terracotta",
     "P": "minecraft:oak_planks",
     "O": "golemmancy:golem_port",
+    "U": "golemmancy:upgrade_port",
     "C": "golemmancy:golem_assembler"
   }
 }

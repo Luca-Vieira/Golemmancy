@@ -10,14 +10,16 @@
     ],
     [
       "PCP",
-      "O O",
-      "PPP"
+      "O U",
+      "PRP"
     ]
   ],
   "key": {
     "B": "minecraft:stone_bricks",
     "P": "minecraft:oak_planks",
     "O": "golemmancy:golem_port",
+    "R": "golemmancy:rotation_port",
+    "U": "golemmancy:upgrade_port",
     "C": "golemmancy:charging_station"
   }
 }
