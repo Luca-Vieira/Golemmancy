@@ -1,0 +1,9 @@
+{
+  "type": "golemmancy:golem_assembly",
+  "ingredients": [
+    { "item": "minecraft:stone_hoe", "count": 1 },
+    { "item": "minecraft:wheat", "count": 1 }
+  ],
+  "result": { "id": "golemmancy:planter", "count": 1 },
+  "ticks": 80
+}

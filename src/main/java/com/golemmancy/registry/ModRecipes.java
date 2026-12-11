@@ -1,0 +1,27 @@
+package com.golemmancy.registry;
+
+import com.golemmancy.Golemmancy;
+import com.golemmancy.structure.assembler.GolemAssemblyRecipe;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** Tipos e leitores de receitas próprias do Golemmancy (definidas em JSON, aceitam datapacks e KubeJS). */
+public final class ModRecipes {
+    public static final DeferredRegister<RecipeType<?>> RECIPE_TYPES =
+            DeferredRegister.create(Registries.RECIPE_TYPE, Golemmancy.MODID);
+
+    public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS =
+            DeferredRegister.create(Registries.RECIPE_SERIALIZER, Golemmancy.MODID);
+
+    public static final DeferredHolder<RecipeType<?>, RecipeType<GolemAssemblyRecipe>> GOLEM_ASSEMBLY =
+            RECIPE_TYPES.register("golem_assembly", () -> RecipeType.simple(Golemmancy.id("golem_assembly")));
+
+    public static final DeferredHolder<RecipeSerializer<?>, GolemAssemblyRecipe.Serializer> GOLEM_ASSEMBLY_SERIALIZER =
+            RECIPE_SERIALIZERS.register("golem_assembly", GolemAssemblyRecipe.Serializer::new);
+
+    private ModRecipes() {}
+}

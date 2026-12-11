@@ -1,0 +1,8 @@
+{
+  "type": "golemmancy:golem_assembly",
+  "ingredients": [
+    { "item": "minecraft:wheat", "count": 3 }
+  ],
+  "result": { "id": "golemmancy:straw_hat", "count": 1 },
+  "ticks": 60
+}

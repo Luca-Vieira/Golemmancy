@@ -6,18 +6,16 @@ import javax.annotation.Nullable;
 
 import com.golemmancy.entity.BaseGolem;
 import com.golemmancy.entity.ClayGolem;
-import com.golemmancy.item.AssembledGolemItem;
 import com.golemmancy.registry.ModBlockEntities;
 import com.golemmancy.registry.ModDataComponents;
 import com.golemmancy.structure.StationControllerBlockEntity;
 import com.golemmancy.structure.StationStatus;
-import com.golemmancy.structure.assembler.GolemAssemblerRecipes.Recipe;
-import com.golemmancy.structure.assembler.GolemAssemblerRecipes.Requirement;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -26,18 +24,22 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.wrapper.RangedWrapper;
 
 /**
- * Montadora de Golems: produz corpos de golems prontos (mais baratos que despertar à mão) e peças.
+ * Montadora de Golems: produz corpos de golems prontos (mais baratos que despertar à mão),
+ * peças e qualquer receita customizada do tipo {@code golemmancy:golem_assembly}.
  *
  * <ul>
- *   <li>Receita designada escolhida na tela (transporte inteligente: cada espaço de entrada só aceita
- *       o ingrediente daquela posição).</li>
+ *   <li>Receita designada escolhida na tela ou pelo botão "+" do JEI.</li>
+ *   <li>Espaço de Catalisador opcional (abastecível também pelos portos): Redstone (+50% velocidade)
+ *       e Pó de Pedra Luminosa (golem Vigoroso: +25% corda máxima e +20% vida).</li>
  *   <li>Operada por Golem de Argila com Mãos Hábeis (no futuro, também Golem de Ferro).</li>
  * </ul>
  */
@@ -65,8 +67,10 @@ public class GolemAssemblerBlockEntity extends StationControllerBlockEntity impl
     private final IItemHandler outputs = new RangedWrapper(items, OUTPUT_START, OUTPUT_START + OUTPUT_COUNT);
     private final IItemHandler portHandler = new PortItemHandler();
 
-    /** Índice da receita selecionada em {@link GolemAssemblerRecipes#all()} (-1 = nenhuma). */
-    private int recipeIndex = -1;
+    /** ID da receita designada no RecipeManager (nulo = nenhuma). */
+    @Nullable private ResourceLocation recipeId;
+    /** Guardado caso o NBT carregue antes do nível existir. */
+    @Nullable private String pendingRecipeRaw;
     private int progress;
     private int workTotal = 100;
 
@@ -77,7 +81,7 @@ public class GolemAssemblerBlockEntity extends StationControllerBlockEntity impl
                 case DATA_PROGRESS -> progress;
                 case DATA_TOTAL -> workTotal;
                 case DATA_STATUS -> getStatus().ordinal();
-                case DATA_RECIPE -> recipeIndex;
+                case DATA_RECIPE -> getRecipeIndex();
                 default -> 0;
             };
         }
@@ -104,33 +108,66 @@ public class GolemAssemblerBlockEntity extends StationControllerBlockEntity impl
         return data;
     }
 
+    private void resolvePendingIfNeeded() {
+        if (pendingRecipeRaw != null && level != null) {
+            recipeId = GolemAssemblerRecipes.resolveId(level, pendingRecipeRaw);
+            pendingRecipeRaw = null;
+        }
+    }
+
     public int getRecipeIndex() {
-        return recipeIndex;
+        resolvePendingIfNeeded();
+        return GolemAssemblerRecipes.indexOf(level, recipeId);
     }
 
     @Nullable
-    public Recipe getSelectedRecipe() {
-        return GolemAssemblerRecipes.byIndex(recipeIndex);
+    public RecipeHolder<GolemAssemblyRecipe> getSelectedHolder() {
+        resolvePendingIfNeeded();
+        if (recipeId == null || level == null) return null;
+        return level.getRecipeManager().byKey(recipeId)
+                .filter(h -> h.value() instanceof GolemAssemblyRecipe)
+                .map(h -> new RecipeHolder<>(h.id(), (GolemAssemblyRecipe) h.value()))
+                .orElse(null);
+    }
+
+    @Nullable
+    public GolemAssemblyRecipe getSelectedRecipe() {
+        RecipeHolder<GolemAssemblyRecipe> holder = getSelectedHolder();
+        return holder == null ? null : holder.value();
     }
 
     public void selectRecipe(int index) {
-        int max = GolemAssemblerRecipes.all().size();
-        this.recipeIndex = index < 0 || index >= max ? -1 : index;
+        RecipeHolder<GolemAssemblyRecipe> holder = GolemAssemblerRecipes.byIndex(level, index);
+        selectRecipe(holder == null ? null : holder.id());
+    }
+
+    public void selectRecipe(@Nullable ResourceLocation id) {
+        this.pendingRecipeRaw = null;
+        this.recipeId = id;
         this.progress = 0;
         setChanged();
     }
 
     public void selectRecipeById(String id) {
-        selectRecipe(GolemAssemblerRecipes.indexOf(id));
+        if (level == null) {
+            this.pendingRecipeRaw = id;
+            this.recipeId = null;
+            this.progress = 0;
+            setChanged();
+            return;
+        }
+        selectRecipe(GolemAssemblerRecipes.resolveId(level, id));
     }
 
     public void cycleRecipe(int delta) {
-        int size = GolemAssemblerRecipes.all().size();
+        List<RecipeHolder<GolemAssemblyRecipe>> list = GolemAssemblerRecipes.all(level);
+        int size = list.size();
         if (size == 0) return;
-        if (recipeIndex < 0) {
+        int current = getRecipeIndex();
+        if (current < 0) {
             selectRecipe(delta >= 0 ? 0 : size - 1);
         } else {
-            selectRecipe(Math.floorMod(recipeIndex + delta, size));
+            selectRecipe(Math.floorMod(current + delta, size));
         }
     }
 
@@ -147,7 +184,7 @@ public class GolemAssemblerBlockEntity extends StationControllerBlockEntity impl
 
     @Override
     protected StationStatus work() {
-        Recipe recipe = getSelectedRecipe();
+        GolemAssemblyRecipe recipe = getSelectedRecipe();
         if (recipe == null) {
             progress = 0;
             setLit(false);
@@ -158,10 +195,10 @@ public class GolemAssemblerBlockEntity extends StationControllerBlockEntity impl
             setLit(false);
             return StationStatus.NO_INPUT;
         }
-        ItemStack result = recipe.result().get();
+        ItemStack result = recipe.result().copy();
         ItemStack catalyst = items.getStackInSlot(CATALYST_SLOT);
         boolean speedBoost = catalyst.is(Items.REDSTONE);
-        boolean vigorBoost = catalyst.is(Items.GLOWSTONE_DUST) && result.getItem() instanceof AssembledGolemItem;
+        boolean vigorBoost = catalyst.is(Items.GLOWSTONE_DUST) && recipe.allowVigor();
         if (vigorBoost) {
             result.set(ModDataComponents.GOLEM_BOOST.get(), 1);
         }
@@ -191,26 +228,24 @@ public class GolemAssemblerBlockEntity extends StationControllerBlockEntity impl
         return StationStatus.WORKING;
     }
 
-    private boolean hasIngredients(Recipe recipe) {
-        List<Requirement> reqs = recipe.inputs();
-        for (int i = 0; i < reqs.size(); i++) {
-            Requirement req = reqs.get(i);
+    private boolean hasIngredients(GolemAssemblyRecipe recipe) {
+        for (SizedIngredient req : recipe.ingredients()) {
             int found = 0;
             for (int slot = 0; slot < INPUT_COUNT; slot++) {
                 ItemStack s = items.getStackInSlot(INPUT_START + slot);
-                if (req.matches(s)) found += s.getCount();
+                if (!s.isEmpty() && req.ingredient().test(s)) found += s.getCount();
             }
             if (found < req.count()) return false;
         }
         return true;
     }
 
-    private void consumeIngredients(Recipe recipe) {
-        for (Requirement req : recipe.inputs()) {
+    private void consumeIngredients(GolemAssemblyRecipe recipe) {
+        for (SizedIngredient req : recipe.ingredients()) {
             int remaining = req.count();
             for (int slot = 0; slot < INPUT_COUNT && remaining > 0; slot++) {
                 ItemStack s = items.getStackInSlot(INPUT_START + slot);
-                if (!req.matches(s)) continue;
+                if (s.isEmpty() || !req.ingredient().test(s)) continue;
                 int take = Math.min(remaining, s.getCount());
                 items.extractItem(INPUT_START + slot, take, false);
                 remaining -= take;
@@ -260,9 +295,9 @@ public class GolemAssemblerBlockEntity extends StationControllerBlockEntity impl
         public boolean isItemValid(int slot, ItemStack stack) {
             if (slot == CATALYST_SLOT) return isCatalyst(stack);
             if (slot < INPUT_START || slot >= INPUT_START + INPUT_COUNT) return false;
-            Recipe recipe = getSelectedRecipe();
-            if (recipe == null || slot >= recipe.inputs().size()) return false;
-            return recipe.inputs().get(slot).matches(stack);
+            GolemAssemblyRecipe recipe = getSelectedRecipe();
+            if (recipe == null || slot >= recipe.ingredients().size()) return false;
+            return recipe.ingredients().get(slot).ingredient().test(stack);
         }
     }
 
@@ -291,9 +326,10 @@ public class GolemAssemblerBlockEntity extends StationControllerBlockEntity impl
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        resolvePendingIfNeeded();
         tag.put("Items", items.serializeNBT(registries));
-        Recipe recipe = getSelectedRecipe();
-        if (recipe != null) tag.putString("RecipeId", recipe.id());
+        if (recipeId != null) tag.putString("RecipeId", recipeId.toString());
+        else if (pendingRecipeRaw != null) tag.putString("RecipeId", pendingRecipeRaw);
         tag.putInt("Progress", progress);
     }
 
@@ -301,7 +337,19 @@ public class GolemAssemblerBlockEntity extends StationControllerBlockEntity impl
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         if (tag.contains("Items")) items.deserializeNBT(registries, tag.getCompound("Items"));
-        recipeIndex = tag.contains("RecipeId") ? GolemAssemblerRecipes.indexOf(tag.getString("RecipeId")) : -1;
+        if (tag.contains("RecipeId")) {
+            String raw = tag.getString("RecipeId");
+            if (level != null) {
+                recipeId = GolemAssemblerRecipes.resolveId(level, raw);
+                pendingRecipeRaw = null;
+            } else {
+                pendingRecipeRaw = raw;
+                recipeId = null;
+            }
+        } else {
+            recipeId = null;
+            pendingRecipeRaw = null;
+        }
         progress = tag.getInt("Progress");
     }
 }

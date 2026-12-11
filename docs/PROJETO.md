@@ -141,10 +141,11 @@ O que sobra no golem trabalhando é a física de andar do próprio Minecraft, ig
 ## 11. Extensibilidade e compatibilidade
 
 - **Por dados, já hoje:**
-  - formas das estruturas: `data/<mod>/golemmancy_multiblock/<nome>.json`, como desenho em texto ou esquemática do Create;
+  - formas das estruturas: `data/<mod>/golemmancy_multiblock/<nome>.json`, como desenho em texto ou esquemática do Create (lidas dinamicamente também no JEI);
+  - receitas da Montadora de Golems: `data/<mod>/recipe/...json` com `"type": "golemmancy:golem_assembly"` (aceita receitas customizadas de datapacks e KubeJS, refletidas na tela e no JEI);
   - modelos de peças pela regra de nome `models/entity/parts/<item>.json`;
   - sementes extras pela etiqueta `golemmancy:plantable`;
-  - receitas comuns do jogo.
+  - receitas comuns de bancada e fornalha (usadas pela Mesa Avançada e Fornão).
 - **KubeJS (futuro, não prioritário):** golems, peças, upgrades e estações criados e ajustados por modpacks. Cada sistema novo nasce com dados simples para facilitar isso.
 - **Outros mods:** os golems mexem em qualquer inventário (baús, barris, máquinas de outros mods). As integrações de energia com outros mods (FE, Create, Ars Nouveau) estavam no plano antigo; se continuam, está em aberto (D112).
 - **Multijogador:** toda a lógica roda no servidor; o cliente só desenha e mostra telas. A Golem Mãe é única (por mundo ou por jogador: D91).
@@ -167,7 +168,7 @@ Código em `src/main/java/com/golemmancy/`:
 | `menu/`, `client/screen/` | Telas (servidor e cliente) |
 | `network/` | Mensagens entre servidor e cliente |
 | `client/render/` | Desenho dos golems (`HumanoidGolemRenderer` genérico), destaques da Batuta, modelos montados |
-| `compat/jei/` | Integração com o JEI |
+| `compat/jei/` | Integração completa com o JEI: 4 abas (Montadora com `+`, Estruturas Multibloco dinâmica, Despertar, Energia/Conserto/Buffs) + Fornão/Mesa Avançada/Interface nas abas vanilla |
 | `debug/` | Cronômetro do tick dos golems (teste de carga) |
 | `gametest/` | Testes automáticos dentro do jogo, incluindo o de desempenho |
 
@@ -218,7 +219,7 @@ Recursos em `src/main/resources/`:
 | Interface | Tábuas, lã, baús e mesa de trabalho | Pedidos, crafting e fila da rede |
 | Conector | Lã, graveto e laje de madeira | Liga um inventário à rede |
 
-**Etapas concluídas:** projeto base → primeiro golem → peças → armazenamento → base das estruturas + Fornão → plantação → golem de madeira + machado → energia (corda), gerador, engrenagens e carregador → argila + Mesa Avançada + Montadora (com catalisadores e Coração de Despertar) + Carregador de campo. Há **81 testes automáticos**, todos passando.
+**Etapas concluídas:** projeto base → primeiro golem → peças → armazenamento → base das estruturas + Fornão → plantação → golem de madeira + machado → energia (corda), gerador, engrenagens e carregador → argila + Mesa Avançada + Montadora (receitas por dados, catalisadores e Coração de Despertar) + Carregador de campo + integração completa no JEI. Há **82 testes automáticos**, todos passando.
 
 ## 14. Roteiro
 

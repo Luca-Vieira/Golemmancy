@@ -1,0 +1,10 @@
+{
+  "type": "golemmancy:golem_assembly",
+  "ingredients": [
+    { "item": "minecraft:leather", "count": 2 },
+    { "item": "minecraft:iron_ingot", "count": 2 },
+    { "item": "minecraft:redstone", "count": 1 }
+  ],
+  "result": { "id": "golemmancy:nimble_hands", "count": 1 },
+  "ticks": 100
+}

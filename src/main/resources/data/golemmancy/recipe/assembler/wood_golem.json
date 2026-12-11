@@ -1,0 +1,10 @@
+{
+  "type": "golemmancy:golem_assembly",
+  "ingredients": [
+    { "tag": "minecraft:logs", "count": 1 },
+    { "tag": "minecraft:planks", "count": 2 },
+    { "item": "minecraft:wheat", "count": 2 }
+  ],
+  "result": { "id": "golemmancy:assembled_wood_golem", "count": 1 },
+  "ticks": 120
+}

@@ -1,0 +1,142 @@
+package com.golemmancy.compat.jei;
+
+import java.util.List;
+
+import com.golemmancy.Golemmancy;
+import com.golemmancy.registry.ModItems;
+
+import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.drawable.IDrawable;
+import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
+import mezz.jei.api.helpers.IGuiHelper;
+import mezz.jei.api.recipe.IFocusGroup;
+import mezz.jei.api.recipe.RecipeIngredientRole;
+import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.category.IRecipeCategory;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
+
+/**
+ * Aba do JEI para Despertar Golems no mundo: mostra os 2 blocos empilhados + item consumido
+ * (Chapéu de Palha ou Coração de Despertar) e todos os atributos e especialidades do golem.
+ */
+public class AwakeningCategory implements IRecipeCategory<AwakeningCategory.Info> {
+    public record Info(List<ItemStack> stackedBlocks, ItemStack activator, ItemStack assembledItem, ItemStack spawnEgg,
+                       Component statsLine, Component slotsLine, Component specialtyLine, Component costTip) {}
+
+    public static final RecipeType<Info> TYPE = RecipeType.create(Golemmancy.MODID, "awakening", Info.class);
+    private static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");
+    private static final int WIDTH = 166;
+    private static final int HEIGHT = 80;
+
+    private final IDrawable icon;
+
+    public AwakeningCategory(IGuiHelper helper) {
+        this.icon = helper.createDrawableItemStack(new ItemStack(ModItems.AWAKENING_CORE.get()));
+    }
+
+    @Override
+    public RecipeType<Info> getRecipeType() {
+        return TYPE;
+    }
+
+    @Override
+    public Component getTitle() {
+        return Component.translatable("golemmancy.jei.category.awakening");
+    }
+
+    @Override
+    public int getWidth() {
+        return WIDTH;
+    }
+
+    @Override
+    public int getHeight() {
+        return HEIGHT;
+    }
+
+    @Override
+    public IDrawable getIcon() {
+        return icon;
+    }
+
+    @Override
+    public void setRecipe(IRecipeLayoutBuilder builder, Info info, IFocusGroup focuses) {
+        builder.addSlot(RecipeIngredientRole.INPUT, 10, 8).addItemStacks(info.stackedBlocks());
+        builder.addSlot(RecipeIngredientRole.INPUT, 44, 8).addItemStack(info.activator());
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 104, 8).addItemStack(info.assembledItem());
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 128, 8).addItemStack(info.spawnEgg());
+    }
+
+    @Override
+    public void draw(Info info, IRecipeSlotsView slotsView, GuiGraphics graphics, double mouseX, double mouseY) {
+        graphics.blitSprite(SLOT_SPRITE, 9, 7, 18, 18);
+        graphics.blitSprite(SLOT_SPRITE, 43, 7, 18, 18);
+        graphics.blitSprite(SLOT_SPRITE, 103, 7, 18, 18);
+        graphics.blitSprite(SLOT_SPRITE, 127, 7, 18, 18);
+
+        Font font = Minecraft.getInstance().font;
+        graphics.drawString(font, "+", 32, 12, 0x404040, false);
+        graphics.drawString(font, "→", 76, 12, 0x404040, false);
+
+        graphics.drawString(font, info.statsLine(), 4, 32, 0x202020, false);
+        graphics.drawString(font, info.slotsLine(), 4, 43, 0x404040, false);
+        graphics.drawString(font, info.specialtyLine(), 4, 54, 0x2E6B32, false);
+        graphics.drawString(font, font.plainSubstrByWidth(info.costTip().getString(), WIDTH - 8), 4, 66, 0x705020, false);
+    }
+
+    private static List<ItemStack> stacked(Ingredient ingredient) {
+        ItemStack[] raw = ingredient.getItems();
+        ItemStack[] doubled = new ItemStack[raw.length];
+        for (int i = 0; i < raw.length; i++) doubled[i] = raw[i].copyWithCount(2);
+        return List.of(doubled);
+    }
+
+    public static List<Info> all() {
+        return List.of(
+                new Info(
+                        List.of(new ItemStack(Items.HAY_BLOCK, 2)),
+                        new ItemStack(ModItems.STRAW_HAT.get()),
+                        new ItemStack(ModItems.ASSEMBLED_STRAW_GOLEM.get()),
+                        new ItemStack(ModItems.STRAW_GOLEM_SPAWN_EGG.get()),
+                        Component.translatable("golemmancy.jei.awakening.straw.stats"),
+                        Component.translatable("golemmancy.jei.awakening.straw.slots"),
+                        Component.translatable("golemmancy.jei.awakening.straw.spec"),
+                        Component.translatable("golemmancy.jei.awakening.straw.tip")),
+                new Info(
+                        stacked(Ingredient.of(ItemTags.LOGS)),
+                        new ItemStack(ModItems.AWAKENING_CORE.get()),
+                        new ItemStack(ModItems.ASSEMBLED_WOOD_GOLEM.get()),
+                        new ItemStack(ModItems.WOOD_GOLEM_SPAWN_EGG.get()),
+                        Component.translatable("golemmancy.jei.awakening.wood.stats"),
+                        Component.translatable("golemmancy.jei.awakening.wood.slots"),
+                        Component.translatable("golemmancy.jei.awakening.wood.spec"),
+                        Component.translatable("golemmancy.jei.awakening.cheaper")),
+                new Info(
+                        stacked(Ingredient.of(ItemTags.WOOL)),
+                        new ItemStack(ModItems.AWAKENING_CORE.get()),
+                        new ItemStack(ModItems.ASSEMBLED_WOOL_GOLEM.get()),
+                        new ItemStack(ModItems.WOOL_GOLEM_SPAWN_EGG.get()),
+                        Component.translatable("golemmancy.jei.awakening.wool.stats"),
+                        Component.translatable("golemmancy.jei.awakening.wool.slots"),
+                        Component.translatable("golemmancy.jei.awakening.wool.spec"),
+                        Component.translatable("golemmancy.jei.awakening.cheaper")),
+                new Info(
+                        stacked(Ingredient.of(ItemTags.TERRACOTTA)),
+                        new ItemStack(ModItems.AWAKENING_CORE.get()),
+                        new ItemStack(ModItems.ASSEMBLED_CLAY_GOLEM.get()),
+                        new ItemStack(ModItems.CLAY_GOLEM_SPAWN_EGG.get()),
+                        Component.translatable("golemmancy.jei.awakening.clay.stats"),
+                        Component.translatable("golemmancy.jei.awakening.clay.slots"),
+                        Component.translatable("golemmancy.jei.awakening.clay.spec"),
+                        Component.translatable("golemmancy.jei.awakening.cheaper"))
+        );
+    }
+}

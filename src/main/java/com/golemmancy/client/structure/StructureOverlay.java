@@ -74,6 +74,7 @@ public final class StructureOverlay {
     private record SolidKey(List<MultiblockDefinition.Entry> shape, Rotation rotation) {}
 
     private static Map<Block, List<MultiblockDefinition.Entry>> shapes = Map.of();
+    private static List<StructureShapesPayload.Shape> clientShapes = List.of();
 
     private static StructureProblemsPayload problems = StructureProblemsPayload.CLEAR;
     private static long problemsUntil;
@@ -83,8 +84,14 @@ public final class StructureOverlay {
         Map<Block, List<MultiblockDefinition.Entry>> map = new IdentityHashMap<>();
         for (StructureShapesPayload.Shape shape : payload.shapes()) map.put(shape.controller(), shape.entries());
         shapes = map;
+        clientShapes = List.copyOf(payload.shapes());
         SOLID_CACHE.clear();
         ControllerPlacement.setClientShapes(map);
+    }
+
+    /** Todas as formas recebidas do servidor (usado pelo JEI para listar requisitos de cada estrutura). */
+    public static List<StructureShapesPayload.Shape> getClientShapes() {
+        return clientShapes;
     }
 
     public static void setProblems(StructureProblemsPayload payload) {
@@ -97,6 +104,7 @@ public final class StructureOverlay {
 
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         shapes = Map.of();
+        clientShapes = List.of();
         SOLID_CACHE.clear();
         ControllerPlacement.setClientShapes(Map.of());
         problems = StructureProblemsPayload.CLEAR;

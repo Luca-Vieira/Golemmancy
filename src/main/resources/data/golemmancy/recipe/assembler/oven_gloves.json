@@ -1,0 +1,9 @@
+{
+  "type": "golemmancy:golem_assembly",
+  "ingredients": [
+    { "item": "minecraft:leather", "count": 2 },
+    { "tag": "minecraft:wool", "count": 1 }
+  ],
+  "result": { "id": "golemmancy:oven_gloves", "count": 1 },
+  "ticks": 80
+}

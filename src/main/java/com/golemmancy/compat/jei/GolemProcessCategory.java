@@ -1,0 +1,181 @@
+package com.golemmancy.compat.jei;
+
+import java.util.List;
+
+import com.golemmancy.Golemmancy;
+import com.golemmancy.registry.ModBlocks;
+import com.golemmancy.registry.ModDataComponents;
+import com.golemmancy.registry.ModItems;
+
+import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.drawable.IDrawable;
+import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
+import mezz.jei.api.helpers.IGuiHelper;
+import mezz.jei.api.recipe.IFocusGroup;
+import mezz.jei.api.recipe.RecipeIngredientRole;
+import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.category.IRecipeCategory;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
+
+/**
+ * Aba do JEI para Energia, Conserto e Catalisadores: detalha os processos mecânicos do mod
+ * (conserto por material, geração de rotação no Gerador, catalisadores da Montadora e Carregador de Campo).
+ */
+public class GolemProcessCategory implements IRecipeCategory<GolemProcessCategory.Info> {
+    public record Info(ItemStack station, List<List<ItemStack>> inputs, List<ItemStack> outputs,
+                       Component title, Component line1, Component line2, Component line3) {}
+
+    public static final RecipeType<Info> TYPE = RecipeType.create(Golemmancy.MODID, "golem_processes", Info.class);
+    private static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");
+    private static final int WIDTH = 166;
+    private static final int HEIGHT = 78;
+
+    private final IDrawable icon;
+
+    public GolemProcessCategory(IGuiHelper helper) {
+        this.icon = helper.createDrawableItemStack(new ItemStack(ModBlocks.CHARGING_STATION.get()));
+    }
+
+    @Override
+    public RecipeType<Info> getRecipeType() {
+        return TYPE;
+    }
+
+    @Override
+    public Component getTitle() {
+        return Component.translatable("golemmancy.jei.category.processes");
+    }
+
+    @Override
+    public int getWidth() {
+        return WIDTH;
+    }
+
+    @Override
+    public int getHeight() {
+        return HEIGHT;
+    }
+
+    @Override
+    public IDrawable getIcon() {
+        return icon;
+    }
+
+    @Override
+    public void setRecipe(IRecipeLayoutBuilder builder, Info info, IFocusGroup focuses) {
+        builder.addSlot(RecipeIngredientRole.CATALYST, 4, 16).addItemStack(info.station());
+
+        List<List<ItemStack>> ins = info.inputs();
+        for (int i = 0; i < ins.size() && i < 3; i++) {
+            builder.addSlot(RecipeIngredientRole.INPUT, 30 + i * 20, 16).addItemStacks(ins.get(i));
+        }
+        List<ItemStack> outs = info.outputs();
+        for (int i = 0; i < outs.size() && i < 2; i++) {
+            builder.addSlot(RecipeIngredientRole.OUTPUT, 118 + i * 20, 16).addItemStack(outs.get(i));
+        }
+    }
+
+    @Override
+    public void draw(Info info, IRecipeSlotsView slotsView, GuiGraphics graphics, double mouseX, double mouseY) {
+        Font font = Minecraft.getInstance().font;
+        graphics.drawString(font, info.title(), 4, 3, 0x202020, false);
+
+        graphics.blitSprite(SLOT_SPRITE, 3, 15, 18, 18);
+        graphics.renderOutline(2, 14, 20, 20, 0xFFC8A040);
+        for (int i = 0; i < Math.min(info.inputs().size(), 3); i++) {
+            graphics.blitSprite(SLOT_SPRITE, 29 + i * 20, 15, 18, 18);
+        }
+        graphics.drawString(font, "→", 98, 20, 0x404040, false);
+        for (int i = 0; i < Math.min(info.outputs().size(), 2); i++) {
+            graphics.blitSprite(SLOT_SPRITE, 117 + i * 20, 15, 18, 18);
+        }
+
+        graphics.drawString(font, info.line1(), 4, 39, 0x404040, false);
+        graphics.drawString(font, info.line2(), 4, 51, 0x404040, false);
+        graphics.drawString(font, font.plainSubstrByWidth(info.line3().getString(), WIDTH - 8), 4, 63, 0x606060, false);
+    }
+
+    public static List<Info> all() {
+        ItemStack charger = new ItemStack(ModBlocks.CHARGING_STATION.get());
+        ItemStack generator = new ItemStack(ModBlocks.POWER_GENERATOR.get());
+        ItemStack gearbox = new ItemStack(ModBlocks.GEARBOX.get());
+        ItemStack assembler = new ItemStack(ModBlocks.GOLEM_ASSEMBLER.get());
+        ItemStack vigorousStraw = new ItemStack(ModItems.ASSEMBLED_STRAW_GOLEM.get());
+        vigorousStraw.set(ModDataComponents.GOLEM_BOOST.get(), 1);
+
+        return List.of(
+                // Conserto por material (D101).
+                new Info(charger,
+                        List.of(List.of(new ItemStack(Items.WHEAT)), List.of(new ItemStack(Items.HAY_BLOCK))),
+                        List.of(new ItemStack(ModItems.ASSEMBLED_STRAW_GOLEM.get())),
+                        Component.translatable("golemmancy.jei.proc.repair.straw.title"),
+                        Component.translatable("golemmancy.jei.proc.repair.straw.1"),
+                        Component.translatable("golemmancy.jei.proc.repair.common.2"),
+                        Component.translatable("golemmancy.jei.proc.repair.common.3")),
+                new Info(charger,
+                        List.of(List.of(Ingredient.of(ItemTags.PLANKS).getItems()), List.of(Ingredient.of(ItemTags.LOGS).getItems())),
+                        List.of(new ItemStack(ModItems.ASSEMBLED_WOOD_GOLEM.get())),
+                        Component.translatable("golemmancy.jei.proc.repair.wood.title"),
+                        Component.translatable("golemmancy.jei.proc.repair.wood.1"),
+                        Component.translatable("golemmancy.jei.proc.repair.common.2"),
+                        Component.translatable("golemmancy.jei.proc.repair.common.3")),
+                new Info(charger,
+                        List.of(List.of(Ingredient.of(ItemTags.WOOL).getItems())),
+                        List.of(new ItemStack(ModItems.ASSEMBLED_WOOL_GOLEM.get())),
+                        Component.translatable("golemmancy.jei.proc.repair.wool.title"),
+                        Component.translatable("golemmancy.jei.proc.repair.wool.1"),
+                        Component.translatable("golemmancy.jei.proc.repair.common.2"),
+                        Component.translatable("golemmancy.jei.proc.repair.common.3")),
+                new Info(charger,
+                        List.of(List.of(new ItemStack(Items.CLAY_BALL)), List.of(new ItemStack(Items.BRICK)),
+                                List.of(Ingredient.of(ItemTags.TERRACOTTA).getItems())),
+                        List.of(new ItemStack(ModItems.ASSEMBLED_CLAY_GOLEM.get())),
+                        Component.translatable("golemmancy.jei.proc.repair.clay.title"),
+                        Component.translatable("golemmancy.jei.proc.repair.clay.1"),
+                        Component.translatable("golemmancy.jei.proc.repair.common.2"),
+                        Component.translatable("golemmancy.jei.proc.repair.common.3")),
+                // Geração de rotação e rede.
+                new Info(generator,
+                        List.of(List.of(new ItemStack(ModItems.ASSEMBLED_STRAW_GOLEM.get()),
+                                new ItemStack(ModItems.ASSEMBLED_WOOD_GOLEM.get()),
+                                new ItemStack(ModItems.ASSEMBLED_CLAY_GOLEM.get())),
+                                List.of(gearbox)),
+                        List.of(charger),
+                        Component.translatable("golemmancy.jei.proc.gen.title"),
+                        Component.translatable("golemmancy.jei.proc.gen.1"),
+                        Component.translatable("golemmancy.jei.proc.gen.2"),
+                        Component.translatable("golemmancy.jei.proc.gen.3")),
+                // Catalisadores da Montadora.
+                new Info(assembler,
+                        List.of(List.of(new ItemStack(Items.REDSTONE))),
+                        List.of(new ItemStack(ModItems.ASSEMBLED_STRAW_GOLEM.get())),
+                        Component.translatable("golemmancy.jei.proc.cat.redstone.title"),
+                        Component.translatable("golemmancy.jei.proc.cat.redstone.1"),
+                        Component.translatable("golemmancy.jei.proc.cat.common.2"),
+                        Component.translatable("golemmancy.jei.proc.cat.redstone.3")),
+                new Info(assembler,
+                        List.of(List.of(new ItemStack(Items.GLOWSTONE_DUST))),
+                        List.of(vigorousStraw),
+                        Component.translatable("golemmancy.jei.proc.cat.glow.title"),
+                        Component.translatable("golemmancy.jei.proc.cat.glow.1"),
+                        Component.translatable("golemmancy.jei.proc.cat.common.2"),
+                        Component.translatable("golemmancy.jei.proc.cat.glow.3")),
+                // Carregador de Campo e recarga manual.
+                new Info(new ItemStack(ModItems.FIELD_CHARGER.get()),
+                        List.of(List.of(new ItemStack(ModItems.COMMAND_BATON.get()))),
+                        List.of(new ItemStack(ModItems.ASSEMBLED_STRAW_GOLEM.get())),
+                        Component.translatable("golemmancy.jei.proc.field.title"),
+                        Component.translatable("golemmancy.jei.proc.field.1"),
+                        Component.translatable("golemmancy.jei.proc.field.2"),
+                        Component.translatable("golemmancy.jei.proc.field.3"))
+        );
+    }
+}

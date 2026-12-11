@@ -15,6 +15,7 @@ import com.golemmancy.registry.ModDataComponents;
 import com.golemmancy.registry.ModEntities;
 import com.golemmancy.registry.ModItems;
 import com.golemmancy.registry.ModMenus;
+import com.golemmancy.registry.ModRecipes;
 import com.golemmancy.structure.MultiblockDefinitions;
 import com.mojang.logging.LogUtils;
 
@@ -44,6 +45,8 @@ public class Golemmancy {
         ModEntities.ENTITY_TYPES.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModMenus.MENUS.register(modEventBus);
+        ModRecipes.RECIPE_TYPES.register(modEventBus);
+        ModRecipes.RECIPE_SERIALIZERS.register(modEventBus);
         ModCreativeTabs.CREATIVE_TABS.register(modEventBus);
 
         modEventBus.addListener(this::commonSetup);

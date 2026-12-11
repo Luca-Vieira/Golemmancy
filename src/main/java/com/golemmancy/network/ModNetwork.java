@@ -5,6 +5,7 @@ import com.golemmancy.item.CommandBatonItem;
 import com.golemmancy.storage.StorageInterfaceMenu;
 import com.golemmancy.storage.StorageMenu;
 import com.golemmancy.structure.MultiblockDefinitions;
+import com.golemmancy.structure.assembler.GolemAssemblerMenu;
 import com.golemmancy.structure.table.AdvancedTableMenu;
 
 import net.minecraft.server.level.ServerPlayer;
@@ -68,6 +69,13 @@ public final class ModNetwork {
                     if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof AdvancedTableMenu menu
                             && menu.containerId == payload.containerId() && menu.stillValid(player)) {
                         menu.applyPattern(payload.pattern());
+                    }
+                }));
+        registrar.playToServer(AssemblerRecipePayload.TYPE, AssemblerRecipePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof GolemAssemblerMenu menu
+                            && menu.containerId == payload.containerId() && menu.stillValid(player)) {
+                        menu.selectRecipe(payload.recipeId());
                     }
                 }));
     }

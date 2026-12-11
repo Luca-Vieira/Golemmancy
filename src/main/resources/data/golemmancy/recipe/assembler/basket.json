@@ -1,0 +1,8 @@
+{
+  "type": "golemmancy:golem_assembly",
+  "ingredients": [
+    { "item": "minecraft:stick", "count": 4 }
+  ],
+  "result": { "id": "golemmancy:basket", "count": 1 },
+  "ticks": 60
+}

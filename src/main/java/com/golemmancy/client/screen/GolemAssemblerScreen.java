@@ -6,8 +6,7 @@ import com.golemmancy.structure.StationStatus;
 import com.golemmancy.structure.assembler.GolemAssemblerBlockEntity;
 import com.golemmancy.structure.assembler.GolemAssemblerMenu;
 import com.golemmancy.structure.assembler.GolemAssemblerRecipes;
-import com.golemmancy.structure.assembler.GolemAssemblerRecipes.Recipe;
-import com.golemmancy.structure.assembler.GolemAssemblerRecipes.Requirement;
+import com.golemmancy.structure.assembler.GolemAssemblyRecipe;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -16,8 +15,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
 
-/** Tela da Montadora de Golems: seletor de receita, prévia dos ingredientes, progresso e saídas. */
+/** Tela da Montadora de Golems: seletor de receita (inclusive customizadas), catalisador, progresso e saídas. */
 public class GolemAssemblerScreen extends AbstractContainerScreen<GolemAssemblerMenu> {
     private static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");
 
@@ -42,6 +43,13 @@ public class GolemAssemblerScreen extends AbstractContainerScreen<GolemAssembler
         if (minecraft != null && minecraft.gameMode != null) {
             minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
         }
+    }
+
+    private GolemAssemblyRecipe selectedRecipe() {
+        if (minecraft == null || minecraft.level == null) return null;
+        RecipeHolder<GolemAssemblyRecipe> holder = GolemAssemblerRecipes.byIndex(
+                minecraft.level, menu.getData(GolemAssemblerBlockEntity.DATA_RECIPE));
+        return holder == null ? null : holder.value();
     }
 
     @Override
@@ -69,14 +77,17 @@ public class GolemAssemblerScreen extends AbstractContainerScreen<GolemAssembler
         // Borda dourada no espaço opcional de catalisador.
         graphics.renderOutline(x + GolemAssemblerMenu.CATALYST_X - 2, y + GolemAssemblerMenu.CATALYST_Y - 2, 20, 20, 0xFFC8A040);
 
-        Recipe recipe = GolemAssemblerRecipes.byIndex(menu.getData(GolemAssemblerBlockEntity.DATA_RECIPE));
+        GolemAssemblyRecipe recipe = selectedRecipe();
         if (recipe != null) {
             // Desenha o ícone do resultado e os ingredientes necessários acima dos 4 espaços de entrada.
-            ItemStack result = recipe.result().get();
+            ItemStack result = recipe.result();
             graphics.renderFakeItem(result, x + 28, y + 18);
-            List<Requirement> reqs = recipe.inputs();
+            List<SizedIngredient> reqs = recipe.ingredients();
+            long cycle = minecraft != null && minecraft.level != null ? minecraft.level.getGameTime() / 20L : 0L;
             for (int i = 0; i < reqs.size() && i < GolemAssemblerBlockEntity.INPUT_COUNT; i++) {
-                ItemStack sample = reqs.get(i).display().get();
+                ItemStack[] options = reqs.get(i).getItems();
+                if (options.length == 0) continue;
+                ItemStack sample = options[(int) (cycle % options.length)];
                 int ix = x + GolemAssemblerMenu.INPUT_X + i * 18;
                 int iy = y + GolemAssemblerMenu.INPUT_Y - 20;
                 graphics.renderFakeItem(sample, ix, iy);
@@ -106,12 +117,12 @@ public class GolemAssemblerScreen extends AbstractContainerScreen<GolemAssembler
         Component label = status.label();
         graphics.drawString(font, label, imageWidth - 8 - font.width(label), titleLabelY, status.color(), false);
 
-        Recipe recipe = GolemAssemblerRecipes.byIndex(menu.getData(GolemAssemblerBlockEntity.DATA_RECIPE));
+        GolemAssemblyRecipe recipe = selectedRecipe();
         if (recipe == null) {
             Component none = Component.translatable("golemmancy.screen.assembler.none");
             graphics.drawString(font, font.plainSubstrByWidth(none.getString(), 100), 30, 22, 0xE0E0E0, true);
         } else {
-            String name = recipe.result().get().getHoverName().getString();
+            String name = recipe.result().getHoverName().getString();
             graphics.drawString(font, font.plainSubstrByWidth(name, 82), 46, 22, 0xFFFFFF, true);
         }
     }

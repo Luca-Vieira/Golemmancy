@@ -1,29 +1,104 @@
 package com.golemmancy.compat.jei;
 
+import java.util.List;
 import java.util.Optional;
 
 import com.golemmancy.Golemmancy;
 import com.golemmancy.client.screen.StorageScreen;
+import com.golemmancy.registry.ModBlocks;
+import com.golemmancy.registry.ModItems;
+import com.golemmancy.structure.assembler.GolemAssemblerRecipes;
 
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.gui.builder.IClickableIngredientFactory;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
+import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
+import mezz.jei.api.registration.IRecipeCatalystRegistration;
+import mezz.jei.api.registration.IRecipeCategoryRegistration;
+import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.IRecipeTransferRegistration;
 import mezz.jei.api.runtime.IClickableIngredient;
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 
 /**
- * Integração com o JEI (opcional: só é carregada se o JEI estiver instalado).
- * O botão "+" de uma receita de crafting desenha ela na grade da Interface.
+ * Integração completa com o JEI (opcional: só é carregada se o JEI estiver instalado):
+ * <ul>
+ *   <li>Catalisadores nas abas de Fornalha (Fornão) e Crafting (Mesa Avançada e Interface);</li>
+ *   <li>Aba da <b>Montadora de Golems</b> (lê todas as receitas {@code golemmancy:golem_assembly},
+ *       inclusive customizadas por datapacks/KubeJS, com botão "+");</li>
+ *   <li>Aba de <b>Estruturas Multibloco</b> (lê dinamicamente as formas carregadas, com blocos,
+ *       quantidades, operador e peça exigida);</li>
+ *   <li>Aba de <b>Despertar Golems</b> e aba de <b>Energia, Conserto e Catalisadores</b>.</li>
+ * </ul>
  */
 @JeiPlugin
 public class GolemmancyJeiPlugin implements IModPlugin {
     @Override
     public ResourceLocation getPluginUid() {
         return Golemmancy.id("jei_plugin");
+    }
+
+    @Override
+    public void registerCategories(IRecipeCategoryRegistration registration) {
+        IGuiHelper helper = registration.getJeiHelpers().getGuiHelper();
+        registration.addRecipeCategories(
+                new GolemAssemblyCategory(helper),
+                new MultiblockCategory(helper),
+                new AwakeningCategory(helper),
+                new GolemProcessCategory(helper)
+        );
+    }
+
+    @Override
+    public void registerRecipes(IRecipeRegistration registration) {
+        var level = Minecraft.getInstance().level;
+        if (level != null) {
+            List<GolemAssemblyCategory.Display> assemblies = GolemAssemblerRecipes.all(level).stream()
+                    .map(h -> new GolemAssemblyCategory.Display(h.id(), h.value()))
+                    .toList();
+            registration.addRecipes(GolemAssemblyCategory.TYPE, assemblies);
+        }
+        registration.addRecipes(MultiblockCategory.TYPE, MultiblockCategory.collectAll());
+        registration.addRecipes(AwakeningCategory.TYPE, AwakeningCategory.all());
+        registration.addRecipes(GolemProcessCategory.TYPE, GolemProcessCategory.all());
+    }
+
+    @Override
+    public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
+        // Estações do mod que usam categorias padrão do jogo (aceitam receitas customizadas automaticamente).
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.GREAT_FURNACE.get()), RecipeTypes.SMELTING);
+        registration.addRecipeCatalyst(new ItemStack(ModItems.OVEN_GLOVES.get()), RecipeTypes.SMELTING);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.ADVANCED_TABLE.get()), RecipeTypes.CRAFTING);
+        registration.addRecipeCatalyst(new ItemStack(ModItems.LEATHER_GLOVES.get()), RecipeTypes.CRAFTING);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.STORAGE_INTERFACE.get()), RecipeTypes.CRAFTING);
+
+        // Montadora de Golems.
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.GOLEM_ASSEMBLER.get()), GolemAssemblyCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModItems.NIMBLE_HANDS.get()), GolemAssemblyCategory.TYPE);
+
+        // Estruturas Multibloco.
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.GREAT_FURNACE.get()), MultiblockCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.ADVANCED_TABLE.get()), MultiblockCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.GOLEM_ASSEMBLER.get()), MultiblockCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.POWER_GENERATOR.get()), MultiblockCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.CHARGING_STATION.get()), MultiblockCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.SHELF.get()), MultiblockCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.GOLEM_PORT.get()), MultiblockCategory.TYPE);
+
+        // Despertar no mundo.
+        registration.addRecipeCatalyst(new ItemStack(ModItems.STRAW_HAT.get()), AwakeningCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModItems.AWAKENING_CORE.get()), AwakeningCategory.TYPE);
+
+        // Energia, Conserto e Catalisadores.
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.POWER_GENERATOR.get()), GolemProcessCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.CHARGING_STATION.get()), GolemProcessCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.GEARBOX.get()), GolemProcessCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModItems.FIELD_CHARGER.get()), GolemProcessCategory.TYPE);
     }
 
     @Override
@@ -44,5 +119,6 @@ public class GolemmancyJeiPlugin implements IModPlugin {
     public void registerRecipeTransferHandlers(IRecipeTransferRegistration registration) {
         registration.addRecipeTransferHandler(new InterfaceCraftingTransfer(), RecipeTypes.CRAFTING);
         registration.addRecipeTransferHandler(new AdvancedTableTransfer(), RecipeTypes.CRAFTING);
+        registration.addRecipeTransferHandler(new GolemAssemblerTransfer(), GolemAssemblyCategory.TYPE);
     }
 }

@@ -1,0 +1,9 @@
+{
+  "type": "golemmancy:golem_assembly",
+  "ingredients": [
+    { "item": "minecraft:stone_axe", "count": 1 },
+    { "tag": "minecraft:logs", "count": 1 }
+  ],
+  "result": { "id": "golemmancy:golem_axe", "count": 1 },
+  "ticks": 80
+}

@@ -13,9 +13,13 @@ import com.golemmancy.registry.ModItems;
 import com.golemmancy.structure.StationControllerBlock;
 import com.golemmancy.structure.StationStatus;
 import com.golemmancy.structure.assembler.GolemAssemblerBlockEntity;
+import com.golemmancy.structure.assembler.GolemAssemblerRecipes;
+import com.golemmancy.structure.assembler.GolemAssemblyRecipe;
 import com.golemmancy.structure.energy.ChargingStationBlockEntity;
 import com.golemmancy.structure.furnace.GreatFurnaceBlockEntity;
 import com.golemmancy.structure.table.AdvancedTableBlockEntity;
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -431,5 +435,35 @@ public class WorkshopGameTests {
                     fastCount, g.getMaxWind(), g.getMaxHealth());
             helper.succeed();
         });
+    }
+
+    /** Receitas da Montadora vêm de JSON (RecipeManager) e o serializer aceita receitas customizadas. */
+    @GameTest(template = SMALL)
+    public static void assemblerRecipesDataDrivenAndCustomCodec(GameTestHelper helper) {
+        var loaded = GolemAssemblerRecipes.all(helper.getLevel());
+        helper.assertTrue(loaded.size() >= 13, "esperava ao menos 13 receitas JSON da Montadora, achou " + loaded.size());
+
+        // Simula uma receita customizada de datapack / KubeJS usando item + tag + allow_vigor.
+        String customJson = """
+                {
+                  "ingredients": [
+                    { "tag": "minecraft:planks", "count": 3 },
+                    { "item": "minecraft:emerald", "count": 1 }
+                  ],
+                  "result": { "id": "minecraft:diamond", "count": 2 },
+                  "ticks": 60,
+                  "allow_vigor": false
+                }
+                """;
+        var ops = helper.getLevel().registryAccess().createSerializationContext(JsonOps.INSTANCE);
+        GolemAssemblyRecipe custom = GolemAssemblyRecipe.Serializer.CODEC.codec()
+                .parse(ops, JsonParser.parseString(customJson))
+                .getOrThrow(msg -> new AssertionError("falha ao ler receita customizada: " + msg));
+
+        helper.assertTrue(custom.ingredients().size() == 2, "ingredientes custom: " + custom.ingredients().size());
+        helper.assertTrue(custom.ingredients().get(0).count() == 3, "qtd do primeiro ingrediente");
+        helper.assertTrue(custom.result().is(Items.DIAMOND) && custom.result().getCount() == 2, "resultado custom");
+        helper.assertTrue(custom.ticks() == 60 && !custom.allowVigor(), "ticks/vigor custom");
+        helper.succeed();
     }
 }

@@ -6,6 +6,7 @@ import com.golemmancy.registry.ModMenus;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -94,6 +95,11 @@ public class GolemAssemblerMenu extends AbstractContainerMenu {
 
     public int getData(int index) {
         return data.get(index);
+    }
+
+    /** Aplicado pelo servidor quando o jogador clica no botão "+" do JEI. */
+    public void selectRecipe(ResourceLocation id) {
+        if (assembler != null) assembler.selectRecipe(id);
     }
 
     @Override

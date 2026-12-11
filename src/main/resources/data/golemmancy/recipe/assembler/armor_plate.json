@@ -1,0 +1,9 @@
+{
+  "type": "golemmancy:golem_assembly",
+  "ingredients": [
+    { "item": "minecraft:iron_ingot", "count": 4 },
+    { "item": "minecraft:leather", "count": 1 }
+  ],
+  "result": { "id": "golemmancy:armor_plate", "count": 1 },
+  "ticks": 100
+}

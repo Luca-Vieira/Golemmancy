@@ -94,3 +94,14 @@
 - Verifique se o Carregador de Campo vai até o colega, religa e enche até ~90% sem o colega fugir no meio da recarga, e depois volta para uma Estação de Carregamento quando ele próprio cair abaixo de 20%.
 
 **Observação:**
+
+### 8.6 Integração completa no JEI e receitas customizadas
+*(Reinicie o jogo depois que terminar sua sessão atual para ver estas mudanças.)*
+- **Fornão e Mesa Avançada no JEI:** pressione `U` sobre o **Fornão** (deve abrir a aba de Fornalha) e sobre a **Mesa Avançada** (deve abrir a aba de Crafting; com a tela dela aberta, clique no **`+`** de uma receita para desenhar na grade).
+- **Aba Montadora de Golems:** pressione `U` na **Montadora** ou `R` num **Golem Montado** / peça. Confira os ingredientes com quantidades, o slot dourado de catalisador, os tempos (Argila e +Redstone), o texto do operador e o aviso do buff Vigoroso. Com a Montadora aberta, teste clicar no **`+` do JEI** para selecionar a receita direto.
+- **Aba Estruturas Multibloco:** pressione `R` ou `U` em qualquer controlador (Fornão, Prateleiras, Gerador, Estação de Carregamento, Mesa Avançada, Montadora) ou no Porto de Golem. Confira dimensões, quantidade exata de cada bloco (clicável no JEI), operador exigido e peça de braço.
+- **Aba Despertar Golems:** pressione `U` no **Chapéu de Palha** ou **Coração de Despertar** e confira os 2 blocos empilhados + atributos e especialidades de cada material.
+- **Aba Energia, Conserto e Buffs:** pressione `U` na **Estação de Carregamento**, **Gerador**, **Caixa de Engrenagens** ou **Carregador de Campo** e confira conserto por material (cura exata), geração de rotação por golem, catalisadores e recarga em campo.
+- **Receitas customizadas (datapack/KubeJS):** qualquer receita JSON com `"type": "golemmancy:golem_assembly"` (com `ingredients`, `result`, `ticks` e opcional `allow_vigor`) passa a entrar automaticamente na tela da Montadora e no JEI.
+
+**Observação:**
