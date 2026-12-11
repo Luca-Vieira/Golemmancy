@@ -15,11 +15,10 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Tela de peças: o golem no meio, os encaixes em volta e um resumo do que as peças fazem.
- * Usa o fundo da tela do cavalo do próprio Minecraft.
+ * Tela de peças: o golem no retrato à esquerda, os encaixes em volta e o resumo de status abaixo
+ * dos espaços de coração (sem sobrepor nenhum encaixe).
  */
 public class GolemPartsScreen extends AbstractContainerScreen<GolemPartsMenu> {
-    private static final ResourceLocation BACKGROUND = ResourceLocation.withDefaultNamespace("textures/gui/container/horse.png");
     private static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");
     private static final int TEXT_COLOR = 0x404040;
 
@@ -28,6 +27,8 @@ public class GolemPartsScreen extends AbstractContainerScreen<GolemPartsMenu> {
 
     public GolemPartsScreen(GolemPartsMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
+        this.imageHeight = 184;
+        this.inventoryLabelY = 90;
     }
 
     @Override
@@ -42,18 +43,26 @@ public class GolemPartsScreen extends AbstractContainerScreen<GolemPartsMenu> {
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         int x = this.leftPos;
         int y = this.topPos;
-        graphics.blit(BACKGROUND, x, y, 0, 0, this.imageWidth, this.imageHeight);
+
+        // Painel padrão vanilla (com altura estendida para os status não encostarem nos encaixes de coração).
+        graphics.fill(x, y, x + this.imageWidth, y + this.imageHeight, 0xFFC6C6C6);
+        graphics.fill(x, y, x + this.imageWidth, y + 1, 0xFFFFFFFF);
+        graphics.fill(x, y, x + 1, y + this.imageHeight, 0xFFFFFFFF);
+        graphics.fill(x, y + this.imageHeight - 1, x + this.imageWidth, y + this.imageHeight, 0xFF555555);
+        graphics.fill(x + this.imageWidth - 1, y, x + this.imageWidth, y + this.imageHeight, 0xFF555555);
+
+        // Retrato escuro do golem com borda embutida.
+        int px1 = x + 26, py1 = y + 17, px2 = x + 78, py2 = y + 71;
+        graphics.fill(px1 - 1, py1 - 1, px2 + 1, py2 + 1, 0xFF373737);
+        graphics.fill(px1, py1 + (py2 - py1), px2 + 1, py2 + 1, 0xFFFFFFFF);
+        graphics.fill(px2, py1, px2 + 1, py2 + 1, 0xFFFFFFFF);
+        graphics.fill(px1, py1, px2, py2, 0xFF000000);
 
         for (Slot slot : this.menu.slots) {
-            if (slot instanceof GolemPartsMenu.CarriedSlot) {
-                graphics.blitSprite(SLOT_SPRITE, x + slot.x - 1, y + slot.y - 1, 18, 18);
-                continue;
-            }
-            if (!(slot instanceof GolemPartsMenu.PartSlotSlot partSlot)) continue;
             int sx = x + slot.x;
             int sy = y + slot.y;
             graphics.blitSprite(SLOT_SPRITE, sx - 1, sy - 1, 18, 18);
-            if (!slot.hasItem()) {
+            if (slot instanceof GolemPartsMenu.PartSlotSlot partSlot && !slot.hasItem()) {
                 // Encaixe vazio: mostra uma peça "fantasma" bem clarinha, para indicar o que vai ali.
                 graphics.renderFakeItem(ghostFor(partSlot.getPartSlot()), sx, sy);
                 graphics.pose().pushPose();
@@ -75,13 +84,16 @@ public class GolemPartsScreen extends AbstractContainerScreen<GolemPartsMenu> {
         super.renderLabels(graphics, mouseX, mouseY);
         BaseGolem golem = this.menu.getGolem();
         if (golem == null) return;
-        int textX = 80;
-        int textY = 18;
-        int step = 9;
+
         // Rótulo "Carga" em cima do encaixe da carga (canto superior direito).
         Component cargo = Component.translatable("golemmancy.screen.parts.cargo");
         graphics.drawString(this.font, cargo, GolemPartsMenu.CARRIED_X + 17 - this.font.width(cargo),
                 this.titleLabelY, TEXT_COLOR, false);
+
+        // Status alinhados abaixo da fileira de encaixes de coração (que termina em y=35).
+        int textX = 82;
+        int textY = 39;
+        int step = 9;
         Component brain = golem.hasBrain()
                 ? Component.translatable("golemmancy.screen.parts.brain_ok")
                 : Component.translatable("golemmancy.screen.parts.brain_missing");
@@ -97,9 +109,12 @@ public class GolemPartsScreen extends AbstractContainerScreen<GolemPartsMenu> {
                 textX, textY + step * 3, TEXT_COLOR, false);
         graphics.drawString(this.font, Component.translatable("golemmancy.screen.parts.armor", golem.getArmorValue()),
                 textX, textY + step * 4, TEXT_COLOR, false);
+
+        // Selo de buff (ex.: ★ Vigoroso) centralizado logo abaixo do retrato do golem.
         if (golem.getBoostTier() >= 1) {
-            graphics.drawString(this.font, Component.translatable("golemmancy.screen.parts.boost_vigorous"),
-                    textX, textY + step * 5, 0x9E6B00, false);
+            Component boost = Component.translatable("golemmancy.screen.parts.boost_vigorous");
+            int bx = 26 + (52 - this.font.width(boost)) / 2;
+            graphics.drawString(this.font, boost, bx, 75, 0x9E6B00, false);
         }
     }
 

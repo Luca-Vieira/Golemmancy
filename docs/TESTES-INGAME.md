@@ -134,3 +134,9 @@
   - **Mesa Avançada:** 3 Portos de Upgrade (parede de trás — para desempenho + líquido + energia, que vão desbloquear novos craftings na próxima etapa).
 
 **Observação:**
+
+### 8.10 Correção da tela de peças do golem (status sem sobreposição)
+- Abra o inventário de peças (`agachado + mão vazia`) de golems de **Palha**, **Madeira**, **Lã** e **Argila** (incluindo um golem **Vigoroso**).
+- Confira que os espaços de **Coração (Core)** ficam limpos no topo à direita, todas as 5 linhas de status (**Cérebro**, **Corda**, **Vida**, **Capacidade**, **Armadura**) aparecem organizadas **abaixo** deles sem nada tapando, e o selo **`★ Vigoroso`** aparece centralizado logo abaixo do retrato do golem.
+
+**Observação:**

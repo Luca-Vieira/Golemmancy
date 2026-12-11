@@ -24,11 +24,14 @@ import net.minecraft.world.item.ItemStack;
 public class GolemPartsMenu extends AbstractContainerMenu {
     /** Posição (na tela) de cada encaixe, na ordem de {@link PartSlot}: cabeça, braços, pernas, corações. */
     public static final int[][] SLOT_POSITIONS = {
-            {8, 18}, {8, 36}, {8, 54}, {80, 18}, {98, 18}, {116, 18},
+            {8, 18}, {8, 36}, {8, 54}, {82, 18}, {100, 18}, {118, 18},
     };
     /** Posição (na tela) da carga do golem. */
     public static final int CARRIED_X = 152;
     public static final int CARRIED_Y = 18;
+    /** Altura do inventário do jogador na tela (folga extra para os textos de status abaixo dos corações). */
+    public static final int PLAYER_INV_Y = 102;
+    public static final int HOTBAR_Y = 160;
 
     @Nullable private final BaseGolem golem;
     private final int partSlotCount;
@@ -61,11 +64,11 @@ public class GolemPartsMenu extends AbstractContainerMenu {
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
+                addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, PLAYER_INV_Y + row * 18));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInventory, col, 8 + col * 18, 142));
+            addSlot(new Slot(playerInventory, col, 8 + col * 18, HOTBAR_Y));
         }
     }
 
