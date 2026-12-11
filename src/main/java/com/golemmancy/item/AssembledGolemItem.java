@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 import com.golemmancy.entity.BaseGolem;
+import com.golemmancy.registry.ModDataComponents;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -45,10 +46,20 @@ public class AssembledGolemItem extends Item {
             golem.moveTo(place.getX() + 0.5, place.getY(), place.getZ() + 0.5, yaw, 0.0F);
             golem.setYHeadRot(yaw);
             golem.setYBodyRot(yaw);
+            int boost = context.getItemInHand().getOrDefault(ModDataComponents.GOLEM_BOOST.get(), 0);
+            if (boost > 0) {
+                golem.setBoostTier(boost);
+                golem.setHealth(golem.getMaxHealth());
+                golem.setWind(golem.getMaxWind());
+            }
             serverLevel.addFreshEntity(golem);
             serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER,
                     place.getX() + 0.5, place.getY() + 0.8, place.getZ() + 0.5, 10, 0.3, 0.4, 0.3, 0.0);
-            level.playSound(null, place, SoundEvents.ALLAY_ITEM_TAKEN, SoundSource.NEUTRAL, 0.9F, 1.0F);
+            if (boost > 0) {
+                serverLevel.sendParticles(ParticleTypes.WAX_ON,
+                        place.getX() + 0.5, place.getY() + 0.9, place.getZ() + 0.5, 16, 0.35, 0.45, 0.35, 0.05);
+            }
+            level.playSound(null, place, SoundEvents.ALLAY_ITEM_TAKEN, SoundSource.NEUTRAL, 0.9F, boost > 0 ? 1.25F : 1.0F);
             if (player == null || !player.hasInfiniteMaterials()) {
                 context.getItemInHand().shrink(1);
             }
@@ -57,7 +68,17 @@ public class AssembledGolemItem extends Item {
     }
 
     @Override
+    public boolean isFoil(ItemStack stack) {
+        return stack.getOrDefault(ModDataComponents.GOLEM_BOOST.get(), 0) > 0;
+    }
+
+    @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        int boost = stack.getOrDefault(ModDataComponents.GOLEM_BOOST.get(), 0);
+        if (boost >= 1) {
+            tooltip.add(Component.translatable("golemmancy.boost.vigorous").withStyle(ChatFormatting.GOLD));
+            tooltip.add(Component.translatable("golemmancy.boost.vigorous.desc").withStyle(ChatFormatting.YELLOW));
+        }
         tooltip.add(Component.translatable("item.golemmancy.assembled_golem.tooltip").withStyle(ChatFormatting.GRAY));
     }
 }

@@ -13,7 +13,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
@@ -46,6 +45,16 @@ public class StrawHatItem extends GolemPartItem {
         BlockPos clicked = context.getClickedPos();
 
         // Aceita clicar tanto no bloco de cima quanto no de baixo.
+        // Materiais além da palha precisam do Coração de Despertar para acordar à mão (ou da Montadora).
+        EntityType<? extends BaseGolem> advanced = AwakeningCoreItem.advancedGolemFor(level, clicked);
+        if (advanced != null && (AwakeningCoreItem.advancedGolemFor(level, clicked.below()) == advanced
+                || AwakeningCoreItem.advancedGolemFor(level, clicked.above()) == advanced)) {
+            if (!level.isClientSide && context.getPlayer() != null) {
+                context.getPlayer().displayClientMessage(Component.translatable("golemmancy.message.needs_awakening_core"), true);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+
         EntityType<? extends BaseGolem> type = golemFor(level, clicked);
         if (type == null) return InteractionResult.PASS;
         BlockPos top;
@@ -86,14 +95,11 @@ public class StrawHatItem extends GolemPartItem {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    /** Que golem este bloco forma (nulo = nenhum). */
+    /** Que golem o Chapéu de Palha desperta no mundo (só a palha; os demais usam o Coração de Despertar). */
     @javax.annotation.Nullable
     private static EntityType<? extends BaseGolem> golemFor(Level level, BlockPos pos) {
         var state = level.getBlockState(pos);
         if (state.is(Blocks.HAY_BLOCK)) return ModEntities.STRAW_GOLEM.get();
-        if (state.is(BlockTags.WOOL)) return ModEntities.WOOL_GOLEM.get();
-        if (state.is(BlockTags.LOGS)) return ModEntities.WOOD_GOLEM.get();
-        if (state.is(BlockTags.TERRACOTTA)) return ModEntities.CLAY_GOLEM.get();
         return null;
     }
 

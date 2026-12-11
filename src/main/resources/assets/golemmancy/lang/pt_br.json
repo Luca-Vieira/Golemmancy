@@ -2,7 +2,7 @@
   "itemGroup.golemmancy": "Golemmancy",
   "entity.golemmancy.straw_golem": "Golem de Palha",
   "item.golemmancy.straw_hat": "Chapéu de Palha",
-  "item.golemmancy.straw_hat.tooltip": "Use em dois blocos empilhados: fardos de feno (Palha), troncos (Madeira), lã (Lã) ou terracota (Argila)",
+  "item.golemmancy.straw_hat.tooltip": "Use em dois fardos de feno empilhados para despertar um Golem de Palha (outros materiais usam Coração de Despertar ou a Montadora)",
   "item.golemmancy.straw_golem_spawn_egg": "Ovo Gerador de Golem de Palha",
   "item.golemmancy.command_baton": "Batuta de Comando",
   "item.golemmancy.command_baton.selected": "Há um golem selecionado",
@@ -223,5 +223,16 @@
   "golemmancy.screen.table.pattern": "Receita",
   "golemmancy.screen.table.inputs": "Entrada",
   "golemmancy.screen.table.pattern_hint": "Clique com um item para desenhar (ou use o + do JEI); mão vazia apaga",
-  "golemmancy.screen.assembler.none": "Escolha uma receita"
+  "golemmancy.screen.assembler.none": "Escolha uma receita",
+  "item.golemmancy.awakening_core": "Coração de Despertar",
+  "item.golemmancy.awakening_core.tooltip.1": "Use em 2 blocos empilhados (troncos, lã ou terracota) para despertar um golem à mão (consumido)",
+  "item.golemmancy.awakening_core.tooltip.2": "Dica: na Montadora de Golems eles saem muito mais baratos!",
+  "golemmancy.message.needs_awakening_core": "Este material precisa de um Coração de Despertar para acordar à mão (ou use a Montadora de Golems)",
+  "golemmancy.message.straw_uses_hat": "Para o Golem de Palha, use apenas o Chapéu de Palha nos fardos de feno",
+  "golemmancy.boost.vigorous": "★ Vigoroso",
+  "golemmancy.boost.vigorous.desc": "+25% corda máxima · +20% vida",
+  "golemmancy.screen.parts.boost_vigorous": "★ Vigoroso",
+  "golemmancy.screen.assembler.catalyst": "Catalisador (opcional)",
+  "golemmancy.screen.assembler.catalyst.redstone": "Redstone: monta +50% mais rápido",
+  "golemmancy.screen.assembler.catalyst.glowstone": "Pó de Pedra Luminosa: golem Vigoroso (+25% corda · +20% vida)"
 }

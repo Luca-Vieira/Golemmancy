@@ -69,8 +69,10 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 | **Ferro** | Versão eficiente da argila; combate. Também faz **pesquisas de combate**; opera a montadora | Robusto | ✅ |
 
 - ✅ O **golem balão** do transporte distante é parecido com o golem de lã (§8.5).
-- 🔨 **Como nasce:** o **chapéu de palha** sobre **dois blocos empilhados** do material (fardo de feno, tronco de qualquer madeira, lã de qualquer cor, terracota de qualquer cor), ou pelo ovo gerador. Os blocos somem e o golem aparece no lugar.
-- 🔨 Os golems seguintes de cada material saem mais baratos pela **montadora de golems** (§8.3), em formato de item pronto para despertar no chão.
+- 🔨 **Como nasce no mundo (manual):**
+  - **Golem de Palha:** **chapéu de palha** sobre **2 fardos de feno** (acessível no começo do jogo).
+  - **Demais materiais (Madeira, Lã, Argila e futuros):** exige consumir um **Coração de Despertar** (item caro: 4 ferros + 4 redstones + 1 ouro) sobre **2 blocos empilhados** do material (ou pelo ovo gerador). Usar o Chapéu de Palha nesses materiais avisa o jogador.
+- 🔨 Os golems seguintes de cada material saem **muito mais baratos** pela **Montadora de Golems** (§8.3), sem gastar Coração de Despertar, em formato de item pronto para despertar no chão — e podem sair com **buffs permanentes** usando catalisadores (e no futuro, **suco**).
 
 **Golems que já existem** 🔨:
 
@@ -475,7 +477,7 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
 | **Mobtrap** | Itens e líquidos | Itens e líquidos | Sem mobs de verdade: sorteia os drops, com uma **animação simples** |
 | **Cultivador de cérebros** | Itens e líquidos | Cérebros | Mais eficiente ao lado da bancada de pesquisa |
 | **Mesa avançada** 🔨 | Itens da receita | Resultado | Forma provisória 3×2×3. Grade 3×3 designada (+ JEI) ou crafting livre; operada com **Luvas de Couro** (Argila +25% rápido). Upgrades de líquido e energia vêm depois |
-| **Montadora de golems** 🔨 | Itens (líquidos depois) | Golems montados (mais baratos) e peças | Forma provisória 3×3×3. Operada por **Argila com Mãos Hábeis** (e no futuro também Ferro) |
+| **Montadora de golems** 🔨 | Itens + catalisador opcional (suco depois) | Golems montados (mais baratos e com buffs) e peças | Forma provisória 3×3×3. Operada por **Argila com Mãos Hábeis** (e no futuro também Ferro). Catalisador (também via porto): **Redstone** = +50% velocidade; **Pó de Pedra Luminosa** = golem **Vigoroso** (+25% corda máxima, +20% vida). Futuro: **suco** dará buffs ainda maiores |
 | **Estações de carregamento** 🔨 | Rotação + ingredientes de conserto | Golems recarregados **e consertados** | Forma provisória 3×2×3 com 2 portos de golem. Conserta com material do golem (trigo, madeira, lã) |
 | **Gerador de energia** 🔨 | Um golem terrestre **correndo na roda** | Rotação (com reserva interna) | Forma provisória 3×3×3. Golems leves/rápidos (palha) rendem mais (§9.2) |
 | **Estoques** | Itens, líquidos ou energia | — | §8.7 |

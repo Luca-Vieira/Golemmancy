@@ -50,8 +50,10 @@
 
 ## Etapa 8 — Golem de Argila e estações da Oficina
 
-### 8.1 Golem de Argila
-- Empilhe **2 blocos de Terracota** (natural ou colorida) e use o **Chapéu de Palha**: deve despertar o **Golem de Argila** (corpo médio de terracota, 16 de vida, 12 de carga, pernas, 2 corações, aceita cérebro até nível 2).
+### 8.1 Golem de Argila e Coração de Despertar
+- **Receita do Coração de Despertar:** 4 ferros nos cantos, 4 redstones nas bordas, 1 lingote de ouro no centro.
+- Tente usar o **Chapéu de Palha** em 2 troncos, 2 lãs ou 2 terracotas: não deve despertar e deve avisar que precisa do **Coração de Despertar** (enquanto Palha continua despertando normal com Chapéu em 2 fardos de feno).
+- Empilhe **2 blocos de Terracota** (natural ou colorida) e use o **Coração de Despertar** (consumido): deve despertar o **Golem de Argila** (corpo médio de terracota, 16 de vida, 12 de carga, pernas, 2 corações, aceita cérebro até nível 2).
 - Compare o visual dele ao lado dos golems de Palha e Madeira (proporções, altura, olhos, peças encaixadas).
 - Teste ele operando o **Fornão** (com Luvas de Forno): deve cozinhar **25% mais rápido** que o Golem de Palha.
 
@@ -73,13 +75,16 @@
 
 **Observação:**
 
-### 8.4 Montadora de Golems, Mãos Hábeis e Golems Montados (forma provisória 3×3×3)
+### 8.4 Montadora de Golems, Catalisadores, Mãos Hábeis e Golems Montados (forma provisória 3×3×3)
 - Receita das **Mãos Hábeis**: 2 lingotes de ferro em cima, 2 couros e 1 redstone embaixo. Confira o visual 3D no golem.
 - Receita do controlador da **Montadora de Golems**: terracota nos cantos, tijolos de pedra nas bordas, 1 mesa de ferraria no centro.
 - Forma provisória: base 3×3 de tijolos de pedra, meio de terracota com 2 **Portos de Golem** nas laterais (miolo aberto), teto 3×3 de tábuas de carvalho.
 - Tente atribuir um Golem de Palha (deve recusar) e depois atribua um **Golem de Argila com Mãos Hábeis**.
 - Na tela, use `<` e `>` para navegar nas 13 receitas (4 corpos de golems mais baratos + 9 peças) e confira os ícones fantasma dos ingredientes acima dos 4 espaços de entrada.
-- Produza um **Golem Montado** (ex.: `Golem de Palha (Montado)` com 1 fardo + 2 trigos) e clique direito no chão com ele para despertar o golem pronto.
+- **Catalisador (espaço dourado acima da barra de progresso, abastecível também por golems pelo porto):**
+  - Coloque **Pó de Redstone**: deve montar **+50% mais rápido** (consome 1 por item).
+  - Coloque **Pó de Pedra Luminosa (Glowstone)** numa receita de golem: o item do Golem Montado deve sair brilhando com tooltip dourado **`★ Vigoroso (+25% corda máxima · +20% vida)`**.
+- Clique direito no chão com o **Golem Montado Vigoroso**: deve despertar com partículas douradas sutis e mostrar **`★ Vigoroso`** e a vida maior na tela de peças (`agachado + mão vazia`).
 
 **Observação:**
 

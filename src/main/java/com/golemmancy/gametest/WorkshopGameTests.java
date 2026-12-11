@@ -7,6 +7,7 @@ import com.golemmancy.entity.ClayGolem;
 import com.golemmancy.entity.StrawGolem;
 import com.golemmancy.entity.part.PartSlot;
 import com.golemmancy.registry.ModBlocks;
+import com.golemmancy.registry.ModDataComponents;
 import com.golemmancy.registry.ModEntities;
 import com.golemmancy.registry.ModItems;
 import com.golemmancy.structure.StationControllerBlock;
@@ -20,6 +21,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -119,7 +121,7 @@ public class WorkshopGameTests {
         return furnace;
     }
 
-    /** Chapéu de palha em 2 blocos de terracota desperta um Golem de Argila com atributos corretos. */
+    /** Chapéu de Palha recusa terracota; Coração de Despertar desperta o Golem de Argila e é consumido. */
     @GameTest(template = SMALL)
     public static void strawHatSpawnsClayGolem(GameTestHelper helper) {
         floor(helper, 7);
@@ -129,12 +131,23 @@ public class WorkshopGameTests {
         helper.setBlock(top, Blocks.TERRACOTTA);
 
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos absTop = helper.absolutePos(top);
+
+        // Chapéu de palha sozinho não desperta mais terracota (só palha).
         ItemStack hat = new ItemStack(ModItems.STRAW_HAT.get());
         player.setItemInHand(InteractionHand.MAIN_HAND, hat);
-        BlockPos absTop = helper.absolutePos(top);
         hat.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
                 new BlockHitResult(Vec3.atCenterOf(absTop), Direction.UP, absTop, false)));
+        helper.assertBlockPresent(Blocks.TERRACOTTA, top);
+        helper.assertFalse(hat.isEmpty(), "Chapéu de palha foi gasto na terracota");
 
+        // Coração de Despertar acorda o Golem de Argila e é consumido.
+        ItemStack core = new ItemStack(ModItems.AWAKENING_CORE.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, core);
+        core.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(absTop), Direction.UP, absTop, false)));
+
+        helper.assertTrue(core.isEmpty(), "Coração de Despertar não foi consumido");
         helper.assertBlockPresent(Blocks.AIR, bottom);
         helper.assertBlockPresent(Blocks.AIR, top);
         List<ClayGolem> golems = helper.getLevel().getEntitiesOfClass(ClayGolem.class,
@@ -343,6 +356,80 @@ public class WorkshopGameTests {
             helper.assertTrue(clay.getHealth() == clay.getMaxHealth(), "Argila não curou: " + clay.getHealth());
             helper.assertTrue(station.getItems().getStackInSlot(0).isEmpty(), "bolas de argila não foram consumidas");
             Golemmancy.LOGGER.info("[teste] Golem de Argila se consertou com argila no tick {}", helper.getTick());
+        });
+    }
+
+    /**
+     * Catalisadores na Montadora: Redstone acelera +50%; Pó de Pedra Luminosa gera Golem Vigoroso
+     * (+25% corda máxima e +20% vida), preservado ao acordar no chão e ao salvar no NBT.
+     */
+    @GameTest(template = MEDIUM, timeoutTicks = 400)
+    public static void assemblerCatalystsSpeedAndVigorousBoost(GameTestHelper helper) {
+        floor(helper, 11);
+        GolemAssemblerBlockEntity fast = buildAssembler(helper, new BlockPos(2, 2, 5));
+        GolemAssemblerBlockEntity vigor = buildAssembler(helper, new BlockPos(8, 2, 5));
+
+        ClayGolem opA = helper.spawn(ModEntities.CLAY_GOLEM.get(), new BlockPos(2, 1, 4));
+        opA.setPart(PartSlot.ARMS_INDEX, new ItemStack(ModItems.NIMBLE_HANDS.get()));
+        fast.replaceOperator(opA);
+
+        ClayGolem opB = helper.spawn(ModEntities.CLAY_GOLEM.get(), new BlockPos(8, 1, 4));
+        opB.setPart(PartSlot.ARMS_INDEX, new ItemStack(ModItems.NIMBLE_HANDS.get()));
+        vigor.replaceOperator(opB);
+
+        fast.selectRecipeById("straw_golem");
+        vigor.selectRecipeById("straw_golem");
+
+        // Abastece via porto (inclusive o catalisador!).
+        IItemHandler portFast = fast.getPortItemHandler();
+        portFast.insertItem(0, new ItemStack(Items.HAY_BLOCK, 2), false);
+        portFast.insertItem(1, new ItemStack(Items.WHEAT, 4), false);
+        helper.assertTrue(portFast.insertItem(GolemAssemblerBlockEntity.CATALYST_SLOT,
+                new ItemStack(Items.REDSTONE, 2), false).isEmpty(), "porto recusou Redstone no catalisador");
+
+        IItemHandler portVigor = vigor.getPortItemHandler();
+        portVigor.insertItem(0, new ItemStack(Items.HAY_BLOCK, 1), false);
+        portVigor.insertItem(1, new ItemStack(Items.WHEAT, 2), false);
+        helper.assertTrue(portVigor.insertItem(GolemAssemblerBlockEntity.CATALYST_SLOT,
+                new ItemStack(Items.GLOWSTONE_DUST, 1), false).isEmpty(), "porto recusou Glowstone no catalisador");
+
+        helper.runAtTickTime(135, () -> {
+            int fastCount = fast.getItems().getStackInSlot(GolemAssemblerBlockEntity.OUTPUT_START).getCount();
+            ItemStack vigorOut = vigor.getItems().getStackInSlot(GolemAssemblerBlockEntity.OUTPUT_START);
+            helper.assertTrue(fastCount == 2, "com Redstone (+50%) devia ter montado 2 golems, montou " + fastCount);
+            helper.assertTrue(vigorOut.is(ModItems.ASSEMBLED_STRAW_GOLEM.get()), "saída vigorosa: " + vigorOut);
+            helper.assertTrue(vigorOut.getOrDefault(ModDataComponents.GOLEM_BOOST.get(), 0) == 1,
+                    "item não recebeu buff Vigoroso");
+            helper.assertTrue(vigor.getItems().getStackInSlot(GolemAssemblerBlockEntity.CATALYST_SLOT).isEmpty(),
+                    "Glowstone não foi consumido");
+
+            // Acorda o golem vigoroso e confere os atributos + NBT.
+            Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+            ItemStack copy = vigorOut.copy();
+            player.setItemInHand(InteractionHand.MAIN_HAND, copy);
+            BlockPos spot = helper.absolutePos(new BlockPos(5, 0, 1));
+            copy.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
+                    new BlockHitResult(Vec3.atCenterOf(spot), Direction.UP, spot, false)));
+
+            List<StrawGolem> woken = helper.getLevel().getEntitiesOfClass(StrawGolem.class,
+                    new AABB(helper.absolutePos(new BlockPos(5, 1, 1))).inflate(1.5));
+            helper.assertTrue(woken.size() == 1, "golem vigoroso não nasceu");
+            StrawGolem g = woken.getFirst();
+            helper.assertTrue(g.getBoostTier() == 1, "boostTier errado: " + g.getBoostTier());
+            helper.assertTrue(g.getMaxWind() == 15000 && g.getWind() == 15000, "corda máxima vigorosa: " + g.getMaxWind());
+            helper.assertTrue(g.getMaxHealth() > 9.5F && g.getHealth() == g.getMaxHealth(),
+                    "vida máxima vigorosa: " + g.getMaxHealth());
+
+            // Sobrevive ao salvar/carregar NBT.
+            CompoundTag tag = new CompoundTag();
+            g.addAdditionalSaveData(tag);
+            StrawGolem reloaded = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(5, 1, 2));
+            reloaded.readAdditionalSaveData(tag);
+            helper.assertTrue(reloaded.getBoostTier() == 1 && reloaded.getMaxWind() == 15000 && reloaded.getMaxHealth() > 9.5F,
+                    "buff vigoroso não sobreviveu ao NBT");
+            Golemmancy.LOGGER.info("[teste] Catalisadores OK: Redstone montou {}, Glowstone gerou Vigoroso ({} corda, {} vida)",
+                    fastCount, g.getMaxWind(), g.getMaxHealth());
+            helper.succeed();
         });
     }
 }

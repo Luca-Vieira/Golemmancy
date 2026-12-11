@@ -190,12 +190,13 @@ public class LumberGameTests {
         helper.setBlock(new BlockPos(3, 1, 3), Blocks.OAK_LOG);
         helper.setBlock(new BlockPos(3, 2, 3), Blocks.BIRCH_LOG);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        ItemStack hat = new ItemStack(ModItems.STRAW_HAT.get());
-        player.setItemInHand(InteractionHand.MAIN_HAND, hat);
+        ItemStack core = new ItemStack(ModItems.AWAKENING_CORE.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, core);
         BlockPos top = helper.absolutePos(new BlockPos(3, 2, 3));
-        hat.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
+        core.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
                 new BlockHitResult(Vec3.atCenterOf(top), Direction.UP, top, false)));
         helper.assertEntityPresent(ModEntities.WOOD_GOLEM.get());
+        helper.assertTrue(core.isEmpty(), "Coração de Despertar não foi consumido");
         helper.assertBlockPresent(Blocks.AIR, new BlockPos(3, 2, 3));
         helper.assertBlockPresent(Blocks.AIR, new BlockPos(3, 1, 3));
         helper.succeed();

@@ -21,6 +21,7 @@ public final class ModCreativeTabs {
                     .icon(() -> ModItems.STRAW_HAT.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
                         output.accept(ModItems.STRAW_HAT.get());
+                        output.accept(ModItems.AWAKENING_CORE.get());
                         output.accept(ModItems.BASKET.get());
                         output.accept(ModItems.ARMOR_PLATE.get());
                         output.accept(ModItems.OVEN_GLOVES.get());

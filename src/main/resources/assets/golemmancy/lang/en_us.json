@@ -2,7 +2,7 @@
   "itemGroup.golemmancy": "Golemmancy",
   "entity.golemmancy.straw_golem": "Straw Golem",
   "item.golemmancy.straw_hat": "Straw Hat",
-  "item.golemmancy.straw_hat.tooltip": "Use on two stacked blocks: hay bales (Straw), logs (Wood), wool (Wool) or terracotta (Clay)",
+  "item.golemmancy.straw_hat.tooltip": "Use on two stacked hay bales to wake a Straw Golem (other materials need an Awakening Core or the Assembler)",
   "item.golemmancy.straw_golem_spawn_egg": "Straw Golem Spawn Egg",
   "item.golemmancy.command_baton": "Command Baton",
   "item.golemmancy.command_baton.selected": "A golem is selected",
@@ -223,5 +223,16 @@
   "golemmancy.screen.table.pattern": "Recipe",
   "golemmancy.screen.table.inputs": "Input",
   "golemmancy.screen.table.pattern_hint": "Click with an item to draw (or use JEI's +); empty hand clears",
-  "golemmancy.screen.assembler.none": "Pick a recipe"
+  "golemmancy.screen.assembler.none": "Pick a recipe",
+  "item.golemmancy.awakening_core": "Awakening Core",
+  "item.golemmancy.awakening_core.tooltip.1": "Use on 2 stacked blocks (logs, wool or terracotta) to wake a golem by hand (consumed)",
+  "item.golemmancy.awakening_core.tooltip.2": "Tip: the Golem Assembler builds them much cheaper!",
+  "golemmancy.message.needs_awakening_core": "This material needs an Awakening Core to wake by hand (or use the Golem Assembler)",
+  "golemmancy.message.straw_uses_hat": "For a Straw Golem, just use a Straw Hat on two hay bales",
+  "golemmancy.boost.vigorous": "★ Vigorous",
+  "golemmancy.boost.vigorous.desc": "+25% max wind · +20% health",
+  "golemmancy.screen.parts.boost_vigorous": "★ Vigorous",
+  "golemmancy.screen.assembler.catalyst": "Catalyst (optional)",
+  "golemmancy.screen.assembler.catalyst.redstone": "Redstone: +50% faster assembly",
+  "golemmancy.screen.assembler.catalyst.glowstone": "Glowstone Dust: Vigorous golem (+25% wind · +20% health)"
 }

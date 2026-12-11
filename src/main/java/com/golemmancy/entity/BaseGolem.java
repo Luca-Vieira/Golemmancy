@@ -87,6 +87,9 @@ public abstract class BaseGolem extends PathfinderMob {
     /** Correndo na roda de um gerador (só para animar as pernas na tela). */
     private static final EntityDataAccessor<Boolean> DATA_RUNNING_WHEEL =
             SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.BOOLEAN);
+    /** Buff permanente recebido na Montadora (0 = nenhum, 1 = Vigoroso: +25% corda e +20% vida). */
+    private static final EntityDataAccessor<Integer> DATA_BOOST_TIER =
+            SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.INT);
 
     /** Corda padrão (5 minutos de movimento contínuo com chapéu de palha). */
     public static final int DEFAULT_MAX_WIND = 12000;
@@ -105,6 +108,7 @@ public abstract class BaseGolem extends PathfinderMob {
     }
 
     private static final ResourceLocation PART_ARMOR_ID = Golemmancy.id("part_armor");
+    private static final ResourceLocation BOOST_HEALTH_ID = Golemmancy.id("boost_health");
 
     /** Distância (em blocos) do centro do baú em que o golem já consegue mexer nele. */
     private static final double REACH = 2.0;
@@ -161,9 +165,37 @@ public abstract class BaseGolem extends PathfinderMob {
         return DEFAULT_MAX_WIND;
     }
 
-    /** Corda máxima total (corpo + futuras baterias). */
+    /** Corda máxima total (corpo + buff da Montadora + futuras baterias). */
     public int getMaxWind() {
-        return getBaseMaxWind();
+        int base = getBaseMaxWind();
+        return getBoostTier() >= 1 ? base * 5 / 4 : base;
+    }
+
+    /** Nível de buff recebido na Montadora (0 = padrão, 1 = Vigoroso). */
+    public int getBoostTier() {
+        return this.entityData.get(DATA_BOOST_TIER);
+    }
+
+    /** Aplica o buff permanente da Montadora (ex.: 1 = Vigoroso: +25% corda máxima e +20% vida máxima). */
+    public void setBoostTier(int tier) {
+        int clamped = Math.max(0, tier);
+        this.entityData.set(DATA_BOOST_TIER, clamped);
+        if (!level().isClientSide) {
+            applyBoostAttributes(clamped);
+            setWind(Math.min(wind, getMaxWind()));
+        }
+    }
+
+    private void applyBoostAttributes(int tier) {
+        AttributeInstance health = getAttribute(Attributes.MAX_HEALTH);
+        if (health != null) {
+            health.removeModifier(BOOST_HEALTH_ID);
+            if (tier >= 1) {
+                health.addTransientModifier(new AttributeModifier(BOOST_HEALTH_ID, 0.20,
+                        AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+            }
+            if (getHealth() > getMaxHealth()) setHealth(getMaxHealth());
+        }
     }
 
     /** Este golem pode correr dentro da roda do Gerador? (Golems que voam respondem não.) */
@@ -408,6 +440,7 @@ public abstract class BaseGolem extends PathfinderMob {
         builder.define(DATA_WIND, DEFAULT_MAX_WIND);
         builder.define(DATA_CHARGER, Optional.empty());
         builder.define(DATA_RUNNING_WHEEL, false);
+        builder.define(DATA_BOOST_TIER, 0);
         for (EntityDataAccessor<ItemStack> part : DATA_PARTS) {
             builder.define(part, ItemStack.EMPTY);
         }
@@ -968,6 +1001,7 @@ public abstract class BaseGolem extends PathfinderMob {
         if (stationPos != null) tag.putLong("StationPos", stationPos.asLong());
         if (getChargerPos() != null) tag.putLong("ChargerPos", getChargerPos().asLong());
         tag.putInt("Wind", wind);
+        if (getBoostTier() > 0) tag.putInt("BoostTier", getBoostTier());
         if (isCarrying()) tag.put("Carried", getCarried().save(registryAccess()));
         if (!extraLoad.isEmpty()) {
             ListTag extra = new ListTag();
@@ -1013,6 +1047,8 @@ public abstract class BaseGolem extends PathfinderMob {
         setDropoffPos(tag.contains("DropoffPos") ? BlockPos.of(tag.getLong("DropoffPos")) : null);
         stationPos = tag.contains("StationPos") ? BlockPos.of(tag.getLong("StationPos")) : null;
         setChargerPos(tag.contains("ChargerPos") ? BlockPos.of(tag.getLong("ChargerPos")) : null);
+        // Carrega o buff antes da corda, para o limite máximo de corda já estar atualizado.
+        setBoostTier(tag.getInt("BoostTier"));
         // Mundos salvos antes da corda existirem acordam com a corda cheia.
         setWind(tag.contains("Wind") ? tag.getInt("Wind") : getMaxWind());
         pickupFilter = tag.contains("PickupFilter") ? PointFilter.load(tag.getCompound("PickupFilter"), registryAccess()) : new PointFilter();

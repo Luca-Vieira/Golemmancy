@@ -25,6 +25,8 @@ public class GolemAssemblerMenu extends AbstractContainerMenu {
 
     public static final int INPUT_X = 16;
     public static final int INPUT_Y = 60;
+    public static final int CATALYST_X = 100;
+    public static final int CATALYST_Y = 39;
     public static final int OUTPUT_X = 128;
     public static final int OUTPUT_Y = 60;
     public static final int INVENTORY_Y = 92;
@@ -64,6 +66,12 @@ public class GolemAssemblerMenu extends AbstractContainerMenu {
         for (int i = 0; i < GolemAssemblerBlockEntity.INPUT_COUNT; i++) {
             addSlot(new SlotItemHandler(items, GolemAssemblerBlockEntity.INPUT_START + i, INPUT_X + i * 18, INPUT_Y));
         }
+        addSlot(new SlotItemHandler(items, GolemAssemblerBlockEntity.CATALYST_SLOT, CATALYST_X, CATALYST_Y) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return GolemAssemblerBlockEntity.isCatalyst(stack);
+            }
+        });
         for (int i = 0; i < GolemAssemblerBlockEntity.OUTPUT_COUNT; i++) {
             addSlot(new SlotItemHandler(items, GolemAssemblerBlockEntity.OUTPUT_START + i, OUTPUT_X + i * 18, OUTPUT_Y) {
                 @Override
@@ -115,6 +123,9 @@ public class GolemAssemblerMenu extends AbstractContainerMenu {
 
         if (index < PLAYER_START) {
             if (!moveItemStackTo(stack, PLAYER_START, END, true)) return ItemStack.EMPTY;
+        } else if (GolemAssemblerBlockEntity.isCatalyst(stack)
+                && moveItemStackTo(stack, GolemAssemblerBlockEntity.CATALYST_SLOT, GolemAssemblerBlockEntity.CATALYST_SLOT + 1, false)) {
+            // Foi para o espaço de catalisador.
         } else if (moveItemStackTo(stack, 0, GolemAssemblerBlockEntity.INPUT_COUNT, false)) {
             // Foi para as entradas.
         } else if (index < HOTBAR_START) {

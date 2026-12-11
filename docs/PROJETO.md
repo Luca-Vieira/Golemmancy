@@ -55,7 +55,7 @@
 
 ## 6. Como se joga (o ciclo principal)
 
-1. **Despertar:** coloca-se o **chapéu de palha** sobre dois blocos empilhados do material: feno = palha, troncos = madeira, lã = lã.
+1. **Despertar:** coloca-se o **chapéu de palha** sobre dois fardos de feno (Palha) ou consome-se um **Coração de Despertar** (item caro) sobre dois blocos empilhados de troncos, lã ou terracota. Na **Montadora de Golems**, todos os materiais saem muito mais baratos e podem receber buffs.
 2. **Equipar:** agachado + clique com a mão vazia abre a **tela de peças**. As peças vão nos encaixes (cabeça, braços, pernas, coração).
 3. **Dar ordens com a Batuta:** seleciona-se o golem e marcam-se, por modo:
    - pontos de coleta (azul) e de entrega (laranja);
@@ -181,10 +181,10 @@ Recursos em `src/main/resources/`:
 
 | Golem | Como nasce | Vida | Carga | Encaixes | Cérebro máx. | Faz |
 |---|---|---|---|---|---|---|
-| Palha | Chapéu sobre 2 fardos de feno | 8 | 8 | cabeça, braços, 1 coração | nível 1 | Transporte, plantação, operar estrutura, correr na roda (mais rápido) |
-| Madeira | Chapéu sobre 2 troncos | 20 | 12 | cabeça, braços, pernas, 2 corações | nível 2 | Plantação, derrubar árvores, transporte |
-| Lã | Chapéu sobre 2 lãs | 10 | 16 | cabeça, braços, 1 coração | nível 1 | Voa; trabalha na rede de armazenamento |
-| Argila | Chapéu sobre 2 terracotas (ou Montadora) | 16 | 12 | cabeça, braços, pernas, 2 corações | nível 2 | Especialista em produção (+25% mais rápido em estruturas); opera a Montadora |
+| Palha | Chapéu sobre 2 fardos de feno (ou Montadora) | 8 | 8 | cabeça, braços, 1 coração | nível 1 | Transporte, plantação, operar estrutura, correr na roda (mais rápido) |
+| Madeira | Coração de Despertar sobre 2 troncos (ou Montadora) | 20 | 12 | cabeça, braços, pernas, 2 corações | nível 2 | Plantação, derrubar árvores, transporte |
+| Lã | Coração de Despertar sobre 2 lãs (ou Montadora) | 10 | 16 | cabeça, braços, 1 coração | nível 1 | Voa; trabalha na rede de armazenamento |
+| Argila | Coração de Despertar sobre 2 terracotas (ou Montadora) | 16 | 12 | cabeça, braços, pernas, 2 corações | nível 2 | Especialista em produção (+25% mais rápido em estruturas); opera a Montadora |
 
 **Peças:**
 
@@ -205,11 +205,12 @@ Recursos em `src/main/resources/`:
 | Item | Receita | Uso |
 |---|---|---|
 | Batuta | 2 gravetos + 1 pepita de ouro | Seleciona golems e dá ordens; modos Rota, Filtro, Altura e Área |
+| Coração de Despertar | 4 ferros + 4 redstones + 1 ouro | Item caro consumido para despertar Madeira, Lã e Argila à mão no mundo |
 | Porto de golem | Barril entre 2 gravetos | Entrada e saída das estruturas |
 | Porto de upgrade | Graveto, mesa de ferraria, graveto | Peça da casca, por enquanto sem função |
 | Fornão | Fornalha cercada de tijolos | Estrutura: fornalha 2× mais rápida, com receita designada e crafting livre |
 | Mesa Avançada | Pedra lisa, tábuas e mesa de trabalho | Estrutura: crafting automático 3×3 com receita designada (+ JEI) ou crafting livre |
-| Montadora de Golems | Terracota, tijolos de pedra e mesa de ferraria | Estrutura: produz corpos de golems prontos (mais baratos) e peças |
+| Montadora de Golems | Terracota, tijolos de pedra e mesa de ferraria | Estrutura: produz corpos de golems (mais baratos), peças e aceita Catalisadores (Redstone = +50% vel.; Glowstone = Vigoroso) |
 | Gerador de Energia | Pedregulho, tábuas e ferro | Estrutura: golem terrestre corre na roda e gera rotação (com reserva interna) |
 | Estação de Carregamento | Tijolos de pedra, tábuas, redstone, ferro e baú | Estrutura: recarrega a corda dos golems e conserta feridos com ingredientes |
 | Caixa de Engrenagens | Tábuas, gravetos e ferro (faz 4) | Transmite rotação entre o Gerador e as Estações de Carregamento |
@@ -217,7 +218,7 @@ Recursos em `src/main/resources/`:
 | Interface | Tábuas, lã, baús e mesa de trabalho | Pedidos, crafting e fila da rede |
 | Conector | Lã, graveto e laje de madeira | Liga um inventário à rede |
 
-**Etapas concluídas:** projeto base → primeiro golem → peças → armazenamento → base das estruturas + Fornão → plantação → golem de madeira + machado → energia (corda), gerador, engrenagens e carregador → argila + Mesa Avançada + Montadora + Carregador de campo. Há **80 testes automáticos**, todos passando.
+**Etapas concluídas:** projeto base → primeiro golem → peças → armazenamento → base das estruturas + Fornão → plantação → golem de madeira + machado → energia (corda), gerador, engrenagens e carregador → argila + Mesa Avançada + Montadora (com catalisadores e Coração de Despertar) + Carregador de campo. Há **81 testes automáticos**, todos passando.
 
 ## 14. Roteiro
 

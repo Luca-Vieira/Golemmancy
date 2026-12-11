@@ -66,6 +66,8 @@ public class GolemAssemblerScreen extends AbstractContainerScreen<GolemAssembler
         for (var slot : menu.slots) {
             graphics.blitSprite(SLOT_SPRITE, x + slot.x - 1, y + slot.y - 1, 18, 18);
         }
+        // Borda dourada no espaço opcional de catalisador.
+        graphics.renderOutline(x + GolemAssemblerMenu.CATALYST_X - 2, y + GolemAssemblerMenu.CATALYST_Y - 2, 20, 20, 0xFFC8A040);
 
         Recipe recipe = GolemAssemblerRecipes.byIndex(menu.getData(GolemAssemblerBlockEntity.DATA_RECIPE));
         if (recipe != null) {
@@ -112,5 +114,18 @@ public class GolemAssemblerScreen extends AbstractContainerScreen<GolemAssembler
             String name = recipe.result().get().getHoverName().getString();
             graphics.drawString(font, font.plainSubstrByWidth(name, 82), 46, 22, 0xFFFFFF, true);
         }
+    }
+
+    @Override
+    protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+        if (menu.getCarried().isEmpty() && hoveredSlot != null
+                && hoveredSlot.index == GolemAssemblerBlockEntity.CATALYST_SLOT && !hoveredSlot.hasItem()) {
+            graphics.renderComponentTooltip(font, List.of(
+                    Component.translatable("golemmancy.screen.assembler.catalyst"),
+                    Component.translatable("golemmancy.screen.assembler.catalyst.redstone"),
+                    Component.translatable("golemmancy.screen.assembler.catalyst.glowstone")), mouseX, mouseY);
+            return;
+        }
+        super.renderTooltip(graphics, mouseX, mouseY);
     }
 }

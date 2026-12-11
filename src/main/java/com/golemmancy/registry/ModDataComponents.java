@@ -31,6 +31,12 @@ public final class ModDataComponents {
                     .persistent(Codec.INT)
                     .networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /** Nível de buff recebido na Montadora de Golems (0 = padrão, 1 = Vigoroso com Glowstone, futuros = Suco). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> GOLEM_BOOST =
+            DATA_COMPONENTS.registerComponentType("golem_boost", builder -> builder
+                    .persistent(Codec.INT)
+                    .networkSynchronized(ByteBufCodecs.VAR_INT));
+
     public static BatonMode batonMode(ItemStack stack) {
         return BatonMode.byId(stack.getOrDefault(BATON_MODE.get(), 0));
     }

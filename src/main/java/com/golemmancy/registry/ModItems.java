@@ -3,6 +3,7 @@ package com.golemmancy.registry;
 import com.golemmancy.Golemmancy;
 import com.golemmancy.entity.part.PartSlot;
 import com.golemmancy.item.AssembledGolemItem;
+import com.golemmancy.item.AwakeningCoreItem;
 import com.golemmancy.item.CommandBatonItem;
 import com.golemmancy.item.GolemPartItem;
 import com.golemmancy.item.StationControllerItem;
@@ -21,6 +22,10 @@ public final class ModItems {
     /** O cérebro mais simples: colocado sobre dois fardos de feno, desperta um golem de palha. */
     public static final DeferredItem<StrawHatItem> STRAW_HAT =
             ITEMS.registerItem("straw_hat", StrawHatItem::new, new Item.Properties().stacksTo(16));
+
+    /** Item caro consumido ao despertar golems avançados à mão (Madeira, Lã, Argila...). */
+    public static final DeferredItem<AwakeningCoreItem> AWAKENING_CORE =
+            ITEMS.registerItem("awakening_core", AwakeningCoreItem::new, new Item.Properties().stacksTo(16));
 
     /** Braços: cesto de bambu. O golem leva mais itens por viagem. */
     public static final DeferredItem<GolemPartItem> BASKET =

@@ -76,7 +76,8 @@ public class GolemPartsScreen extends AbstractContainerScreen<GolemPartsMenu> {
         BaseGolem golem = this.menu.getGolem();
         if (golem == null) return;
         int textX = 80;
-        int textY = 20;
+        int textY = 18;
+        int step = 9;
         // Rótulo "Carga" em cima do encaixe da carga (canto superior direito).
         Component cargo = Component.translatable("golemmancy.screen.parts.cargo");
         graphics.drawString(this.font, cargo, GolemPartsMenu.CARRIED_X + 17 - this.font.width(cargo),
@@ -88,14 +89,18 @@ public class GolemPartsScreen extends AbstractContainerScreen<GolemPartsMenu> {
         Component wind = golem.isWoundDown()
                 ? Component.translatable("golemmancy.screen.parts.wind_empty")
                 : Component.translatable("golemmancy.screen.parts.wind", golem.getWindPercent());
-        graphics.drawString(this.font, wind, textX, textY + 10, golem.isWoundDown() ? 0xAA2222 : TEXT_COLOR, false);
+        graphics.drawString(this.font, wind, textX, textY + step, golem.isWoundDown() ? 0xAA2222 : TEXT_COLOR, false);
         graphics.drawString(this.font, Component.translatable("golemmancy.screen.parts.health",
                         (int) Math.ceil(golem.getHealth()), (int) Math.ceil(golem.getMaxHealth())),
-                textX, textY + 20, TEXT_COLOR, false);
+                textX, textY + step * 2, TEXT_COLOR, false);
         graphics.drawString(this.font, Component.translatable("golemmancy.screen.parts.carry", golem.getCarryCapacity()),
-                textX, textY + 30, TEXT_COLOR, false);
+                textX, textY + step * 3, TEXT_COLOR, false);
         graphics.drawString(this.font, Component.translatable("golemmancy.screen.parts.armor", golem.getArmorValue()),
-                textX, textY + 40, TEXT_COLOR, false);
+                textX, textY + step * 4, TEXT_COLOR, false);
+        if (golem.getBoostTier() >= 1) {
+            graphics.drawString(this.font, Component.translatable("golemmancy.screen.parts.boost_vigorous"),
+                    textX, textY + step * 5, 0x9E6B00, false);
+        }
     }
 
     /** Ao passar o mouse num encaixe vazio, diz qual é. */

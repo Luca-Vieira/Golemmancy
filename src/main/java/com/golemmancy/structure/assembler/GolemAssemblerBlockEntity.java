@@ -6,7 +6,9 @@ import javax.annotation.Nullable;
 
 import com.golemmancy.entity.BaseGolem;
 import com.golemmancy.entity.ClayGolem;
+import com.golemmancy.item.AssembledGolemItem;
 import com.golemmancy.registry.ModBlockEntities;
+import com.golemmancy.registry.ModDataComponents;
 import com.golemmancy.structure.StationControllerBlockEntity;
 import com.golemmancy.structure.StationStatus;
 import com.golemmancy.structure.assembler.GolemAssemblerRecipes.Recipe;
@@ -23,6 +25,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
@@ -41,9 +44,11 @@ import net.neoforged.neoforge.items.wrapper.RangedWrapper;
 public class GolemAssemblerBlockEntity extends StationControllerBlockEntity implements MenuProvider {
     public static final int INPUT_START = 0;
     public static final int INPUT_COUNT = 4;
-    public static final int OUTPUT_START = 4;
+    /** Espaço opcional de catalisador (Redstone = +50% velocidade; Glowstone = golem Vigoroso). */
+    public static final int CATALYST_SLOT = 4;
+    public static final int OUTPUT_START = 5;
     public static final int OUTPUT_COUNT = 2;
-    public static final int SIZE = INPUT_COUNT + OUTPUT_COUNT;
+    public static final int SIZE = OUTPUT_START + OUTPUT_COUNT;
 
     public static final int DATA_PROGRESS = 0;
     public static final int DATA_TOTAL = 1;
@@ -129,6 +134,11 @@ public class GolemAssemblerBlockEntity extends StationControllerBlockEntity impl
         }
     }
 
+    /** Itens avançados aceitos como catalisador na Montadora (abastecível também pelos portos). */
+    public static boolean isCatalyst(ItemStack stack) {
+        return stack.is(Items.REDSTONE) || stack.is(Items.GLOWSTONE_DUST);
+    }
+
     /** Por enquanto aceita Golem de Argila (quando o Golem de Ferro existir, entra aqui também). */
     @Override
     public boolean canOperate(BaseGolem golem) {
@@ -149,6 +159,12 @@ public class GolemAssemblerBlockEntity extends StationControllerBlockEntity impl
             return StationStatus.NO_INPUT;
         }
         ItemStack result = recipe.result().get();
+        ItemStack catalyst = items.getStackInSlot(CATALYST_SLOT);
+        boolean speedBoost = catalyst.is(Items.REDSTONE);
+        boolean vigorBoost = catalyst.is(Items.GLOWSTONE_DUST) && result.getItem() instanceof AssembledGolemItem;
+        if (vigorBoost) {
+            result.set(ModDataComponents.GOLEM_BOOST.get(), 1);
+        }
         if (!ItemHandlerHelper.insertItemStacked(outputs, result.copy(), true).isEmpty()) {
             setLit(false);
             return StationStatus.OUTPUT_FULL;
@@ -159,12 +175,16 @@ public class GolemAssemblerBlockEntity extends StationControllerBlockEntity impl
             operator.drainWind(1);
         }
         float speed = operator != null ? operator.getStationSpeedMultiplier() : 1.0F;
+        if (speedBoost) speed *= 1.5F;
         workTotal = Math.max(1, Math.round(recipe.ticks() / speed));
         setLit(true);
 
         if (++progress >= workTotal) {
             progress = 0;
             consumeIngredients(recipe);
+            if (speedBoost || vigorBoost) {
+                items.extractItem(CATALYST_SLOT, 1, false);
+            }
             ItemHandlerHelper.insertItemStacked(outputs, result.copy(), false);
             setChanged();
         }
@@ -238,6 +258,7 @@ public class GolemAssemblerBlockEntity extends StationControllerBlockEntity impl
 
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
+            if (slot == CATALYST_SLOT) return isCatalyst(stack);
             if (slot < INPUT_START || slot >= INPUT_START + INPUT_COUNT) return false;
             Recipe recipe = getSelectedRecipe();
             if (recipe == null || slot >= recipe.inputs().size()) return false;
