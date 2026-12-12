@@ -23,9 +23,8 @@ public enum StationSpec {
     WOOD_PROCESSOR("wood_processor", true, "op.any", "summary.wood_processor", "tip.wood_processor"),
     MOB_TRAP("mob_trap", true, "op.any", "summary.mob_trap", "tip.mob_trap"),
 
-    // ---- Avançadas e Fim de Jogo (2)
-    DISTANT_TRANSPORT("distant_transport", true, "op.any", "summary.distant_transport", "tip.distant_transport"),
-    MOTHER_ASSEMBLER("mother_assembler", true, "op.any", "summary.mother_assembler", "tip.mother_assembler");
+    // ---- Avançadas (1)
+    DISTANT_TRANSPORT("distant_transport", true, "op.any", "summary.distant_transport", "tip.distant_transport");
 
     private static final Map<String, StationSpec> BY_ID = Arrays.stream(values())
             .collect(Collectors.toMap(StationSpec::id, Function.identity()));

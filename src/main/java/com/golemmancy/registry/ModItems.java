@@ -10,6 +10,7 @@ import com.golemmancy.item.ChunkDetectorItem;
 import com.golemmancy.item.CommandBatonItem;
 import com.golemmancy.item.ConfigCardItem;
 import com.golemmancy.item.GolemPartItem;
+import com.golemmancy.item.LoveForChildrenItem;
 import com.golemmancy.item.PackedGolemItem;
 import com.golemmancy.item.RecallWandItem;
 import com.golemmancy.item.ResearchBookItem;
@@ -235,6 +236,12 @@ public final class ModItems {
     public static final DeferredItem<StationControllerItem> DIMENSIONAL_PORTAL = ITEMS.registerItem("dimensional_portal",
             properties -> new StationControllerItem(ModBlocks.DIMENSIONAL_PORTAL.get(), properties));
 
+    // ---- fim de jogo: Golem Mãe (Etapa 14)
+    public static final DeferredItem<StationControllerItem> MOTHER_ASSEMBLER = ITEMS.registerItem("mother_assembler",
+            properties -> new StationControllerItem(ModBlocks.MOTHER_ASSEMBLER.get(), properties));
+    public static final DeferredItem<LoveForChildrenItem> LOVE_FOR_CHILDREN = ITEMS.registerItem("love_for_children",
+            LoveForChildrenItem::new, new Item.Properties());
+
     // ---- estruturas restantes (§8.3, §8.7 e §9.1 — todas com silhueta e auto-build)
     public static final List<DeferredItem<StationControllerItem>> GENERIC_STATIONS = ModBlocks.GENERIC_STATIONS.stream()
             .map(block -> ITEMS.registerItem(block.getId().getPath(),
@@ -322,6 +329,10 @@ public final class ModItems {
     public static final DeferredItem<DeferredSpawnEggItem> FLESH_BLOB_SPAWN_EGG =
             ITEMS.register("flesh_blob_spawn_egg",
                     () -> new DeferredSpawnEggItem(ModEntities.FLESH_BLOB, 0x8A1C2E, 0xE85A70, new Item.Properties()));
+
+    public static final DeferredItem<DeferredSpawnEggItem> MOTHER_GOLEM_SPAWN_EGG =
+            ITEMS.register("mother_golem_spawn_egg",
+                    () -> new DeferredSpawnEggItem(ModEntities.MOTHER_GOLEM, 0x2B2433, 0xE8B923, new Item.Properties()));
 
     private ModItems() {}
 }

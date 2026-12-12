@@ -17,6 +17,7 @@ import com.golemmancy.item.BatonMode;
 import com.golemmancy.item.CommandBatonItem;
 import com.golemmancy.item.ConfigCardItem;
 import com.golemmancy.item.GolemPartItem;
+import com.golemmancy.item.LoveForChildrenItem;
 import com.golemmancy.item.RecallWandItem;
 import com.golemmancy.logistics.DistributionMode;
 import com.golemmancy.logistics.PointFilter;
@@ -379,7 +380,7 @@ public abstract class BaseGolem extends PathfinderMob {
         }
         AABB box = getBoundingBox().inflate(4.0);
         for (LivingEntity enemy : level().getEntitiesOfClass(LivingEntity.class, box,
-                e -> e.isAlive() && (e instanceof FleshBlob || e instanceof Monster))) {
+                e -> e.isAlive() && (e instanceof MotherGolem || e instanceof FleshBlob || e instanceof Monster))) {
             enemy.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 2));
             enemy.hurt(damageSources().mobAttack(this), 4.0F);
         }
@@ -1308,6 +1309,12 @@ public abstract class BaseGolem extends PathfinderMob {
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
+
+        // Troféu "Amor pelos Filhos": abençoa o golem com ★ Supervigoroso + vida/corda cheias (não consome).
+        if (held.is(ModItems.LOVE_FOR_CHILDREN.get())) {
+            if (!level().isClientSide) LoveForChildrenItem.blessGolem(player, this);
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
 
         // Varinha de recolher: guarda o golem inteiro (peças, carga, buff e ordens) num item (§3.8).
         if (held.is(ModItems.RECALL_WAND.get())) {

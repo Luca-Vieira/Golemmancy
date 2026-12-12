@@ -7,6 +7,7 @@ import com.golemmancy.entity.ClayGolem;
 import com.golemmancy.entity.CopperGolem;
 import com.golemmancy.entity.FleshBlob;
 import com.golemmancy.entity.IronGolem;
+import com.golemmancy.entity.MotherGolem;
 import com.golemmancy.entity.StoneGolem;
 import com.golemmancy.entity.StrawGolem;
 import com.golemmancy.entity.WoodGolem;
@@ -87,5 +88,6 @@ public class Golemmancy {
         event.put(ModEntities.STONE_GOLEM.get(), StoneGolem.createAttributes().build());
         event.put(ModEntities.IRON_GOLEM.get(), IronGolem.createAttributes().build());
         event.put(ModEntities.FLESH_BLOB.get(), FleshBlob.createAttributes().build());
+        event.put(ModEntities.MOTHER_GOLEM.get(), MotherGolem.createAttributes().build());
     }
 }

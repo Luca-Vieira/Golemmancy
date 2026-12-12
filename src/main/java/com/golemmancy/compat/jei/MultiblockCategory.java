@@ -205,6 +205,9 @@ public class MultiblockCategory implements IRecipeCategory<MultiblockCategory.In
         if (controller == ModBlocks.DIMENSIONAL_PORTAL.get()) {
             return Component.translatable("golemmancy.jei.multiblock.op.fighter");
         }
+        if (controller == ModBlocks.MOTHER_ASSEMBLER.get()) {
+            return Component.translatable("golemmancy.jei.multiblock.op.clay");
+        }
         return Component.translatable("golemmancy.jei.multiblock.op.any_clay_bonus");
     }
 
@@ -226,6 +229,9 @@ public class MultiblockCategory implements IRecipeCategory<MultiblockCategory.In
         }
         if (controller == ModBlocks.DIMENSIONAL_PORTAL.get()) {
             return Component.translatable("golemmancy.jei.multiblock.tip.dimensional_portal");
+        }
+        if (controller == ModBlocks.MOTHER_ASSEMBLER.get()) {
+            return Component.translatable("golemmancy.jei.multiblock.tip.mother_assembler");
         }
         if (controller instanceof FluidStockBlock stock) {
             return Component.translatable(stock.getTankCount() == 1

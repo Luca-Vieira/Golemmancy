@@ -16,6 +16,7 @@ import com.golemmancy.structure.fluid.FluidPumpBlockEntity;
 import com.golemmancy.structure.fluid.FluidStockBlockEntity;
 import com.golemmancy.structure.furnace.GreatFurnaceBlockEntity;
 import com.golemmancy.structure.miner.MinerBlockEntity;
+import com.golemmancy.structure.mother.MotherAssemblerBlockEntity;
 import com.golemmancy.structure.portal.DimensionalPortalBlockEntity;
 import com.golemmancy.structure.station.GenericStationBlockEntity;
 import com.golemmancy.structure.stock.EnergyStockBlockEntity;
@@ -176,6 +177,12 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DimensionalPortalBlockEntity>> DIMENSIONAL_PORTAL =
             BLOCK_ENTITIES.register("dimensional_portal", () -> BlockEntityType.Builder
                     .of(DimensionalPortalBlockEntity::new, ModBlocks.DIMENSIONAL_PORTAL.get())
+                    .build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MotherAssemblerBlockEntity>> MOTHER_ASSEMBLER =
+            BLOCK_ENTITIES.register("mother_assembler", () -> BlockEntityType.Builder
+                    .of(MotherAssemblerBlockEntity::new, ModBlocks.MOTHER_ASSEMBLER.get())
                     .build(null));
 
     /**

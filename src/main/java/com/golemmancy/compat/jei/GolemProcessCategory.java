@@ -258,6 +258,15 @@ public class GolemProcessCategory implements IRecipeCategory<GolemProcessCategor
                         Component.translatable("golemmancy.jei.proc.portal.1"),
                         Component.translatable("golemmancy.jei.proc.portal.2"),
                         Component.translatable("golemmancy.jei.proc.portal.3")),
+                // Montador da Golem Mãe + Luta Final + Amor pelos Filhos.
+                new Info(new ItemStack(ModBlocks.MOTHER_ASSEMBLER.get()),
+                        List.of(List.of(new ItemStack(Items.IRON_BLOCK, 16), new ItemStack(Items.DIAMOND, 8)),
+                                List.of(new ItemStack(ModItems.ADVANCED_BRAIN.get(), 2), new ItemStack(ModItems.BLOB_CORE.get(), 8))),
+                        List.of(new ItemStack(ModItems.LOVE_FOR_CHILDREN.get())),
+                        Component.translatable("golemmancy.jei.proc.mother.title"),
+                        Component.translatable("golemmancy.jei.proc.mother.1"),
+                        Component.translatable("golemmancy.jei.proc.mother.2"),
+                        Component.translatable("golemmancy.jei.proc.mother.3")),
                 // Carregador de Campo e recarga manual.
                 new Info(new ItemStack(ModItems.FIELD_CHARGER.get()),
                         List.of(List.of(new ItemStack(ModItems.COMMAND_BATON.get()))),

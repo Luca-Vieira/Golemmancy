@@ -5,6 +5,7 @@ import com.golemmancy.entity.ClayGolem;
 import com.golemmancy.entity.CopperGolem;
 import com.golemmancy.entity.FleshBlob;
 import com.golemmancy.entity.IronGolem;
+import com.golemmancy.entity.MotherGolem;
 import com.golemmancy.entity.StoneGolem;
 import com.golemmancy.entity.StrawGolem;
 import com.golemmancy.entity.WoodGolem;
@@ -75,6 +76,13 @@ public final class ModEntities {
                     .sized(0.9F, 0.9F)
                     .clientTrackingRange(10)
                     .build("flesh_blob"));
+
+    /** A Golem Mãe (§10): chefe final do mod; só golems podem derrotá-la. */
+    public static final DeferredHolder<EntityType<?>, EntityType<MotherGolem>> MOTHER_GOLEM =
+            ENTITY_TYPES.register("mother_golem", () -> EntityType.Builder.of(MotherGolem::new, MobCategory.MONSTER)
+                    .sized(1.8F, 3.2F)
+                    .clientTrackingRange(12)
+                    .build("mother_golem"));
 
     private ModEntities() {}
 }

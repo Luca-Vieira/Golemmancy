@@ -479,7 +479,7 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
 | **Estoques** 🔨 | Itens, líquidos ou energia (RF) | — | **6 multiblocos funcionais** (Pequeno e Grande para Itens, Líquidos e Energia/RF) — §8.7 |
 | **Portal dimensional** 🔨 | Catalisador (+ Suco / RF) | Blobs de carne (3 níveis) | 5×4×3 (2 Portos + 2 Upgrades). Exige golem lutador e arena limpa na frente — §8.4 |
 | **Transporte distante** 🔨 *(forma)* | Itens, energia, líquidos | Entrega na estação ligada | Forma provisória 5×4×5 (2 Portos + 2 Upgrades) — §8.5 |
-| **Montador da Golem Mãe** 🔨 *(forma)* | Itens e líquidos | A Golem Mãe | Forma provisória 5×5×5 (4 Portos + 3 Upgrades) — §10 |
+| **Montador da Golem Mãe** 🔨 | 4 estágios contínuos (itens + Suco/RF) | A Golem Mãe (chefe final) | 5×5×5 (4 Portos + 3 Upgrades). Operado por Argila/Ferro com Mãos Hábeis — §10 |
 
 ### 8.4 Portal dimensional 🔨
 
@@ -600,29 +600,24 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
 
 ---
 
-## 10. Objetivo final: a Golem Mãe
+## 10. Objetivo final: a Golem Mãe 🔨
 
-- ✅ **Montador da Golem Mãe:**
-  - recebe itens e líquidos **sem parar**;
-  - tem uma **barra de progresso por estágios** que **nunca cai**;
-  - mostra a **construção gradual** dela dentro da estrutura.
-- ✅ **Entradas:** uma de cada linha de produção:
-  - suco;
-  - minérios avançados e do Nether;
-  - restos de blobs;
-  - itens eletrificados;
-  - líquidos da suqueira e itens do decantador;
-  - borboletas;
-  - cérebros avançados;
-  - recursos do mar.
-- ✅ **A luta:**
-  - só golems podem matá-la;
-  - ela **ataca todas as criaturas** por perto;
-  - se os golems perderem, ela **volta para a estação** e você **perde parte do progresso**.
-- ✅ **Lutadores limitados a X golems.** O foco é a estratégia e a composição desse pequeno exército.
-- ✅ **O jogador na luta** pode **consertar** os golems e **sentar numa cadeira de controle** para controlar um golem (§3.8).
-- ✅ **Recompensa:** ela deixa **"Amor pelos filhos"**. (D90)
-- ✅ **A Mãe é única.** (D91)
+- 🔨 **Montador da Golem Mãe (`5×5×5`, 4 Portos de Golem + 3 Portos de Upgrade, Argila/Ferro com Mãos Hábeis):**
+  - recebe itens e líquidos/RF **continuamente** pelos portos e upgrades;
+  - tem uma **barra de progresso por 4 estágios (0–100%)** que **nunca cai sozinha**;
+  - mostra partículas crescentes no interior oco `3×3×3` conforme os estágios avançam.
+- 🔨 **Entradas dos 4 estágios** (conectando as grandes linhas de produção):
+  - **Estágio 1 (0–25%):** 16 Blocos de Ferro + 16 Blocos de Cobre + 2.000 mB de Suco;
+  - **Estágio 2 (25–50%):** 8 Diamantes + 8 Detritos Ancestrais + 10.000 RF;
+  - **Estágio 3 (50–75%):** 2 Cérebros Avançados + 4 Baterias de Cobre + 4.000 mB de Suco;
+  - **Estágio 4 (75–100%):** 8 Núcleos de Blob + 16 Essências de Blob + 20.000 RF.
+- 🔨 **A luta final (500 HP, 10 armadura, barra de boss roxa):**
+  - **só golems podem matá-la** (ataques de jogadores são bloqueados com aviso);
+  - **ataca todas as criaturas por perto** (golpe pesado, onda de choque em área e invoca 2 Blobs Vorazes ao cair abaixo de 50% de vida);
+  - se todos os golems lutadores forem derrotados (10 s sem lutadores), ela **recua para o Montador** e **perde 25% do progresso** (volta ao estágio 3/4).
+- 🔨 **Lutadores limitados a 1–8 golems** posicionados na arena ao clicar em `Despertar a Golem Mãe`.
+- 🔨 **Recompensa:** ela deixa o troféu épico **"Amor pelos Filhos"** (não consumido; clicar direito num golem aplica **★ Supervigoroso** + cura e corda 100%). (D90)
+- ✅ **Apoio futuro:** sentar numa **cadeira de controle** (§3.8) durante a luta e refinar entradas das estações extras (Suqueira, Decantador, Eletrificador, Farm Aquática, Borboletas) conforme forem implementadas. (D91)
 
 ---
 

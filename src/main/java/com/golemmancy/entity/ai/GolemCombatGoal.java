@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 
 import com.golemmancy.entity.BaseGolem;
 import com.golemmancy.entity.FleshBlob;
+import com.golemmancy.entity.MotherGolem;
 import com.golemmancy.structure.portal.DimensionalPortalBlockEntity;
 
 import net.minecraft.core.BlockPos;
@@ -56,11 +57,11 @@ public class GolemCombatGoal extends Goal {
     @Override
     public boolean canUse() {
         if (!golem.isFighter()) return false;
-        AABB zone = combatZone();
-        if (zone == null) return false;
         if (golem.consumeOrdersChanged()) scanCooldown = 0;
         if (--scanCooldown > 0) return false;
         scanCooldown = IDLE_SCAN_INTERVAL;
+        AABB zone = combatZone();
+        if (zone == null) return false;
         target = findTarget(zone);
         return target != null;
     }
@@ -152,7 +153,7 @@ public class GolemCombatGoal extends Goal {
         }
         AABB cone = primary.getBoundingBox().inflate(1.8);
         List<LivingEntity> hit = golem.level().getEntitiesOfClass(LivingEntity.class, cone,
-                e -> e.isAlive() && (e instanceof FleshBlob || e instanceof Monster));
+                e -> e.isAlive() && (e instanceof MotherGolem || e instanceof FleshBlob || e instanceof Monster));
         for (LivingEntity enemy : hit) {
             enemy.hurt(golem.damageSources().mobAttack(golem), damage);
             enemy.igniteForSeconds(3.0F);
@@ -174,11 +175,29 @@ public class GolemCombatGoal extends Goal {
             return new AABB(area.minX(), area.minY() - 1, area.minZ(),
                     area.maxX() + 1, area.maxY() + 3, area.maxZ() + 1);
         }
+        // Mesmo sem área marcada, um lutador perto de uma Golem Mãe entra automaticamente em combate!
+        AABB nearMother = golem.getBoundingBox().inflate(20.0, 8.0, 20.0);
+        if (!golem.level().getEntitiesOfClass(MotherGolem.class, nearMother, MotherGolem::isAlive).isEmpty()) {
+            return nearMother;
+        }
         return null;
     }
 
     @Nullable
     private LivingEntity findTarget(AABB zone) {
+        // Prioridade 0: Golem Mãe (chefe final!).
+        MotherGolem bestMother = null;
+        double bestMotherDist = Double.MAX_VALUE;
+        for (MotherGolem mother : golem.level().getEntitiesOfClass(MotherGolem.class, zone)) {
+            if (!mother.isAlive()) continue;
+            double d = golem.distanceToSqr(mother);
+            if (d < bestMotherDist) {
+                bestMotherDist = d;
+                bestMother = mother;
+            }
+        }
+        if (bestMother != null) return bestMother;
+
         // Prioridade 1: Blobs de Carne na arena/área.
         FleshBlob bestBlob = null;
         double bestBlobDist = Double.MAX_VALUE;

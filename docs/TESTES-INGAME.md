@@ -455,3 +455,38 @@
 - Confira o limite anti-lag (`Blobs: 4/4` → `Arena cheia (4/4)`), o contador de `Abatidos`, e a nova ficha do **Portal Dimensional** no **JEI**.
 
 **Observação:**
+
+
+---
+
+## Etapa 14 — A Golem Mãe (Montador por Estágios, Luta Final e Troféu)
+
+### 14.1 Montador da Golem Mãe (4 Estágios Contínuos)
+- Monte o **Montador da Golem Mãe (`5×5×5`, 4 Portos de Golem, 3 Portos de Upgrade)** e atribua um **Golem de Argila ou Ferro com Mãos Hábeis** como operador.
+- Encoste **Upgrade de Líquidos** (Suco) e **Upgrade de Energia** (RF) nos Portos de Upgrade (Manivela também acelera o consumo!).
+- Abasteça (pela tela ou com golems pelos 4 Portos de Golem) os **4 estágios contínuos** (confira a barra 0–100% com 4 divisórias, os fantasmas dos itens mudando a cada estágio e as partículas crescentes no interior oco `3×3×3`):
+  - **Estágio 1:** 16 Blocos de Ferro + 16 Blocos de Cobre + 2.000 mB Suco;
+  - **Estágio 2:** 8 Diamantes + 8 Detritos Ancestrais + 10.000 RF;
+  - **Estágio 3:** 2 Cérebros Avançados + 4 Baterias de Cobre + 4.000 mB Suco;
+  - **Estágio 4:** 8 Núcleos de Blob + 16 Essências de Blob + 20.000 RF.
+- Confira também a ficha do **Montador da Golem Mãe** no **JEI**.
+
+**Observação:**
+
+### 14.2 A Luta Final (Limite de 1–8 Lutadores, 2 Fases e Recuo −25%)
+- Com o Montador em **100%**, teste clicar em **`Despertar a Golem Mãe`**:
+  - Sem nenhum lutador perto → recusa e avisa;
+  - Com **9 ou mais lutadores** perto → recusa avisando o limite de **8**;
+  - Posicione seu pequeno exército (ex.: **6 a 8 Golems de Ferro** com Espada/Lança/Besta/Lança-Chamas + Escudo/Explosão de Gelo + Supervigoroso!) e clique em **`Despertar a Golem Mãe`**.
+- Durante a luta (barra de boss roxa **`A Golem Mãe`**, 500 HP):
+  - Tente bater como jogador → dano bloqueado (`Apenas seus golems conseguem ferir a Golem Mãe!`);
+  - Veja ela usar golpe pesado, onda de choque sísmica e, abaixo de **50% de vida**, despertar com partículas de portal e invocar **2 Blobs Vorazes** auxiliares;
+  - Opcional: teste o recuo (se todos os golems morrerem por 10 s, ela volta ao Montador e o progresso cai para **75%**).
+
+**Observação:**
+
+### 14.3 Troféu "Amor pelos Filhos"
+- Ao derrotar a **Golem Mãe**, confira a mensagem dourada de vitória, os efeitos de totem/som e o drop épico **`Amor pelos Filhos`** (item brilhante roxo/dourado).
+- Clique direito em qualquer golem (mesmo ferido e sem corda) segurando **`Amor pelos Filhos`**: o troféu **não** é consumido, solta corações e concede **`★ Supervigoroso`** + **100% de vida e corda**!
+
+**Observação:**

@@ -22,6 +22,7 @@ import com.golemmancy.structure.fluid.FluidPumpBlock;
 import com.golemmancy.structure.fluid.FluidStockBlock;
 import com.golemmancy.structure.furnace.GreatFurnaceBlock;
 import com.golemmancy.structure.miner.MinerBlock;
+import com.golemmancy.structure.mother.MotherAssemblerBlock;
 import com.golemmancy.structure.portal.DimensionalPortalBlock;
 import com.golemmancy.structure.station.GenericStationBlock;
 import com.golemmancy.structure.station.StationSpec;
@@ -238,7 +239,12 @@ public final class ModBlocks {
                     .strength(4.0F)
                     .lightLevel(state -> state.getValue(StationControllerBlock.LIT) ? 11 : 0));
     public static final DeferredBlock<GenericStationBlock> DISTANT_TRANSPORT = genericWood(StationSpec.DISTANT_TRANSPORT);
-    public static final DeferredBlock<GenericStationBlock> MOTHER_ASSEMBLER = genericStone(StationSpec.MOTHER_ASSEMBLER);
+    public static final DeferredBlock<MotherAssemblerBlock> MOTHER_ASSEMBLER = BLOCKS.registerBlock("mother_assembler",
+            MotherAssemblerBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.GOLD)
+                    .requiresCorrectToolForDrops()
+                    .strength(5.0F)
+                    .lightLevel(state -> state.getValue(StationControllerBlock.LIT) ? 14 : 0));
 
     // ---- Estoques multibloco funcionais (6 no total: Pequeno e Grande para Itens, Líquidos e Energia/RF)
     public static final DeferredBlock<ItemStockBlock> SMALL_ITEM_STOCK = BLOCKS.registerBlock("small_item_stock",

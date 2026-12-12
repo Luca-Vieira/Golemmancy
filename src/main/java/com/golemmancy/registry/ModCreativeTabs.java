@@ -50,6 +50,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.GOLEM_FLAMETHROWER.get());
                         output.accept(ModItems.BLOB_ESSENCE.get());
                         output.accept(ModItems.BLOB_CORE.get());
+                        output.accept(ModItems.LOVE_FOR_CHILDREN.get());
                         output.accept(ModItems.COMMAND_BATON.get());
                         output.accept(ModItems.RECALL_WAND.get());
                         output.accept(ModItems.CONFIG_CARD.get());
@@ -63,6 +64,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.STONE_GOLEM_SPAWN_EGG.get());
                         output.accept(ModItems.IRON_GOLEM_SPAWN_EGG.get());
                         output.accept(ModItems.FLESH_BLOB_SPAWN_EGG.get());
+                        output.accept(ModItems.MOTHER_GOLEM_SPAWN_EGG.get());
                         output.accept(ModItems.ASSEMBLED_STRAW_GOLEM.get());
                         output.accept(ModItems.ASSEMBLED_WOOD_GOLEM.get());
                         output.accept(ModItems.ASSEMBLED_WOOL_GOLEM.get());
@@ -99,6 +101,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.BRAIN_CULTIVATOR.get());
                         output.accept(ModItems.RESEARCH_BENCH.get());
                         output.accept(ModItems.DIMENSIONAL_PORTAL.get());
+                        output.accept(ModItems.MOTHER_ASSEMBLER.get());
                         for (var station : ModItems.GENERIC_STATIONS) {
                             output.accept(station.get());
                         }

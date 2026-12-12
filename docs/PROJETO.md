@@ -162,7 +162,7 @@ Código em `src/main/java/com/golemmancy/`:
 |---|---|
 | `Golemmancy.java` | Entrada do mod: registros, atributos, eventos |
 | `registry/` | Registro de itens, blocos, entidades, telas, abas e componentes de dados |
-| `entity/` | `BaseGolem` (base comum: peças, combate, carga, múltiplos pontos, área, corda, inventário de árvores, gravar e carregar), 7 golems (`StrawGolem`..`IronGolem`) e `FleshBlob` (inimigo dimensional em 3 níveis) |
+| `entity/` | `BaseGolem` (base comum: peças, combate, carga, múltiplos pontos, área, corda, inventário de árvores, gravar e carregar), 7 golems (`StrawGolem`..`IronGolem`), `FleshBlob` (3 níveis) e `MotherGolem` (chefe final) |
 | `entity/ai/` | Os comportamentos: recarga e conserto (`RechargeAndRepairGoal`), combate (`GolemCombatGoal`), carregador de campo (`FieldChargeGoal`), transporte multi-ponto (`TransportItemsGoal`), coleta do chão (`CollectGroundItemsGoal`), operar estação, plantação (`FarmGoal`), lenhador (`LumberGoal`), golem de lã (rede e RF), navegação, lugar para ficar de pé (`WorkSpots`) |
 | `entity/part/` | Encaixes de peças |
 | `item/` | Chapéu de palha, peças, Batuta e modos, Varinha de Recolher, Golem Recolhido, Cartão de Configuração, Detector 3×3, Livro de Pesquisa, item do controlador |
@@ -251,11 +251,11 @@ Recursos em `src/main/resources/`:
 | Mineradoras (Inicial, Média, Avançada) 🔨 | Pedra/ferro/ardósia + picareta | Funcionais em **Chunk Rica em Minérios** (máx. 4/nível); exigem Picareta de Pedra/Ferro/Diamante; tabela por dados (`golemmancy:mining`) + JEI; aceitam Manivela (+50%), RF (+50%), Água (+25%), Suco (2× drops) e **Upgrade do Nether** na Avançada |
 | Cultivador de Cérebros 🔨 | Materiais + Suco (+ RF) | Produz **Cérebro Simples** e **Cérebro Avançado** (`3×3×3`, 2 Portos + 2 Upgrades); **+50% mais rápido** ao lado de uma Bancada de Pesquisa |
 | Portal Dimensional 🔨 | Catalisador (+ Suco / RF) | Invoca **Blobs de Carne** (níveis 1/2/3, máx. 4 ativos) na arena limpa à frente; exige golem lutador; só golems matam Blobs (dropam **Essência** e **Núcleo de Blob**) |
-| Estações de produção restantes *(formas)* | Materiais temáticos | Farm Aquática, Suqueira, Decantador, Eletrificador, Processador de Madeira e Mobtrap (todas montáveis com silhueta, auto-build e JEI) |
-| Estações avançadas e fim de jogo *(formas)* | Lã / ouro + estrela | Estação de Transporte Distante e Montador da Golem Mãe (montáveis) |
+| Montador da Golem Mãe 🔨 | 4 estágios contínuos (itens + Suco/RF) | Monta a **Golem Mãe** (0–100%), desperta a luta final (1–8 golems lutadores; perder recua −25%); vitória dropa o troféu **Amor pelos Filhos** |
+| Estações de produção restantes *(formas)* | Materiais temáticos | Farm Aquática, Suqueira, Decantador, Eletrificador, Processador de Madeira, Mobtrap e Estação de Transporte Distante (todas montáveis com silhueta, auto-build e JEI) |
 | Upgrades de estrutura (5) 🔨 | Materiais temáticos | **Manivela** (`2×2×2`, +50% vel., só 1 estrutura), **Combustão**, **Líquidos** (8.000 mB), **Energia** (32.000 RF) (100% em 1 estrutura · 50% divididos) e **Upgrade do Nether** (`2×2×2`, converte Mineradora Avançada para recursos do Nether) — todos funcionais |
 
-**Etapas concluídas:** projeto base → primeiro golem → peças → armazenamento → base das estruturas + Fornão → plantação → golem de madeira + machado → energia (corda), gerador, engrenagens, Porto de Rotação e Carregadores (1, 2 e 4 vagas) → argila + Mesa Avançada + Montadora + Carregador de campo + Portos de Upgrade + todas as 27 estruturas/upgrades restantes → Etapa 9 (Cobre, Suco, Chunks Especiais, Bombas, 6 Estoques, Upgrades ativos, Manivela, Supervigoroso, Receitas Líquido/RF, Bateria de Cobre, Lã levando RF) → Etapa 10 (Golems de Pedra e Ferro, 3 Picaretas, Mineradoras Inicial/Média/Avançada + Upgrade do Nether) → Etapa 11 (Cérebros Simples/Avançados, Cultivador de Cérebros, Pena e Tinteiro, Bancada de Pesquisa e Livro da Árvore + UX/UI) → Etapa 12 (Varinha de Recolher, Copiar/Colar, Múltiplos Pontos + 5 Modos de Distribuição, Coleta do Chão, Aspirador, Barril, Bloco de Caminho e renomear na interface) → **Etapa 13 (Combate: Espada, Lança, Besta, Lança-Chamas, Escudo, Explosão de Gelo; Blobs de Carne em 3 níveis + Essência/Núcleo de Blob; Portal Dimensional funcional com arena e JEI)**. Há **119 testes automáticos**, todos passando.
+**Etapas concluídas:** projeto base → primeiro golem → peças → armazenamento → base das estruturas + Fornão → plantação → golem de madeira + machado → energia (corda), gerador, engrenagens, Porto de Rotação e Carregadores (1, 2 e 4 vagas) → argila + Mesa Avançada + Montadora + Carregador de campo + Portos de Upgrade + todas as 27 estruturas/upgrades restantes → Etapa 9 (Cobre, Suco, Chunks Especiais, Bombas, 6 Estoques, Upgrades ativos, Manivela, Supervigoroso, Receitas Líquido/RF, Bateria de Cobre, Lã levando RF) → Etapa 10 (Golems de Pedra e Ferro, 3 Picaretas, Mineradoras Inicial/Média/Avançada + Upgrade do Nether) → Etapa 11 (Cérebros Simples/Avançados, Cultivador de Cérebros, Pena e Tinteiro, Bancada de Pesquisa e Livro da Árvore + UX/UI) → Etapa 12 (Varinha de Recolher, Copiar/Colar, Múltiplos Pontos + 5 Modos de Distribuição, Coleta do Chão, Aspirador, Barril, Bloco de Caminho e renomear na interface) → Etapa 13 (Combate, 6 peças, Blobs de Carne e Portal Dimensional) → **Etapa 14 (Golem Mãe — chefe final com 2 fases e barra de boss, Montador da Golem Mãe por 4 estágios contínuos com limite 1–8 lutadores e recuo −25%, e troféu Amor pelos Filhos)**. Há **121 testes automáticos**, todos passando.
 
 ## 14. Roteiro
 
@@ -277,7 +277,7 @@ Cada etapa termina com algo **testável no jogo**. A ordem das próximas é uma 
 | 11 | Pesquisa + cérebros | ✅ | Bancada de Pesquisa (manual + golems com Pena e Tinteiro), Livro da Árvore (12 tecnologias / 4 ramos), Cultivador de Cérebros (+50% ao lado da Bancada), Cérebros Simples e Avançados |
 | 12 | Ordens avançadas | ✅ | Varinha de Recolher, Copiar/Colar (Batuta + Cartão), vários pontos (4/8) + 5 modos de distribuição, coleta do chão + Aspirador + Barril (+32), Bloco de Caminho (+25% vel.) |
 | 13 | Combate + portal dimensional | ✅ | 6 peças de combate (Espada, Lança, Besta, Lança-Chamas, Escudo, Explosão de Gelo), Blobs de Carne (3 níveis), Essência/Núcleo de Blob e Portal Dimensional funcional |
-| 14 | Golem Mãe | — | Montador por estágios e a luta final |
+| 14 | Golem Mãe | ✅ | Montador por 4 estágios contínuos (0–100%), chefe Golem Mãe (500 HP, 2 fases, 1–8 lutadores, recuo −25%) e troféu Amor pelos Filhos |
 
 ## 15. Mapa dos documentos
 

@@ -15,6 +15,7 @@ import com.golemmancy.structure.fluid.FluidPumpMenu;
 import com.golemmancy.structure.fluid.FluidStockMenu;
 import com.golemmancy.structure.furnace.GreatFurnaceMenu;
 import com.golemmancy.structure.miner.MinerMenu;
+import com.golemmancy.structure.mother.MotherAssemblerMenu;
 import com.golemmancy.structure.portal.DimensionalPortalMenu;
 import com.golemmancy.structure.station.GenericStationMenu;
 import com.golemmancy.structure.stock.EnergyStockMenu;
@@ -95,6 +96,9 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<DimensionalPortalMenu>> DIMENSIONAL_PORTAL =
             MENUS.register("dimensional_portal", () -> IMenuTypeExtension.create(DimensionalPortalMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<MotherAssemblerMenu>> MOTHER_ASSEMBLER =
+            MENUS.register("mother_assembler", () -> IMenuTypeExtension.create(MotherAssemblerMenu::new));
 
     private ModMenus() {}
 }

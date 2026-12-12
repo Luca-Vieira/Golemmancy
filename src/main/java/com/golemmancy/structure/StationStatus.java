@@ -23,7 +23,9 @@ public enum StationStatus {
     NO_FLUID(0x8A6D00),
     NO_ENERGY(0x8A6D00),
     ARENA_BLOCKED(0xAA2222),
-    ARENA_FULL(0x8A6D00);
+    ARENA_FULL(0x8A6D00),
+    FIGHT_ACTIVE(0x9C27B0),
+    COMPLETED(0xB8860B);
 
     private final int color;
 
