@@ -9,6 +9,7 @@ import com.golemmancy.item.AwakeningCoreItem;
 import com.golemmancy.item.ChunkDetectorItem;
 import com.golemmancy.item.CommandBatonItem;
 import com.golemmancy.item.GolemPartItem;
+import com.golemmancy.item.ResearchBookItem;
 import com.golemmancy.item.StationControllerItem;
 import com.golemmancy.item.StrawHatItem;
 
@@ -27,6 +28,21 @@ public final class ModItems {
     /** O cérebro mais simples: colocado sobre dois fardos de feno, desperta um golem de palha. */
     public static final DeferredItem<StrawHatItem> STRAW_HAT =
             ITEMS.registerItem("straw_hat", StrawHatItem::new, new Item.Properties().stacksTo(16));
+
+    /** Cabeça: Cérebro Simples (nível 1 — área 15×15 e filtros completos). */
+    public static final DeferredItem<GolemPartItem> SIMPLE_BRAIN =
+            ITEMS.registerItem("simple_brain", props -> new GolemPartItem(props, PartSlot.HEAD, GolemPartItem.Stats.brain(1)),
+                    new Item.Properties().stacksTo(16));
+
+    /** Cabeça: Cérebro Avançado (nível 2 — para golems de Madeira, Argila, Cobre, Pedra e Ferro). */
+    public static final DeferredItem<GolemPartItem> ADVANCED_BRAIN =
+            ITEMS.registerItem("advanced_brain", props -> new GolemPartItem(props, PartSlot.HEAD, GolemPartItem.Stats.brain(2)),
+                    new Item.Properties().stacksTo(16));
+
+    /** Braços: Pena e Tinteiro. Permite ao golem pesquisar na Bancada de Pesquisa (§3.4 / §11.1). */
+    public static final DeferredItem<GolemPartItem> QUILL_AND_INK =
+            ITEMS.registerItem("quill_and_ink", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
 
     /** Item caro consumido ao despertar golems avançados à mão (Madeira, Lã, Argila...). */
     public static final DeferredItem<AwakeningCoreItem> AWAKENING_CORE =
@@ -159,6 +175,13 @@ public final class ModItems {
             properties -> new StationControllerItem(ModBlocks.MEDIUM_MINER.get(), properties));
     public static final DeferredItem<StationControllerItem> ADVANCED_MINER = ITEMS.registerItem("advanced_miner",
             properties -> new StationControllerItem(ModBlocks.ADVANCED_MINER.get(), properties));
+
+    // ---- pesquisa e cérebros (Etapa 11)
+    public static final DeferredItem<StationControllerItem> BRAIN_CULTIVATOR = ITEMS.registerItem("brain_cultivator",
+            properties -> new StationControllerItem(ModBlocks.BRAIN_CULTIVATOR.get(), properties));
+    public static final DeferredItem<BlockItem> RESEARCH_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.RESEARCH_BENCH);
+    public static final DeferredItem<ResearchBookItem> RESEARCH_BOOK = ITEMS.registerItem("research_book",
+            ResearchBookItem::new, new Item.Properties().stacksTo(1));
 
     // ---- estruturas restantes (§8.3, §8.7 e §9.1 — todas com silhueta e auto-build)
     public static final List<DeferredItem<StationControllerItem>> GENERIC_STATIONS = ModBlocks.GENERIC_STATIONS.stream()

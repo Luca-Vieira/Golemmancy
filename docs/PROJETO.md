@@ -197,6 +197,9 @@ Recursos em `src/main/resources/`:
 | Peça | Encaixe | Efeito | Receita |
 |---|---|---|---|
 | Chapéu de palha | Cabeça | Cérebro nível 0 | 4 trigos |
+| Cérebro simples | Cabeça | Cérebro nível 1 (área 15×15 e filtros completos) | Cultivador de Cérebros (4 papel + 4 redstone + 2 ouro + 500 mB Suco) |
+| Cérebro avançado | Cabeça | Cérebro nível 2 (para Madeira, Argila, Cobre, Pedra e Ferro) | Cultivador de Cérebros (1 Cérebro Simples + 2 diamantes + 4 glowstone + 1.000 mB Suco + 2.000 RF) |
+| Pena e tinteiro | Braços | Pesquisar automaticamente na Bancada de Pesquisa | 1 pena + 1 bolsa de tinta + 2 papéis |
 | Cesto de bambu | Braços | +8 itens por viagem | 5 gravetos |
 | Placa de armadura | Coração | +4 de armadura | 5 ferros + 1 couro |
 | Bateria de cobre | Coração | +6.000 corda máx. (+8.000 RF no Golem de Lã) | Mesa Avançada (4 cobres + 2 redstones + 500 mB Suco + 2.000 RF) |
@@ -215,7 +218,9 @@ Recursos em `src/main/resources/`:
 | Item | Receita | Uso |
 |---|---|---|
 | Batuta | 2 gravetos + 1 pepita de ouro | Seleciona golems e dá ordens; modos Rota, Filtro, Altura e Área (aceita tanques) |
-| Detector de chunks | 4 cobres + 1 bússola + 1 redstone + 1 ametista | Mostra se a chunk atual tem Suco, Lava ou é Rica em Minérios |
+| Detector de chunks | 4 cobres + 1 bússola + 1 redstone + 1 ametista | Escaneia **3×3 chunks** de uma vez (mapa colorido no chat + resumo na barra de ação) |
+| Livro de pesquisa | 1 livro + 1 pena + 1 trigo | Abre a árvore visual de 12 tecnologias em 4 ramos (salva no mundo) |
+| Bancada de pesquisa | Tábuas, mesa de trabalho, estante e pena | Pesquisa projetos da árvore (manual ou automático com golem de Pena e Tinteiro); dá **+50% velocidade** ao Cultivador de Cérebros ao lado |
 | Balde de Suco | Extraído da Bomba de Suco com balde | Fluido energético usado nas linhas de líquidos e buffs |
 | Coração de Despertar | 4 ferros + 4 redstones + 1 ouro | Item caro consumido para despertar Madeira, Lã e Argila à mão no mundo |
 | Porto de golem | Barril entre 2 gravetos | Entrada e saída de itens das estruturas |
@@ -235,11 +240,12 @@ Recursos em `src/main/resources/`:
 | Estoques de Líquidos (Pequeno / Grande) 🔨 | Pedra lisa/cobre + vidro + balde/caldeirão | Funcionais: 1 tipo (64 baldes) ou até 4 tipos (4 × 64 baldes); só golems inserem/retiram (jogador configura trava fantasma) |
 | Estoques de Energia / RF (Pequeno / Grande) 🔨 | Ardósia, cobre e bloco de redstone | Funcionais: 100.000 RF ou 500.000 RF; só golems (Portos) e Gerador (Rotação); jogador configura modo Entrada/Saída |
 | Mineradoras (Inicial, Média, Avançada) 🔨 | Pedra/ferro/ardósia + picareta | Funcionais em **Chunk Rica em Minérios** (máx. 4/nível); exigem Picareta de Pedra/Ferro/Diamante; tabela por dados (`golemmancy:mining`) + JEI; aceitam Manivela (+50%), RF (+50%), Água (+25%), Suco (2× drops) e **Upgrade do Nether** na Avançada |
-| Estações de produção restantes *(formas)* | Materiais temáticos | Farm Aquática, Suqueira, Decantador, Eletrificador, Processador de Madeira, Mobtrap e Cultivador de Cérebros (todas montáveis com silhueta, auto-build e JEI) |
+| Cultivador de Cérebros 🔨 | Materiais + Suco (+ RF) | Produz **Cérebro Simples** e **Cérebro Avançado** (`3×3×3`, 2 Portos + 2 Upgrades); **+50% mais rápido** ao lado de uma Bancada de Pesquisa |
+| Estações de produção restantes *(formas)* | Materiais temáticos | Farm Aquática, Suqueira, Decantador, Eletrificador, Processador de Madeira e Mobtrap (todas montáveis com silhueta, auto-build e JEI) |
 | Estações avançadas e fim de jogo *(formas)* | Obsidiana / lã / ouro + estrela | Portal Dimensional, Estação de Transporte Distante e Montador da Golem Mãe (montáveis) |
 | Upgrades de estrutura (5) 🔨 | Materiais temáticos | **Manivela** (`2×2×2`, +50% vel., só 1 estrutura), **Combustão**, **Líquidos** (8.000 mB), **Energia** (32.000 RF) (100% em 1 estrutura · 50% divididos) e **Upgrade do Nether** (`2×2×2`, converte Mineradora Avançada para recursos do Nether) — todos funcionais |
 
-**Etapas concluídas:** projeto base → primeiro golem → peças → armazenamento → base das estruturas + Fornão → plantação → golem de madeira + machado → energia (corda), gerador, engrenagens, Porto de Rotação e Carregadores (1, 2 e 4 vagas) → argila + Mesa Avançada + Montadora + Carregador de campo + Portos de Upgrade + todas as 27 estruturas/upgrades restantes → Etapa 9 (Cobre, Suco, Chunks Especiais, Bombas, 6 Estoques, Upgrades ativos, Manivela, Supervigoroso, Receitas Líquido/RF, Bateria de Cobre, Lã levando RF) → **Etapa 10 (Golems de Pedra e Ferro, 3 Picaretas, Mineradoras Inicial/Média/Avançada funcionais + Upgrade do Nether + aba Mineradoras no JEI)**. Há **105 testes automáticos**, todos passando.
+**Etapas concluídas:** projeto base → primeiro golem → peças → armazenamento → base das estruturas + Fornão → plantação → golem de madeira + machado → energia (corda), gerador, engrenagens, Porto de Rotação e Carregadores (1, 2 e 4 vagas) → argila + Mesa Avançada + Montadora + Carregador de campo + Portos de Upgrade + todas as 27 estruturas/upgrades restantes → Etapa 9 (Cobre, Suco, Chunks Especiais, Bombas, 6 Estoques, Upgrades ativos, Manivela, Supervigoroso, Receitas Líquido/RF, Bateria de Cobre, Lã levando RF) → Etapa 10 (Golems de Pedra e Ferro, 3 Picaretas, Mineradoras Inicial/Média/Avançada + Upgrade do Nether) → **Etapa 11 (Cérebros Simples/Avançados, Cultivador de Cérebros, Pena e Tinteiro, Bancada de Pesquisa e Livro da Árvore) + polimento de UX/UI (highlight de upgrades na mão, Detector 3×3 chunks e ajuste de textos em todas as telas)**. Há **108 testes automáticos**, todos passando.
 
 ## 14. Roteiro
 
@@ -258,7 +264,7 @@ Cada etapa termina com algo **testável no jogo**. A ordem das próximas é uma 
 | 8 | Argila + estações da Oficina | ✅ | Golem de Argila (+25% em estruturas), Mesa Avançada (+ JEI), Montadora de Golems, Carregador de Campo |
 | 9 | Golem de cobre | ✅ | Cobre, Suco, Chunks Especiais + Detector, Bombas, 6 Estoques, Upgrades ativos + Manivela, Supervigoroso, Receitas Líquido/RF, Bateria de Cobre e Lã transportando RF |
 | 10 | Pedra, ferro e mineradoras | ✅ | Golems de Pedra (imune a fogo, +30% mineração) e Ferro (3 corações, +50% estruturas, Montadora), 3 Picaretas, Mineradoras (3 níveis + JEI) e Upgrade do Nether |
-| 11 | Pesquisa + cérebros | — | Bancada, livro da árvore, cultivador de cérebros, cérebros simples e avançados |
+| 11 | Pesquisa + cérebros | ✅ | Bancada de Pesquisa (manual + golems com Pena e Tinteiro), Livro da Árvore (12 tecnologias / 4 ramos), Cultivador de Cérebros (+50% ao lado da Bancada), Cérebros Simples e Avançados |
 | 12 | Ordens avançadas | — | Vários pontos, distribuição, caminhos, copiar e colar, programação |
 | 13 | Combate + portal dimensional | — | Peças de combate, blobs, arena |
 | 14 | Golem Mãe | — | Montador por estágios e a luta final |

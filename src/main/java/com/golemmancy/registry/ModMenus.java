@@ -3,10 +3,12 @@ package com.golemmancy.registry;
 import com.golemmancy.Golemmancy;
 import com.golemmancy.menu.GolemPartsMenu;
 import com.golemmancy.menu.PointFilterMenu;
+import com.golemmancy.research.ResearchBenchMenu;
 import com.golemmancy.storage.ConnectorMenu;
 import com.golemmancy.storage.ShelfMenu;
 import com.golemmancy.storage.StorageInterfaceMenu;
 import com.golemmancy.structure.assembler.GolemAssemblerMenu;
+import com.golemmancy.structure.brain.BrainCultivatorMenu;
 import com.golemmancy.structure.energy.ChargingStationMenu;
 import com.golemmancy.structure.energy.PowerGeneratorMenu;
 import com.golemmancy.structure.fluid.FluidPumpMenu;
@@ -83,6 +85,12 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<MinerMenu>> MINER =
             MENUS.register("miner", () -> IMenuTypeExtension.create(MinerMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<BrainCultivatorMenu>> BRAIN_CULTIVATOR =
+            MENUS.register("brain_cultivator", () -> IMenuTypeExtension.create(BrainCultivatorMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ResearchBenchMenu>> RESEARCH_BENCH =
+            MENUS.register("research_bench", () -> IMenuTypeExtension.create(ResearchBenchMenu::new));
 
     private ModMenus() {}
 }

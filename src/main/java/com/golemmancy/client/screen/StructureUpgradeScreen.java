@@ -84,7 +84,9 @@ public class StructureUpgradeScreen extends AbstractContainerScreen<StructureUpg
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        super.renderLabels(graphics, mouseX, mouseY);
+        ScreenText.drawFitted(graphics, font, title, titleLabelX, titleLabelY, imageWidth - 16, 0x404040, false);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
+
         int attached = menu.getAttachedCount();
         Component status;
         int color;
@@ -98,15 +100,15 @@ public class StructureUpgradeScreen extends AbstractContainerScreen<StructureUpg
             status = Component.translatable("golemmancy.screen.upgrade.eff_half", attached);
             color = 0x8A6D00;
         }
-        graphics.drawString(font, status, 8, 19, color, false);
+        ScreenText.drawFitted(graphics, font, status, 8, 19, imageWidth - 16, color, false);
 
         if (menu.getKind() == StructureUpgradeBlock.Kind.COMBUSTION) {
-            Component hint = Component.translatable("golemmancy.screen.upgrade.fuel_hint");
-            graphics.drawString(font, hint, (imageWidth - font.width(hint)) / 2, 56, 0x555555, false);
+            ScreenText.drawCenteredFitted(graphics, font, Component.translatable("golemmancy.screen.upgrade.fuel_hint"),
+                    imageWidth / 2, 56, imageWidth - 16, 0x555555, false);
         } else if (menu.getKind() == StructureUpgradeBlock.Kind.ENERGY) {
             Component text = Component.translatable("golemmancy.screen.energy_stock.stored",
                     menu.getAmount(), menu.getCapacity());
-            graphics.drawString(font, text, BAR_X, BAR_Y + BAR_H + 5, 0x404040, false);
+            ScreenText.drawFitted(graphics, font, text, BAR_X, BAR_Y + BAR_H + 5, BAR_W, 0x404040, false);
         } else {
             Component fluidName = switch (menu.getFluidKind()) {
                 case StructureUpgradeBlockEntity.FLUID_WATER -> Component.translatable("block.minecraft.water");
@@ -117,7 +119,7 @@ public class StructureUpgradeScreen extends AbstractContainerScreen<StructureUpg
             };
             Component text = Component.translatable("golemmancy.screen.upgrade.fluid_stored",
                     fluidName, menu.getAmount(), menu.getCapacity());
-            graphics.drawString(font, text, BAR_X, BAR_Y + BAR_H + 5, 0x404040, false);
+            ScreenText.drawFitted(graphics, font, text, BAR_X, BAR_Y + BAR_H + 5, BAR_W, 0x404040, false);
         }
     }
 }

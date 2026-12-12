@@ -61,16 +61,12 @@ public class MinerScreen extends AbstractContainerScreen<MinerMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        super.renderLabels(graphics, mouseX, mouseY);
-        StationStatus status = StationStatus.byId(menu.getData(MinerBlockEntity.DATA_STATUS));
-        Component label = status.label();
-        graphics.drawString(font, label, imageWidth - 8 - font.width(label), titleLabelY, status.color(), false);
+        ScreenText.drawStationHeader(graphics, font, title,
+                StationStatus.byId(menu.getData(MinerBlockEntity.DATA_STATUS)),
+                imageWidth, titleLabelX, titleLabelY);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
 
-        boolean nether = menu.getData(MinerBlockEntity.DATA_NETHER) != 0;
-        Component mode = Component.translatable(nether ? "golemmancy.screen.miner.mode_nether"
-                : "golemmancy.screen.miner.mode_overworld");
-        graphics.drawString(font, mode, 8, 62, nether ? 0xA82010 : 0x404040, false);
-
+        // Desenha selos à direita primeiro para limitar a largura do texto de modo à esquerda (zero sobreposição).
         int mask = menu.getData(MinerBlockEntity.DATA_UPGRADES);
         int bx = imageWidth - 8;
         if ((mask & StructureUpgrades.MASK_NETHER) != 0) {
@@ -95,6 +91,22 @@ public class MinerScreen extends AbstractContainerScreen<MinerMenu> {
             String tag = "mB";
             bx -= font.width(tag);
             graphics.drawString(font, tag, bx, 62, 0x2268A8, false);
+            bx -= 4;
         }
+
+        boolean nether = menu.getData(MinerBlockEntity.DATA_NETHER) != 0;
+        Component mode = Component.translatable(nether ? "golemmancy.screen.miner.mode_nether"
+                : "golemmancy.screen.miner.mode_overworld");
+        ScreenText.drawFitted(graphics, font, mode, 8, 62, Math.max(30, bx - 8), nether ? 0xA82010 : 0x404040, false);
+    }
+
+    @Override
+    protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+        if (ScreenText.renderHeaderTooltipIfTruncated(graphics, font, title,
+                StationStatus.byId(menu.getData(MinerBlockEntity.DATA_STATUS)),
+                leftPos, topPos, imageWidth, titleLabelX, titleLabelY, mouseX, mouseY)) {
+            return;
+        }
+        super.renderTooltip(graphics, mouseX, mouseY);
     }
 }

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "FI",
+    "PP"
+  ],
+  "key": {
+    "F": { "item": "minecraft:feather" },
+    "I": { "item": "minecraft:ink_sac" },
+    "P": { "item": "minecraft:paper" }
+  },
+  "result": { "id": "golemmancy:quill_and_ink", "count": 1 }
+}

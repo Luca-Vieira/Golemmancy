@@ -60,22 +60,32 @@ public class PowerGeneratorScreen extends AbstractContainerScreen<PowerGenerator
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        super.renderLabels(graphics, mouseX, mouseY);
-        StationStatus status = StationStatus.byId(menu.getData(PowerGeneratorBlockEntity.DATA_STATUS));
-        Component label = status.label();
-        graphics.drawString(font, label, imageWidth - 8 - font.width(label), titleLabelY, status.color(), false);
+        ScreenText.drawStationHeader(graphics, font, title,
+                StationStatus.byId(menu.getData(PowerGeneratorBlockEntity.DATA_STATUS)),
+                imageWidth, titleLabelX, titleLabelY);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
 
         int buffer = menu.getData(PowerGeneratorBlockEntity.DATA_BUFFER);
         int max = Math.max(1, menu.getData(PowerGeneratorBlockEntity.DATA_MAX_BUFFER));
         int pct = Math.clamp((int) Math.round(buffer * 100.0 / max), 0, 100);
-        graphics.drawString(font, Component.translatable("golemmancy.screen.generator.buffer", pct),
-                BAR_X, BAR_Y - 10, 0x404040, false);
+        ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.generator.buffer", pct),
+                BAR_X, BAR_Y - 10, BAR_W, 0x404040, false);
 
         int output = menu.getData(PowerGeneratorBlockEntity.DATA_OUTPUT);
         int chargers = menu.getData(PowerGeneratorBlockEntity.DATA_CHARGERS);
-        graphics.drawString(font, Component.translatable("golemmancy.screen.generator.output", output),
-                BAR_X, BAR_Y + 17, 0x404040, false);
-        graphics.drawString(font, Component.translatable("golemmancy.screen.generator.chargers", chargers),
-                BAR_X, BAR_Y + 28, 0x404040, false);
+        ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.generator.output", output),
+                BAR_X, BAR_Y + 17, BAR_W, 0x404040, false);
+        ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.generator.chargers", chargers),
+                BAR_X, BAR_Y + 28, BAR_W, 0x404040, false);
+    }
+
+    @Override
+    protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+        if (ScreenText.renderHeaderTooltipIfTruncated(graphics, font, title,
+                StationStatus.byId(menu.getData(PowerGeneratorBlockEntity.DATA_STATUS)),
+                leftPos, topPos, imageWidth, titleLabelX, titleLabelY, mouseX, mouseY)) {
+            return;
+        }
+        super.renderTooltip(graphics, mouseX, mouseY);
     }
 }

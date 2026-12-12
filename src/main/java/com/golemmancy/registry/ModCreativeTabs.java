@@ -21,6 +21,10 @@ public final class ModCreativeTabs {
                     .icon(() -> ModItems.STRAW_HAT.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
                         output.accept(ModItems.STRAW_HAT.get());
+                        output.accept(ModItems.SIMPLE_BRAIN.get());
+                        output.accept(ModItems.ADVANCED_BRAIN.get());
+                        output.accept(ModItems.QUILL_AND_INK.get());
+                        output.accept(ModItems.RESEARCH_BOOK.get());
                         output.accept(ModItems.AWAKENING_CORE.get());
                         output.accept(ModItems.BASKET.get());
                         output.accept(ModItems.ARMOR_PLATE.get());
@@ -79,6 +83,8 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.BASIC_MINER.get());
                         output.accept(ModItems.MEDIUM_MINER.get());
                         output.accept(ModItems.ADVANCED_MINER.get());
+                        output.accept(ModItems.BRAIN_CULTIVATOR.get());
+                        output.accept(ModItems.RESEARCH_BENCH.get());
                         for (var station : ModItems.GENERIC_STATIONS) {
                             output.accept(station.get());
                         }

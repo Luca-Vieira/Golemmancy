@@ -88,17 +88,20 @@ public class EnergyStockScreen extends AbstractContainerScreen<EnergyStockMenu> 
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        super.renderLabels(graphics, mouseX, mouseY);
+        ScreenText.drawFitted(graphics, font, title, titleLabelX, titleLabelY, imageWidth - 16, 0x404040, false);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
+
         int energy = menu.getEnergy();
         int cap = Math.max(1, menu.getCapacity());
         int pct = Math.clamp((int) Math.round(energy * 100.0 / cap), 0, 100);
 
-        graphics.drawString(font, Component.translatable("golemmancy.screen.energy_stock.stored", energy, cap),
-                BAR_X, BAR_Y - 9, 0x404040, false);
         String pctStr = pct + "%";
-        graphics.drawString(font, pctStr, BAR_X + BAR_W - font.width(pctStr), BAR_Y - 9, 0x404040, false);
+        int pctX = BAR_X + BAR_W - font.width(pctStr);
+        graphics.drawString(font, pctStr, pctX, BAR_Y - 9, 0x404040, false);
+        ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.energy_stock.stored", energy, cap),
+                BAR_X, BAR_Y - 9, pctX - BAR_X - 4, 0x404040, false);
 
-        graphics.drawString(font, Component.translatable("golemmancy.screen.energy_stock.io", menu.getMaxTransfer()),
-                BAR_X, BAR_Y + BAR_H + 3, 0x555555, false);
+        ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.energy_stock.io", menu.getMaxTransfer()),
+                8, BAR_Y + BAR_H + 3, imageWidth - 16, 0x555555, false);
     }
 }

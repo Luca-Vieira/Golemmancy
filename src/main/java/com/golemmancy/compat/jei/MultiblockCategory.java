@@ -218,6 +218,9 @@ public class MultiblockCategory implements IRecipeCategory<MultiblockCategory.In
         if (controller == ModBlocks.NETHER_UPGRADE.get()) {
             return Component.translatable("golemmancy.jei.multiblock.tip.nether_upgrade");
         }
+        if (controller == ModBlocks.BRAIN_CULTIVATOR.get()) {
+            return Component.translatable("golemmancy.jei.multiblock.tip.brain_cultivator");
+        }
         if (controller instanceof FluidStockBlock stock) {
             return Component.translatable(stock.getTankCount() == 1
                     ? "golemmancy.jei.multiblock.tip.small_fluid_stock"

@@ -59,28 +59,35 @@ public class ChargingStationScreen extends AbstractContainerScreen<ChargingStati
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        super.renderLabels(graphics, mouseX, mouseY);
-        StationStatus status = StationStatus.byId(menu.getData(ChargingStationBlockEntity.DATA_STATUS));
-        Component label = status.label();
-        graphics.drawString(font, label, imageWidth - 8 - font.width(label), titleLabelY, status.color(), false);
+        ScreenText.drawStationHeader(graphics, font, title,
+                StationStatus.byId(menu.getData(ChargingStationBlockEntity.DATA_STATUS)),
+                imageWidth, titleLabelX, titleLabelY);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
 
         int rot = menu.getData(ChargingStationBlockEntity.DATA_ROTATION);
         int max = Math.max(1, menu.getData(ChargingStationBlockEntity.DATA_MAX_ROTATION));
         int pct = Math.clamp((int) Math.round(rot * 100.0 / max), 0, 100);
-        graphics.drawString(font, Component.translatable("golemmancy.screen.charger.rotation", pct),
-                BAR_X, BAR_Y - 9, 0x404040, false);
-
         int active = menu.getData(ChargingStationBlockEntity.DATA_ACTIVE_GOLEMS);
         int capacity = Math.max(1, menu.getData(ChargingStationBlockEntity.DATA_CAPACITY));
-        Component slotsLabel = Component.translatable("golemmancy.screen.charger.slots", active, capacity);
-        graphics.drawString(font, slotsLabel, BAR_X + BAR_W - font.width(slotsLabel), BAR_Y - 9, 0x404040, false);
 
-        Component repair = Component.translatable("golemmancy.screen.charger.repair");
-        graphics.drawString(font, repair, (imageWidth - font.width(repair)) / 2, 40, 0x404040, false);
+        Component slotsLabel = Component.translatable("golemmancy.screen.charger.slots", active, capacity);
+        String slotsFitted = ScreenText.fit(font, slotsLabel.getString(), BAR_W / 2);
+        int slotsX = BAR_X + BAR_W - font.width(slotsFitted);
+        graphics.drawString(font, slotsFitted, slotsX, BAR_Y - 9, 0x404040, false);
+        ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.charger.rotation", pct),
+                BAR_X, BAR_Y - 9, slotsX - BAR_X - 4, 0x404040, false);
+
+        ScreenText.drawCenteredFitted(graphics, font, Component.translatable("golemmancy.screen.charger.repair"),
+                imageWidth / 2, 40, imageWidth - 16, 0x404040, false);
     }
 
     @Override
     protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+        if (ScreenText.renderHeaderTooltipIfTruncated(graphics, font, title,
+                StationStatus.byId(menu.getData(ChargingStationBlockEntity.DATA_STATUS)),
+                leftPos, topPos, imageWidth, titleLabelX, titleLabelY, mouseX, mouseY)) {
+            return;
+        }
         if (menu.getCarried().isEmpty() && hoveredSlot != null && hoveredSlot.index < ChargingStationBlockEntity.REPAIR_SLOTS
                 && !hoveredSlot.hasItem()) {
             graphics.renderTooltip(font, Component.translatable("golemmancy.screen.charger.repair_hint"), mouseX, mouseY);

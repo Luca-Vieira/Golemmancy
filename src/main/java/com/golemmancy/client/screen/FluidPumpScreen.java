@@ -64,18 +64,28 @@ public class FluidPumpScreen extends AbstractContainerScreen<FluidPumpMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        super.renderLabels(graphics, mouseX, mouseY);
-        StationStatus status = StationStatus.byId(menu.getData(FluidPumpBlockEntity.DATA_STATUS));
-        Component statusLabel = status.label();
-        graphics.drawString(font, statusLabel, imageWidth - 8 - font.width(statusLabel), titleLabelY, status.color(), false);
+        ScreenText.drawStationHeader(graphics, font, title,
+                StationStatus.byId(menu.getData(FluidPumpBlockEntity.DATA_STATUS)),
+                imageWidth, titleLabelX, titleLabelY);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
 
         int amount = menu.getData(FluidPumpBlockEntity.DATA_AMOUNT);
         int cap = menu.getData(FluidPumpBlockEntity.DATA_CAPACITY);
-        graphics.drawString(font, Component.translatable("golemmancy.screen.pump.tank", amount, cap),
-                BAR_X, BAR_Y - 10, 0x404040, false);
+        ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.pump.tank", amount, cap),
+                BAR_X, BAR_Y - 10, BAR_W, 0x404040, false);
 
-        graphics.drawString(font, Component.translatable("golemmancy.screen.pump.hint"),
-                BAR_X, BAR_Y + BAR_H + 6, 0x555555, false);
+        ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.pump.hint"),
+                8, BAR_Y + BAR_H + 6, imageWidth - 16, 0x555555, false);
+    }
+
+    @Override
+    protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+        if (ScreenText.renderHeaderTooltipIfTruncated(graphics, font, title,
+                StationStatus.byId(menu.getData(FluidPumpBlockEntity.DATA_STATUS)),
+                leftPos, topPos, imageWidth, titleLabelX, titleLabelY, mouseX, mouseY)) {
+            return;
+        }
+        super.renderTooltip(graphics, mouseX, mouseY);
     }
 
     private static int colorFor(int ordinal) {

@@ -112,23 +112,28 @@ public class GolemAssemblerScreen extends AbstractContainerScreen<GolemAssembler
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        super.renderLabels(graphics, mouseX, mouseY);
-        StationStatus status = StationStatus.byId(menu.getData(GolemAssemblerBlockEntity.DATA_STATUS));
-        Component label = status.label();
-        graphics.drawString(font, label, imageWidth - 8 - font.width(label), titleLabelY, status.color(), false);
+        ScreenText.drawStationHeader(graphics, font, title,
+                StationStatus.byId(menu.getData(GolemAssemblerBlockEntity.DATA_STATUS)),
+                imageWidth, titleLabelX, titleLabelY);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
 
         GolemAssemblyRecipe recipe = selectedRecipe();
         if (recipe == null) {
-            Component none = Component.translatable("golemmancy.screen.assembler.none");
-            graphics.drawString(font, font.plainSubstrByWidth(none.getString(), 100), 30, 22, 0xE0E0E0, true);
+            ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.assembler.none"),
+                    30, 22, 100, 0xE0E0E0, true);
         } else {
-            String name = recipe.result().getHoverName().getString();
-            graphics.drawString(font, font.plainSubstrByWidth(name, 82), 46, 22, 0xFFFFFF, true);
+            ScreenText.drawFitted(graphics, font, recipe.result().getHoverName(),
+                    46, 22, 82, 0xFFFFFF, true);
         }
     }
 
     @Override
     protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+        if (ScreenText.renderHeaderTooltipIfTruncated(graphics, font, title,
+                StationStatus.byId(menu.getData(GolemAssemblerBlockEntity.DATA_STATUS)),
+                leftPos, topPos, imageWidth, titleLabelX, titleLabelY, mouseX, mouseY)) {
+            return;
+        }
         if (menu.getCarried().isEmpty() && hoveredSlot != null
                 && hoveredSlot.index == GolemAssemblerBlockEntity.CATALYST_SLOT && !hoveredSlot.hasItem()) {
             graphics.renderComponentTooltip(font, List.of(

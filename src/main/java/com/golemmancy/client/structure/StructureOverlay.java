@@ -12,9 +12,14 @@ import java.util.Set;
 
 import com.golemmancy.network.StructureProblemsPayload;
 import com.golemmancy.network.StructureShapesPayload;
+import com.golemmancy.registry.ModBlocks;
 import com.golemmancy.structure.ControllerPlacement;
 import com.golemmancy.structure.MultiblockDefinition;
 import com.golemmancy.structure.StationControllerBlock;
+import com.golemmancy.structure.StructurePartBlockEntity;
+import com.golemmancy.structure.upgrade.CrankUpgradeBlock;
+import com.golemmancy.structure.upgrade.NetherUpgradeBlock;
+import com.golemmancy.structure.upgrade.StructureUpgradeBlock;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
@@ -66,9 +71,19 @@ public final class StructureOverlay {
     private static final int PORT = 0xF060B0FF;
     private static final int ROTATION_PORT = 0xF0FFAA30;
     private static final int UPGRADE_PORT = 0xF0C070FF;
+    private static final int UPGRADE_SPOT = 0xD040FFB0;
     private static final int MISSING = 0xF0FFD040;
     private static final int OBSTRUCTED = 0xFFFF3030;
     private static final int ALREADY_OK = 0xA040FF60;
+
+    /** Alcance (em blocos) da busca de Portos de Upgrade quando o jogador segura um upgrade. */
+    private static final int UPGRADE_SCAN_RADIUS = 12;
+    private static final int UPGRADE_SCAN_INTERVAL = 10;
+
+    /** Cache da busca de Portos de Upgrade próximos (só roda quando o jogador segura um upgrade). */
+    private static long lastUpgradeScanTick = Long.MIN_VALUE;
+    private static BlockPos lastUpgradeScanCenter = BlockPos.ZERO;
+    private static final Map<BlockPos, Integer> CACHED_UPGRADE_HIGHLIGHTS = new LinkedHashMap<>();
 
     /** Posições (em relação ao controlador) que contam como "dentro" da forma: blocos + buracos fechados. */
     private static final Map<SolidKey, Set<BlockPos>> SOLID_CACHE = new HashMap<>();
@@ -110,6 +125,8 @@ public final class StructureOverlay {
         SOLID_CACHE.clear();
         ControllerPlacement.setClientShapes(Map.of());
         problems = StructureProblemsPayload.CLEAR;
+        CACHED_UPGRADE_HIGHLIGHTS.clear();
+        lastUpgradeScanTick = Long.MIN_VALUE;
     }
 
     public static void onRenderLevel(RenderLevelStageEvent event) {
@@ -123,6 +140,8 @@ public final class StructureOverlay {
         Set<BlockPos> solid = new HashSet<>();
         addPreview(mc, level, player, cells, solid);
 
+        Map<BlockPos, Integer> upgradeCells = collectUpgradeHighlights(level, player);
+
         Map<BlockPos, Integer> problemCells = new LinkedHashMap<>();
         // O controlador foi quebrado: os destaques somem na hora.
         if (!problems.isEmpty() && level.dimension() == problemsLevel && level.isLoaded(problems.controller())
@@ -134,7 +153,7 @@ public final class StructureOverlay {
             for (BlockPos pos : problems.missing()) problemCells.put(pos, ports.contains(pos) ? PORT : MISSING);
             for (BlockPos pos : problems.obstructed()) problemCells.put(pos, OBSTRUCTED);
         }
-        if (cells.isEmpty() && problemCells.isEmpty()) return;
+        if (cells.isEmpty() && problemCells.isEmpty() && upgradeCells.isEmpty()) return;
 
         Vec3 cam = event.getCamera().getPosition();
         PoseStack.Pose pose = event.getPoseStack().last();
@@ -148,12 +167,65 @@ public final class StructureOverlay {
                 if (plain == (pass == 0)) drawEdges(lines, pose, cell.getKey(), cell.getValue(), solid, cam, 1.0F);
             }
         }
-        // Destaques: caixa inteira de cada problema, pulsando devagar.
+        // Destaques: caixa inteira de cada problema e lugares de upgrade, pulsando devagar.
         float pulse = 0.6F + 0.4F * Mth.sin((level.getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(false)) * 0.25F);
+        for (Map.Entry<BlockPos, Integer> cell : upgradeCells.entrySet()) {
+            drawEdges(lines, pose, cell.getKey(), cell.getValue(), Set.of(), cam, pulse);
+        }
         for (Map.Entry<BlockPos, Integer> cell : problemCells.entrySet()) {
             drawEdges(lines, pose, cell.getKey(), cell.getValue(), Set.of(), cam, pulse);
         }
         buffers.endBatch(RenderType.lines());
+    }
+
+    /** Segurando qualquer Upgrade (bloco único ou 2×2), destaca os Portos de Upgrade montados e os espaços livres encostados. */
+    private static Map<BlockPos, Integer> collectUpgradeHighlights(ClientLevel level, LocalPlayer player) {
+        if (!isHoldingUpgrade(player)) return Map.of();
+        BlockPos center = player.blockPosition();
+        long now = level.getGameTime();
+        if (now - lastUpgradeScanTick < UPGRADE_SCAN_INTERVAL && center.distManhattan(lastUpgradeScanCenter) <= 2) {
+            return CACHED_UPGRADE_HIGHLIGHTS;
+        }
+        lastUpgradeScanTick = now;
+        lastUpgradeScanCenter = center;
+        CACHED_UPGRADE_HIGHLIGHTS.clear();
+
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        int r = UPGRADE_SCAN_RADIUS;
+        for (int dx = -r; dx <= r; dx++) {
+            for (int dy = -6; dy <= 6; dy++) {
+                for (int dz = -r; dz <= r; dz++) {
+                    cursor.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
+                    if (!level.isLoaded(cursor)) continue;
+                    if (level.getBlockEntity(cursor) instanceof StructurePartBlockEntity part
+                            && part.getOriginal().is(ModBlocks.UPGRADE_PORT.get())) {
+                        BlockPos portPos = cursor.immutable();
+                        CACHED_UPGRADE_HIGHLIGHTS.put(portPos, UPGRADE_PORT);
+                        for (Direction dir : Direction.values()) {
+                            BlockPos spot = portPos.relative(dir);
+                            if (level.getBlockState(spot).canBeReplaced()) {
+                                CACHED_UPGRADE_HIGHLIGHTS.putIfAbsent(spot, UPGRADE_SPOT);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return CACHED_UPGRADE_HIGHLIGHTS;
+    }
+
+    private static boolean isHoldingUpgrade(LocalPlayer player) {
+        for (InteractionHand hand : InteractionHand.values()) {
+            ItemStack stack = player.getItemInHand(hand);
+            if (!(stack.getItem() instanceof BlockItem blockItem)) continue;
+            Block block = blockItem.getBlock();
+            if (block instanceof StructureUpgradeBlock
+                    || block instanceof CrankUpgradeBlock
+                    || block instanceof NetherUpgradeBlock) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Silhueta da estrutura quando o jogador segura um controlador. */

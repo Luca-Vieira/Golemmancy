@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "golemmancy:block/research_bench" },
+    "facing=south": { "model": "golemmancy:block/research_bench", "y": 180 },
+    "facing=west":  { "model": "golemmancy:block/research_bench", "y": 270 },
+    "facing=east":  { "model": "golemmancy:block/research_bench", "y": 90 }
+  }
+}

@@ -10,6 +10,7 @@ import com.golemmancy.client.render.StoneGolemRenderer;
 import com.golemmancy.client.render.StrawGolemRenderer;
 import com.golemmancy.client.render.StructurePartModel;
 import com.golemmancy.client.screen.AdvancedTableScreen;
+import com.golemmancy.client.screen.BrainCultivatorScreen;
 import com.golemmancy.client.screen.ChargingStationScreen;
 import com.golemmancy.client.screen.ConnectorScreen;
 import com.golemmancy.client.screen.CrankUpgradeScreen;
@@ -25,6 +26,7 @@ import com.golemmancy.client.structure.StructureOverlay;
 import com.golemmancy.client.screen.GreatFurnaceScreen;
 import com.golemmancy.client.screen.PointFilterScreen;
 import com.golemmancy.client.screen.PowerGeneratorScreen;
+import com.golemmancy.client.screen.ResearchBenchScreen;
 import com.golemmancy.client.screen.StorageScreen;
 import com.golemmancy.client.screen.StructureUpgradeScreen;
 import com.golemmancy.client.render.WoodGolemRenderer;
@@ -84,6 +86,8 @@ public class GolemmancyClient {
         event.register(ModMenus.STRUCTURE_UPGRADE.get(), StructureUpgradeScreen::new);
         event.register(ModMenus.CRANK_UPGRADE.get(), CrankUpgradeScreen::new);
         event.register(ModMenus.MINER.get(), MinerScreen::new);
+        event.register(ModMenus.BRAIN_CULTIVATOR.get(), BrainCultivatorScreen::new);
+        event.register(ModMenus.RESEARCH_BENCH.get(), ResearchBenchScreen::new);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {

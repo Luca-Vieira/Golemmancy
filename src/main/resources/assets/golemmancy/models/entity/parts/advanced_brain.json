@@ -1,0 +1,14 @@
+{
+  "textures": {
+    "jar": "minecraft:block/glass",
+    "brain": "minecraft:block/diamond_block",
+    "base": "minecraft:block/gold_block",
+    "crown": "minecraft:block/amethyst_block",
+    "particle": "minecraft:block/diamond_block"
+  },
+  "elements": [
+    {"name": "base", "from": [4, 0, 4], "to": [12, 1.8, 12], "faces": {"north": {"texture": "#base"}, "south": {"texture": "#base"}, "east": {"texture": "#base"}, "west": {"texture": "#base"}, "up": {"texture": "#base"}, "down": {"texture": "#base"}}},
+    {"name": "brain", "from": [5.2, 1.8, 5.2], "to": [10.8, 6.2, 10.8], "faces": {"north": {"texture": "#brain"}, "south": {"texture": "#brain"}, "east": {"texture": "#brain"}, "west": {"texture": "#brain"}, "up": {"texture": "#crown"}, "down": {"texture": "#brain"}}},
+    {"name": "dome", "from": [4.6, 1.8, 4.6], "to": [11.4, 7.0, 11.4], "faces": {"north": {"texture": "#jar"}, "south": {"texture": "#jar"}, "east": {"texture": "#jar"}, "west": {"texture": "#jar"}, "up": {"texture": "#jar"}, "down": {"texture": "#jar"}}}
+  ]
+}

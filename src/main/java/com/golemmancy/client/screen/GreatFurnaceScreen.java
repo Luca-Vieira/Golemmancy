@@ -90,14 +90,19 @@ public class GreatFurnaceScreen extends AbstractContainerScreen<GreatFurnaceMenu
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        super.renderLabels(graphics, mouseX, mouseY);
-        StationStatus status = StationStatus.byId(menu.getData(GreatFurnaceBlockEntity.DATA_STATUS));
-        Component label = status.label();
-        graphics.drawString(font, label, imageWidth - 8 - font.width(label), titleLabelY, status.color(), false);
+        ScreenText.drawStationHeader(graphics, font, title,
+                StationStatus.byId(menu.getData(GreatFurnaceBlockEntity.DATA_STATUS)),
+                imageWidth, titleLabelX, titleLabelY);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
     }
 
     @Override
     protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+        if (ScreenText.renderHeaderTooltipIfTruncated(graphics, font, title,
+                StationStatus.byId(menu.getData(GreatFurnaceBlockEntity.DATA_STATUS)),
+                leftPos, topPos, imageWidth, titleLabelX, titleLabelY, mouseX, mouseY)) {
+            return;
+        }
         Slot hovered = this.hoveredSlot;
         if (hovered instanceof GreatFurnaceMenu.RecipeSlot && menu.getCarried().isEmpty()) {
             graphics.renderComponentTooltip(font, java.util.List.of(

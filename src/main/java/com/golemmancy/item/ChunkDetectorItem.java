@@ -23,8 +23,8 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 
 /**
- * Detector de Chunks (§3.8 / §8.1): revela se a chunk atual tem Suco, Lava ou é Rica em Minérios
- * (pode ter mais de um tipo ao mesmo tempo).
+ * Detector de Chunks (§3.8 / §8.1): revela a grade <b>3×3 de chunks</b> em volta da posição clicada
+ * (Suco, Lava e Rica em Minérios), poupando tempo de exploração.
  */
 public class ChunkDetectorItem extends Item {
     public ChunkDetectorItem(Properties properties) {
@@ -47,26 +47,74 @@ public class ChunkDetectorItem extends Item {
         return InteractionResult.sidedSuccess(context.getLevel().isClientSide);
     }
 
-    private static void inspect(Level level, Player player, ChunkPos chunk) {
+    private static void inspect(Level level, Player player, ChunkPos center) {
         if (!(level instanceof ServerLevel serverLevel)) return;
-        EnumSet<SpecialChunks.Resource> found = SpecialChunks.resourcesAt(serverLevel, chunk);
-        if (found.isEmpty()) {
-            player.displayClientMessage(Component.translatable("golemmancy.message.chunk_empty", chunk.x, chunk.z)
-                    .withStyle(ChatFormatting.GRAY), true);
+
+        int richChunks = 0;
+        EnumSet<SpecialChunks.Resource> centerFound = SpecialChunks.resourcesAt(serverLevel, center);
+
+        // Cabeçalho no chat com mapa 3×3 (Norte = cima, Sul = baixo, Oeste = esquerda, Leste = direita).
+        player.sendSystemMessage(Component.translatable("golemmancy.message.chunk_scan_header", center.x, center.z)
+                .withStyle(ChatFormatting.YELLOW));
+
+        for (int dz = -1; dz <= 1; dz++) {
+            MutableComponent row = Component.literal("  ");
+            for (int dx = -1; dx <= 1; dx++) {
+                ChunkPos c = new ChunkPos(center.x + dx, center.z + dz);
+                EnumSet<SpecialChunks.Resource> res = SpecialChunks.resourcesAt(serverLevel, c);
+                if (!res.isEmpty()) richChunks++;
+                boolean isCenter = dx == 0 && dz == 0;
+                row.append(formatCell(res, isCenter));
+                if (dx < 1) row.append(Component.literal(" "));
+            }
+            player.sendSystemMessage(row);
+        }
+        player.sendSystemMessage(Component.translatable("golemmancy.message.chunk_scan_legend")
+                .withStyle(ChatFormatting.DARK_GRAY));
+
+        // Barra de ação: resumo rápido da chunk atual + total no 3×3.
+        if (centerFound.isEmpty()) {
+            player.displayClientMessage(Component.translatable("golemmancy.message.chunk_empty_3x3",
+                    center.x, center.z, richChunks).withStyle(richChunks > 0 ? ChatFormatting.YELLOW : ChatFormatting.GRAY), true);
+        } else {
+            MutableComponent list = Component.empty();
+            boolean first = true;
+            for (SpecialChunks.Resource r : centerFound) {
+                if (!first) list.append(Component.literal(" · ").withStyle(ChatFormatting.DARK_GRAY));
+                first = false;
+                list.append(labelFor(r));
+            }
+            player.displayClientMessage(Component.translatable("golemmancy.message.chunk_found", center.x, center.z, list), true);
+        }
+
+        if (richChunks > 0) {
+            level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME,
+                    SoundSource.PLAYERS, 0.7F, centerFound.isEmpty() ? 1.0F : 1.3F);
+        } else {
             level.playSound(null, player.blockPosition(), SoundEvents.NOTE_BLOCK_BASS.value(),
                     SoundSource.PLAYERS, 0.5F, 0.7F);
-            return;
         }
-        MutableComponent list = Component.empty();
-        boolean first = true;
-        for (SpecialChunks.Resource r : found) {
-            if (!first) list.append(Component.literal(" · ").withStyle(ChatFormatting.DARK_GRAY));
-            first = false;
-            list.append(labelFor(r));
+    }
+
+    private static Component formatCell(EnumSet<SpecialChunks.Resource> res, boolean isCenter) {
+        MutableComponent cell = Component.literal(isCenter ? "<" : "[")
+                .withStyle(isCenter ? ChatFormatting.WHITE : ChatFormatting.DARK_GRAY);
+        if (res.isEmpty()) {
+            cell.append(Component.literal("···").withStyle(ChatFormatting.DARK_GRAY));
+        } else {
+            cell.append(res.contains(SpecialChunks.Resource.JUICE)
+                    ? Component.literal("S").withStyle(ChatFormatting.GREEN)
+                    : Component.literal("·").withStyle(ChatFormatting.DARK_GRAY));
+            cell.append(res.contains(SpecialChunks.Resource.LAVA)
+                    ? Component.literal("L").withStyle(ChatFormatting.GOLD)
+                    : Component.literal("·").withStyle(ChatFormatting.DARK_GRAY));
+            cell.append(res.contains(SpecialChunks.Resource.ORE_RICH)
+                    ? Component.literal("M").withStyle(ChatFormatting.AQUA)
+                    : Component.literal("·").withStyle(ChatFormatting.DARK_GRAY));
         }
-        player.displayClientMessage(Component.translatable("golemmancy.message.chunk_found", chunk.x, chunk.z, list), true);
-        level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME,
-                SoundSource.PLAYERS, 0.7F, 1.25F);
+        cell.append(Component.literal(isCenter ? ">" : "]")
+                .withStyle(isCenter ? ChatFormatting.WHITE : ChatFormatting.DARK_GRAY));
+        return cell;
     }
 
     private static Component labelFor(SpecialChunks.Resource resource) {

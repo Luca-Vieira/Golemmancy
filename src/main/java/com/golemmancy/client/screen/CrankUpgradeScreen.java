@@ -20,6 +20,9 @@ public class CrankUpgradeScreen extends AbstractContainerScreen<CrankUpgradeMenu
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
+        ScreenText.renderHeaderTooltipIfTruncated(graphics, font, title,
+                StationStatus.byId(menu.getData(CrankUpgradeBlockEntity.DATA_STATUS)),
+                leftPos, topPos, imageWidth, titleLabelX, titleLabelY, mouseX, mouseY);
     }
 
     @Override
@@ -35,10 +38,9 @@ public class CrankUpgradeScreen extends AbstractContainerScreen<CrankUpgradeMenu
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, title, titleLabelX, titleLabelY, 0x404040, false);
-        StationStatus status = StationStatus.byId(menu.getData(CrankUpgradeBlockEntity.DATA_STATUS));
-        Component label = status.label();
-        graphics.drawString(font, label, imageWidth - 8 - font.width(label), titleLabelY, status.color(), false);
+        ScreenText.drawStationHeader(graphics, font, title,
+                StationStatus.byId(menu.getData(CrankUpgradeBlockEntity.DATA_STATUS)),
+                imageWidth, titleLabelX, titleLabelY);
 
         int attached = menu.getData(CrankUpgradeBlockEntity.DATA_ATTACHED);
         boolean active = menu.getData(CrankUpgradeBlockEntity.DATA_ACTIVE) != 0;
@@ -57,7 +59,8 @@ public class CrankUpgradeScreen extends AbstractContainerScreen<CrankUpgradeMenu
             line1 = Component.translatable("golemmancy.screen.crank.waiting");
             color = 0x404040;
         }
-        graphics.drawString(font, line1, 8, 28, color, false);
-        graphics.drawString(font, Component.translatable("golemmancy.screen.crank.hint"), 8, 46, 0x555555, false);
+        ScreenText.drawFitted(graphics, font, line1, 8, 28, imageWidth - 16, color, false);
+        ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.crank.hint"),
+                8, 46, imageWidth - 16, 0x555555, false);
     }
 }

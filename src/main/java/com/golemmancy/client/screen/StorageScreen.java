@@ -426,7 +426,8 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, title, titleLabelX, titleLabelY, 0x404040, false);
+        int titleMaxW = queueTab() ? imageWidth - 16 : 84;
+        ScreenText.drawFitted(graphics, font, title, titleLabelX, titleLabelY, titleMaxW, 0x404040, false);
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
         if (network != null && craftingTab()) {
             graphics.drawString(font, Component.translatable("golemmancy.screen.storage.pattern"),

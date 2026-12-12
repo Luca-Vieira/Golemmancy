@@ -104,8 +104,8 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 | Nível | Como obter | O que faz | Estado |
 |---|---|---|---|
 | **Chapéu de palha** (0) | 4 trigos | Tarefas de **um passo** com a peça certa: transportar, plantar e colher, derrubar árvores, operar estrutura | 🔨 |
-| **Cérebro simples** (1) | Cultivador de cérebros | Vários passos; colocar, quebrar e interagir (versão geral); seguir caminho; vários pontos | ✅ |
-| **Cérebro avançado** (2) | Cultivador de cérebros | Tudo do simples + transporte avançado, mobs, combate e **programação avançada** (§4.7) | ✅ |
+| **Cérebro simples** (1) | Cultivador de cérebros | Área 15×15 (raio 7) e filtros completos (aceito por todos os golems) | 🔨 |
+| **Cérebro avançado** (2) | Cultivador de cérebros | Tudo do simples; para golems de Madeira, Argila, Cobre, Pedra e Ferro (base para combate e programação futura) | 🔨 |
 
 - 🔨 O cérebro define o **tamanho máximo da área**: chapéu de palha = raio 4 (9 × 9); cérebros melhores = raio 7 (15 × 15).
 - ✅ Na pesquisa, os golems precisam de **cérebro** para usar os itens e fazer a pesquisa avançar.
@@ -136,7 +136,7 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 | **Luvas de couro** | Operar a Mesa Avançada | 🔨 |
 | **Mãos hábeis** | Operar a Montadora de Golems | 🔨 |
 | **Carregador de campo** | Recarrega outros golems numa área marcada (religa até desligados) | 🔨 |
-| **Pena e tinteiro** | Pesquisar na bancada (D38) | ✅ |
+| **Pena e tinteiro** | Pesquisar na Bancada de Pesquisa (D38) | 🔨 |
 | **Tanque de líquido** | Leva fluidos entre Bombas, Estoques de Líquidos e tanques (4 baldes; Cobre = 8 baldes; nunca derrama) | 🔨 |
 | **Combate:** espadas, escudos, lanças, bestas, lança-chamas | Mão principal + mão secundária. Combinações: lança + escudo, espada + espada, espada + escudo | ✅ |
 
@@ -190,7 +190,8 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 | Batuta: mais funções | Pontos de caminho; ligar estações distantes; **copiar e colar configurações** (D94) | ✅ |
 | **Varinha de recolher** | Transforma o golem num **item que guarda tudo** (peças, carga, ordens). Ao ser colocado, ele volta igual | ✅ |
 | **Cadeira de controle** (bloco) | O jogador senta e **controla um golem** em qualquer situação. Alcance razoável. Era avançada | ✅ |
-| **Detector de chunks** | Mostra se a chunk tem suco, lava ou é rica em minérios | 🔨 |
+| **Detector de chunks** | Escaneia **3×3 chunks** de uma vez (mapa no chat + resumo) mostrando Suco, Lava e Rica em Minérios | 🔨 |
+| **Livro de pesquisa** | Abre a árvore visual de 12 tecnologias em 4 ramos | 🔨 |
 
 ---
 
@@ -478,7 +479,7 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
 | **Eletrificador** 🔨 *(forma)* | 1 ou mais itens | 1 ou mais itens | Forma provisória 3×4×3 com para-raios no topo (2 Portos + 2 Upgrades). Acumula energia do upgrade de energia, da **chuva** e dos **raios** *(funcionalidade na próxima etapa)* |
 | **Processador de madeira** 🔨 *(forma)* | Madeira | Itens processados | Forma provisória 3×2×3 (2 Portos + 1 Upgrade) *(funcionalidade na próxima etapa)* |
 | **Mobtrap** 🔨 *(forma)* | Itens e líquidos | Itens e líquidos | Forma provisória 5×4×5 (2 Portos + 2 Upgrades). Sem mobs de verdade: sorteia os drops *(funcionalidade na próxima etapa)* |
-| **Cultivador de cérebros** 🔨 *(forma)* | Itens e líquidos | Cérebros | Forma provisória 3×3×3 (2 Portos + 2 Upgrades). Mais eficiente ao lado da bancada de pesquisa *(funcionalidade na próxima etapa)* |
+| **Cultivador de cérebros** 🔨 | Itens + Suco (+ RF no Avançado) | Cérebro Simples e Avançado | 3×3×3 (2 Portos + 2 Upgrades). **+50% velocidade** ao lado de uma Bancada de Pesquisa |
 | **Mesa avançada** 🔨 | Itens (+ líquidos e energia via upgrades) | Resultado | Forma provisória 3×2×3. Grade 3×3 designada (+ JEI) ou crafting livre; operada com **Luvas de Couro** (Argila +25% rápido). Aceita upgrades de desempenho (ex.: Manivela) e upgrades de líquido e energia que **desbloqueiam novas receitas** consumindo líquidos e energia |
 | **Montadora de golems** 🔨 | Itens + catalisador opcional (suco depois) | Golems montados (mais baratos e com buffs), peças e receitas customizadas | Forma provisória 3×3×3. Receitas por dados (`golemmancy:golem_assembly`, aceita datapacks e KubeJS) + aba e botão `+` no JEI. Operada por **Argila com Mãos Hábeis** (e no futuro também Ferro). Catalisador (também via porto): **Redstone** = +50% velocidade; **Pó de Pedra Luminosa** = golem **Vigoroso** (+25% corda máxima, +20% vida). Futuro: **suco** dará buffs ainda maiores |
 | **Estações de carregamento** 🔨 | Rotação (pelo Porto de Rotação) + ingredientes de conserto | Golems recarregados **e consertados** | **3 estruturas diferentes** (para **1, 2 ou 4 golems** ao mesmo tempo, todas no jogo): 1 vaga (`3×2×3`, 2.400 rot, 1R+1U), Dupla (`5×2×3`, 4.800 rot, 1R+1U) e Quádrupla (`5×2×5`, 9.600 rot, 2R+2U). Cada golem ocupa sua própria vaga na frente. Conserta com material do golem (trigo, madeira, lã, argila/terracota) |
@@ -635,10 +636,10 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
 
 ### 11.1 Como a pesquisa funciona
 
-1. ✅ **Cada tecnologia é um projeto** que pede **amostras** de itens e líquidos, entregues aos poucos pelos golems.
-2. ✅ **Pesquisa em árvore:** uma tecnologia pede outras antes. A árvore aparece num **livro**.
-3. ✅ **Começo de jogo:** uma **bancada simples** que o próprio **jogador** opera, com um **minigame** além dos itens. (D102)
-4. ✅ **Cada ramo de pesquisa pede um golem específico**, sempre com **cérebro**:
+1. 🔨 **Cada tecnologia é um projeto** que pede **amostras** de itens, entregues à mão ou por golems na **Bancada de Pesquisa**.
+2. 🔨 **Pesquisa em árvore:** 12 tecnologias em 4 ramos com pré-requisitos, exibidas no **Livro de Pesquisa** (progresso salvo no mundo).
+3. 🔨 **Começo de jogo:** a **Bancada de Pesquisa** permite pesquisar manualmente (+20% por clique); o minigame entra quando a D102 for decidida.
+4. 🔨 **Cada ramo de pesquisa pede um golem específico**, sempre com **cérebro** e **Pena e Tinteiro** para pesquisar sozinho:
 
 | Ramo | Golem |
 |---|---|

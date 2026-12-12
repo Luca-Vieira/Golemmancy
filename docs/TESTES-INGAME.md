@@ -327,3 +327,34 @@
 - Encoste o **Upgrade do Nether (`2×2×2`)** num Porto de Upgrade dela e monte-o: abra a tela da Mineradora Avançada e confira mudar para **`Modo: Nether (Upgrade ativo!)`** (barra vermelha) e passar a extrair **Quartzo, Pepita de Ouro, Pó de Pedra Luminosa, Creme de Magma, Rocha do Nether e Detritos Ancestrais**!
 
 **Observação:**
+
+
+---
+
+## Ajustes de UX/UI + Etapa 11 — Pesquisa, Livro da Árvore, Cultivador de Cérebros e Cérebros Simples/Avançados
+
+### 11.1 Correção de textos/layouts em todas as telas + Highlight de Upgrades + Detector 3×3
+- **Highlight ao segurar upgrades:** segure qualquer upgrade na mão (**Combustão**, **Energia**, **Líquidos**, **Manivela** ou **Nether**) perto de estruturas montadas com Portos de Upgrade:
+  - Os **Portos de Upgrade** montados devem brilhar em **roxo** e todos os **espaços vazios encostados** onde o upgrade pode ser colocado devem pulsar em **verde-ciano**.
+- **Detector de Chunks em 3×3:** clique direito com o **Detector de Chunks** e confira o **mapa colorido 3×3** no chat (`S`=Suco, `L`=Lava, `M`=Minérios, `<centro>` e `↑ Norte`) + o resumo rápido na barra de ação.
+- **Telas revisadas:** abra as telas com nomes/status mais longos (**Estação de Carregamento (4 vagas)**, **Mineradora Avançada**, **Bomba de Suco**, **Estoques de Itens/Líquidos/Energia**, **Upgrades**, **Interface de Armazenamento**, **Mesa Avançada**, **Montadora**, **Estações genéricas**):
+  - Nenhum texto deve vazar para fora do painel nem sobrepor título/status/selos (títulos encurtados mostram `…` e exibem o texto completo no tooltip ao passar o mouse no cabeçalho).
+
+**Observação:**
+
+### 11.2 Cérebros Simples (N1) e Avançado (N2) + Cultivador de Cérebros
+- Monte o **Cultivador de Cérebros (`3×3×3`, 2 Portos de Golem, 2 Portos de Upgrade)** e encoste **Upgrade de Líquidos** (com Suco) + **Upgrade de Energia** (com RF).
+- Coloque uma **Bancada de Pesquisa** a até **4 blocos** do Cultivador e confira o selo **`+50% Pesq`** na tela dele!
+- Cultive um **Cérebro Simples** (`4 papel + 4 redstone + 2 ouro + 500 mB Suco`) e um **Cérebro Avançado** (`1 Cérebro Simples + 2 diamantes + 4 pedra luminosa + 1.000 mB Suco + 2.000 RF`).
+- Equipe o **Cérebro Simples** num Golem de Palha: confira o modelo 3D na cabeça, a área máxima subindo para **15×15 (raio 7)** na Batuta (modo Área) e que o Palha **recusa** o Cérebro Avançado (enquanto Madeira/Argila/Cobre/Pedra/Ferro aceitam!).
+
+**Observação:**
+
+### 11.3 Bancada de Pesquisa, Pena e Tinteiro e Livro de Pesquisa
+- Receitas: **Livro de Pesquisa** (`1 livro + 1 pena + 1 trigo`), **Pena e Tinteiro** (`1 pena + 1 bolsa de tinta + 2 papéis`), **Bancada de Pesquisa** (`1 pena + 1 estante + 1 mesa de trabalho + tábuas`).
+- Clique direito segurando o **Livro de Pesquisa**: confira a **Árvore de Pesquisa** visual com 12 tecnologias em 4 ramos (Plantações, Produção, Líquidos, Combate), cores de status (verde = concluído, azul = disponível, cinza = bloqueado) e tooltips detalhados ao passar o mouse nos nós.
+- Na **Bancada de Pesquisa**, escolha **`Colheita Eficiente`** (`< >`), coloque `16 trigo + 16 troncos`:
+  - Teste o botão **`Pesquisar`** (avança +20% por clique até concluir e avisa no chat!) **ou** coloque um **Golem de Madeira** com **Pena e Tinteiro** ao lado da Bancada e veja a barra encher sozinha (`Golem pesquisando`).
+- Abra novamente o **Livro de Pesquisa** e confira o nó concluído em verde e o próximo nó (`Silvicultura`) desbloqueado em azul!
+
+**Observação:**

@@ -49,14 +49,15 @@ public class GenericStationScreen extends AbstractContainerScreen<GenericStation
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        super.renderLabels(graphics, mouseX, mouseY);
-        StationStatus status = StationStatus.byId(menu.getData(GenericStationBlockEntity.DATA_STATUS));
-        Component statusLabel = status.label();
-        graphics.drawString(font, statusLabel, imageWidth - 8 - font.width(statusLabel), titleLabelY, status.color(), false);
+        ScreenText.drawStationHeader(graphics, font, title,
+                StationStatus.byId(menu.getData(GenericStationBlockEntity.DATA_STATUS)),
+                imageWidth, titleLabelX, titleLabelY);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
 
+        int innerMaxW = imageWidth - 24;
         StationSpec spec = StationSpec.byOrdinal(menu.getData(GenericStationBlockEntity.DATA_SPEC));
         int ly = 22;
-        for (FormattedCharSequence line : font.split(spec.summaryLabel(), imageWidth - 24)) {
+        for (FormattedCharSequence line : font.split(spec.summaryLabel(), innerMaxW)) {
             if (ly > 44) break;
             graphics.drawString(font, line, 12, ly, 0x303030, false);
             ly += 9;
@@ -67,15 +68,26 @@ public class GenericStationScreen extends AbstractContainerScreen<GenericStation
             Component link = attached > 0
                     ? Component.translatable("golemmancy.screen.upgrade.attached_count", attached)
                     : Component.translatable("golemmancy.screen.upgrade.detached");
-            graphics.drawString(font, link, 12, 54, attached > 0 ? 0x246B2E : 0x8A5A00, false);
+            ScreenText.drawFitted(graphics, font, link, 12, 54, innerMaxW, attached > 0 ? 0x246B2E : 0x8A5A00, false);
         } else {
             int gp = menu.getData(GenericStationBlockEntity.DATA_GOLEM_PORTS);
             int up = menu.getData(GenericStationBlockEntity.DATA_UPGRADE_PORTS);
             int rp = menu.getData(GenericStationBlockEntity.DATA_ROTATION_PORTS);
             Component ports = Component.translatable("golemmancy.screen.generic.ports", gp, up, rp);
-            graphics.drawString(font, ports, 12, 54, 0x404040, false);
+            ScreenText.drawFitted(graphics, font, ports, 12, 54, innerMaxW, 0x404040, false);
         }
 
-        graphics.drawString(font, Component.translatable("golemmancy.screen.generic.wip"), 12, 65, 0x606060, false);
+        ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.generic.wip"),
+                12, 65, innerMaxW, 0x606060, false);
+    }
+
+    @Override
+    protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+        if (ScreenText.renderHeaderTooltipIfTruncated(graphics, font, title,
+                StationStatus.byId(menu.getData(GenericStationBlockEntity.DATA_STATUS)),
+                leftPos, topPos, imageWidth, titleLabelX, titleLabelY, mouseX, mouseY)) {
+            return;
+        }
+        super.renderTooltip(graphics, mouseX, mouseY);
     }
 }

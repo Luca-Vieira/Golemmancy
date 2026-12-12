@@ -82,34 +82,37 @@ public class GolemPartsScreen extends AbstractContainerScreen<GolemPartsMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        super.renderLabels(graphics, mouseX, mouseY);
+        // Rótulo "Carga" em cima do encaixe da carga (canto superior direito) e título limitado para não encostar.
+        Component cargo = Component.translatable("golemmancy.screen.parts.cargo");
+        int cargoX = GolemPartsMenu.CARRIED_X + 17 - this.font.width(cargo);
+        ScreenText.drawFitted(graphics, this.font, this.title, this.titleLabelX, this.titleLabelY,
+                Math.max(40, cargoX - this.titleLabelX - 4), TEXT_COLOR, false);
+        graphics.drawString(this.font, cargo, cargoX, this.titleLabelY, TEXT_COLOR, false);
+        graphics.drawString(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, TEXT_COLOR, false);
+
         BaseGolem golem = this.menu.getGolem();
         if (golem == null) return;
 
-        // Rótulo "Carga" em cima do encaixe da carga (canto superior direito).
-        Component cargo = Component.translatable("golemmancy.screen.parts.cargo");
-        graphics.drawString(this.font, cargo, GolemPartsMenu.CARRIED_X + 17 - this.font.width(cargo),
-                this.titleLabelY, TEXT_COLOR, false);
-
         // Status alinhados abaixo da fileira de encaixes de coração (que termina em y=35).
         int textX = 82;
+        int maxStatW = this.imageWidth - 8 - textX;
         int textY = 39;
         int step = 9;
         Component brain = golem.hasBrain()
                 ? Component.translatable("golemmancy.screen.parts.brain_ok")
                 : Component.translatable("golemmancy.screen.parts.brain_missing");
-        graphics.drawString(this.font, brain, textX, textY, golem.hasBrain() ? TEXT_COLOR : 0xAA2222, false);
+        ScreenText.drawFitted(graphics, this.font, brain, textX, textY, maxStatW, golem.hasBrain() ? TEXT_COLOR : 0xAA2222, false);
         Component wind = golem.isWoundDown()
                 ? Component.translatable("golemmancy.screen.parts.wind_empty")
                 : Component.translatable("golemmancy.screen.parts.wind", golem.getWindPercent());
-        graphics.drawString(this.font, wind, textX, textY + step, golem.isWoundDown() ? 0xAA2222 : TEXT_COLOR, false);
-        graphics.drawString(this.font, Component.translatable("golemmancy.screen.parts.health",
+        ScreenText.drawFitted(graphics, this.font, wind, textX, textY + step, maxStatW, golem.isWoundDown() ? 0xAA2222 : TEXT_COLOR, false);
+        ScreenText.drawFitted(graphics, this.font, Component.translatable("golemmancy.screen.parts.health",
                         (int) Math.ceil(golem.getHealth()), (int) Math.ceil(golem.getMaxHealth())),
-                textX, textY + step * 2, TEXT_COLOR, false);
-        graphics.drawString(this.font, Component.translatable("golemmancy.screen.parts.carry", golem.getCarryCapacity()),
-                textX, textY + step * 3, TEXT_COLOR, false);
-        graphics.drawString(this.font, Component.translatable("golemmancy.screen.parts.armor", golem.getArmorValue()),
-                textX, textY + step * 4, TEXT_COLOR, false);
+                textX, textY + step * 2, maxStatW, TEXT_COLOR, false);
+        ScreenText.drawFitted(graphics, this.font, Component.translatable("golemmancy.screen.parts.carry", golem.getCarryCapacity()),
+                textX, textY + step * 3, maxStatW, TEXT_COLOR, false);
+        ScreenText.drawFitted(graphics, this.font, Component.translatable("golemmancy.screen.parts.armor", golem.getArmorValue()),
+                textX, textY + step * 4, maxStatW, TEXT_COLOR, false);
 
         // Selo de buff (ex.: ★ Supervigoroso / ★ Vigoroso) ou líquido carregado logo abaixo do retrato do golem.
         if (golem.getBoostTier() >= 2) {

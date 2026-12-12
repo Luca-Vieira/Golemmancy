@@ -2,6 +2,7 @@ package com.golemmancy.network;
 
 import com.golemmancy.client.structure.StructureOverlay;
 import com.golemmancy.item.CommandBatonItem;
+import com.golemmancy.research.ResearchSavedData;
 import com.golemmancy.storage.StorageInterfaceMenu;
 import com.golemmancy.storage.StorageMenu;
 import com.golemmancy.structure.MultiblockDefinitions;
@@ -27,6 +28,8 @@ public final class ModNetwork {
                 (payload, context) -> context.enqueueWork(() -> StructureOverlay.setShapes(payload)));
         registrar.playToClient(StructureProblemsPayload.TYPE, StructureProblemsPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> StructureOverlay.setProblems(payload)));
+        registrar.playToClient(ResearchSyncPayload.TYPE, ResearchSyncPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ResearchSavedData.setClientCompleted(payload.completed())));
         registrar.playToServer(BatonModePayload.TYPE, BatonModePayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> CommandBatonItem.cycleMode(context.player(), payload.direction())));
         registrar.playToServer(BatonClearPayload.TYPE, BatonClearPayload.STREAM_CODEC,
@@ -87,10 +90,13 @@ public final class ModNetwork {
                 }));
     }
 
-    /** Ao entrar no mundo e a cada /reload: manda as formas dos multiblocos. */
+    /** Ao entrar no mundo e a cada /reload: manda as formas dos multiblocos e o progresso de pesquisa. */
     public static void onDatapackSync(OnDatapackSyncEvent event) {
         StructureShapesPayload payload = StructureShapesPayload.fromDefinitions(MultiblockDefinitions.all());
-        event.getRelevantPlayers().forEach(player -> PacketDistributor.sendToPlayer(player, payload));
+        event.getRelevantPlayers().forEach(player -> {
+            PacketDistributor.sendToPlayer(player, payload);
+            ResearchSavedData.get(player.serverLevel()).syncToPlayer(player);
+        });
     }
 
     private ModNetwork() {}

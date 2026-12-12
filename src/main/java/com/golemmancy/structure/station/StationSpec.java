@@ -22,7 +22,6 @@ public enum StationSpec {
     ELECTRIFIER("electrifier", true, "op.any", "summary.electrifier", "tip.electrifier"),
     WOOD_PROCESSOR("wood_processor", true, "op.any", "summary.wood_processor", "tip.wood_processor"),
     MOB_TRAP("mob_trap", true, "op.any", "summary.mob_trap", "tip.mob_trap"),
-    BRAIN_CULTIVATOR("brain_cultivator", true, "op.any", "summary.brain_cultivator", "tip.brain_cultivator"),
 
     // ---- Avançadas e Fim de Jogo (3)
     DIMENSIONAL_PORTAL("dimensional_portal", true, "op.fighter", "summary.dimensional_portal", "tip.dimensional_portal"),

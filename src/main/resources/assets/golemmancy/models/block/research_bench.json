@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "minecraft:block/cartography_table_top",
+    "front": "minecraft:block/lectern_front",
+    "side": "minecraft:block/bookshelf",
+    "bottom": "minecraft:block/oak_planks"
+  }
+}

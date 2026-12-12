@@ -1,0 +1,185 @@
+package com.golemmancy.gametest;
+
+import com.golemmancy.Golemmancy;
+import com.golemmancy.entity.ClayGolem;
+import com.golemmancy.entity.StrawGolem;
+import com.golemmancy.entity.WoodGolem;
+import com.golemmancy.entity.part.PartSlot;
+import com.golemmancy.registry.ModBlocks;
+import com.golemmancy.registry.ModEntities;
+import com.golemmancy.registry.ModFluids;
+import com.golemmancy.registry.ModItems;
+import com.golemmancy.research.ResearchBenchBlockEntity;
+import com.golemmancy.research.ResearchSavedData;
+import com.golemmancy.structure.StationControllerBlock;
+import com.golemmancy.structure.brain.BrainCultivatorBlockEntity;
+import com.golemmancy.structure.upgrade.StructureUpgradeBlockEntity;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * Testes da Etapa 11: Cérebros Simples e Avançados (limites por material e raio de área 15×15),
+ * Cultivador de Cérebros (com Suco, RF e bônus +50% ao lado da Bancada de Pesquisa) e Bancada
+ * de Pesquisa (manual e automática por golem com Pena e Tinteiro).
+ */
+@GameTestHolder(Golemmancy.MODID)
+@PrefixGameTestTemplate(false)
+public class ResearchAndBrainsGameTests {
+    private static final String MEDIUM = "empty_11x12x11";
+
+    private static void resetArena(GameTestHelper helper) {
+        for (int x = 0; x < 11; x++) {
+            for (int z = 0; z < 11; z++) {
+                helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+                for (int y = 1; y <= 7; y++) {
+                    helper.setBlock(new BlockPos(x, y, z), Blocks.AIR);
+                }
+            }
+        }
+    }
+
+    private static Player makeCreativePlayer(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        player.getAbilities().instabuild = true;
+        player.getAbilities().mayBuild = true;
+        return player;
+    }
+
+    /** Cérebro Simples (N1) aumenta raio para 7 (15×15); Palha recusa Cérebro Avançado (N2), Madeira aceita. */
+    @GameTest(template = MEDIUM)
+    public static void brainTiersAndAreaRadius(GameTestHelper helper) {
+        resetArena(helper);
+        StrawGolem straw = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(3, 1, 3));
+        WoodGolem wood = helper.spawn(ModEntities.WOOD_GOLEM.get(), new BlockPos(6, 1, 3));
+
+        helper.assertTrue(straw.getMaxAreaRadius() == 4, "Chapéu de palha devia ter raio 4");
+        helper.assertTrue(straw.canEquip(PartSlot.HEAD_INDEX, new ItemStack(ModItems.SIMPLE_BRAIN.get())),
+                "Palha devia aceitar Cérebro Simples (N1)");
+        helper.assertFalse(straw.canEquip(PartSlot.HEAD_INDEX, new ItemStack(ModItems.ADVANCED_BRAIN.get())),
+                "Palha devia recusar Cérebro Avançado (N2)");
+
+        straw.setPart(PartSlot.HEAD_INDEX, new ItemStack(ModItems.SIMPLE_BRAIN.get()));
+        helper.assertTrue(straw.getBrainTier() == 1 && straw.getMaxAreaRadius() == 7,
+                "Cérebro Simples devia subir raio para 7 (15×15), deu " + straw.getMaxAreaRadius());
+
+        helper.assertTrue(wood.canEquip(PartSlot.HEAD_INDEX, new ItemStack(ModItems.ADVANCED_BRAIN.get())),
+                "Madeira devia aceitar Cérebro Avançado (N2)");
+        wood.setPart(PartSlot.HEAD_INDEX, new ItemStack(ModItems.ADVANCED_BRAIN.get()));
+        helper.assertTrue(wood.getBrainTier() == 2 && wood.getMaxAreaRadius() == 7,
+                "Madeira com Cérebro Avançado devia ter tier 2 e raio 7");
+
+        Golemmancy.LOGGER.info("[teste] Cérebros Simples (N1) e Avançado (N2) + raio 15×15 OK");
+        helper.succeed();
+    }
+
+    /** Cultivador de Cérebros ao lado da Bancada de Pesquisa (+50%) produz Cérebro Simples e Avançado. */
+    @GameTest(template = MEDIUM, timeoutTicks = 240)
+    public static void brainCultivatorWithResearchBenchBonus(GameTestHelper helper) {
+        resetArena(helper);
+        Player creative = makeCreativePlayer(helper);
+
+        // Cultivador de Cérebros em (4,2,3) virado NORTE.
+        BlockPos cultPos = new BlockPos(4, 2, 3);
+        helper.setBlock(cultPos, ModBlocks.BRAIN_CULTIVATOR.get().defaultBlockState()
+                .setValue(StationControllerBlock.FACING, Direction.NORTH));
+        BrainCultivatorBlockEntity cult = helper.getBlockEntity(cultPos);
+        cult.autoBuild(creative);
+        cult.tryForm();
+        helper.assertTrue(cult.isFormed() && cult.getUpgradePorts().size() >= 2, "Cultivador não montou com 2 upgrades");
+
+        // Coloca Bancada de Pesquisa ao lado para ativar o bônus +50%!
+        helper.setBlock(new BlockPos(1, 1, 3), ModBlocks.RESEARCH_BENCH.get());
+
+        // Encosta Upgrade de Líquidos (Suco) e Upgrade de Energia (RF) nos 2 Portos de Upgrade.
+        var ports = cult.getUpgradePorts();
+        BlockPos fluidPos = findAirNeighbor(helper, ports.get(0));
+        BlockPos energyPos = findAirNeighbor(helper, ports.get(1));
+        helper.assertTrue(fluidPos != null && energyPos != null, "sem espaço para upgrades do Cultivador");
+
+        helper.getLevel().setBlock(fluidPos, ModBlocks.FLUID_UPGRADE.get().defaultBlockState(), 3);
+        StructureUpgradeBlockEntity fluidUpg = (StructureUpgradeBlockEntity) helper.getLevel().getBlockEntity(fluidPos);
+        fluidUpg.getFluidTank().fill(new FluidStack(ModFluids.JUICE.get(), 2000), IFluidHandler.FluidAction.EXECUTE);
+
+        helper.getLevel().setBlock(energyPos, ModBlocks.ENERGY_UPGRADE.get().defaultBlockState(), 3);
+        StructureUpgradeBlockEntity energyUpg = (StructureUpgradeBlockEntity) helper.getLevel().getBlockEntity(energyPos);
+        energyUpg.getEnergyStorage().receiveEnergy(2000, false);
+        energyUpg.getEnergyStorage().receiveEnergy(2000, false);
+        cult.invalidateUpgrades();
+
+        ClayGolem op = helper.spawn(ModEntities.CLAY_GOLEM.get(), new BlockPos(4, 1, 2));
+        cult.replaceOperator(op);
+
+        // Primeiro: cultiva 1 Cérebro Simples.
+        cult.setMode(BrainCultivatorBlockEntity.MODE_SIMPLE);
+        cult.getItems().setStackInSlot(0, new ItemStack(Items.PAPER, 4));
+        cult.getItems().setStackInSlot(1, new ItemStack(Items.REDSTONE, 4));
+        cult.getItems().setStackInSlot(2, new ItemStack(Items.GOLD_INGOT, 2));
+
+        helper.runAtTickTime(100, () -> {
+            helper.assertTrue(cult.isNearResearchBench(), "Cultivador devia detectar Bancada de Pesquisa ao lado");
+            ItemStack simple = cult.getItems().getStackInSlot(BrainCultivatorBlockEntity.OUTPUT_SLOT);
+            helper.assertTrue(simple.is(ModItems.SIMPLE_BRAIN.get()), "Cultivador ainda não produziu Cérebro Simples");
+
+            // Agora muda para Cérebro Avançado usando o Cérebro Simples recém-cultivado!
+            cult.getItems().setStackInSlot(BrainCultivatorBlockEntity.OUTPUT_SLOT, ItemStack.EMPTY);
+            cult.setMode(BrainCultivatorBlockEntity.MODE_ADVANCED);
+            cult.getItems().setStackInSlot(0, simple);
+            cult.getItems().setStackInSlot(1, new ItemStack(Items.DIAMOND, 2));
+            cult.getItems().setStackInSlot(2, new ItemStack(Items.GLOWSTONE_DUST, 4));
+        });
+
+        helper.succeedWhen(() -> {
+            ItemStack adv = cult.getItems().getStackInSlot(BrainCultivatorBlockEntity.OUTPUT_SLOT);
+            helper.assertTrue(adv.is(ModItems.ADVANCED_BRAIN.get()), "Cultivador ainda não produziu Cérebro Avançado");
+            helper.assertTrue(fluidUpg.getFluidTank().getFluidAmount() == 500,
+                    "Deviam sobrar 500 mB de Suco (2000 - 500 - 1000): " + fluidUpg.getFluidTank().getFluidAmount());
+            helper.assertTrue(energyUpg.getEnergyStored() == 2000,
+                    "Deviam sobrar 2000 RF (4000 - 2000): " + energyUpg.getEnergyStored());
+            Golemmancy.LOGGER.info("[teste] Cultivador de Cérebros (+50% Bancada) produziu Simples e Avançado OK");
+        });
+    }
+
+    /** Bancada de Pesquisa: Golem de Madeira com Pena e Tinteiro pesquisa automaticamente e salva no mundo. */
+    @GameTest(template = MEDIUM, timeoutTicks = 200)
+    public static void researchBenchAutoResearchByWoodGolem(GameTestHelper helper) {
+        resetArena(helper);
+
+        BlockPos benchPos = new BlockPos(5, 1, 5);
+        helper.setBlock(benchPos, ModBlocks.RESEARCH_BENCH.get());
+        ResearchBenchBlockEntity bench = helper.getBlockEntity(benchPos);
+        bench.selectNodeById("harvest_basics");
+        bench.getSamples().setStackInSlot(0, new ItemStack(Items.WHEAT, 16));
+        bench.getSamples().setStackInSlot(1, new ItemStack(Items.OAK_LOG, 16));
+
+        // Golem de Madeira (ramo Plantações) com Pena e Tinteiro ao lado da Bancada.
+        WoodGolem researcher = helper.spawn(ModEntities.WOOD_GOLEM.get(), new BlockPos(5, 1, 4));
+        researcher.setPart(PartSlot.ARMS_INDEX, new ItemStack(ModItems.QUILL_AND_INK.get()));
+
+        helper.succeedWhen(() -> {
+            ResearchSavedData saved = ResearchSavedData.get(helper.getLevel());
+            helper.assertTrue(saved.isCompleted("harvest_basics"),
+                    "Golem de Madeira com Pena e Tinteiro ainda não concluiu harvest_basics");
+            Golemmancy.LOGGER.info("[teste] Bancada de Pesquisa concluída automaticamente por Golem de Madeira OK");
+        });
+    }
+
+    private static BlockPos findAirNeighbor(GameTestHelper helper, BlockPos portAbs) {
+        for (Direction d : Direction.values()) {
+            BlockPos cand = portAbs.relative(d);
+            if (helper.getLevel().getBlockState(cand).isAir()) return cand;
+        }
+        return null;
+    }
+}

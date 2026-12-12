@@ -77,7 +77,9 @@ public class ItemStockScreen extends AbstractContainerScreen<ItemStockMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        super.renderLabels(graphics, mouseX, mouseY);
+        ScreenText.drawFitted(graphics, font, title, titleLabelX, titleLabelY, imageWidth - 16, 0x404040, false);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
+
         int count = menu.getSlotCount();
         for (int i = 0; i < count; i++) {
             int ty = rowY(i) + 4;
@@ -90,16 +92,16 @@ public class ItemStockScreen extends AbstractContainerScreen<ItemStockMenu> {
             } else {
                 String prefix = locked ? "★ " : "";
                 label = Component.translatable("golemmancy.screen.item_stock.entry",
-                        prefix + font.plainSubstrByWidth(item.getHoverName().getString(), 68),
+                        prefix + ScreenText.fit(font, item.getHoverName().getString(), 64),
                         amount, ItemStockBlockEntity.SLOT_CAPACITY);
             }
-            graphics.drawString(font, label, ROW_X + 20, ty, locked ? 0xFFFFE082 : 0xFFFFFF, true);
+            ScreenText.drawFitted(graphics, font, label, ROW_X + 20, ty, ROW_W - 22, locked ? 0xFFFFE082 : 0xFFFFFF, true);
         }
         if (count == 1) {
-            graphics.drawString(font, Component.translatable("golemmancy.screen.item_stock.hint"),
-                    ROW_X, 56, 0x555555, false);
-            graphics.drawString(font, Component.translatable("golemmancy.screen.stock.golem_only"),
-                    ROW_X, 66, 0x606060, false);
+            ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.item_stock.hint"),
+                    8, 56, imageWidth - 16, 0x555555, false);
+            ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.stock.golem_only"),
+                    8, 67, imageWidth - 16, 0x606060, false);
         }
     }
 

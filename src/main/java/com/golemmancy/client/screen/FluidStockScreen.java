@@ -72,7 +72,9 @@ public class FluidStockScreen extends AbstractContainerScreen<FluidStockMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        super.renderLabels(graphics, mouseX, mouseY);
+        ScreenText.drawFitted(graphics, font, title, titleLabelX, titleLabelY, imageWidth - 16, 0x404040, false);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
+
         int count = Math.clamp(menu.getData(FluidStockBlockEntity.DATA_TANK_COUNT), 1, FluidStockBlockEntity.MAX_TANKS);
         for (int i = 0; i < count; i++) {
             int ty = barY(i, count) + 2;
@@ -89,13 +91,13 @@ public class FluidStockScreen extends AbstractContainerScreen<FluidStockMenu> {
                 label = Component.translatable("golemmancy.screen.stock.entry",
                         prefix + name.getString(), amount, FluidStockBlockEntity.TANK_CAPACITY);
             }
-            graphics.drawString(font, label, 16, ty, locked ? 0xFFFFE082 : 0xFFFFFF, true);
+            ScreenText.drawFitted(graphics, font, label, 16, ty, 144, locked ? 0xFFFFE082 : 0xFFFFFF, true);
         }
         if (count == 1) {
-            graphics.drawString(font, Component.translatable("golemmancy.screen.fluid_stock.hint"),
-                    12, 52, 0x555555, false);
-            graphics.drawString(font, Component.translatable("golemmancy.screen.stock.golem_only"),
-                    12, 62, 0x606060, false);
+            ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.fluid_stock.hint"),
+                    8, 52, imageWidth - 16, 0x555555, false);
+            ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.stock.golem_only"),
+                    8, 63, imageWidth - 16, 0x606060, false);
         }
     }
 

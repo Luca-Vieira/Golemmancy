@@ -1,12 +1,14 @@
 package com.golemmancy.registry;
 
 import com.golemmancy.Golemmancy;
+import com.golemmancy.research.ResearchBenchBlockEntity;
 import com.golemmancy.storage.ConnectorBlockEntity;
 import com.golemmancy.storage.ShelfBlockEntity;
 import com.golemmancy.storage.StorageInterfaceBlockEntity;
 import com.golemmancy.structure.GolemPortBlockEntity;
 import com.golemmancy.structure.StructurePartBlockEntity;
 import com.golemmancy.structure.assembler.GolemAssemblerBlockEntity;
+import com.golemmancy.structure.brain.BrainCultivatorBlockEntity;
 import com.golemmancy.structure.energy.ChargingStationBlockEntity;
 import com.golemmancy.structure.energy.PowerGeneratorBlockEntity;
 import com.golemmancy.structure.energy.RotationPortBlockEntity;
@@ -157,6 +159,18 @@ public final class ModBlockEntities {
                             ModBlocks.BASIC_MINER.get(), ModBlocks.MEDIUM_MINER.get(), ModBlocks.ADVANCED_MINER.get())
                     .build(null));
 
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BrainCultivatorBlockEntity>> BRAIN_CULTIVATOR =
+            BLOCK_ENTITIES.register("brain_cultivator", () -> BlockEntityType.Builder
+                    .of(BrainCultivatorBlockEntity::new, ModBlocks.BRAIN_CULTIVATOR.get())
+                    .build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ResearchBenchBlockEntity>> RESEARCH_BENCH =
+            BLOCK_ENTITIES.register("research_bench", () -> BlockEntityType.Builder
+                    .of(ResearchBenchBlockEntity::new, ModBlocks.RESEARCH_BENCH.get())
+                    .build(null));
+
     /**
      * Os golems enxergam o porto como um inventário. Regra do mod: <b>só golems abastecem as estruturas</b>.
      * Funis e canos sempre perguntam "por qual lado?"; os golems perguntam sem lado. Então o porto só
@@ -185,6 +199,9 @@ public final class ModBlockEntities {
                 (upgrade, side) -> side == null ? upgrade.getPortFluidHandler() : null);
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, STRUCTURE_UPGRADE.get(),
                 (upgrade, side) -> side == null ? upgrade.getEnergyStorage() : null);
+        // Bancada de Pesquisa: golems podem entregar amostras diretamente sem lado.
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, RESEARCH_BENCH.get(),
+                (bench, side) -> side == null ? bench.getPortItemHandler() : null);
     }
 
     private ModBlockEntities() {}

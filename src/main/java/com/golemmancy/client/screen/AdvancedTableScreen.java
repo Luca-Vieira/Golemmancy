@@ -107,33 +107,17 @@ public class AdvancedTableScreen extends AbstractContainerScreen<AdvancedTableMe
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        super.renderLabels(graphics, mouseX, mouseY);
-        StationStatus status = StationStatus.byId(menu.getData(AdvancedTableBlockEntity.DATA_STATUS));
-        Component label = status.label();
-        graphics.drawString(font, label, imageWidth - 8 - font.width(label), titleLabelY, status.color(), false);
+        ScreenText.drawStationHeader(graphics, font, title,
+                StationStatus.byId(menu.getData(AdvancedTableBlockEntity.DATA_STATUS)),
+                imageWidth, titleLabelX, titleLabelY);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
 
-        graphics.drawString(font, Component.translatable("golemmancy.screen.table.pattern"),
-                AdvancedTableMenu.PATTERN_X, 15, 0x404040, false);
-        graphics.drawString(font, Component.translatable("golemmancy.screen.table.inputs"),
-                AdvancedTableMenu.INPUT_X, 15, 0x404040, false);
+        ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.table.pattern"),
+                AdvancedTableMenu.PATTERN_X, 15, 56, 0x404040, false);
+        ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.table.inputs"),
+                AdvancedTableMenu.INPUT_X, 15, 62, 0x404040, false);
 
-        // Linha de requisitos da receita avançada (se selecionada) + selos dos upgrades acoplados.
-        int advIdx = menu.getData(AdvancedTableBlockEntity.DATA_ADV_INDEX);
-        if (advIdx >= 0 && minecraft != null && minecraft.level != null) {
-            var holder = AdvancedCraftingRecipes.byIndex(minecraft.level, advIdx);
-            if (holder != null) {
-                AdvancedCraftingRecipe adv = holder.value();
-                StringBuilder req = new StringBuilder();
-                if (adv.requiresFluid()) {
-                    req.append(adv.fluid().getAmount()).append("mB ").append(adv.fluid().getHoverName().getString());
-                }
-                if (adv.requiresEnergy()) {
-                    if (!req.isEmpty()) req.append(" + ");
-                    req.append(adv.energy()).append(" RF");
-                }
-                graphics.drawString(font, font.plainSubstrByWidth(req.toString(), 112), 8, 97, 0x1E5E8A, false);
-            }
-        }
+        // Desenha selos dos upgrades acoplados à direita primeiro para calcular o espaço exato da receita à esquerda.
         int mask = menu.getData(AdvancedTableBlockEntity.DATA_UPGRADES);
         int bx = imageWidth - 8;
         if ((mask & StructureUpgrades.MASK_CRANK_ACTIVE) != 0) {
@@ -152,11 +136,35 @@ public class AdvancedTableScreen extends AbstractContainerScreen<AdvancedTableMe
             String tag = "mB";
             bx -= font.width(tag);
             graphics.drawString(font, tag, bx, 97, 0x2268A8, false);
+            bx -= 4;
+        }
+
+        int advIdx = menu.getData(AdvancedTableBlockEntity.DATA_ADV_INDEX);
+        if (advIdx >= 0 && minecraft != null && minecraft.level != null) {
+            var holder = AdvancedCraftingRecipes.byIndex(minecraft.level, advIdx);
+            if (holder != null) {
+                AdvancedCraftingRecipe adv = holder.value();
+                StringBuilder req = new StringBuilder();
+                if (adv.requiresFluid()) {
+                    req.append(adv.fluid().getAmount()).append("mB ").append(adv.fluid().getHoverName().getString());
+                }
+                if (adv.requiresEnergy()) {
+                    if (!req.isEmpty()) req.append(" + ");
+                    req.append(adv.energy()).append(" RF");
+                }
+                int maxReqW = Math.max(24, bx - 8);
+                graphics.drawString(font, ScreenText.fit(font, req.toString(), maxReqW), 8, 97, 0x1E5E8A, false);
+            }
         }
     }
 
     @Override
     protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+        if (ScreenText.renderHeaderTooltipIfTruncated(graphics, font, title,
+                StationStatus.byId(menu.getData(AdvancedTableBlockEntity.DATA_STATUS)),
+                leftPos, topPos, imageWidth, titleLabelX, titleLabelY, mouseX, mouseY)) {
+            return;
+        }
         if (hoveredSlot instanceof AdvancedTableMenu.PatternSlot && menu.getCarried().isEmpty() && !hoveredSlot.hasItem()) {
             graphics.renderComponentTooltip(font, List.of(
                     Component.translatable("golemmancy.screen.station.recipe"),

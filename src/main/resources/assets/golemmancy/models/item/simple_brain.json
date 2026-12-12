@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "brain": "minecraft:block/pink_concrete",
+    "base": "minecraft:block/gold_block",
+    "particle": "minecraft:block/pink_concrete"
+  },
+  "elements": [
+    {"from": [3, 2, 3], "to": [13, 5, 13], "faces": {"north": {"texture": "#base"}, "south": {"texture": "#base"}, "east": {"texture": "#base"}, "west": {"texture": "#base"}, "up": {"texture": "#base"}, "down": {"texture": "#base"}}},
+    {"from": [4, 5, 4], "to": [12, 13, 12], "faces": {"north": {"texture": "#brain"}, "south": {"texture": "#brain"}, "east": {"texture": "#brain"}, "west": {"texture": "#brain"}, "up": {"texture": "#brain"}, "down": {"texture": "#brain"}}}
+  ]
+}

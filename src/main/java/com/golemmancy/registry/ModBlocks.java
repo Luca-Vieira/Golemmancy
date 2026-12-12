@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.List;
 
 import com.golemmancy.Golemmancy;
+import com.golemmancy.research.ResearchBenchBlock;
 import com.golemmancy.structure.GolemPortBlock;
 import com.golemmancy.structure.StationControllerBlock;
 import com.golemmancy.structure.StructurePartBlock;
@@ -12,6 +13,7 @@ import com.golemmancy.storage.ConnectorBlock;
 import com.golemmancy.storage.ShelfBlock;
 import com.golemmancy.storage.StorageInterfaceBlock;
 import com.golemmancy.structure.assembler.GolemAssemblerBlock;
+import com.golemmancy.structure.brain.BrainCultivatorBlock;
 import com.golemmancy.structure.energy.ChargingStationBlock;
 import com.golemmancy.structure.energy.GearboxBlock;
 import com.golemmancy.structure.energy.PowerGeneratorBlock;
@@ -218,7 +220,14 @@ public final class ModBlocks {
     public static final DeferredBlock<GenericStationBlock> ELECTRIFIER = genericStone(StationSpec.ELECTRIFIER);
     public static final DeferredBlock<GenericStationBlock> WOOD_PROCESSOR = genericWood(StationSpec.WOOD_PROCESSOR);
     public static final DeferredBlock<GenericStationBlock> MOB_TRAP = genericStone(StationSpec.MOB_TRAP);
-    public static final DeferredBlock<GenericStationBlock> BRAIN_CULTIVATOR = genericStone(StationSpec.BRAIN_CULTIVATOR);
+
+    // Pesquisa e Cérebros (Etapa 11)
+    public static final DeferredBlock<BrainCultivatorBlock> BRAIN_CULTIVATOR = BLOCKS.registerBlock("brain_cultivator",
+            BrainCultivatorBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE).requiresCorrectToolForDrops().strength(3.5F));
+    public static final DeferredBlock<ResearchBenchBlock> RESEARCH_BENCH = BLOCKS.registerBlock("research_bench",
+            ResearchBenchBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD));
 
     // Avançadas e fim de jogo
     public static final DeferredBlock<GenericStationBlock> DIMENSIONAL_PORTAL = genericStone(StationSpec.DIMENSIONAL_PORTAL);
