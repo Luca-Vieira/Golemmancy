@@ -1,0 +1,6 @@
+{
+  "type": "golemmancy:mining",
+  "tier": "nether",
+  "result": { "id": "minecraft:quartz", "count": 3 },
+  "weight": 30
+}

@@ -3,6 +3,8 @@ package com.golemmancy.registry;
 import com.golemmancy.Golemmancy;
 import com.golemmancy.entity.ClayGolem;
 import com.golemmancy.entity.CopperGolem;
+import com.golemmancy.entity.IronGolem;
+import com.golemmancy.entity.StoneGolem;
 import com.golemmancy.entity.StrawGolem;
 import com.golemmancy.entity.WoodGolem;
 import com.golemmancy.entity.WoolGolem;
@@ -51,6 +53,20 @@ public final class ModEntities {
                     .sized(0.65F, 1.4F)
                     .clientTrackingRange(10)
                     .build("copper_golem"));
+
+    /** Golem de pedra: largo, baixo, pesado e imune ao fogo. Especialista em mineração. */
+    public static final DeferredHolder<EntityType<?>, EntityType<StoneGolem>> STONE_GOLEM =
+            ENTITY_TYPES.register("stone_golem", () -> EntityType.Builder.of(StoneGolem::new, MobCategory.MISC)
+                    .sized(0.8F, 1.3F)
+                    .clientTrackingRange(10)
+                    .build("stone_golem"));
+
+    /** Golem de ferro: robusto, 3 corações, +50% em estruturas e opera a Montadora. */
+    public static final DeferredHolder<EntityType<?>, EntityType<IronGolem>> IRON_GOLEM =
+            ENTITY_TYPES.register("iron_golem", () -> EntityType.Builder.of(IronGolem::new, MobCategory.MISC)
+                    .sized(0.85F, 1.8F)
+                    .clientTrackingRange(10)
+                    .build("iron_golem"));
 
     private ModEntities() {}
 }

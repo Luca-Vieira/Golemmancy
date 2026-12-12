@@ -189,6 +189,11 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
         return upgrades.chargeEnergyUpgrades(this, baseRf);
     }
 
+    /** Há um Upgrade do Nether (2×2×2) montado e acoplado a esta estrutura? */
+    public boolean hasNetherUpgrade() {
+        return upgrades.hasNetherUpgrade(this);
+    }
+
     /** Máscara de bits dos upgrades acoplados (para sincronizar ícones na tela via ContainerData). */
     public int getUpgradeSummaryMask() {
         return upgrades.getSummaryMask(this);

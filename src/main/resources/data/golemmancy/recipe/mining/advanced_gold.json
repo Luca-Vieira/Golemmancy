@@ -1,0 +1,6 @@
+{
+  "type": "golemmancy:mining",
+  "tier": "advanced",
+  "result": { "id": "minecraft:raw_gold", "count": 2 },
+  "weight": 22
+}

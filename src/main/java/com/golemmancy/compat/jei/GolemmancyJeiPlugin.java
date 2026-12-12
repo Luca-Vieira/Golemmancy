@@ -50,6 +50,7 @@ public class GolemmancyJeiPlugin implements IModPlugin {
         registration.addRecipeCategories(
                 new GolemAssemblyCategory(helper),
                 new AdvancedCraftingCategory(helper),
+                new MiningCategory(helper),
                 new MultiblockCategory(helper),
                 new AwakeningCategory(helper),
                 new GolemProcessCategory(helper)
@@ -69,6 +70,8 @@ public class GolemmancyJeiPlugin implements IModPlugin {
                     .map(h -> new AdvancedCraftingCategory.Display(h.id(), h.value()))
                     .toList();
             registration.addRecipes(AdvancedCraftingCategory.TYPE, advanced);
+
+            registration.addRecipes(MiningCategory.TYPE, MiningCategory.collectAll(level));
         }
         registration.addRecipes(MultiblockCategory.TYPE, MultiblockCategory.collectAll());
         registration.addRecipes(AwakeningCategory.TYPE, AwakeningCategory.all());
@@ -94,6 +97,15 @@ public class GolemmancyJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.ENERGY_UPGRADE.get()), AdvancedCraftingCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModItems.LEATHER_GLOVES.get()), AdvancedCraftingCategory.TYPE);
 
+        // Mineradoras (Inicial, Média, Avançada e Upgrade do Nether).
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.BASIC_MINER.get()), MiningCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.MEDIUM_MINER.get()), MiningCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.ADVANCED_MINER.get()), MiningCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.NETHER_UPGRADE.get()), MiningCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModItems.STONE_PICKAXE_PART.get()), MiningCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModItems.IRON_PICKAXE_PART.get()), MiningCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModItems.DIAMOND_PICKAXE_PART.get()), MiningCategory.TYPE);
+
         // Estruturas Multibloco.
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.GREAT_FURNACE.get()), MultiblockCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.ADVANCED_TABLE.get()), MultiblockCategory.TYPE);
@@ -115,7 +127,11 @@ public class GolemmancyJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.LARGE_FLUID_STOCK.get()), MultiblockCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.SMALL_ENERGY_STOCK.get()), MultiblockCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.LARGE_ENERGY_STOCK.get()), MultiblockCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.BASIC_MINER.get()), MultiblockCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.MEDIUM_MINER.get()), MultiblockCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.ADVANCED_MINER.get()), MultiblockCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.CRANK_UPGRADE.get()), MultiblockCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.NETHER_UPGRADE.get()), MultiblockCategory.TYPE);
         for (var station : ModBlocks.GENERIC_STATIONS) {
             registration.addRecipeCatalyst(new ItemStack(station.get()), MultiblockCategory.TYPE);
         }

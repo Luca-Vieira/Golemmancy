@@ -101,6 +101,9 @@ public class AwakeningCoreItem extends Item {
         if (state.is(BlockTags.WOOL)) return ModEntities.WOOL_GOLEM.get();
         if (state.is(BlockTags.TERRACOTTA)) return ModEntities.CLAY_GOLEM.get();
         if (state.is(Blocks.COPPER_BLOCK) || state.is(Blocks.CUT_COPPER)) return ModEntities.COPPER_GOLEM.get();
+        if (state.is(Blocks.STONE) || state.is(Blocks.COBBLESTONE) || state.is(Blocks.SMOOTH_STONE)
+                || state.is(Blocks.STONE_BRICKS) || state.is(Blocks.DEEPSLATE)) return ModEntities.STONE_GOLEM.get();
+        if (state.is(Blocks.IRON_BLOCK)) return ModEntities.IRON_GOLEM.get();
         return null;
     }
 

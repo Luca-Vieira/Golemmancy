@@ -1,0 +1,36 @@
+{
+  "textures": {
+    "iron": "minecraft:block/iron_block",
+    "dark": "minecraft:block/anvil",
+    "eye": "minecraft:block/light_blue_concrete",
+    "particle": "minecraft:block/iron_block"
+  },
+  "elements": [
+    {
+      "name": "head",
+      "from": [4.5, 0, 4.5],
+      "to": [11.5, 6.5, 11.5],
+      "faces": {
+        "north": {"texture": "#iron"},
+        "south": {"texture": "#iron"},
+        "east": {"texture": "#iron"},
+        "west": {"texture": "#iron"},
+        "up": {"texture": "#dark"},
+        "down": {"texture": "#dark"}
+      }
+    },
+    {
+      "name": "visor",
+      "from": [5.2, 2.8, 4.1],
+      "to": [10.8, 4.1, 4.5],
+      "faces": {
+        "north": {"texture": "#eye"},
+        "south": {"texture": "#eye"},
+        "east": {"texture": "#dark"},
+        "west": {"texture": "#dark"},
+        "up": {"texture": "#dark"},
+        "down": {"texture": "#dark"}
+      }
+    }
+  ]
+}

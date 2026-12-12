@@ -87,6 +87,21 @@ public final class ModItems {
             ITEMS.registerItem("fluid_tank_part", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
                     new Item.Properties().stacksTo(16));
 
+    /** Braços: picareta de pedra (nível 1 — opera a Mineradora Inicial). */
+    public static final DeferredItem<GolemPartItem> STONE_PICKAXE_PART =
+            ITEMS.registerItem("stone_pickaxe_part", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
+    /** Braços: picareta de ferro (nível 2 — opera a Mineradora Inicial e Média). */
+    public static final DeferredItem<GolemPartItem> IRON_PICKAXE_PART =
+            ITEMS.registerItem("iron_pickaxe_part", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
+    /** Braços: picareta de diamante (nível 3 — opera todas as 3 Mineradoras, inclusive a Avançada). */
+    public static final DeferredItem<GolemPartItem> DIAMOND_PICKAXE_PART =
+            ITEMS.registerItem("diamond_pickaxe_part", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
     // ---- blocos das estruturas
     public static final DeferredItem<BlockItem> GOLEM_PORT = ITEMS.registerSimpleBlockItem(ModBlocks.GOLEM_PORT);
     public static final DeferredItem<BlockItem> UPGRADE_PORT = ITEMS.registerSimpleBlockItem(ModBlocks.UPGRADE_PORT);
@@ -137,15 +152,25 @@ public final class ModItems {
     public static final DeferredItem<StationControllerItem> LARGE_ENERGY_STOCK = ITEMS.registerItem("large_energy_stock",
             properties -> new StationControllerItem(ModBlocks.LARGE_ENERGY_STOCK.get(), properties));
 
+    // ---- mineradoras (Etapa 10)
+    public static final DeferredItem<StationControllerItem> BASIC_MINER = ITEMS.registerItem("basic_miner",
+            properties -> new StationControllerItem(ModBlocks.BASIC_MINER.get(), properties));
+    public static final DeferredItem<StationControllerItem> MEDIUM_MINER = ITEMS.registerItem("medium_miner",
+            properties -> new StationControllerItem(ModBlocks.MEDIUM_MINER.get(), properties));
+    public static final DeferredItem<StationControllerItem> ADVANCED_MINER = ITEMS.registerItem("advanced_miner",
+            properties -> new StationControllerItem(ModBlocks.ADVANCED_MINER.get(), properties));
+
     // ---- estruturas restantes (§8.3, §8.7 e §9.1 — todas com silhueta e auto-build)
     public static final List<DeferredItem<StationControllerItem>> GENERIC_STATIONS = ModBlocks.GENERIC_STATIONS.stream()
             .map(block -> ITEMS.registerItem(block.getId().getPath(),
                     properties -> new StationControllerItem(block.get(), properties)))
             .toList();
 
-    // ---- upgrades de estrutura (Manivela 2×2 + 3 blocos únicos — D103)
+    // ---- upgrades de estrutura (Manivela 2×2 + Nether 2×2 + 3 blocos únicos — D103)
     public static final DeferredItem<StationControllerItem> CRANK_UPGRADE = ITEMS.registerItem("crank_upgrade",
             properties -> new StationControllerItem(ModBlocks.CRANK_UPGRADE.get(), properties));
+    public static final DeferredItem<StationControllerItem> NETHER_UPGRADE = ITEMS.registerItem("nether_upgrade",
+            properties -> new StationControllerItem(ModBlocks.NETHER_UPGRADE.get(), properties));
     public static final DeferredItem<BlockItem> COMBUSTION_UPGRADE = ITEMS.registerSimpleBlockItem(ModBlocks.COMBUSTION_UPGRADE);
     public static final DeferredItem<BlockItem> ENERGY_UPGRADE = ITEMS.registerSimpleBlockItem(ModBlocks.ENERGY_UPGRADE);
     public static final DeferredItem<BlockItem> FLUID_UPGRADE = ITEMS.registerSimpleBlockItem(ModBlocks.FLUID_UPGRADE);
@@ -161,6 +186,10 @@ public final class ModItems {
             props -> new AssembledGolemItem(props, ModEntities.CLAY_GOLEM), new Item.Properties().stacksTo(16));
     public static final DeferredItem<AssembledGolemItem> ASSEMBLED_COPPER_GOLEM = ITEMS.registerItem("assembled_copper_golem",
             props -> new AssembledGolemItem(props, ModEntities.COPPER_GOLEM), new Item.Properties().stacksTo(16));
+    public static final DeferredItem<AssembledGolemItem> ASSEMBLED_STONE_GOLEM = ITEMS.registerItem("assembled_stone_golem",
+            props -> new AssembledGolemItem(props, ModEntities.STONE_GOLEM), new Item.Properties().stacksTo(16));
+    public static final DeferredItem<AssembledGolemItem> ASSEMBLED_IRON_GOLEM = ITEMS.registerItem("assembled_iron_golem",
+            props -> new AssembledGolemItem(props, ModEntities.IRON_GOLEM), new Item.Properties().stacksTo(16));
 
     /** Ferramenta de ordens simples: seleciona golems e marca baús de coleta e entrega. */
     public static final DeferredItem<CommandBatonItem> COMMAND_BATON =
@@ -194,6 +223,14 @@ public final class ModItems {
     public static final DeferredItem<DeferredSpawnEggItem> COPPER_GOLEM_SPAWN_EGG =
             ITEMS.register("copper_golem_spawn_egg",
                     () -> new DeferredSpawnEggItem(ModEntities.COPPER_GOLEM, 0xC86B49, 0x52A892, new Item.Properties()));
+
+    public static final DeferredItem<DeferredSpawnEggItem> STONE_GOLEM_SPAWN_EGG =
+            ITEMS.register("stone_golem_spawn_egg",
+                    () -> new DeferredSpawnEggItem(ModEntities.STONE_GOLEM, 0x7A7A7A, 0x4A4A4A, new Item.Properties()));
+
+    public static final DeferredItem<DeferredSpawnEggItem> IRON_GOLEM_SPAWN_EGG =
+            ITEMS.register("iron_golem_spawn_egg",
+                    () -> new DeferredSpawnEggItem(ModEntities.IRON_GOLEM, 0xDCDCDC, 0x8F8F8F, new Item.Properties()));
 
     private ModItems() {}
 }

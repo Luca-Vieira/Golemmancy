@@ -5,23 +5,30 @@ import java.util.List;
 import com.golemmancy.Golemmancy;
 import com.golemmancy.entity.StrawGolem;
 import com.golemmancy.entity.WoolGolem;
+import com.golemmancy.entity.part.PartSlot;
 import com.golemmancy.registry.ModBlocks;
 import com.golemmancy.registry.ModEntities;
+import com.golemmancy.registry.ModItems;
 import com.golemmancy.structure.ControllerPlacement;
 import com.golemmancy.structure.MultiblockDefinition;
 import com.golemmancy.structure.StationControllerBlock;
 import com.golemmancy.structure.StationControllerBlockEntity;
 import com.golemmancy.structure.StationStatus;
+import com.golemmancy.structure.miner.MinerBlockEntity;
 import com.golemmancy.structure.station.GenericStationBlock;
 import com.golemmancy.structure.station.GenericStationBlockEntity;
 import com.golemmancy.structure.upgrade.CrankUpgradeBlockEntity;
+import com.golemmancy.structure.upgrade.NetherUpgradeBlockEntity;
 import com.golemmancy.structure.upgrade.StructureUpgradeBlock;
+import com.golemmancy.world.SpecialChunks;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -82,8 +89,8 @@ public class StructuresGameTests {
             tested++;
         }
 
-        helper.assertTrue(tested == ModBlocks.GENERIC_STATIONS.size() && tested == 14,
-                "esperava 14 estruturas genéricas, testou " + tested);
+        helper.assertTrue(tested == ModBlocks.GENERIC_STATIONS.size() && tested == 10,
+                "esperava 10 estruturas genéricas, testou " + tested);
         Golemmancy.LOGGER.info("[teste] todas as {} estruturas multibloco genéricas montaram e desmontaram OK", tested);
         helper.succeed();
     }
@@ -167,7 +174,7 @@ public class StructuresGameTests {
         BlockPos minerCtrl = new BlockPos(5, 2, 2);
         helper.setBlock(minerCtrl, ModBlocks.ADVANCED_MINER.get().defaultBlockState()
                 .setValue(StationControllerBlock.FACING, Direction.NORTH));
-        GenericStationBlockEntity miner = helper.getBlockEntity(minerCtrl);
+        MinerBlockEntity miner = helper.getBlockEntity(minerCtrl);
         miner.autoBuild(creative);
         miner.tryForm();
         helper.assertTrue(miner.isFormed(), "Mineradora Avançada não montou");
@@ -177,20 +184,26 @@ public class StructuresGameTests {
         BlockPos netherCtrl = new BlockPos(5, 2, 7);
         helper.setBlock(netherCtrl, ModBlocks.NETHER_UPGRADE.get().defaultBlockState()
                 .setValue(StationControllerBlock.FACING, Direction.NORTH));
-        GenericStationBlockEntity nether = helper.getBlockEntity(netherCtrl);
+        NetherUpgradeBlockEntity nether = helper.getBlockEntity(netherCtrl);
         nether.autoBuild(creative);
         nether.tryForm();
         helper.assertTrue(nether.isFormed(), "Upgrade do Nether 2×2 não montou");
         helper.assertTrue(nether.getAttachedStationCount() == 1,
                 "Upgrade do Nether devia detectar a Mineradora Avançada: " + nether.getAttachedStationCount());
+        miner.invalidateUpgrades();
+        helper.assertTrue(miner.isNetherMode(), "Mineradora Avançada devia entrar em modo Nether");
 
-        // Atribui operador à Mineradora Avançada.
+        // Atribui operador com Picareta de Diamante e marca a chunk como Rica em Minérios.
+        ChunkPos chunk = new ChunkPos(helper.absolutePos(minerCtrl));
+        SpecialChunks.setTestOverride(chunk, java.util.EnumSet.of(SpecialChunks.Resource.ORE_RICH));
         StrawGolem op = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(5, 1, 1));
+        op.setPart(PartSlot.ARMS_INDEX, new ItemStack(ModItems.DIAMOND_PICKAXE_PART.get()));
         miner.replaceOperator(op);
 
         helper.runAtTickTime(50, () -> {
-            helper.assertTrue(miner.getStatus() == StationStatus.READY,
-                    "Mineradora Avançada com operador devia estar READY: " + miner.getStatus());
+            SpecialChunks.clearTestOverride(chunk);
+            helper.assertTrue(miner.getStatus() == StationStatus.WORKING,
+                    "Mineradora Avançada com operador e picareta devia estar WORKING: " + miner.getStatus());
             helper.assertTrue(nether.getStatus() == StationStatus.READY,
                     "Upgrade do Nether (sem operador) devia estar READY: " + nether.getStatus());
             Golemmancy.LOGGER.info("[teste] Mineradora Avançada + Upgrade do Nether 2×2 OK");

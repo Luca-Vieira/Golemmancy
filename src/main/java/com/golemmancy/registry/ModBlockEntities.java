@@ -13,11 +13,13 @@ import com.golemmancy.structure.energy.RotationPortBlockEntity;
 import com.golemmancy.structure.fluid.FluidPumpBlockEntity;
 import com.golemmancy.structure.fluid.FluidStockBlockEntity;
 import com.golemmancy.structure.furnace.GreatFurnaceBlockEntity;
+import com.golemmancy.structure.miner.MinerBlockEntity;
 import com.golemmancy.structure.station.GenericStationBlockEntity;
 import com.golemmancy.structure.stock.EnergyStockBlockEntity;
 import com.golemmancy.structure.stock.ItemStockBlockEntity;
 import com.golemmancy.structure.table.AdvancedTableBlockEntity;
 import com.golemmancy.structure.upgrade.CrankUpgradeBlockEntity;
+import com.golemmancy.structure.upgrade.NetherUpgradeBlockEntity;
 import com.golemmancy.structure.upgrade.StructureUpgradeBlockEntity;
 
 import net.minecraft.core.registries.Registries;
@@ -140,6 +142,19 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CrankUpgradeBlockEntity>> CRANK_UPGRADE =
             BLOCK_ENTITIES.register("crank_upgrade", () -> BlockEntityType.Builder
                     .of(CrankUpgradeBlockEntity::new, ModBlocks.CRANK_UPGRADE.get())
+                    .build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<NetherUpgradeBlockEntity>> NETHER_UPGRADE =
+            BLOCK_ENTITIES.register("nether_upgrade", () -> BlockEntityType.Builder
+                    .of(NetherUpgradeBlockEntity::new, ModBlocks.NETHER_UPGRADE.get())
+                    .build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MinerBlockEntity>> MINER =
+            BLOCK_ENTITIES.register("miner", () -> BlockEntityType.Builder
+                    .of(MinerBlockEntity::new,
+                            ModBlocks.BASIC_MINER.get(), ModBlocks.MEDIUM_MINER.get(), ModBlocks.ADVANCED_MINER.get())
                     .build(null));
 
     /**

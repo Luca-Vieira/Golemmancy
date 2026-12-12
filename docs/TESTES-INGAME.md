@@ -283,3 +283,47 @@
 - Veja o Golem de Lã voar levando **4.000 RF por viagem** (ou **12.000 RF** se você equipar a **Bateria de Cobre** no coração dele!). Confira também o indicador `⚡ X / Y RF` ao clicar nele com a mão vazia ou na tela de peças.
 
 **Observação:**
+
+
+---
+
+## Etapa 10 — Golems de Pedra e Ferro, Picaretas e Mineradoras (com Upgrade do Nether)
+
+### 10.1 Golem de Pedra
+- Empilhe **2 Pedras** (ou Pedregulho, Tijolos de Pedra, Pedra Lisa ou Ardósia) e use o **Coração de Despertar**: deve despertar o **Golem de Pedra** (largo, baixo e pesado; 30 de vida, 4 de armadura, 16.000 de corda, 2 corações).
+- Teste produzi-lo mais barato na **Montadora de Golems** (`Golem de Pedra (Montado)`) e confira na aba **Despertar** do JEI.
+- Teste a **imunidade a fogo/lava** e o conserto na Estação de Carregamento com Pedregulho/Pedra (`+5`) ou Tijolos de Pedra/Pedra Lisa (`+10`).
+
+**Observação:**
+
+### 10.2 Golem de Ferro (3 corações e Montadora)
+- Empilhe **2 Blocos de Ferro** e use o **Coração de Despertar**: deve despertar o **Golem de Ferro** (alto, ombros largos, emblema azul no peito; 40 de vida, 6 de armadura, 18.000 de corda, **3 encaixes de coração**!).
+- Abra a tela de peças (`agachado + mão vazia`) e confira os **3 encaixes de coração** alinhados sem encostar em nenhum texto (teste equipar 2 Baterias de Cobre + 1 Placa de Armadura!).
+- Coloque-o para operar a **Montadora de Golems** (com Mãos Hábeis) ou o **Fornão / Mesa Avançada**: confira que trabalha **+50% mais rápido** (mais rápido que o Golem de Argila!).
+- Teste o conserto com Lingote de Ferro (`+10`) ou Bloco de Ferro (`+30`).
+
+**Observação:**
+
+### 10.3 Picaretas de Golem em 3 níveis
+- Receitas: **2 picaretas + 1 bloco/lingote** (Pedra, Ferro e Diamante) — confira os modelos 3D equipados nos braços dos golems.
+
+**Observação:**
+
+### 10.4 Mineradoras (Inicial, Média e Avançada) + Chunks Ricas em Minérios + JEI
+- Use o **Detector de Chunks** até achar uma chunk **`Rica em Minérios`**.
+- **Mineradora Inicial (`3×3×3`):**
+  - Teste montar numa chunk **sem minérios** → avisa **`Chunk sem reserva`**.
+  - Monte numa chunk **Rica em Minérios**: sem picareta avisa **`Operador sem a peça certa`**; com **Picareta de Pedra+** (Golem de Pedra trabalha **+30% mais rápido!**) começa a extrair Pedregulho, Carvão, Cobre e Ferro para os 6 slots de saída (golems transportadores retiram pelos Portos de Golem).
+  - Tente montar uma **5ª Mineradora Inicial na mesma chunk** → avisa **`Limite da chunk atingido`** (máximo 4 de cada nível por chunk).
+- **Mineradora Média (`3×4×3`):**
+  - Recusa Picareta de Pedra; aceita **Picareta de Ferro ou Diamante**.
+  - Encoste **Upgrade de Energia** (com RF → `+50% vel.`), **Upgrade de Líquidos com Suco** (`2×` drops!) ou **Água** (`+25% vel.`) e/ou **Manivela** (`+50% vel.`) e confira os selos na tela da Mineradora.
+- **JEI:** abra a nova aba **`Mineradoras`** e confira os 22 minérios/recursos com a **chance percentual exata**, picareta mínima e bônus.
+
+**Observação:**
+
+### 10.5 Mineradora Avançada + Upgrade do Nether (`2×2×2`)
+- Monte a **Mineradora Avançada (`5×4×5`)** numa chunk Rica em Minérios com operador equipado com **Picareta de Diamante**: confira que extrai Ouro, Redstone, Ferro, Diamante, Esmeralda e Obsidiana.
+- Encoste o **Upgrade do Nether (`2×2×2`)** num Porto de Upgrade dela e monte-o: abra a tela da Mineradora Avançada e confira mudar para **`Modo: Nether (Upgrade ativo!)`** (barra vermelha) e passar a extrair **Quartzo, Pepita de Ouro, Pó de Pedra Luminosa, Creme de Magma, Rocha do Nether e Detritos Ancestrais**!
+
+**Observação:**

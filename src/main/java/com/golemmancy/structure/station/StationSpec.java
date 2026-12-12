@@ -15,11 +15,6 @@ import net.minecraft.network.chat.Component;
  * trocar a classe de bloco/entidade mantendo o mesmo ID, forma JSON, receita e traduções.
  */
 public enum StationSpec {
-    // ---- Mineradoras (3)
-    BASIC_MINER("basic_miner", true, "op.pickaxe", "summary.basic_miner", "tip.basic_miner"),
-    MEDIUM_MINER("medium_miner", true, "op.pickaxe", "summary.medium_miner", "tip.medium_miner"),
-    ADVANCED_MINER("advanced_miner", true, "op.pickaxe", "summary.advanced_miner", "tip.advanced_miner"),
-
     // ---- Produção e Processamento (7)
     AQUATIC_FARM("aquatic_farm", true, "op.any", "summary.aquatic_farm", "tip.aquatic_farm"),
     JUICER("juicer", true, "op.any", "summary.juicer", "tip.juicer"),
@@ -32,10 +27,7 @@ public enum StationSpec {
     // ---- Avançadas e Fim de Jogo (3)
     DIMENSIONAL_PORTAL("dimensional_portal", true, "op.fighter", "summary.dimensional_portal", "tip.dimensional_portal"),
     DISTANT_TRANSPORT("distant_transport", true, "op.any", "summary.distant_transport", "tip.distant_transport"),
-    MOTHER_ASSEMBLER("mother_assembler", true, "op.any", "summary.mother_assembler", "tip.mother_assembler"),
-
-    // ---- Upgrades Multibloco 2×2 (D103; Manivela usa CrankUpgradeBlock próprio)
-    NETHER_UPGRADE("nether_upgrade", false, "op.none", "summary.nether_upgrade", "tip.nether_upgrade");
+    MOTHER_ASSEMBLER("mother_assembler", true, "op.any", "summary.mother_assembler", "tip.mother_assembler");
 
     private static final Map<String, StationSpec> BY_ID = Arrays.stream(values())
             .collect(Collectors.toMap(StationSpec::id, Function.identity()));
@@ -63,7 +55,7 @@ public enum StationSpec {
     }
 
     public boolean isUpgradeMultiblock() {
-        return this == NETHER_UPGRADE;
+        return false;
     }
 
     public Component operatorRuleLabel() {
@@ -79,11 +71,11 @@ public enum StationSpec {
     }
 
     public static StationSpec byId(String id) {
-        return BY_ID.getOrDefault(id, BASIC_MINER);
+        return BY_ID.getOrDefault(id, AQUATIC_FARM);
     }
 
     public static StationSpec byOrdinal(int ordinal) {
         StationSpec[] all = values();
-        return ordinal >= 0 && ordinal < all.length ? all[ordinal] : BASIC_MINER;
+        return ordinal >= 0 && ordinal < all.length ? all[ordinal] : AQUATIC_FARM;
     }
 }

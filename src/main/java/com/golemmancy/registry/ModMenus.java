@@ -12,6 +12,7 @@ import com.golemmancy.structure.energy.PowerGeneratorMenu;
 import com.golemmancy.structure.fluid.FluidPumpMenu;
 import com.golemmancy.structure.fluid.FluidStockMenu;
 import com.golemmancy.structure.furnace.GreatFurnaceMenu;
+import com.golemmancy.structure.miner.MinerMenu;
 import com.golemmancy.structure.station.GenericStationMenu;
 import com.golemmancy.structure.stock.EnergyStockMenu;
 import com.golemmancy.structure.stock.ItemStockMenu;
@@ -79,6 +80,9 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<CrankUpgradeMenu>> CRANK_UPGRADE =
             MENUS.register("crank_upgrade", () -> IMenuTypeExtension.create(CrankUpgradeMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<MinerMenu>> MINER =
+            MENUS.register("miner", () -> IMenuTypeExtension.create(MinerMenu::new));
 
     private ModMenus() {}
 }

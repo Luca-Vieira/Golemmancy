@@ -17,6 +17,7 @@ import com.golemmancy.structure.MultiblockDefinitions;
 import com.golemmancy.structure.energy.ChargingStationBlock;
 import com.golemmancy.structure.fluid.FluidPumpBlock;
 import com.golemmancy.structure.fluid.FluidStockBlock;
+import com.golemmancy.structure.miner.MinerBlock;
 import com.golemmancy.structure.station.GenericStationBlock;
 import com.golemmancy.structure.stock.EnergyStockBlock;
 import com.golemmancy.structure.stock.ItemStockBlock;
@@ -182,8 +183,11 @@ public class MultiblockCategory implements IRecipeCategory<MultiblockCategory.In
             return generic.getSpec().operatorRuleLabel();
         }
         if (controller instanceof FluidStockBlock || controller instanceof ItemStockBlock
-                || controller instanceof EnergyStockBlock) {
+                || controller instanceof EnergyStockBlock || controller == ModBlocks.NETHER_UPGRADE.get()) {
             return Component.translatable("golemmancy.jei.multiblock.op.none");
+        }
+        if (controller instanceof MinerBlock miner) {
+            return Component.translatable("golemmancy.jei.multiblock.op.miner_" + miner.getTier().id());
         }
         if (controller instanceof FluidPumpBlock pump) {
             return Component.translatable(pump.getKind() == FluidPumpBlock.Kind.JUICE
@@ -207,6 +211,12 @@ public class MultiblockCategory implements IRecipeCategory<MultiblockCategory.In
         }
         if (controller instanceof FluidPumpBlock pump) {
             return Component.translatable("golemmancy.jei.multiblock.tip." + pump.getKind().id() + "_pump");
+        }
+        if (controller instanceof MinerBlock miner) {
+            return Component.translatable("golemmancy.jei.multiblock.tip." + miner.getTier().id() + "_miner");
+        }
+        if (controller == ModBlocks.NETHER_UPGRADE.get()) {
+            return Component.translatable("golemmancy.jei.multiblock.tip.nether_upgrade");
         }
         if (controller instanceof FluidStockBlock stock) {
             return Component.translatable(stock.getTankCount() == 1

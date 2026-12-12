@@ -19,12 +19,14 @@ import com.golemmancy.structure.energy.RotationPortBlock;
 import com.golemmancy.structure.fluid.FluidPumpBlock;
 import com.golemmancy.structure.fluid.FluidStockBlock;
 import com.golemmancy.structure.furnace.GreatFurnaceBlock;
+import com.golemmancy.structure.miner.MinerBlock;
 import com.golemmancy.structure.station.GenericStationBlock;
 import com.golemmancy.structure.station.StationSpec;
 import com.golemmancy.structure.stock.EnergyStockBlock;
 import com.golemmancy.structure.stock.ItemStockBlock;
 import com.golemmancy.structure.table.AdvancedTableBlock;
 import com.golemmancy.structure.upgrade.CrankUpgradeBlock;
+import com.golemmancy.structure.upgrade.NetherUpgradeBlock;
 import com.golemmancy.structure.upgrade.StructureUpgradeBlock;
 
 import net.minecraft.world.level.block.Block;
@@ -198,10 +200,16 @@ public final class ModBlocks {
             props -> new FluidStockBlock(props, 4),
             BlockBehaviour.Properties.of().mapColor(MapColor.STONE).requiresCorrectToolForDrops().strength(3.5F));
 
-    // Mineradoras
-    public static final DeferredBlock<GenericStationBlock> BASIC_MINER = genericStone(StationSpec.BASIC_MINER);
-    public static final DeferredBlock<GenericStationBlock> MEDIUM_MINER = genericStone(StationSpec.MEDIUM_MINER);
-    public static final DeferredBlock<GenericStationBlock> ADVANCED_MINER = genericStone(StationSpec.ADVANCED_MINER);
+    // Mineradoras funcionais (Etapa 10 — Inicial, Média e Avançada)
+    public static final DeferredBlock<MinerBlock> BASIC_MINER = BLOCKS.registerBlock("basic_miner",
+            props -> new MinerBlock(props, MinerBlock.Tier.BASIC),
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).requiresCorrectToolForDrops().strength(3.5F));
+    public static final DeferredBlock<MinerBlock> MEDIUM_MINER = BLOCKS.registerBlock("medium_miner",
+            props -> new MinerBlock(props, MinerBlock.Tier.MEDIUM),
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).requiresCorrectToolForDrops().strength(3.5F));
+    public static final DeferredBlock<MinerBlock> ADVANCED_MINER = BLOCKS.registerBlock("advanced_miner",
+            props -> new MinerBlock(props, MinerBlock.Tier.ADVANCED),
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).requiresCorrectToolForDrops().strength(4.0F));
 
     // Produção e processamento
     public static final DeferredBlock<GenericStationBlock> AQUATIC_FARM = genericStone(StationSpec.AQUATIC_FARM);
@@ -238,9 +246,13 @@ public final class ModBlocks {
                     .mapColor(MapColor.WOOD)
                     .strength(2.5F)
                     .sound(SoundType.WOOD));
-    public static final DeferredBlock<GenericStationBlock> NETHER_UPGRADE = genericStone(StationSpec.NETHER_UPGRADE);
+    public static final DeferredBlock<NetherUpgradeBlock> NETHER_UPGRADE = BLOCKS.registerBlock("nether_upgrade",
+            NetherUpgradeBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.NETHER)
+                    .requiresCorrectToolForDrops()
+                    .strength(3.5F));
 
-    /** Todas as 14 estruturas multibloco genéricas registradas acima. */
+    /** Todas as 10 estruturas multibloco genéricas restantes registradas acima. */
     public static final List<DeferredBlock<GenericStationBlock>> GENERIC_STATIONS =
             Collections.unmodifiableList(GENERIC_STATIONS_MUTABLE);
 

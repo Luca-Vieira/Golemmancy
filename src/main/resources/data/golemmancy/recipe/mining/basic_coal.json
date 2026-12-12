@@ -1,0 +1,6 @@
+{
+  "type": "golemmancy:mining",
+  "tier": "basic",
+  "result": { "id": "minecraft:coal", "count": 1 },
+  "weight": 25
+}

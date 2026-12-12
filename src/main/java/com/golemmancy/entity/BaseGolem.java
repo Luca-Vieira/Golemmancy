@@ -248,6 +248,20 @@ public abstract class BaseGolem extends PathfinderMob {
         return 1.0F;
     }
 
+    /** Multiplicador de velocidade em Mineradoras (ex.: Pedra = 1,3×; Ferro = 1,25×). */
+    public float getMinerSpeedMultiplier() {
+        return 1.0F;
+    }
+
+    /** Nível da picareta equipada nos braços (0 = nenhuma, 1 = pedra, 2 = ferro, 3 = diamante). */
+    public int getPickaxeTier() {
+        ItemStack arms = getPart(PartSlot.ARMS_INDEX);
+        if (arms.is(ModItems.DIAMOND_PICKAXE_PART.get())) return 3;
+        if (arms.is(ModItems.IRON_PICKAXE_PART.get())) return 2;
+        if (arms.is(ModItems.STONE_PICKAXE_PART.get())) return 1;
+        return 0;
+    }
+
     /** Capacidade do tanque interno de líquidos em mB (4.000 mB padrão; Cobre = 8.000 mB). */
     public int getFluidCapacity() {
         return 4000;

@@ -1,0 +1,6 @@
+{
+  "type": "golemmancy:mining",
+  "tier": "medium",
+  "result": { "id": "minecraft:cobbled_deepslate", "count": 2 },
+  "weight": 5
+}

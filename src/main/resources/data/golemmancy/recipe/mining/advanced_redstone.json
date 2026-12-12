@@ -1,0 +1,6 @@
+{
+  "type": "golemmancy:mining",
+  "tier": "advanced",
+  "result": { "id": "minecraft:redstone", "count": 4 },
+  "weight": 20
+}

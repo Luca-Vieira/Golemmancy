@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 
 import com.golemmancy.entity.BaseGolem;
 import com.golemmancy.entity.ClayGolem;
+import com.golemmancy.entity.IronGolem;
 import com.golemmancy.registry.ModBlockEntities;
 import com.golemmancy.registry.ModDataComponents;
 import com.golemmancy.registry.ModFluids;
@@ -180,10 +181,10 @@ public class GolemAssemblerBlockEntity extends StationControllerBlockEntity impl
         return stack.is(Items.REDSTONE) || stack.is(Items.GLOWSTONE_DUST);
     }
 
-    /** Por enquanto aceita Golem de Argila (quando o Golem de Ferro existir, entra aqui também). */
+    /** Aceita Golem de Argila ou Golem de Ferro (Ferro trabalha +50% mais rápido). */
     @Override
     public boolean canOperate(BaseGolem golem) {
-        return golem instanceof ClayGolem;
+        return golem instanceof ClayGolem || golem instanceof IronGolem;
     }
 
     @Override

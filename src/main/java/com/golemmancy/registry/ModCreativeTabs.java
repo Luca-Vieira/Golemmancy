@@ -33,6 +33,9 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.FIELD_CHARGER.get());
                         output.accept(ModItems.WRENCH.get());
                         output.accept(ModItems.FLUID_TANK_PART.get());
+                        output.accept(ModItems.STONE_PICKAXE_PART.get());
+                        output.accept(ModItems.IRON_PICKAXE_PART.get());
+                        output.accept(ModItems.DIAMOND_PICKAXE_PART.get());
                         output.accept(ModItems.COMMAND_BATON.get());
                         output.accept(ModItems.CHUNK_DETECTOR.get());
                         output.accept(ModItems.JUICE_BUCKET.get());
@@ -41,11 +44,15 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.WOOL_GOLEM_SPAWN_EGG.get());
                         output.accept(ModItems.CLAY_GOLEM_SPAWN_EGG.get());
                         output.accept(ModItems.COPPER_GOLEM_SPAWN_EGG.get());
+                        output.accept(ModItems.STONE_GOLEM_SPAWN_EGG.get());
+                        output.accept(ModItems.IRON_GOLEM_SPAWN_EGG.get());
                         output.accept(ModItems.ASSEMBLED_STRAW_GOLEM.get());
                         output.accept(ModItems.ASSEMBLED_WOOD_GOLEM.get());
                         output.accept(ModItems.ASSEMBLED_WOOL_GOLEM.get());
                         output.accept(ModItems.ASSEMBLED_CLAY_GOLEM.get());
                         output.accept(ModItems.ASSEMBLED_COPPER_GOLEM.get());
+                        output.accept(ModItems.ASSEMBLED_STONE_GOLEM.get());
+                        output.accept(ModItems.ASSEMBLED_IRON_GOLEM.get());
                         output.accept(ModItems.GOLEM_PORT.get());
                         output.accept(ModItems.ROTATION_PORT.get());
                         output.accept(ModItems.UPGRADE_PORT.get());
@@ -69,10 +76,14 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.LARGE_FLUID_STOCK.get());
                         output.accept(ModItems.SMALL_ENERGY_STOCK.get());
                         output.accept(ModItems.LARGE_ENERGY_STOCK.get());
+                        output.accept(ModItems.BASIC_MINER.get());
+                        output.accept(ModItems.MEDIUM_MINER.get());
+                        output.accept(ModItems.ADVANCED_MINER.get());
                         for (var station : ModItems.GENERIC_STATIONS) {
                             output.accept(station.get());
                         }
                         output.accept(ModItems.CRANK_UPGRADE.get());
+                        output.accept(ModItems.NETHER_UPGRADE.get());
                         output.accept(ModItems.COMBUSTION_UPGRADE.get());
                         output.accept(ModItems.ENERGY_UPGRADE.get());
                         output.accept(ModItems.FLUID_UPGRADE.get());

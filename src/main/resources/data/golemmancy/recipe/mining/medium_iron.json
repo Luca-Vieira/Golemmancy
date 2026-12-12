@@ -1,0 +1,6 @@
+{
+  "type": "golemmancy:mining",
+  "tier": "medium",
+  "result": { "id": "minecraft:raw_iron", "count": 2 },
+  "weight": 28
+}

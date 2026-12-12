@@ -1,0 +1,6 @@
+{
+  "type": "golemmancy:mining",
+  "tier": "nether",
+  "result": { "id": "minecraft:magma_cream", "count": 1 },
+  "weight": 12
+}

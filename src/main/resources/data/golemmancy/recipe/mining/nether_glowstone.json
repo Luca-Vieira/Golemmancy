@@ -1,0 +1,6 @@
+{
+  "type": "golemmancy:mining",
+  "tier": "nether",
+  "result": { "id": "minecraft:glowstone_dust", "count": 3 },
+  "weight": 18
+}

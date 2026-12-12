@@ -1,0 +1,22 @@
+{
+  "textures": {
+    "iron": "minecraft:block/iron_block",
+    "dark": "minecraft:block/anvil",
+    "particle": "minecraft:block/iron_block"
+  },
+  "elements": [
+    {
+      "name": "right_arm",
+      "from": [13, 8, 5.5],
+      "to": [16, 20, 10.5],
+      "faces": {
+        "north": {"texture": "#iron"},
+        "south": {"texture": "#iron"},
+        "east": {"texture": "#iron"},
+        "west": {"texture": "#iron"},
+        "up": {"texture": "#dark"},
+        "down": {"texture": "#dark"}
+      }
+    }
+  ]
+}

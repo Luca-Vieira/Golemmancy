@@ -1,0 +1,6 @@
+{
+  "type": "golemmancy:mining",
+  "tier": "basic",
+  "result": { "id": "minecraft:cobblestone", "count": 2 },
+  "weight": 40
+}

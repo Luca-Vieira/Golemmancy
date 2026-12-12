@@ -1,0 +1,6 @@
+{
+  "type": "golemmancy:mining",
+  "tier": "medium",
+  "result": { "id": "minecraft:raw_copper", "count": 2 },
+  "weight": 20
+}

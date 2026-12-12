@@ -5,6 +5,8 @@ import org.slf4j.Logger;
 import com.golemmancy.entity.BaseGolem;
 import com.golemmancy.entity.ClayGolem;
 import com.golemmancy.entity.CopperGolem;
+import com.golemmancy.entity.IronGolem;
+import com.golemmancy.entity.StoneGolem;
 import com.golemmancy.entity.StrawGolem;
 import com.golemmancy.entity.WoodGolem;
 import com.golemmancy.entity.WoolGolem;
@@ -81,5 +83,7 @@ public class Golemmancy {
         event.put(ModEntities.WOOD_GOLEM.get(), WoodGolem.createAttributes().build());
         event.put(ModEntities.CLAY_GOLEM.get(), ClayGolem.createAttributes().build());
         event.put(ModEntities.COPPER_GOLEM.get(), CopperGolem.createAttributes().build());
+        event.put(ModEntities.STONE_GOLEM.get(), StoneGolem.createAttributes().build());
+        event.put(ModEntities.IRON_GOLEM.get(), IronGolem.createAttributes().build());
     }
 }

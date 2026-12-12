@@ -145,6 +145,25 @@ public class AwakeningCategory implements IRecipeCategory<AwakeningCategory.Info
                         Component.translatable("golemmancy.jei.awakening.copper.stats"),
                         Component.translatable("golemmancy.jei.awakening.copper.slots"),
                         Component.translatable("golemmancy.jei.awakening.copper.spec"),
+                        Component.translatable("golemmancy.jei.awakening.cheaper")),
+                new Info(
+                        List.of(new ItemStack(Items.STONE, 2), new ItemStack(Items.COBBLESTONE, 2),
+                                new ItemStack(Items.STONE_BRICKS, 2)),
+                        new ItemStack(ModItems.AWAKENING_CORE.get()),
+                        new ItemStack(ModItems.ASSEMBLED_STONE_GOLEM.get()),
+                        new ItemStack(ModItems.STONE_GOLEM_SPAWN_EGG.get()),
+                        Component.translatable("golemmancy.jei.awakening.stone.stats"),
+                        Component.translatable("golemmancy.jei.awakening.stone.slots"),
+                        Component.translatable("golemmancy.jei.awakening.stone.spec"),
+                        Component.translatable("golemmancy.jei.awakening.cheaper")),
+                new Info(
+                        List.of(new ItemStack(Items.IRON_BLOCK, 2)),
+                        new ItemStack(ModItems.AWAKENING_CORE.get()),
+                        new ItemStack(ModItems.ASSEMBLED_IRON_GOLEM.get()),
+                        new ItemStack(ModItems.IRON_GOLEM_SPAWN_EGG.get()),
+                        Component.translatable("golemmancy.jei.awakening.iron.stats"),
+                        Component.translatable("golemmancy.jei.awakening.iron.slots"),
+                        Component.translatable("golemmancy.jei.awakening.iron.spec"),
                         Component.translatable("golemmancy.jei.awakening.cheaper"))
         );
     }

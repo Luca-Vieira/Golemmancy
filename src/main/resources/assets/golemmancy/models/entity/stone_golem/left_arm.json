@@ -1,0 +1,21 @@
+{
+  "textures": {
+    "cobble": "minecraft:block/cobblestone",
+    "particle": "minecraft:block/cobblestone"
+  },
+  "elements": [
+    {
+      "name": "left_arm",
+      "from": [0, 5.5, 5.5],
+      "to": [2.5, 14, 10.5],
+      "faces": {
+        "north": {"texture": "#cobble"},
+        "south": {"texture": "#cobble"},
+        "east": {"texture": "#cobble"},
+        "west": {"texture": "#cobble"},
+        "up": {"texture": "#cobble"},
+        "down": {"texture": "#cobble"}
+      }
+    }
+  ]
+}

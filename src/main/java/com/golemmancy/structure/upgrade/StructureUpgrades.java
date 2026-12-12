@@ -27,11 +27,13 @@ public final class StructureUpgrades {
     public static final int MASK_ENERGY = 2;
     public static final int MASK_FLUID = 4;
     public static final int MASK_CRANK_ACTIVE = 8;
+    public static final int MASK_NETHER = 16;
 
     private final List<BlockPos> combustionPositions = new ArrayList<>();
     private final List<BlockPos> fluidPositions = new ArrayList<>();
     private final List<BlockPos> energyPositions = new ArrayList<>();
     private final List<BlockPos> crankPositions = new ArrayList<>();
+    private final List<BlockPos> netherPositions = new ArrayList<>();
     private long lastRefreshTick = Long.MIN_VALUE;
 
     public void clear() {
@@ -39,6 +41,7 @@ public final class StructureUpgrades {
         fluidPositions.clear();
         energyPositions.clear();
         crankPositions.clear();
+        netherPositions.clear();
         lastRefreshTick = Long.MIN_VALUE;
     }
 
@@ -66,6 +69,7 @@ public final class StructureUpgrades {
         fluidPositions.clear();
         energyPositions.clear();
         crankPositions.clear();
+        netherPositions.clear();
 
         Set<BlockPos> seen = new LinkedHashSet<>();
         for (BlockPos portPos : ports) {
@@ -83,10 +87,18 @@ public final class StructureUpgrades {
                 } else if (be instanceof CrankUpgradeBlockEntity crank && crank.isFormed()) {
                     BlockPos ctrlPos = crank.getBlockPos();
                     if (seen.add(ctrlPos)) crankPositions.add(ctrlPos.immutable());
-                } else if (be instanceof StructurePartBlockEntity part
-                        && part.getController() instanceof CrankUpgradeBlockEntity crank && crank.isFormed()) {
-                    BlockPos ctrlPos = crank.getBlockPos();
-                    if (seen.add(ctrlPos)) crankPositions.add(ctrlPos.immutable());
+                } else if (be instanceof NetherUpgradeBlockEntity nether && nether.isFormed()) {
+                    BlockPos ctrlPos = nether.getBlockPos();
+                    if (seen.add(ctrlPos)) netherPositions.add(ctrlPos.immutable());
+                } else if (be instanceof StructurePartBlockEntity part) {
+                    StationControllerBlockEntity ctrl = part.getController();
+                    if (ctrl instanceof CrankUpgradeBlockEntity crank && crank.isFormed()) {
+                        BlockPos ctrlPos = crank.getBlockPos();
+                        if (seen.add(ctrlPos)) crankPositions.add(ctrlPos.immutable());
+                    } else if (ctrl instanceof NetherUpgradeBlockEntity nether && nether.isFormed()) {
+                        BlockPos ctrlPos = nether.getBlockPos();
+                        if (seen.add(ctrlPos)) netherPositions.add(ctrlPos.immutable());
+                    }
                 }
             }
         }
@@ -218,12 +230,26 @@ public final class StructureUpgrades {
         return totalSent;
     }
 
+    public boolean hasNetherUpgrade(StationControllerBlockEntity station) {
+        refreshIfNeeded(station);
+        Level level = station.getLevel();
+        if (level == null || netherPositions.isEmpty()) return false;
+        for (BlockPos pos : netherPositions) {
+            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof NetherUpgradeBlockEntity nether
+                    && nether.isActiveFor(station.getBlockPos())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public int getSummaryMask(StationControllerBlockEntity station) {
         int mask = 0;
         if (hasKind(station, StructureUpgradeBlock.Kind.COMBUSTION)) mask |= MASK_COMBUSTION;
         if (hasKind(station, StructureUpgradeBlock.Kind.ENERGY)) mask |= MASK_ENERGY;
         if (hasKind(station, StructureUpgradeBlock.Kind.FLUID)) mask |= MASK_FLUID;
         if (getSpeedMultiplier(station) > 1.0F) mask |= MASK_CRANK_ACTIVE;
+        if (hasNetherUpgrade(station)) mask |= MASK_NETHER;
         return mask;
     }
 }

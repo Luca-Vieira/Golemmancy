@@ -1,0 +1,6 @@
+{
+  "type": "golemmancy:mining",
+  "tier": "nether",
+  "result": { "id": "minecraft:ancient_debris", "count": 1 },
+  "weight": 8
+}

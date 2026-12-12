@@ -1,0 +1,6 @@
+{
+  "type": "golemmancy:mining",
+  "tier": "medium",
+  "result": { "id": "minecraft:lapis_lazuli", "count": 2 },
+  "weight": 15
+}

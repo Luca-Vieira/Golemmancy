@@ -65,8 +65,8 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 | **Lã** | **Só** o sistema de inventários e o transporte de energia | Balão com bracinhos, **voa** | 🔨 |
 | **Argila** | Produção e pesquisa. Opera estruturas (+25% mais rápido) e a bancada de pesquisa | Humanoide médio | 🔨 |
 | **Cobre** | Energia, manutenção e líquidos. Também faz **pesquisas de líquidos**. Não oxida. +25% corda base (15.000), 8 baldes de líquido e +25% rápido em bombas | Compacto, com bobina nas costas e antena | 🔨 |
-| **Pedra** | Mineração e calor: picareta, pá, lava; trabalha nas mineradoras | Largo, baixo, pesado | ✅ |
-| **Ferro** | Versão eficiente da argila; combate. Também faz **pesquisas de combate**; opera a montadora | Robusto | ✅ |
+| **Pedra** | Mineração e calor: imune a fogo/lava; +30% rápido em Mineradoras; 30 vida, 4 armadura, 16.000 corda, 2 corações | Largo, baixo, pesado | 🔨 |
+| **Ferro** | Versão eficiente da argila (+50% em estruturas, opera a Montadora, +25% em Mineradoras); 40 vida, 6 armadura, 18.000 corda, **3 corações** | Robusto | 🔨 |
 
 - ✅ O **golem balão** do transporte distante é parecido com o golem de lã (§8.5).
 - 🔨 **Como nasce no mundo (manual):**
@@ -83,6 +83,8 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 | Lã | 10 | 16 | cabeça, braços, 1 coração | simples | voo 0,2 |
 | Argila | 16 | 12 | cabeça, braços, pernas, 2 corações | avançado | 0,26 |
 | Cobre | 18 (+2 arm.) | 12 (8 baldes) | cabeça, braços, pernas, 2 corações | avançado | 0,26 |
+| Pedra | 30 (+4 arm.) | 16 | cabeça, braços, pernas, 2 corações | avançado | 0,21 |
+| Ferro | 40 (+6 arm.) | 20 | cabeça, braços, pernas, **3 corações** | avançado | 0,24 |
 
 ### 3.2 Encaixes de peças
 
@@ -129,7 +131,7 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 | **Peneira** | Peneira um bloco e tira itens sorteados | ✅ |
 | **Martelo** | Transforma blocos (pedregulho → cascalho → areia) | ✅ |
 | **Chave inglesa** | Opera a **bomba de suco** | 🔨 |
-| **Picaretas em níveis** | Operam as mineradoras | ✅ |
+| **Picaretas em níveis** | Operam as mineradoras (Pedra = Inicial, Ferro = Média, Diamante = Avançada) | 🔨 |
 | **Pá, balde de ferro, vara de pesca** | Cavar, lava, pescar | ✅ |
 | **Luvas de couro** | Operar a Mesa Avançada | 🔨 |
 | **Mãos hábeis** | Operar a Montadora de Golems | 🔨 |
@@ -467,9 +469,9 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
 | **Bomba de suco** 🔨 | — | **Suco**, sem fim | 3×3×3 (1 Porto + 1 Upgrade). Exige chunk com Suco (1/chunk) e operador com **Chave Inglesa** (Cobre +25% vel.). Balde ou golem com Tanque |
 | **Bomba d'água** 🔨 | — | **Água**, sem fim | 3×3×3 (1 Porto + 1 Upgrade). Funciona em qualquer chunk sem limite (Cobre +25% vel.) |
 | **Bomba de lava** 🔨 | — | **Lava**, sem fim | 3×3×3 (1 Porto + 1 Upgrade). Exige chunk com Lava (máx. 2/chunk; Cobre +25% vel.) |
-| **Mineradora inicial** 🔨 *(forma)* | — | Minérios básicos e pedras | Forma provisória 3×3×3 (2 Portos + 1 Upgrade). Picareta *(funcionalidade na próxima etapa)* |
-| **Mineradora média** 🔨 *(forma)* | Talvez itens ou líquidos | Minérios médios | Forma provisória 3×4×3 (2 Portos + 2 Upgrades). Picareta melhor *(funcionalidade na próxima etapa)* |
-| **Mineradora avançada** 🔨 *(forma)* | Talvez itens ou líquidos | Minérios avançados | Forma provisória 5×4×5 (2 Portos + 3 Upgrades). **Upgrade do Nether**: gera recursos do Nether **no lugar** dos normais *(funcionalidade na próxima etapa)* |
+| **Mineradora inicial** 🔨 | — | Minérios básicos e pedras | 3×3×3 (2 Portos + 1 Upgrade). Exige Chunk Rica em Minérios (máx. 4/nível) e Picareta de Pedra+ (Pedra +30%). Tabela por dados (`golemmancy:mining`) + JEI |
+| **Mineradora média** 🔨 | Upgrades opcionais (RF / Água / Suco) | Minérios médios | 3×4×3 (2 Portos + 2 Upgrades). Exige Picareta de Ferro+. RF +50% vel., Água +25% vel., Suco 2× drops |
+| **Mineradora avançada** 🔨 | Upgrades opcionais + Upgrade do Nether | Minérios avançados (ou Nether) | 5×4×5 (2 Portos + 3 Upgrades). Exige Picareta de Diamante. **Upgrade do Nether (`2×2×2`)** troca para recursos do Nether (Quartzo, Pedra Luminosa, Ouro, Magma, Detritos Ancestrais) |
 | **Farm aquática** 🔨 *(forma)* | Talvez itens ou líquidos | Recursos do mar | Forma provisória 5×3×5 (2 Portos + 2 Upgrades) *(funcionalidade na próxima etapa)* |
 | **Suqueira** 🔨 *(forma)* | 2 líquidos, ou 1 a 4 itens diferentes | Sempre 1 líquido | Forma provisória 3×3×3 (2 Portos + 2 Upgrades) *(funcionalidade na próxima etapa)* |
 | **Decantador** 🔨 *(forma)* | **Líquido + itens** | Sempre 1 item | Forma provisória 3×3×3 (2 Portos + 2 Upgrades) *(funcionalidade na próxima etapa)* |
@@ -580,7 +582,7 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
 | **Combustão** 🔨 | Itens que queimam | Substitui o combustível do Fornão (100% ou 50% se dividido) |
 | **Energia** 🔨 | RF (`32.000 RF`) | Substitui combustível do Fornão; libera receitas com RF na Mesa Avançada; recebe RF do Gerador e de Golems de Lã |
 | **Líquidos** 🔨 | Líquidos (`8.000 mB`) | Substitui combustível do Fornão (Lava/Suco); gera **★ Supervigoroso** na Montadora (Suco); libera receitas com líquidos na Mesa Avançada |
-| **Nether** *(forma)* | — | Mineradora Avançada gera recursos do Nether *(na Etapa 10)* |
+| **Nether** 🔨 | Sem operador (multibloco 2×2) | Mineradora Avançada gera recursos do Nether no lugar dos normais |
 
 ### 9.2 Energia
 

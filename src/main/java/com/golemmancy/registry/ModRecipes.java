@@ -2,6 +2,7 @@ package com.golemmancy.registry;
 
 import com.golemmancy.Golemmancy;
 import com.golemmancy.structure.assembler.GolemAssemblyRecipe;
+import com.golemmancy.structure.miner.MiningRecipe;
 import com.golemmancy.structure.table.AdvancedCraftingRecipe;
 
 import net.minecraft.core.registries.Registries;
@@ -29,6 +30,12 @@ public final class ModRecipes {
 
     public static final DeferredHolder<RecipeSerializer<?>, AdvancedCraftingRecipe.Serializer> ADVANCED_CRAFTING_SERIALIZER =
             RECIPE_SERIALIZERS.register("advanced_crafting", AdvancedCraftingRecipe.Serializer::new);
+
+    public static final DeferredHolder<RecipeType<?>, RecipeType<MiningRecipe>> MINING =
+            RECIPE_TYPES.register("mining", () -> RecipeType.simple(Golemmancy.id("mining")));
+
+    public static final DeferredHolder<RecipeSerializer<?>, MiningRecipe.Serializer> MINING_SERIALIZER =
+            RECIPE_SERIALIZERS.register("mining", MiningRecipe.Serializer::new);
 
     private ModRecipes() {}
 }
