@@ -186,9 +186,10 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 
 | Ferramenta | Função | Estado |
 |---|---|---|
-| **Batuta** | Seleciona golems; marca coleta (azul), entrega (laranja), áreas e alturas de cruzeiro; edita filtros; liga operadores às estruturas (modos em §4.2) | 🔨 |
-| Batuta: mais funções | Pontos de caminho; ligar estações distantes; **copiar e colar configurações** (D94) | ✅ |
-| **Varinha de recolher** | Transforma o golem num **item que guarda tudo** (peças, carga, ordens). Ao ser colocado, ele volta igual | ✅ |
+| **Batuta** | Seleciona golems; marca coleta (azul), entrega (laranja), áreas, alturas de cruzeiro, filtros e **copia/cola configurações** (modos em §4.2) | 🔨 |
+| Batuta: mais funções | Pontos de caminho; ligar estações distantes | ✅ |
+| **Varinha de recolher** | Transforma o golem num **item que guarda tudo** (`Golem Recolhido`: peças, carga, buff, corda e ordens). Ao ser colocado, ele volta igual | 🔨 |
+| **Cartão de configuração** | Salva as ordens de um golem (`Shift + clique`) para arquivar em baús e aplicar em outros (`clique`) | 🔨 |
 | **Cadeira de controle** (bloco) | O jogador senta e **controla um golem** em qualquer situação. Alcance razoável. Era avançada | ✅ |
 | **Detector de chunks** | Escaneia **3×3 chunks** de uma vez (mapa no chat + resumo) mostrando Suco, Lava e Rica em Minérios | 🔨 |
 | **Livro de pesquisa** | Abre a árvore visual de 12 tecnologias em 4 ramos | 🔨 |
@@ -215,17 +216,17 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
   | **Filtro** | Num ponto do golem (coleta ou entrega), abre o filtro daquele ponto | — |
   | **Altura** | Com um golem de lã: a rede dele passa a voar naquela altura | — |
   | **Área** | O bloco vira o **centro** da área, com o maior raio que o cérebro aguenta. Clicar de novo no mesmo centro **diminui o raio** (do 1 volta ao máximo) | Tira a área |
+  | **Copiar** | Cola a configuração copiada no golem clicado (respeitando limites do cérebro) | Copia a configuração do golem clicado para a Batuta |
 
   - A área vai de um bloco abaixo a dois acima do centro e aparece contornada em verde.
   - Prateleiras não têm operador: no modo Rota, o controlador delas é um ponto como um baú.
 - 🔨 **O mesmo bloco não pode ser coleta e entrega** do mesmo golem (a Batuta recusa e avisa).
 - 🔨 **Clique esquerdo com a Batuta limpa a seleção.** A Batuta não quebra blocos nem bate.
-- ✅ **Vários pontos de coleta e entrega**, com cérebro.
-- ✅ **O modo complexo de distribuição vem sempre liberado:**
-  - rodízio, mais próximo, mais distante, aleatório;
-  - **prioridade** (encher um destino antes do próximo);
-  - **divisão por porcentagem**.
-- 💡 Se um ponto estiver cheio ou vazio, o golem pula para o próximo.
+- 🔨 **Vários pontos de coleta e entrega**, com cérebro: Chapéu = 1 por lado; Cérebro Simples = até **4**; Cérebro Avançado = até **8**. Clicar num ponto já marcado remove; todos aparecem destacados em azul/laranja.
+- 🔨 **Modos de distribuição** (trocados na tela de peças do golem):
+  - **rodízio** (padrão), **prioridade** (encher o 1º antes do próximo), **mais próximo**, **mais distante** e **aleatório**;
+  - ✅ **divisão por porcentagem** (a implementar);
+  - 🔨 pontos vazios, cheios ou temporariamente inalcançáveis (cooldown de 30 s, D105) são pulados automaticamente.
 
 ### 4.3 Filtros
 
@@ -243,31 +244,23 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 
 ### 4.4 Caminhos
 
-- ✅ **Bloco de caminho:** cada golem pode ter o seu, escolhido **na tela do golem**.
+- 🔨 **Bloco de caminho:** cada golem pode ter o seu, escolhido **na tela de peças do golem** (clique no botão `Caminho` segurando um bloco; clique vazio limpa). Ganha **+25% de velocidade** ao andar sobre esse bloco.
 - ✅ **Pontos de caminho:** marcados com um modo da Batuta.
-- ✅ Se o caminho estiver bloqueado, o golem **desvia**.
+- 🔨 Se o caminho estiver bloqueado/inalcançável, o golem desvia ou marca o alvo em espera por 30 s (D105).
 
-### 4.5 Coleta de itens do chão
+### 4.5 Coleta de itens do chão 🔨
 
-- ✅ A **maioria dos golems** pode receber a atribuição de coleta: uma área (centro marcado) e um ponto de depósito.
-- ✅ Filtro de coleta por área, importante quando áreas se cruzam.
-- ✅ **Coleta manual** no começo: o golem anda até o item.
-- ✅ O **aspirador** aumenta a área de coleta; o **cérebro** aumenta o tamanho máximo da área.
-- ✅ **Itens reservados:** cada item fica reservado para o primeiro golem que for buscá-lo.
-  - 💡 A reserva é só uma anotação no item: custa quase nada e **economiza** processamento, porque evita dois golems calculando caminho para o mesmo item.
-- 💡 A área tem tamanho máximo, e o golem procura itens de tempos em tempos, não a cada tick.
+- 🔨 **Todos os golems terrestres** podem coletar itens soltos do chão: basta marcar uma **área** + pelo menos um **ponto de entrega** (sem outra ferramenta de área conflitante).
+- 🔨 **Filtro de entrega** vale na coleta do chão (útil quando áreas se cruzam).
+- 🔨 **Coleta manual** sem peças (alcance 2 blocos) e **Aspirador de Pó** (coração: soma **+2 ao raio máximo da área** e puxa itens a **4,5 blocos** de distância).
+- 🔨 **Barril de Carga** (coração: **+32 de capacidade de carga** para transporte pesado — D111).
+- 🔨 **Itens reservados:** cada item no chão fica reservado para o primeiro golem que foi buscá-lo, evitando disputa de caminho.
+- 🔨 **Desempenho:** olha a área a cada ~4 s. 150 coletores de chão ociosos custam **~2,4 µs por golem por tick** (~0,37 ms para todos).
 
-### 4.6 Copiar e colar configurações
+### 4.6 Copiar e colar configurações 🔨
 
-- ✅ **Copiar a configuração de um golem**, **salvar** e **colar em outros**, inclusive o comportamento avançado (§4.7).
-- 💡 A configuração inclui:
-  - pontos de coleta e entrega;
-  - filtros;
-  - áreas;
-  - bloco e pontos de caminho;
-  - modo de distribuição;
-  - programa avançado.
-- 💡 Salvar num item (um **cartão de configuração**) permite guardar várias num baú. (D94)
+- 🔨 **Modo Copiar na Batuta** (`Shift + clique` no golem copia; `clique` cola) e **Cartão de Configuração** (item para guardar em baús; `Shift + clique no ar` limpa).
+- 🔨 A configuração inclui: pontos de coleta e entrega, filtros, área, carregador, bloco de caminho, rede (golem de lã) e modo de distribuição. Ao colar num golem com limite menor (ex.: chapéu de palha), aplica o que cabe e avisa o que foi ajustado. (Programa avançado entra com §4.7.)
 
 ### 4.7 Programação avançada
 

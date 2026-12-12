@@ -90,11 +90,13 @@ public final class RouteHighlighter {
         poseStack.pushPose();
         poseStack.translate(-camera.x, -camera.y, -camera.z);
 
-        BlockPos pickup = golem.getPickupPos();
-        BlockPos dropoff = golem.getDropoffPos();
+        for (BlockPos pickup : golem.getPickupPositions()) {
+            box(poseStack, lines, new AABB(pickup).inflate(0.004), INPUT_COLOR, 1.0F);
+        }
+        for (BlockPos dropoff : golem.getDropoffPositions()) {
+            box(poseStack, lines, new AABB(dropoff).inflate(0.004), OUTPUT_COLOR, 1.0F);
+        }
         BlockPos charger = golem.getChargerPos();
-        if (pickup != null) box(poseStack, lines, new AABB(pickup).inflate(0.004), INPUT_COLOR, 1.0F);
-        if (dropoff != null) box(poseStack, lines, new AABB(dropoff).inflate(0.004), OUTPUT_COLOR, 1.0F);
         if (charger != null) box(poseStack, lines, new AABB(charger).inflate(0.006), CHARGER_COLOR, 1.0F);
         BoundingBox area = golem.getWorkArea();
         if (area != null) {

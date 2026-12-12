@@ -358,3 +358,53 @@
 - Abra novamente o **Livro de Pesquisa** e confira o nó concluído em verde e o próximo nó (`Silvicultura`) desbloqueado em azul!
 
 **Observação:**
+
+
+---
+
+## Etapa 12 — Ordens Avançadas, Ferramentas do Jogador e Peças Utilitárias
+
+### 12.1 Varinha de Recolher (`Golem Recolhido`)
+- Receita da **Varinha de Recolher**: `1 pérola de ender + 1 lingote de ouro + 1 graveto` (diagonal).
+- Pegue um golem já equipado com peças, buff (ex.: `★ Supervigoroso`), carga nas mãos e rota marcada, e clique direito nele com a **Varinha de Recolher**:
+  - A varinha não é consumida; você recebe o item **`Recolhido: <golem>`** brilhando no inventário (confira no tooltip: buff, corda %, peças e se tem ordens).
+- Clique direito num bloco com o **Golem Recolhido**: o golem volta ao mundo **idêntico** (mesmas peças, carga, corda, buff, pontos e filtros).
+
+**Observação:**
+
+### 12.2 Copiar e Colar Configurações (Batuta modo Copiar + Cartão de Configuração)
+- **Pela Batuta:** troque para o novo modo **`Copiar`** (`Shift + rodinha do mouse`):
+  - **`Shift + clique direito`** num golem já configurado → copia todas as ordens dele (pontos, filtros, área, distribuição, carregador e bloco de caminho);
+  - **`Clique direito normal`** em outro golem → cola as ordens! Teste colar ordens de um golem com Cérebro Simples (3 pontos, área 15×15) num Golem de Palha com Chapéu: ele deve aplicar o que cabe (1 ponto, área 9×9) e avisar o que foi ajustado.
+- **Pelo Cartão de Configuração:** receita `2 papéis + 1 pepita de ouro + 1 redstone` (pode guardar em baús):
+  - `Shift + clique` no golem salva no cartão (o cartão passa a brilhar e mostra resumo no tooltip);
+  - `Clique` em outro golem aplica; `Shift + clique no ar` limpa o cartão.
+
+**Observação:**
+
+### 12.3 Múltiplos Pontos de Coleta/Entrega e 5 Modos de Distribuição
+- Equipe um **Cérebro Simples** (suporta até **4 pontos por lado**) ou **Cérebro Avançado** (até **8 pontos por lado**) num golem (ex.: Golem de Madeira).
+- Com a Batuta no modo **Rota**, marque **2 ou mais baús de coleta** (clique) e **2 ou mais baús de entrega** (`Shift + clique`):
+  - Confira o destaque mostrando **todos** os baús azuis e laranjas ao mesmo tempo; clicar de novo num baú já marcado remove aquele ponto.
+- Abra a **tela de peças do golem** (`agachado + mão vazia`) e clique no novo botão **`Dist: Rodízio`** (na faixa inferior, sem sobrepor nada) para alternar entre **Rodízio**, **Prioridade**, **Mais próximo**, **Mais distante** e **Aleatório**:
+  - Em **Rodízio**, confira que o golem alterna entregas entre os baús;
+  - Em **Prioridade**, encha o 1º baú e veja o golem pular automaticamente para o 2º!
+
+**Observação:**
+
+### 12.4 Coleta de Itens do Chão, Aspirador de Pó e Barril de Carga
+- Receitas:
+  - **Aspirador de Pó** (Coração): `1 funil + 2 cobres + 3 ferros + 1 redstone`;
+  - **Barril de Carga** (Coração): `1 barril + 3 ferros + 2 couros` (**+32 de carga por viagem** — confira na tela de peças e no modelo 3D no peito!).
+- Marque uma **Área** (Batuta modo Área) + um **ponto de entrega** (Batuta modo Rota, `Shift + clique`, sem ponto de coleta) num golem terrestre (ex.: Golem de Palha ou Madeira):
+  - Jogue itens soltos no chão dentro da área e veja o golem recolher tudo e levar para o baú (respeitando o filtro do ponto de entrega se você configurar um!).
+  - Equipe o **Aspirador de Pó** no coração: confira o modelo 3D no peito, o **+2 no raio máximo da área** e o golem puxando itens do chão a até **4,5 blocos** de distância!
+
+**Observação:**
+
+### 12.5 Bloco de Caminho Preferido (+25% Velocidade)
+- Abra a **tela de peças do golem** (`agachado + mão vazia`), pegue qualquer bloco no cursor do inventário (ex.: **Caminho de Terra** ou **Tijolos de Pedra**) e clique no botão **`Caminho`** (à direita do botão de Distribuição):
+  - O ícone do bloco aparece dentro do botão; clique com o cursor vazio para limpar.
+- Faça uma trilha desse bloco entre os baús e veja o golem correr **+25% mais rápido** ao passar por cima dela!
+
+**Observação:**

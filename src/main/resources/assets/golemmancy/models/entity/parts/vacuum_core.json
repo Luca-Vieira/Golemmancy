@@ -1,0 +1,36 @@
+{
+  "textures": {
+    "iron": "minecraft:block/iron_block",
+    "copper": "minecraft:block/copper_block",
+    "core": "minecraft:block/cyan_concrete",
+    "particle": "minecraft:block/iron_block"
+  },
+  "elements": [
+    {
+      "name": "housing",
+      "from": [5.5, 0.5, 7.1],
+      "to": [10.5, 5.5, 8.9],
+      "faces": {
+        "north": { "texture": "#iron" },
+        "south": { "texture": "#iron" },
+        "east": { "texture": "#iron" },
+        "west": { "texture": "#iron" },
+        "up": { "texture": "#copper" },
+        "down": { "texture": "#copper" }
+      }
+    },
+    {
+      "name": "nozzle",
+      "from": [6.5, 1.5, 6.2],
+      "to": [9.5, 4.5, 7.2],
+      "faces": {
+        "north": { "texture": "#core" },
+        "south": { "texture": "#copper" },
+        "east": { "texture": "#copper" },
+        "west": { "texture": "#copper" },
+        "up": { "texture": "#copper" },
+        "down": { "texture": "#copper" }
+      }
+    }
+  ]
+}

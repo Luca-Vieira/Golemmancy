@@ -21,7 +21,12 @@ public enum BatonMode {
      * Área de trabalho: o bloco clicado vira o centro (raio máximo pelo cérebro); clicar de novo no mesmo
      * centro diminui o raio. Shift + clique tira a área do golem.
      */
-    AREA(ChatFormatting.GREEN);
+    AREA(ChatFormatting.GREEN),
+    /**
+     * Copiar e colar configurações (§4.6): Shift + clique num golem copia as ordens dele;
+     * clique normal em outro golem cola as ordens, respeitando o limite do cérebro do destino.
+     */
+    COPY(ChatFormatting.GOLD);
 
     private final ChatFormatting color;
 

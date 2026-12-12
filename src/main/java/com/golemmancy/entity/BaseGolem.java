@@ -13,8 +13,13 @@ import com.golemmancy.Golemmancy;
 import com.golemmancy.debug.GolemTickTimer;
 import com.golemmancy.entity.ai.GolemNavigation;
 import com.golemmancy.entity.part.PartSlot;
-import com.golemmancy.logistics.PointFilter;
+import com.golemmancy.item.BatonMode;
+import com.golemmancy.item.CommandBatonItem;
+import com.golemmancy.item.ConfigCardItem;
 import com.golemmancy.item.GolemPartItem;
+import com.golemmancy.item.RecallWandItem;
+import com.golemmancy.logistics.DistributionMode;
+import com.golemmancy.logistics.PointFilter;
 import com.golemmancy.menu.GolemPartsMenu;
 import com.golemmancy.registry.ModDataComponents;
 import com.golemmancy.registry.ModItems;
@@ -23,6 +28,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.LongArrayTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -45,6 +51,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -96,6 +103,17 @@ public abstract class BaseGolem extends PathfinderMob {
             SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Integer> DATA_FLUID_AMOUNT =
             SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.INT);
+    /** Lista completa de pontos de coleta e entrega (texto compacto "x,y,z;..." para a Batuta destacar todos). */
+    private static final EntityDataAccessor<String> DATA_PICKUPS_SYNC =
+            SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> DATA_DROPOFFS_SYNC =
+            SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.STRING);
+    /** Modo de distribuição entre vários pontos (§4.2). */
+    private static final EntityDataAccessor<Integer> DATA_DISTRIBUTION =
+            SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.INT);
+    /** Bloco de caminho preferido do golem (ID do bloco; vazio = nenhum — §4.4). */
+    private static final EntityDataAccessor<String> DATA_PATH_BLOCK =
+            SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.STRING);
 
     /** Corda padrão (5 minutos de movimento contínuo com chapéu de palha). */
     public static final int DEFAULT_MAX_WIND = 12000;
@@ -116,6 +134,7 @@ public abstract class BaseGolem extends PathfinderMob {
     private static final ResourceLocation PART_ARMOR_ID = Golemmancy.id("part_armor");
     private static final ResourceLocation BOOST_HEALTH_ID = Golemmancy.id("boost_health");
     private static final ResourceLocation BOOST_SPEED_ID = Golemmancy.id("boost_speed");
+    private static final ResourceLocation PATH_SPEED_ID = Golemmancy.id("path_speed");
 
     /** Distância (em blocos) do centro do baú em que o golem já consegue mexer nele. */
     private static final double REACH = 2.0;
@@ -131,6 +150,10 @@ public abstract class BaseGolem extends PathfinderMob {
     private int brainTier = GolemPartItem.NOT_A_BRAIN;
     private int partCarryBonus;
     private int partWindBonus;
+    private boolean hasVacuumCore;
+    private boolean onPreferredPath;
+    @Nullable private Block cachedPathBlock;
+    private String cachedPathBlockId = "";
 
     // Corda (energia dos golems): mantida em campo no servidor para não sincronizar a cada tick.
     private int wind = DEFAULT_MAX_WIND;
@@ -475,12 +498,15 @@ public abstract class BaseGolem extends PathfinderMob {
         int armor = 0;
         int windBonus = 0;
         boolean brain = false;
+        boolean vacuum = false;
         int tier = GolemPartItem.NOT_A_BRAIN;
         for (int i = 0; i < PartSlot.TOTAL; i++) {
-            if (!(getPart(i).getItem() instanceof GolemPartItem part)) continue;
+            ItemStack partStack = getPart(i);
+            if (!(partStack.getItem() instanceof GolemPartItem part)) continue;
             carry += part.getStats().carryBonus();
             armor += part.getStats().armor();
             windBonus += part.getStats().windBonus();
+            if (partStack.is(ModItems.VACUUM_CORE.get())) vacuum = true;
             if (i == PartSlot.HEAD_INDEX && part.isBrain()) {
                 brain = true;
                 tier = part.getStats().brainTier();
@@ -490,6 +516,7 @@ public abstract class BaseGolem extends PathfinderMob {
         this.partWindBonus = windBonus;
         this.hasBrain = brain;
         this.brainTier = tier;
+        this.hasVacuumCore = vacuum;
 
         if (!level().isClientSide) {
             AttributeInstance armorAttribute = getAttribute(Attributes.ARMOR);
@@ -533,6 +560,10 @@ public abstract class BaseGolem extends PathfinderMob {
         builder.define(DATA_BOOST_TIER, 0);
         builder.define(DATA_FLUID_ID, "");
         builder.define(DATA_FLUID_AMOUNT, 0);
+        builder.define(DATA_PICKUPS_SYNC, "");
+        builder.define(DATA_DROPOFFS_SYNC, "");
+        builder.define(DATA_DISTRIBUTION, DistributionMode.ROUND_ROBIN.ordinal());
+        builder.define(DATA_PATH_BLOCK, "");
         for (EntityDataAccessor<ItemStack> part : DATA_PARTS) {
             builder.define(part, ItemStack.EMPTY);
         }
@@ -736,9 +767,29 @@ public abstract class BaseGolem extends PathfinderMob {
         this.ordersChanged = true;
     }
 
-    /** Raio máximo da área: o cérebro define. Chapéu de palha = 4 (9 × 9); cérebros melhores = 7 (15 × 15). */
+    /** Raio máximo da área: o cérebro define (4 = 9×9; cérebros melhores = 7 = 15×15). O Aspirador soma +2 blocos. */
     public int getMaxAreaRadius() {
-        return getBrainTier() >= 1 ? 7 : 4;
+        int base = getBrainTier() >= 1 ? 7 : 4;
+        return hasVacuumCore() ? base + 2 : base;
+    }
+
+    /** Equipado com Aspirador de Pó no coração (aumenta alcance de sucção e área de coleta). */
+    public boolean hasVacuumCore() {
+        refreshPartsIfNeeded();
+        return hasVacuumCore;
+    }
+
+    /** Distância em que o golem consegue puxar itens soltos do chão (2,0 padrão; 4,5 com Aspirador). */
+    public double getGroundCollectReach() {
+        return hasVacuumCore() ? 4.5 : 2.0;
+    }
+
+    /** Quantos pontos de coleta (e de entrega) o cérebro deste golem suporta (§4.2). */
+    public int getMaxRoutePoints() {
+        int tier = getBrainTier();
+        if (tier >= 2) return 8;
+        if (tier == 1) return 4;
+        return 1;
     }
 
     // ---------------------------------------------------------------- memória da plantação
@@ -757,29 +808,241 @@ public abstract class BaseGolem extends PathfinderMob {
 
     // ---------------------------------------------------------------- rota
 
+    private final List<BlockPos> pickupPositions = new ArrayList<>();
+    private final List<BlockPos> dropoffPositions = new ArrayList<>();
     private PointFilter pickupFilter = new PointFilter();
     private PointFilter dropoffFilter = new PointFilter();
 
     @Nullable
     public BlockPos getPickupPos() {
+        if (!level().isClientSide) return pickupPositions.isEmpty() ? null : pickupPositions.get(0);
         return this.entityData.get(DATA_PICKUP).orElse(null);
     }
 
+    /** Todos os pontos de coleta marcados neste golem (no cliente, lidos da sincronização). */
+    public List<BlockPos> getPickupPositions() {
+        if (!level().isClientSide) return List.copyOf(pickupPositions);
+        return parsePosList(this.entityData.get(DATA_PICKUPS_SYNC), getPickupPos());
+    }
+
+    public boolean hasPickupPos(BlockPos pos) {
+        return getPickupPositions().contains(pos);
+    }
+
     public void setPickupPos(@Nullable BlockPos pos) {
-        // Ponto novo, filtro novo (o filtro pertence ao ponto).
+        // Ponto novo (substituição direta): reseta o filtro se mudou o ponto principal.
         if (!java.util.Objects.equals(pos, getPickupPos())) pickupFilter = new PointFilter();
-        this.entityData.set(DATA_PICKUP, Optional.ofNullable(pos));
+        pickupPositions.clear();
+        if (pos != null) pickupPositions.add(pos.immutable());
+        syncPickupPositions();
         this.ordersChanged = true;
+    }
+
+    public void setPickupPositions(List<BlockPos> positions) {
+        pickupPositions.clear();
+        int limit = getMaxRoutePoints();
+        for (BlockPos pos : positions) {
+            if (pos == null) continue;
+            BlockPos imm = pos.immutable();
+            if (!pickupPositions.contains(imm)) {
+                pickupPositions.add(imm);
+                if (pickupPositions.size() >= limit) break;
+            }
+        }
+        syncPickupPositions();
+        this.ordersChanged = true;
+    }
+
+    /** Adiciona um ponto de coleta (respeitando o limite do cérebro). Devolve true se adicionou. */
+    public boolean addPickupPos(BlockPos pos) {
+        BlockPos imm = pos.immutable();
+        if (pickupPositions.contains(imm) || pickupPositions.size() >= getMaxRoutePoints()) return false;
+        pickupPositions.add(imm);
+        syncPickupPositions();
+        this.ordersChanged = true;
+        return true;
+    }
+
+    public boolean removePickupPos(BlockPos pos) {
+        if (!pickupPositions.remove(pos)) return false;
+        if (pickupPositions.isEmpty()) pickupFilter = new PointFilter();
+        syncPickupPositions();
+        this.ordersChanged = true;
+        return true;
+    }
+
+    private void syncPickupPositions() {
+        BlockPos first = pickupPositions.isEmpty() ? null : pickupPositions.get(0);
+        this.entityData.set(DATA_PICKUP, Optional.ofNullable(first));
+        this.entityData.set(DATA_PICKUPS_SYNC, encodePosList(pickupPositions));
     }
 
     @Nullable
     public BlockPos getDropoffPos() {
+        if (!level().isClientSide) return dropoffPositions.isEmpty() ? null : dropoffPositions.get(0);
         return this.entityData.get(DATA_DROPOFF).orElse(null);
+    }
+
+    /** Todos os pontos de entrega marcados neste golem (no cliente, lidos da sincronização). */
+    public List<BlockPos> getDropoffPositions() {
+        if (!level().isClientSide) return List.copyOf(dropoffPositions);
+        return parsePosList(this.entityData.get(DATA_DROPOFFS_SYNC), getDropoffPos());
+    }
+
+    public boolean hasDropoffPos(BlockPos pos) {
+        return getDropoffPositions().contains(pos);
     }
 
     public void setDropoffPos(@Nullable BlockPos pos) {
         if (!java.util.Objects.equals(pos, getDropoffPos())) dropoffFilter = new PointFilter();
-        this.entityData.set(DATA_DROPOFF, Optional.ofNullable(pos));
+        dropoffPositions.clear();
+        if (pos != null) dropoffPositions.add(pos.immutable());
+        syncDropoffPositions();
+        this.ordersChanged = true;
+    }
+
+    public void setDropoffPositions(List<BlockPos> positions) {
+        dropoffPositions.clear();
+        int limit = getMaxRoutePoints();
+        for (BlockPos pos : positions) {
+            if (pos == null) continue;
+            BlockPos imm = pos.immutable();
+            if (!dropoffPositions.contains(imm)) {
+                dropoffPositions.add(imm);
+                if (dropoffPositions.size() >= limit) break;
+            }
+        }
+        syncDropoffPositions();
+        this.ordersChanged = true;
+    }
+
+    /** Adiciona um ponto de entrega (respeitando o limite do cérebro). Devolve true se adicionou. */
+    public boolean addDropoffPos(BlockPos pos) {
+        BlockPos imm = pos.immutable();
+        if (dropoffPositions.contains(imm) || dropoffPositions.size() >= getMaxRoutePoints()) return false;
+        dropoffPositions.add(imm);
+        syncDropoffPositions();
+        this.ordersChanged = true;
+        return true;
+    }
+
+    public boolean removeDropoffPos(BlockPos pos) {
+        if (!dropoffPositions.remove(pos)) return false;
+        if (dropoffPositions.isEmpty()) dropoffFilter = new PointFilter();
+        syncDropoffPositions();
+        this.ordersChanged = true;
+        return true;
+    }
+
+    private void syncDropoffPositions() {
+        BlockPos first = dropoffPositions.isEmpty() ? null : dropoffPositions.get(0);
+        this.entityData.set(DATA_DROPOFF, Optional.ofNullable(first));
+        this.entityData.set(DATA_DROPOFFS_SYNC, encodePosList(dropoffPositions));
+    }
+
+    public DistributionMode getDistributionMode() {
+        return DistributionMode.byId(this.entityData.get(DATA_DISTRIBUTION));
+    }
+
+    public void setDistributionMode(DistributionMode mode) {
+        this.entityData.set(DATA_DISTRIBUTION, mode.ordinal());
+        this.ordersChanged = true;
+    }
+
+    public DistributionMode cycleDistributionMode() {
+        DistributionMode next = getDistributionMode().next();
+        setDistributionMode(next);
+        return next;
+    }
+
+    /** Bloco de caminho preferido deste golem (+25% velocidade sobre ele; nulo = nenhum — §4.4). */
+    @Nullable
+    public Block getPathBlock() {
+        String id = this.entityData.get(DATA_PATH_BLOCK);
+        if (id.isEmpty()) {
+            cachedPathBlockId = "";
+            cachedPathBlock = null;
+            return null;
+        }
+        if (!id.equals(cachedPathBlockId)) {
+            cachedPathBlockId = id;
+            ResourceLocation rl = ResourceLocation.tryParse(id);
+            cachedPathBlock = rl == null ? null : BuiltInRegistries.BLOCK.getOptional(rl).orElse(null);
+        }
+        return cachedPathBlock;
+    }
+
+    public String getPathBlockId() {
+        return this.entityData.get(DATA_PATH_BLOCK);
+    }
+
+    public void setPathBlock(@Nullable Block block) {
+        if (block == null) {
+            this.entityData.set(DATA_PATH_BLOCK, "");
+            cachedPathBlockId = "";
+            cachedPathBlock = null;
+            if (!level().isClientSide) updatePathSpeedBonus(false);
+            return;
+        }
+        ResourceLocation key = BuiltInRegistries.BLOCK.getKey(block);
+        String id = key.toString();
+        this.entityData.set(DATA_PATH_BLOCK, id);
+        cachedPathBlockId = id;
+        cachedPathBlock = block;
+    }
+
+    public void setPathBlockId(String id) {
+        if (id == null || id.isEmpty()) {
+            setPathBlock(null);
+            return;
+        }
+        ResourceLocation rl = ResourceLocation.tryParse(id);
+        Block block = rl == null ? null : BuiltInRegistries.BLOCK.getOptional(rl).orElse(null);
+        setPathBlock(block);
+    }
+
+    private void updatePathSpeedBonus(boolean active) {
+        if (onPreferredPath == active) return;
+        onPreferredPath = active;
+        AttributeInstance moveSpeed = getAttribute(Attributes.MOVEMENT_SPEED);
+        if (moveSpeed == null) return;
+        moveSpeed.removeModifier(PATH_SPEED_ID);
+        if (active) {
+            moveSpeed.addTransientModifier(new AttributeModifier(PATH_SPEED_ID, 0.25,
+                    AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        }
+    }
+
+    private static String encodePosList(List<BlockPos> list) {
+        if (list.isEmpty()) return "";
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < list.size(); i++) {
+            if (i > 0) sb.append(';');
+            BlockPos p = list.get(i);
+            sb.append(p.getX()).append(',').append(p.getY()).append(',').append(p.getZ());
+        }
+        return sb.toString();
+    }
+
+    private static List<BlockPos> parsePosList(String encoded, @Nullable BlockPos fallback) {
+        if (encoded == null || encoded.isEmpty()) {
+            return fallback == null ? List.of() : List.of(fallback);
+        }
+        List<BlockPos> result = new ArrayList<>();
+        for (String part : encoded.split(";")) {
+            String[] xyz = part.split(",");
+            if (xyz.length != 3) continue;
+            try {
+                result.add(new BlockPos(Integer.parseInt(xyz[0]), Integer.parseInt(xyz[1]), Integer.parseInt(xyz[2])));
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return result;
+    }
+
+    public void setFilter(boolean dropoff, PointFilter filter) {
+        if (dropoff) this.dropoffFilter = filter;
+        else this.pickupFilter = filter;
         this.ordersChanged = true;
     }
 
@@ -834,6 +1097,21 @@ public abstract class BaseGolem extends PathfinderMob {
         return hasArea() && getPart(PartSlot.ARMS).is(ModItems.FIELD_CHARGER.get());
     }
 
+    /**
+     * Coletor de itens do chão (§4.5): tem área marcada + ponto de entrega, sem outra função de área
+     * (plantador, machado, carregador de campo, tanque ou operador) e sem ponto de coleta (ou com Aspirador).
+     */
+    public boolean isGroundCollector() {
+        return hasArea()
+                && getDropoffPos() != null
+                && stationPos == null
+                && !isFarmer()
+                && !isLumberjack()
+                && !isFieldCharger()
+                && !isFluidCarrier()
+                && (getPickupPos() == null || hasVacuumCore());
+    }
+
     public boolean hasRoute() {
         return getPickupPos() != null && getDropoffPos() != null;
     }
@@ -859,8 +1137,24 @@ public abstract class BaseGolem extends PathfinderMob {
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
 
-        // Batuta de Comando: seleciona este golem para receber ordens (e dá corda se precisar).
+        // Varinha de recolher: guarda o golem inteiro (peças, carga, buff e ordens) num item (§3.8).
+        if (held.is(ModItems.RECALL_WAND.get())) {
+            if (!level().isClientSide) RecallWandItem.packGolem(player, this);
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
+
+        // Cartão de configuração: Shift + clique salva as ordens; clique normal cola (§4.6).
+        if (held.is(ModItems.CONFIG_CARD.get())) {
+            if (!level().isClientSide) ConfigCardItem.interactGolem(player, held, this);
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
+
+        // Batuta de Comando: no modo Copiar, copia (Shift+clique) ou cola (clique); nos outros modos, seleciona.
         if (held.is(ModItems.COMMAND_BATON.get())) {
+            if (ModDataComponents.batonMode(held) == BatonMode.COPY) {
+                if (!level().isClientSide) CommandBatonItem.handleCopyMode(player, held, this);
+                return InteractionResult.sidedSuccess(level().isClientSide);
+            }
             if (!level().isClientSide) {
                 held.set(ModDataComponents.SELECTED_GOLEM.get(), getUUID());
                 if (getWind() < getMaxWind()) {
@@ -927,14 +1221,24 @@ public abstract class BaseGolem extends PathfinderMob {
             if (isFieldCharger()) {
                 return Component.translatable("golemmancy.message.status_charger", size, getWindPercent());
             }
+            if (isGroundCollector()) {
+                return Component.translatable("golemmancy.message.status_collector", size, getLoadCount(),
+                        getCarryCapacity(), describePoints(getDropoffPositions()));
+            }
             if (!isFarmer()) return Component.translatable("golemmancy.message.status_area_no_tool", size);
             return Component.translatable("golemmancy.message.status_farm", size, getLoadCount(), getCarryCapacity(),
-                    describe(getPickupPos()), describe(getDropoffPos()));
+                    describePoints(getPickupPositions()), describePoints(getDropoffPositions()));
         }
         return Component.translatable("golemmancy.message.status",
                 isCarrying() ? describe(getCarried()) : Component.translatable("golemmancy.message.nothing"),
-                describe(getPickupPos()),
-                describe(getDropoffPos()));
+                describePoints(getPickupPositions()),
+                describePoints(getDropoffPositions()));
+    }
+
+    protected static Component describePoints(List<BlockPos> points) {
+        if (points.isEmpty()) return Component.translatable("golemmancy.message.unset");
+        if (points.size() == 1) return Component.literal(points.get(0).toShortString());
+        return Component.translatable("golemmancy.message.points_count", points.size());
     }
 
     private void openPartsMenu(Player player) {
@@ -1003,6 +1307,17 @@ public abstract class BaseGolem extends PathfinderMob {
         super.aiStep();
         if (!level().isClientSide && hasBrain() && !isWoundDown() && isMovingForWind()) {
             drainWind(getMovementWindDrain());
+            if ((tickCount + getId()) % 10 == 0) {
+                Block pathBlock = getPathBlock();
+                if (pathBlock != null) {
+                    boolean onPath = level().getBlockState(getBlockPosBelowThatAffectsMyMovement()).is(pathBlock);
+                    updatePathSpeedBonus(onPath);
+                } else if (onPreferredPath) {
+                    updatePathSpeedBonus(false);
+                }
+            }
+        } else if (!level().isClientSide && onPreferredPath && (tickCount + getId()) % 20 == 0) {
+            updatePathSpeedBonus(false);
         }
     }
 
@@ -1090,6 +1405,22 @@ public abstract class BaseGolem extends PathfinderMob {
         super.addAdditionalSaveData(tag);
         if (getPickupPos() != null) tag.putLong("PickupPos", getPickupPos().asLong());
         if (getDropoffPos() != null) tag.putLong("DropoffPos", getDropoffPos().asLong());
+        if (pickupPositions.size() > 1) {
+            long[] arr = new long[pickupPositions.size()];
+            for (int i = 0; i < pickupPositions.size(); i++) arr[i] = pickupPositions.get(i).asLong();
+            tag.put("PickupPositions", new LongArrayTag(arr));
+        }
+        if (dropoffPositions.size() > 1) {
+            long[] arr = new long[dropoffPositions.size()];
+            for (int i = 0; i < dropoffPositions.size(); i++) arr[i] = dropoffPositions.get(i).asLong();
+            tag.put("DropoffPositions", new LongArrayTag(arr));
+        }
+        if (getDistributionMode() != DistributionMode.ROUND_ROBIN) {
+            tag.putString("DistributionMode", getDistributionMode().name());
+        }
+        if (!getPathBlockId().isEmpty()) {
+            tag.putString("PathBlock", getPathBlockId());
+        }
         if (stationPos != null) tag.putLong("StationPos", stationPos.asLong());
         if (getChargerPos() != null) tag.putLong("ChargerPos", getChargerPos().asLong());
         tag.putInt("Wind", wind);
@@ -1136,8 +1467,35 @@ public abstract class BaseGolem extends PathfinderMob {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        setPickupPos(tag.contains("PickupPos") ? BlockPos.of(tag.getLong("PickupPos")) : null);
-        setDropoffPos(tag.contains("DropoffPos") ? BlockPos.of(tag.getLong("DropoffPos")) : null);
+        // Carrega as peças primeiro para que o limite de pontos do cérebro já esteja correto ao restaurar rotas múltiplas.
+        if (tag.contains("Parts", Tag.TAG_LIST)) {
+            for (int i = 0; i < PartSlot.TOTAL; i++) setPart(i, ItemStack.EMPTY);
+            ListTag parts = tag.getList("Parts", Tag.TAG_COMPOUND);
+            for (int n = 0; n < parts.size(); n++) {
+                CompoundTag entry = parts.getCompound(n);
+                int i = entry.getByte("Slot");
+                if (i >= 0 && i < PartSlot.TOTAL) setPart(i, ItemStack.parseOptional(registryAccess(), entry));
+            }
+        }
+        if (tag.contains("PickupPositions", Tag.TAG_LONG_ARRAY)) {
+            long[] arr = tag.getLongArray("PickupPositions");
+            List<BlockPos> list = new ArrayList<>(arr.length);
+            for (long packed : arr) list.add(BlockPos.of(packed));
+            setPickupPositions(list);
+        } else {
+            setPickupPos(tag.contains("PickupPos") ? BlockPos.of(tag.getLong("PickupPos")) : null);
+        }
+        if (tag.contains("DropoffPositions", Tag.TAG_LONG_ARRAY)) {
+            long[] arr = tag.getLongArray("DropoffPositions");
+            List<BlockPos> list = new ArrayList<>(arr.length);
+            for (long packed : arr) list.add(BlockPos.of(packed));
+            setDropoffPositions(list);
+        } else {
+            setDropoffPos(tag.contains("DropoffPos") ? BlockPos.of(tag.getLong("DropoffPos")) : null);
+        }
+        setDistributionMode(tag.contains("DistributionMode")
+                ? DistributionMode.byName(tag.getString("DistributionMode")) : DistributionMode.ROUND_ROBIN);
+        setPathBlockId(tag.getString("PathBlock"));
         stationPos = tag.contains("StationPos") ? BlockPos.of(tag.getLong("StationPos")) : null;
         setChargerPos(tag.contains("ChargerPos") ? BlockPos.of(tag.getLong("ChargerPos")) : null);
         // Carrega o buff antes da corda, para o limite máximo de corda já estar atualizado.
@@ -1166,16 +1524,6 @@ public abstract class BaseGolem extends PathfinderMob {
             ResourceLocation id = ResourceLocation.tryParse(entry.getString("Item"));
             Item item = id == null ? null : BuiltInRegistries.ITEM.getOptional(id).orElse(null);
             if (item != null) planted.put(BlockPos.of(entry.getLong("Pos")), item);
-        }
-        // Golems salvos antes das peças existirem não têm a lista: ficam com as peças de fábrica (o chapéu).
-        if (tag.contains("Parts", Tag.TAG_LIST)) {
-            for (int i = 0; i < PartSlot.TOTAL; i++) setPart(i, ItemStack.EMPTY);
-            ListTag parts = tag.getList("Parts", Tag.TAG_COMPOUND);
-            for (int n = 0; n < parts.size(); n++) {
-                CompoundTag entry = parts.getCompound(n);
-                int i = entry.getByte("Slot");
-                if (i >= 0 && i < PartSlot.TOTAL) setPart(i, ItemStack.parseOptional(registryAccess(), entry));
-            }
         }
     }
 

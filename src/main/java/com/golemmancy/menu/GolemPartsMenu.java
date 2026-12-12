@@ -29,9 +29,9 @@ public class GolemPartsMenu extends AbstractContainerMenu {
     /** Posição (na tela) da carga do golem. */
     public static final int CARRIED_X = 152;
     public static final int CARRIED_Y = 18;
-    /** Altura do inventário do jogador na tela (folga extra para os textos de status abaixo dos corações). */
-    public static final int PLAYER_INV_Y = 102;
-    public static final int HOTBAR_Y = 160;
+    /** Altura do inventário do jogador na tela (folga extra para status e controles de logística). */
+    public static final int PLAYER_INV_Y = 120;
+    public static final int HOTBAR_Y = 178;
 
     @Nullable private final BaseGolem golem;
     private final int partSlotCount;

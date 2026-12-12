@@ -29,6 +29,8 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.BASKET.get());
                         output.accept(ModItems.ARMOR_PLATE.get());
                         output.accept(ModItems.COPPER_BATTERY.get());
+                        output.accept(ModItems.VACUUM_CORE.get());
+                        output.accept(ModItems.BARREL_CORE.get());
                         output.accept(ModItems.OVEN_GLOVES.get());
                         output.accept(ModItems.LEATHER_GLOVES.get());
                         output.accept(ModItems.NIMBLE_HANDS.get());
@@ -41,6 +43,8 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.IRON_PICKAXE_PART.get());
                         output.accept(ModItems.DIAMOND_PICKAXE_PART.get());
                         output.accept(ModItems.COMMAND_BATON.get());
+                        output.accept(ModItems.RECALL_WAND.get());
+                        output.accept(ModItems.CONFIG_CARD.get());
                         output.accept(ModItems.CHUNK_DETECTOR.get());
                         output.accept(ModItems.JUICE_BUCKET.get());
                         output.accept(ModItems.STRAW_GOLEM_SPAWN_EGG.get());

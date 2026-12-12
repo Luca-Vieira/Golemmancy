@@ -11,6 +11,7 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -36,6 +37,18 @@ public final class ModDataComponents {
             DATA_COMPONENTS.registerComponentType("golem_boost", builder -> builder
                     .persistent(Codec.INT)
                     .networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** Dados completos de um golem recolhido pela Varinha de Recolher (§3.8). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<CustomData>> PACKED_GOLEM =
+            DATA_COMPONENTS.registerComponentType("packed_golem", builder -> builder
+                    .persistent(CustomData.CODEC)
+                    .networkSynchronized(CustomData.STREAM_CODEC));
+
+    /** Configuração copiada de um golem (pontos, filtros, área, distribuição e bloco de caminho — §4.6). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<CustomData>> GOLEM_CONFIG =
+            DATA_COMPONENTS.registerComponentType("golem_config", builder -> builder
+                    .persistent(CustomData.CODEC)
+                    .networkSynchronized(CustomData.STREAM_CODEC));
 
     public static BatonMode batonMode(ItemStack stack) {
         return BatonMode.byId(stack.getOrDefault(BATON_MODE.get(), 0));

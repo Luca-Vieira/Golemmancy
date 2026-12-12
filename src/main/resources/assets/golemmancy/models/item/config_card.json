@@ -1,0 +1,37 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "paper": "minecraft:block/white_wool",
+    "border": "minecraft:block/gold_block",
+    "ink": "minecraft:block/redstone_block",
+    "particle": "minecraft:block/white_wool"
+  },
+  "elements": [
+    {
+      "name": "card",
+      "from": [2.5, 2.0, 7.2],
+      "to": [13.5, 14.0, 8.8],
+      "faces": {
+        "north": { "texture": "#paper" },
+        "south": { "texture": "#paper" },
+        "east": { "texture": "#border" },
+        "west": { "texture": "#border" },
+        "up": { "texture": "#border" },
+        "down": { "texture": "#border" }
+      }
+    },
+    {
+      "name": "header",
+      "from": [4.0, 9.5, 7.0],
+      "to": [12.0, 11.5, 9.0],
+      "faces": {
+        "north": { "texture": "#ink" },
+        "south": { "texture": "#ink" },
+        "east": { "texture": "#ink" },
+        "west": { "texture": "#ink" },
+        "up": { "texture": "#ink" },
+        "down": { "texture": "#ink" }
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "textures": {
+    "wood": "minecraft:block/barrel_side",
+    "top": "minecraft:block/barrel_top",
+    "band": "minecraft:block/iron_block",
+    "particle": "minecraft:block/barrel_side"
+  },
+  "elements": [
+    {
+      "name": "barrel",
+      "from": [5.0, 0.2, 6.8],
+      "to": [11.0, 5.8, 9.4],
+      "faces": {
+        "north": { "texture": "#wood" },
+        "south": { "texture": "#wood" },
+        "east": { "texture": "#wood" },
+        "west": { "texture": "#wood" },
+        "up": { "texture": "#top" },
+        "down": { "texture": "#top" }
+      }
+    },
+    {
+      "name": "band",
+      "from": [4.8, 2.5, 6.6],
+      "to": [11.2, 3.5, 9.6],
+      "faces": {
+        "north": { "texture": "#band" },
+        "south": { "texture": "#band" },
+        "east": { "texture": "#band" },
+        "west": { "texture": "#band" },
+        "up": { "texture": "#band" },
+        "down": { "texture": "#band" }
+      }
+    }
+  ]
+}

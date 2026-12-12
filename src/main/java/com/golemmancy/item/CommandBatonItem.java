@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import com.golemmancy.entity.BaseGolem;
 import com.golemmancy.entity.WoolGolem;
+import com.golemmancy.logistics.GolemConfig;
 import com.golemmancy.storage.StorageInterfaceBlockEntity;
 import com.golemmancy.menu.PointFilterMenu;
 import com.golemmancy.registry.ModDataComponents;
@@ -26,6 +27,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -59,6 +61,9 @@ public class CommandBatonItem extends Item {
         if (player == null) return InteractionResult.PASS;
 
         BatonMode mode = ModDataComponents.batonMode(stack);
+        if (mode == BatonMode.COPY) {
+            return InteractionResult.PASS;
+        }
         if (mode == BatonMode.AREA) {
             if (!level.isClientSide) markArea(stack, player, (ServerLevel) level, pos);
             return InteractionResult.SUCCESS;
@@ -114,21 +119,57 @@ public class CommandBatonItem extends Item {
         }
         boolean dropoff = player.isShiftKeyDown();
         // O mesmo bloco não pode ser coleta e entrega do mesmo golem.
-        if (pos.equals(dropoff ? golem.getPickupPos() : golem.getDropoffPos())) {
+        if (dropoff ? golem.hasPickupPos(pos) : golem.hasDropoffPos(pos)) {
             player.displayClientMessage(Component.translatable(dropoff ? "golemmancy.message.already_pickup"
                     : "golemmancy.message.already_dropoff").withStyle(ChatFormatting.RED), true);
             level.playSound(null, pos, SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.PLAYERS, 0.6F, 0.6F);
             return InteractionResult.SUCCESS;
         }
         golem.setStationPos(null);
-        if (dropoff) {
-            golem.setDropoffPos(pos.immutable());
-            player.displayClientMessage(Component.translatable("golemmancy.message.dropoff_set", coords), true);
-        } else {
-            golem.setPickupPos(pos.immutable());
-            player.displayClientMessage(Component.translatable("golemmancy.message.pickup_set", coords), true);
+        int maxPoints = golem.getMaxRoutePoints();
+        if (maxPoints <= 1) {
+            if (dropoff) {
+                golem.setDropoffPos(pos.immutable());
+                player.displayClientMessage(Component.translatable("golemmancy.message.dropoff_set", coords), true);
+            } else {
+                golem.setPickupPos(pos.immutable());
+                player.displayClientMessage(Component.translatable("golemmancy.message.pickup_set", coords), true);
+            }
+            level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, dropoff ? 0.8F : 1.2F);
+            return InteractionResult.SUCCESS;
         }
-        level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, dropoff ? 0.8F : 1.2F);
+        // Com cérebro (nível >= 1): suporta vários pontos; clicar num já marcado remove.
+        if (dropoff) {
+            if (golem.hasDropoffPos(pos)) {
+                golem.removeDropoffPos(pos);
+                player.displayClientMessage(Component.translatable("golemmancy.message.dropoff_removed",
+                        golem.getDropoffPositions().size(), maxPoints), true);
+                level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, 0.6F);
+            } else if (golem.addDropoffPos(pos)) {
+                player.displayClientMessage(Component.translatable("golemmancy.message.dropoff_added",
+                        coords, golem.getDropoffPositions().size(), maxPoints), true);
+                level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, 0.8F);
+            } else {
+                player.displayClientMessage(Component.translatable("golemmancy.message.route_limit_reached", maxPoints)
+                        .withStyle(ChatFormatting.RED), true);
+                level.playSound(null, pos, SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.PLAYERS, 0.6F, 0.6F);
+            }
+        } else {
+            if (golem.hasPickupPos(pos)) {
+                golem.removePickupPos(pos);
+                player.displayClientMessage(Component.translatable("golemmancy.message.pickup_removed",
+                        golem.getPickupPositions().size(), maxPoints), true);
+                level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, 0.6F);
+            } else if (golem.addPickupPos(pos)) {
+                player.displayClientMessage(Component.translatable("golemmancy.message.pickup_added",
+                        coords, golem.getPickupPositions().size(), maxPoints), true);
+                level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, 1.2F);
+            } else {
+                player.displayClientMessage(Component.translatable("golemmancy.message.route_limit_reached", maxPoints)
+                        .withStyle(ChatFormatting.RED), true);
+                level.playSound(null, pos, SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.PLAYERS, 0.6F, 0.6F);
+            }
+        }
         return InteractionResult.SUCCESS;
     }
 
@@ -219,16 +260,39 @@ public class CommandBatonItem extends Item {
         golem.setStationPos(null);
         golem.setArea(pos, radius);
         int side = radius * 2 + 1;
-        boolean hasAreaTool = golem.isFarmer() || golem.isLumberjack() || golem.isFieldCharger();
+        boolean hasAreaTool = golem.isFarmer() || golem.isLumberjack() || golem.isFieldCharger() || golem.isGroundCollector();
         player.displayClientMessage(Component.translatable(hasAreaTool ? "golemmancy.message.area_set"
                 : "golemmancy.message.area_set_no_tool", radius, side, side), true);
         level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, 1.0F + radius * 0.15F);
     }
 
+    /** Modo copiar (§4.6): Shift + clique num golem copia; clique normal cola no golem clicado. */
+    public static void handleCopyMode(Player player, ItemStack baton, BaseGolem golem) {
+        Level level = golem.level();
+        if (player.isShiftKeyDown()) {
+            baton.set(ModDataComponents.GOLEM_CONFIG.get(), GolemConfig.capture(golem));
+            level.playSound(null, golem.blockPosition(), SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT,
+                    SoundSource.PLAYERS, 0.7F, 1.2F);
+            player.displayClientMessage(Component.translatable("golemmancy.message.config_copied", golem.getDisplayName()), true);
+            return;
+        }
+        CustomData saved = baton.get(ModDataComponents.GOLEM_CONFIG.get());
+        if (saved == null) {
+            player.displayClientMessage(Component.translatable("golemmancy.message.config_empty"), true);
+            return;
+        }
+        GolemConfig.ApplyResult result = GolemConfig.apply(saved, golem);
+        level.playSound(null, golem.blockPosition(), SoundEvents.NOTE_BLOCK_CHIME.value(),
+                SoundSource.PLAYERS, 0.7F, result.partial() ? 0.9F : 1.4F);
+        player.displayClientMessage(result.partial() && result.warning() != null
+                ? result.warning()
+                : Component.translatable("golemmancy.message.config_pasted", golem.getDisplayName()), true);
+    }
+
     /** Modo filtro: abre o filtro do ponto clicado (coleta ou entrega). */
     private static void openFilterAt(Player player, BaseGolem golem, BlockPos pos) {
-        boolean pickup = pos.equals(golem.getPickupPos());
-        boolean dropoff = pos.equals(golem.getDropoffPos());
+        boolean pickup = golem.hasPickupPos(pos);
+        boolean dropoff = golem.hasDropoffPos(pos);
         if (!pickup && !dropoff) {
             player.displayClientMessage(Component.translatable("golemmancy.message.not_a_point"), true);
             return;
@@ -343,6 +407,11 @@ public class CommandBatonItem extends Item {
             tooltip.add(Component.translatable("item.golemmancy.command_baton.tooltip.area_clear").withStyle(ChatFormatting.GRAY));
         } else if (ModDataComponents.batonMode(stack) == BatonMode.ALTITUDE) {
             tooltip.add(Component.translatable("item.golemmancy.command_baton.tooltip.altitude").withStyle(ChatFormatting.GRAY));
+        } else if (ModDataComponents.batonMode(stack) == BatonMode.COPY) {
+            tooltip.add(Component.translatable("item.golemmancy.command_baton.tooltip.copy").withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("item.golemmancy.command_baton.tooltip.paste").withStyle(ChatFormatting.GRAY));
+            CustomData saved = stack.get(ModDataComponents.GOLEM_CONFIG.get());
+            if (saved != null) GolemConfig.appendSummaryTooltip(saved, tooltip);
         } else {
             tooltip.add(Component.translatable("item.golemmancy.command_baton.tooltip.pickup").withStyle(ChatFormatting.GRAY));
             tooltip.add(Component.translatable("item.golemmancy.command_baton.tooltip.dropoff").withStyle(ChatFormatting.GRAY));

@@ -88,6 +88,12 @@ public final class ModNetwork {
                         menu.selectRecipe(payload.recipeId());
                     }
                 }));
+        registrar.playToServer(GolemSettingsPayload.TYPE, GolemSettingsPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        GolemSettingsPayload.handle(payload, player);
+                    }
+                }));
     }
 
     /** Ao entrar no mundo e a cada /reload: manda as formas dos multiblocos e o progresso de pesquisa. */

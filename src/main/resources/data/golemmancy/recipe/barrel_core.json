@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ILI",
+    "LBL",
+    " I "
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "L": { "item": "minecraft:leather" },
+    "B": { "item": "minecraft:barrel" }
+  },
+  "result": {
+    "id": "golemmancy:barrel_core",
+    "count": 1
+  }
+}

@@ -1,0 +1,47 @@
+package com.golemmancy.network;
+
+import com.golemmancy.Golemmancy;
+import com.golemmancy.entity.BaseGolem;
+import com.golemmancy.menu.GolemPartsMenu;
+
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
+
+/**
+ * Cliente → servidor: altera configurações rápidas na tela de peças do golem
+ * (ação 0 = alternar modo de distribuição; ação 1 = definir/limpar bloco de caminho).
+ */
+public record GolemSettingsPayload(int containerId, int action, String value) implements CustomPacketPayload {
+    public static final int ACTION_CYCLE_DISTRIBUTION = 0;
+    public static final int ACTION_SET_PATH_BLOCK = 1;
+
+    public static final Type<GolemSettingsPayload> TYPE = new Type<>(Golemmancy.id("golem_settings"));
+
+    public static final StreamCodec<ByteBuf, GolemSettingsPayload> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, GolemSettingsPayload::containerId,
+            ByteBufCodecs.VAR_INT, GolemSettingsPayload::action,
+            ByteBufCodecs.STRING_UTF8, GolemSettingsPayload::value,
+            GolemSettingsPayload::new);
+
+    @Override
+    public Type<GolemSettingsPayload> type() {
+        return TYPE;
+    }
+
+    public static void handle(GolemSettingsPayload payload, ServerPlayer player) {
+        if (!(player.containerMenu instanceof GolemPartsMenu menu) || menu.containerId != payload.containerId()
+                || !menu.stillValid(player)) {
+            return;
+        }
+        BaseGolem golem = menu.getGolem();
+        if (golem == null) return;
+        if (payload.action() == ACTION_CYCLE_DISTRIBUTION) {
+            golem.cycleDistributionMode();
+        } else if (payload.action() == ACTION_SET_PATH_BLOCK) {
+            golem.setPathBlockId(payload.value());
+        }
+    }
+}

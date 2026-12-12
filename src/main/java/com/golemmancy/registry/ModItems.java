@@ -8,7 +8,10 @@ import com.golemmancy.item.AssembledGolemItem;
 import com.golemmancy.item.AwakeningCoreItem;
 import com.golemmancy.item.ChunkDetectorItem;
 import com.golemmancy.item.CommandBatonItem;
+import com.golemmancy.item.ConfigCardItem;
 import com.golemmancy.item.GolemPartItem;
+import com.golemmancy.item.PackedGolemItem;
+import com.golemmancy.item.RecallWandItem;
 import com.golemmancy.item.ResearchBookItem;
 import com.golemmancy.item.StationControllerItem;
 import com.golemmancy.item.StrawHatItem;
@@ -61,6 +64,16 @@ public final class ModItems {
     /** Coração: bateria de cobre. Aumenta a corda máxima (+6.000) e a carga de RF do Golem de Lã. */
     public static final DeferredItem<GolemPartItem> COPPER_BATTERY =
             ITEMS.registerItem("copper_battery", props -> new GolemPartItem(props, PartSlot.CORE, GolemPartItem.Stats.wind(6000)),
+                    new Item.Properties().stacksTo(16));
+
+    /** Coração: aspirador de pó. Aumenta o raio da área (+2) e puxa itens do chão de longe (4,5 blocos — §4.5). */
+    public static final DeferredItem<GolemPartItem> VACUUM_CORE =
+            ITEMS.registerItem("vacuum_core", props -> new GolemPartItem(props, PartSlot.CORE, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
+    /** Coração: barril de carga. Transporte pesado (+32 de carga por viagem — D111). */
+    public static final DeferredItem<GolemPartItem> BARREL_CORE =
+            ITEMS.registerItem("barrel_core", props -> new GolemPartItem(props, PartSlot.CORE, GolemPartItem.Stats.carry(32)),
                     new Item.Properties().stacksTo(16));
 
     /** Braços: luvas de forno. Exigidas para operar o Fornão. */
@@ -217,6 +230,18 @@ public final class ModItems {
     /** Ferramenta de ordens simples: seleciona golems e marca baús de coleta e entrega. */
     public static final DeferredItem<CommandBatonItem> COMMAND_BATON =
             ITEMS.registerItem("command_baton", CommandBatonItem::new, new Item.Properties().stacksTo(1));
+
+    /** Varinha de recolher: guarda um golem inteiro (peças, carga, buff e ordens) num item (§3.8). */
+    public static final DeferredItem<RecallWandItem> RECALL_WAND =
+            ITEMS.registerItem("recall_wand", RecallWandItem::new, new Item.Properties().stacksTo(1));
+
+    /** Golem recolhido pela Varinha de Recolher (clique num bloco para colocá-lo de volta igual). */
+    public static final DeferredItem<PackedGolemItem> PACKED_GOLEM =
+            ITEMS.registerItem("packed_golem", PackedGolemItem::new, new Item.Properties().stacksTo(1));
+
+    /** Cartão de configuração: salva e aplica ordens de golems (pode ficar guardado em baús — §4.6). */
+    public static final DeferredItem<ConfigCardItem> CONFIG_CARD =
+            ITEMS.registerItem("config_card", ConfigCardItem::new, new Item.Properties().stacksTo(1));
 
     /** Detector de chunks especiais: mostra se a chunk tem Suco, Lava ou é Rica em Minérios (§8.1). */
     public static final DeferredItem<ChunkDetectorItem> CHUNK_DETECTOR =

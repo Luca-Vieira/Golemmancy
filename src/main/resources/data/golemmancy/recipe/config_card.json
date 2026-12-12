@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PGP",
+    " R "
+  ],
+  "key": {
+    "P": { "item": "minecraft:paper" },
+    "G": { "item": "minecraft:gold_nugget" },
+    "R": { "item": "minecraft:redstone" }
+  },
+  "result": {
+    "id": "golemmancy:config_card",
+    "count": 1
+  }
+}
