@@ -1001,6 +1001,27 @@ public abstract class BaseGolem extends PathfinderMob {
         setPathBlock(block);
     }
 
+    /** Limite de caracteres para o nome dado ao golem na tela de peças. */
+    public static final int MAX_NAME_LENGTH = 32;
+
+    /** Define (ou limpa, se vazio) o nome customizado do golem a partir da tela dele. */
+    public void applyCustomName(@Nullable String raw) {
+        if (raw == null) {
+            setCustomName(null);
+            return;
+        }
+        StringBuilder clean = new StringBuilder();
+        for (int i = 0; i < raw.length(); i++) {
+            char c = raw.charAt(i);
+            if (!Character.isISOControl(c) && c != '§') clean.append(c);
+        }
+        String trimmed = clean.toString().trim();
+        if (trimmed.length() > MAX_NAME_LENGTH) {
+            trimmed = trimmed.substring(0, MAX_NAME_LENGTH).trim();
+        }
+        setCustomName(trimmed.isEmpty() ? null : Component.literal(trimmed));
+    }
+
     private void updatePathSpeedBonus(boolean active) {
         if (onPreferredPath == active) return;
         onPreferredPath = active;

@@ -231,4 +231,38 @@ public class AdvancedLogisticsGameTests {
             }
         });
     }
+
+    /** Renomear golem pela tela: aplica nome, sanitiza/limita a 32 chars, preserva na Varinha e limpa se vazio. */
+    @GameTest(template = ARENA, timeoutTicks = 40)
+    public static void renameGolemFromInterface(GameTestHelper helper) {
+        floor(helper);
+        StrawGolem golem = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(3, 1, 3));
+        golem.applyCustomName("  Zé do Trigo  ");
+        if (!golem.hasCustomName() || !"Zé do Trigo".equals(golem.getCustomName().getString())) {
+            helper.fail("nome customizado não aplicado corretamente: " + golem.getCustomName());
+        }
+
+        // Recolher e soltar com a Varinha deve preservar o nome customizado.
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack packed = RecallWandItem.packGolem(player, golem);
+        BaseGolem restored = PackedGolemItem.unpackAt(helper.getLevel(), packed,
+                helper.absolutePos(new BlockPos(3, 1, 3)), player);
+        if (restored == null || !restored.hasCustomName() || !"Zé do Trigo".equals(restored.getCustomName().getString())) {
+            helper.fail("nome customizado não preservado após recolher/soltar");
+        }
+
+        // Limite de 32 caracteres + remoção de códigos de cor (§).
+        restored.applyCustomName("§a1234567890123456789012345678901234567890");
+        String cut = restored.getCustomName() == null ? "" : restored.getCustomName().getString();
+        if (cut.length() != BaseGolem.MAX_NAME_LENGTH || cut.contains("§")) {
+            helper.fail("sanitização/limite de 32 caracteres falhou: '" + cut + "' (len=" + cut.length() + ")");
+        }
+
+        // Texto vazio restaura o nome padrão.
+        restored.applyCustomName("   ");
+        if (restored.hasCustomName()) {
+            helper.fail("nome vazio deveria limpar o nome customizado");
+        }
+        helper.succeed();
+    }
 }

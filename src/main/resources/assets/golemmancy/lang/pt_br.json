@@ -609,5 +609,10 @@
   "golemmancy.screen.parts.dist_tooltip_hint": "Clique para trocar · Suporta até %s ponto(s) por lado",
   "golemmancy.screen.parts.path_none": "Caminho",
   "golemmancy.screen.parts.path_tooltip_title": "Bloco de caminho: %s",
-  "golemmancy.screen.parts.path_tooltip_hint": "+25%% velocidade sobre ele · Clique c/ bloco p/ definir ou vazio p/ limpar"
+  "golemmancy.screen.parts.path_tooltip_hint": "+25%% velocidade sobre ele · Clique c/ bloco p/ definir ou vazio p/ limpar",
+  "golemmancy.screen.parts.name_label": "Nome do golem",
+  "golemmancy.screen.parts.name_hint": "Nome do golem...",
+  "golemmancy.screen.parts.name_ok": "OK",
+  "golemmancy.screen.parts.name_tooltip_title": "Salvar nome do golem",
+  "golemmancy.screen.parts.name_tooltip_hint": "Pressione Enter ou OK · Deixe vazio para restaurar o padrão"
 }

@@ -12,11 +12,13 @@ import net.minecraft.server.level.ServerPlayer;
 
 /**
  * Cliente → servidor: altera configurações rápidas na tela de peças do golem
- * (ação 0 = alternar modo de distribuição; ação 1 = definir/limpar bloco de caminho).
+ * (ação 0 = alternar modo de distribuição; ação 1 = definir/limpar bloco de caminho;
+ * ação 2 = definir/limpar nome customizado).
  */
 public record GolemSettingsPayload(int containerId, int action, String value) implements CustomPacketPayload {
     public static final int ACTION_CYCLE_DISTRIBUTION = 0;
     public static final int ACTION_SET_PATH_BLOCK = 1;
+    public static final int ACTION_SET_NAME = 2;
 
     public static final Type<GolemSettingsPayload> TYPE = new Type<>(Golemmancy.id("golem_settings"));
 
@@ -42,6 +44,8 @@ public record GolemSettingsPayload(int containerId, int action, String value) im
             golem.cycleDistributionMode();
         } else if (payload.action() == ACTION_SET_PATH_BLOCK) {
             golem.setPathBlockId(payload.value());
+        } else if (payload.action() == ACTION_SET_NAME) {
+            golem.applyCustomName(payload.value());
         }
     }
 }

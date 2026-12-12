@@ -2,6 +2,8 @@ package com.golemmancy.client.screen;
 
 import java.util.List;
 
+import org.lwjgl.glfw.GLFW;
+
 import com.golemmancy.entity.BaseGolem;
 import com.golemmancy.entity.WoolGolem;
 import com.golemmancy.entity.part.PartSlot;
@@ -12,6 +14,7 @@ import com.golemmancy.registry.ModItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -25,34 +28,56 @@ import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Tela de peças: o golem no retrato à esquerda, os encaixes em volta, status abaixo dos corações
- * e faixa inferior de controles (modo de distribuição e bloco de caminho preferido).
+ * Tela de peças: o golem no retrato à esquerda, os encaixes em volta, status abaixo dos corações,
+ * campo para renomear o golem e faixa inferior de controles (modo de distribuição e bloco de caminho).
  */
 public class GolemPartsScreen extends AbstractContainerScreen<GolemPartsMenu> {
     private static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");
     private static final int TEXT_COLOR = 0x404040;
+    private static final int NAME_BOX_X = 8;
+    private static final int NAME_BOX_Y = 87;
+    private static final int NAME_BOX_W = 132;
+    private static final int NAME_BTN_X = 142;
+    private static final int NAME_BTN_W = 26;
     private static final int DIST_BTN_X = 8;
-    private static final int DIST_BTN_Y = 88;
+    private static final int DIST_BTN_Y = 105;
     private static final int DIST_BTN_W = 104;
     private static final int PATH_BTN_X = 116;
-    private static final int PATH_BTN_Y = 88;
+    private static final int PATH_BTN_Y = 105;
     private static final int PATH_BTN_W = 52;
     private static final int CTRL_BTN_H = 14;
 
     private float xMouse;
     private float yMouse;
+    private EditBox nameBox;
+    private Button saveNameButton;
     private Button distButton;
     private Button pathButton;
 
     public GolemPartsScreen(GolemPartsMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageHeight = 204;
-        this.inventoryLabelY = 108;
+        this.imageHeight = 221;
+        this.inventoryLabelY = 125;
     }
 
     @Override
     protected void init() {
         super.init();
+        this.nameBox = new EditBox(this.font, this.leftPos + NAME_BOX_X, this.topPos + NAME_BOX_Y,
+                NAME_BOX_W, CTRL_BTN_H, Component.translatable("golemmancy.screen.parts.name_label"));
+        this.nameBox.setMaxLength(BaseGolem.MAX_NAME_LENGTH);
+        this.nameBox.setHint(Component.translatable("golemmancy.screen.parts.name_hint").withStyle(ChatFormatting.DARK_GRAY));
+        BaseGolem golem = this.menu.getGolem();
+        if (golem != null && golem.hasCustomName()) {
+            this.nameBox.setValue(golem.getCustomName().getString());
+        }
+        addRenderableWidget(this.nameBox);
+
+        this.saveNameButton = addRenderableWidget(Button.builder(
+                Component.translatable("golemmancy.screen.parts.name_ok"),
+                btn -> sendNameUpdate())
+                .bounds(this.leftPos + NAME_BTN_X, this.topPos + NAME_BOX_Y, NAME_BTN_W, CTRL_BTN_H).build());
+
         this.distButton = addRenderableWidget(Button.builder(Component.empty(), btn -> {
             PacketDistributor.sendToServer(new GolemSettingsPayload(
                     this.menu.containerId, GolemSettingsPayload.ACTION_CYCLE_DISTRIBUTION, ""));
@@ -67,6 +92,42 @@ public class GolemPartsScreen extends AbstractContainerScreen<GolemPartsMenu> {
             PacketDistributor.sendToServer(new GolemSettingsPayload(
                     this.menu.containerId, GolemSettingsPayload.ACTION_SET_PATH_BLOCK, blockId));
         }).bounds(this.leftPos + PATH_BTN_X, this.topPos + PATH_BTN_Y, PATH_BTN_W, CTRL_BTN_H).build());
+    }
+
+    private void sendNameUpdate() {
+        if (this.nameBox == null) return;
+        PacketDistributor.sendToServer(new GolemSettingsPayload(
+                this.menu.containerId, GolemSettingsPayload.ACTION_SET_NAME, this.nameBox.getValue()));
+        this.nameBox.setFocused(false);
+        setFocused(null);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (this.nameBox != null && this.nameBox.isFocused()) {
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+                this.nameBox.setFocused(false);
+                setFocused(null);
+                return true;
+            }
+            if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
+                sendNameUpdate();
+                return true;
+            }
+            // Evita que a tecla do inventário (E) feche a tela enquanto o jogador está digitando o nome.
+            this.nameBox.keyPressed(keyCode, scanCode, modifiers);
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        boolean handled = super.mouseClicked(mouseX, mouseY, button);
+        if (this.nameBox != null && !this.nameBox.isMouseOver(mouseX, mouseY)) {
+            this.nameBox.setFocused(false);
+        }
+        return handled;
     }
 
     @Override
@@ -120,7 +181,7 @@ public class GolemPartsScreen extends AbstractContainerScreen<GolemPartsMenu> {
         int x = this.leftPos;
         int y = this.topPos;
 
-        // Painel padrão vanilla (com folga extra para status e controles abaixo do retrato).
+        // Painel padrão vanilla (com folga extra para status, campo de nome e controles abaixo do retrato).
         graphics.fill(x, y, x + this.imageWidth, y + this.imageHeight, 0xFFC6C6C6);
         graphics.fill(x, y, x + this.imageWidth, y + 1, 0xFFFFFFFF);
         graphics.fill(x, y, x + 1, y + this.imageHeight, 0xFFFFFFFF);
@@ -157,15 +218,17 @@ public class GolemPartsScreen extends AbstractContainerScreen<GolemPartsMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+        BaseGolem golem = this.menu.getGolem();
+        Component headerTitle = golem != null ? golem.getDisplayName() : this.title;
+
         // Rótulo "Carga" em cima do encaixe da carga (canto superior direito) e título limitado para não encostar.
         Component cargo = Component.translatable("golemmancy.screen.parts.cargo");
         int cargoX = GolemPartsMenu.CARRIED_X + 17 - this.font.width(cargo);
-        ScreenText.drawFitted(graphics, this.font, this.title, this.titleLabelX, this.titleLabelY,
+        ScreenText.drawFitted(graphics, this.font, headerTitle, this.titleLabelX, this.titleLabelY,
                 Math.max(40, cargoX - this.titleLabelX - 4), TEXT_COLOR, false);
         graphics.drawString(this.font, cargo, cargoX, this.titleLabelY, TEXT_COLOR, false);
         graphics.drawString(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, TEXT_COLOR, false);
 
-        BaseGolem golem = this.menu.getGolem();
         if (golem == null) return;
 
         // Status alinhados abaixo da fileira de encaixes de coração (que termina em y=35).
@@ -212,6 +275,13 @@ public class GolemPartsScreen extends AbstractContainerScreen<GolemPartsMenu> {
     @Override
     protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
         BaseGolem golem = this.menu.getGolem();
+        if (golem != null && this.saveNameButton != null && this.saveNameButton.isMouseOver(mouseX, mouseY)) {
+            graphics.renderComponentTooltip(this.font, List.of(
+                    Component.translatable("golemmancy.screen.parts.name_tooltip_title").withStyle(ChatFormatting.GOLD),
+                    Component.translatable("golemmancy.screen.parts.name_tooltip_hint").withStyle(ChatFormatting.GRAY)
+            ), mouseX, mouseY);
+            return;
+        }
         if (golem != null && this.distButton != null && this.distButton.isMouseOver(mouseX, mouseY)) {
             graphics.renderComponentTooltip(this.font, List.of(
                     Component.translatable("golemmancy.screen.parts.dist_tooltip_title",

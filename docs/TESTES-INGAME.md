@@ -408,3 +408,11 @@
 - Faça uma trilha desse bloco entre os baús e veja o golem correr **+25% mais rápido** ao passar por cima dela!
 
 **Observação:**
+
+### 12.6 Renomear Golems pela Interface
+- Abra a tela de peças de qualquer golem (`agachado + mão vazia`) e clique no campo **`Nome do golem...`** (acima dos botões de Distribuição/Caminho).
+- Digite um nome (inclusive contendo a letra **`E`** — a tela não deve fechar enquanto digita!) e confirme com **Enter** ou clicando em **`OK`**:
+  - Confira o nome atualizando na hora no topo da tela, ao olhar para o golem no mundo, ao selecioná-lo com a Batuta e ao guardá-lo com a **Varinha de Recolher**.
+- Apague todo o texto e aperte **Enter** / **`OK`**: o golem deve voltar ao nome padrão (ex.: `Golem de Madeira`).
+
+**Observação:**

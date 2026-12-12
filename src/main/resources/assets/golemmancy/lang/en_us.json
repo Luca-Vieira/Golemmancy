@@ -609,5 +609,10 @@
   "golemmancy.screen.parts.dist_tooltip_hint": "Click to cycle · Supports up to %s point(s) per side",
   "golemmancy.screen.parts.path_none": "Path",
   "golemmancy.screen.parts.path_tooltip_title": "Path block: %s",
-  "golemmancy.screen.parts.path_tooltip_hint": "+25%% speed on it · Click w/ block to set or empty to clear"
+  "golemmancy.screen.parts.path_tooltip_hint": "+25%% speed on it · Click w/ block to set or empty to clear",
+  "golemmancy.screen.parts.name_label": "Golem name",
+  "golemmancy.screen.parts.name_hint": "Golem name...",
+  "golemmancy.screen.parts.name_ok": "OK",
+  "golemmancy.screen.parts.name_tooltip_title": "Save golem name",
+  "golemmancy.screen.parts.name_tooltip_hint": "Press Enter or OK · Leave blank to reset to default"
 }
