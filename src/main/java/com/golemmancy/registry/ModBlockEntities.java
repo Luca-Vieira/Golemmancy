@@ -139,16 +139,10 @@ public final class ModBlockEntities {
         // só sem lado). Assim um conector funciona grudado em qualquer bloco das prateleiras.
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, SHELF.get(),
                 (shelf, side) -> side == null ? shelf.getStorage() : null);
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ITEM_STOCK.get(),
-                (stock, side) -> side == null && stock.isFormed() ? stock.getPortItemHandler() : null);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, STRUCTURE_PART.get(),
                 (part, side) -> side == null && part.getController() instanceof ShelfBlockEntity shelf ? shelf.getStorage() : null);
-        // Estoques de Energia / RF: expõem IEnergyStorage (FE/RF) no controlador, nos Portos de Rotação e nos Portos de Golem (sem lado).
-        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ENERGY_STOCK.get(),
-                (stock, side) -> stock.isFormed() ? stock.getEnergyStorage() : null);
-        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ROTATION_PORT.get(),
-                (port, side) -> port.getController() instanceof EnergyStockBlockEntity stock && stock.isFormed()
-                        ? stock.getEnergyStorage() : null);
+        // Estoques de Energia / RF: somente golems interagem pelos Portos de Golem (sem lado);
+        // cabos/canos com lado recebem nulo (a rotação do Gerador entra pela RotationNetwork nos Portos de Rotação).
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, GOLEM_PORT.get(),
                 (port, side) -> side == null && port.getController() instanceof EnergyStockBlockEntity stock && stock.isFormed()
                         ? stock.getEnergyStorage() : null);

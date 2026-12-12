@@ -420,7 +420,12 @@
   "golemmancy.jei.proc.repair.copper.title": "Conserto: Golem de Cobre",
   "golemmancy.jei.proc.repair.copper.1": "Lingote de Cobre: +6 · Bloco de Cobre: +18",
   "golemmancy.screen.item_stock.entry": "%s: %s / %s",
-  "golemmancy.screen.item_stock.hint": "Clique: deposita/pega pilha · Dir.: 1 · Shift: inventário",
+  "golemmancy.screen.item_stock.hint": "Clique c/ item: trava filtro · Dir.: limpa",
+  "golemmancy.screen.fluid_stock.hint": "Clique c/ balde: trava filtro · Dir.: limpa",
+  "golemmancy.screen.stock.golem_only": "Entrada e saída: apenas golems (Portos)",
   "golemmancy.screen.energy_stock.stored": "Energia: %s / %s RF",
-  "golemmancy.screen.energy_stock.io": "Taxa máx.: %s RF/tick (FE/RF e Porto de Rotação)"
+  "golemmancy.screen.energy_stock.io": "Taxa máx.: %s RF/t · só golems / Gerador",
+  "golemmancy.screen.energy_stock.mode.both": "Fluxo: Entrada e Saída",
+  "golemmancy.screen.energy_stock.mode.input": "Fluxo: Somente Entrada",
+  "golemmancy.screen.energy_stock.mode.output": "Fluxo: Somente Saída"
 }

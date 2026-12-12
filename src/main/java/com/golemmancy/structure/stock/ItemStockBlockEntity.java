@@ -37,17 +37,24 @@ public class ItemStockBlockEntity extends StationControllerBlockEntity implement
 
     public static final int DATA_SLOT_COUNT = 0;
     public static final int DATA_AMOUNT_START = 1;
-    public static final int DATA_COUNT = 1 + MAX_SLOTS;
+    public static final int DATA_LOCK_MASK = 1 + MAX_SLOTS;
+    public static final int DATA_COUNT = 2 + MAX_SLOTS;
 
-    /** Cada compartimento guarda 1 template (count=1) + a quantidade real (0..SLOT_CAPACITY). */
+    /** Cada compartimento guarda 1 template (count=1), a quantidade real (0..SLOT_CAPACITY) e se está travado no filtro. */
     private final ItemStack[] templates = new ItemStack[MAX_SLOTS];
     private final int[] counts = new int[MAX_SLOTS];
+    private final boolean[] locked = new boolean[MAX_SLOTS];
     private final IItemHandler handler = new BulkItemHandler();
 
     private final ContainerData data = new ContainerData() {
         @Override
         public int get(int index) {
             if (index == DATA_SLOT_COUNT) return getSlotCount();
+            if (index == DATA_LOCK_MASK) {
+                int mask = 0;
+                for (int i = 0; i < MAX_SLOTS; i++) if (locked[i]) mask |= (1 << i);
+                return mask;
+            }
             int slot = index - DATA_AMOUNT_START;
             if (slot >= 0 && slot < MAX_SLOTS) return counts[slot];
             return 0;
@@ -80,8 +87,49 @@ public class ItemStockBlockEntity extends StationControllerBlockEntity implement
     }
 
     public ItemStack getTemplate(int slot) {
-        if (slot < 0 || slot >= MAX_SLOTS || counts[slot] <= 0) return ItemStack.EMPTY;
-        return templates[slot];
+        if (slot < 0 || slot >= MAX_SLOTS) return ItemStack.EMPTY;
+        return (counts[slot] > 0 || locked[slot]) ? templates[slot] : ItemStack.EMPTY;
+    }
+
+    public boolean isLocked(int slot) {
+        return slot >= 0 && slot < MAX_SLOTS && locked[slot];
+    }
+
+    /**
+     * Configuração do jogador: trava o compartimento num item fantasma (sem consumir o item do jogador).
+     * Se o compartimento já contém itens de outro tipo, não muda o tipo enquanto houver itens dentro.
+     */
+    public boolean setSlotFilter(int slot, ItemStack ghost) {
+        if (slot < 0 || slot >= getSlotCount()) return false;
+        if (ghost.isEmpty()) {
+            locked[slot] = false;
+            if (counts[slot] <= 0) templates[slot] = ItemStack.EMPTY;
+            setChanged();
+            return true;
+        }
+        if (counts[slot] > 0 && !ItemStack.isSameItemSameComponents(templates[slot], ghost)) return false;
+        // Evita duplicar o mesmo item travado em dois compartimentos.
+        for (int i = 0; i < getSlotCount(); i++) {
+            if (i != slot && !getTemplate(i).isEmpty() && ItemStack.isSameItemSameComponents(getTemplate(i), ghost)) {
+                return false;
+            }
+        }
+        templates[slot] = ghost.copyWithCount(1);
+        locked[slot] = true;
+        setChanged();
+        return true;
+    }
+
+    /** Alterna a trava do compartimento atual (se tiver item dentro ou filtro) ou limpa se já estiver travado e vazio. */
+    public void toggleLock(int slot) {
+        if (slot < 0 || slot >= getSlotCount()) return;
+        if (locked[slot]) {
+            locked[slot] = false;
+            if (counts[slot] <= 0) templates[slot] = ItemStack.EMPTY;
+        } else if (counts[slot] > 0 && !templates[slot].isEmpty()) {
+            locked[slot] = true;
+        }
+        setChanged();
     }
 
     public int getCount(int slot) {
@@ -92,19 +140,20 @@ public class ItemStockBlockEntity extends StationControllerBlockEntity implement
         return data;
     }
 
-    /** Insere o máximo possível de {@code stack} (no compartimento compatível ou num vazio); devolve o resto. */
+    /** Insere o máximo possível de {@code stack} (no compartimento compatível ou num vazio destravado); devolve o resto. */
     public ItemStack insertAny(ItemStack stack, boolean simulate) {
         if (stack.isEmpty()) return ItemStack.EMPTY;
         int slots = getSlotCount();
-        // 1. Procura compartimento que já guarda exatamente esse item.
+        // 1. Procura compartimento que já guarda ou está travado exatamente nesse item.
         for (int i = 0; i < slots; i++) {
-            if (counts[i] > 0 && ItemStack.isSameItemSameComponents(templates[i], stack)) {
+            ItemStack tpl = getTemplate(i);
+            if (!tpl.isEmpty() && ItemStack.isSameItemSameComponents(tpl, stack)) {
                 return insertIntoSlot(i, stack, simulate);
             }
         }
-        // 2. Senão, procura o primeiro compartimento vazio.
+        // 2. Senão, procura o primeiro compartimento vazio e destravado.
         for (int i = 0; i < slots; i++) {
-            if (counts[i] == 0) {
+            if (counts[i] == 0 && !locked[i]) {
                 return insertIntoSlot(i, stack, simulate);
             }
         }
@@ -113,11 +162,12 @@ public class ItemStockBlockEntity extends StationControllerBlockEntity implement
 
     public ItemStack insertIntoSlot(int slot, ItemStack stack, boolean simulate) {
         if (slot < 0 || slot >= getSlotCount() || stack.isEmpty()) return stack;
-        if (counts[slot] > 0 && !ItemStack.isSameItemSameComponents(templates[slot], stack)) return stack;
+        ItemStack current = getTemplate(slot);
+        if (!current.isEmpty() && !ItemStack.isSameItemSameComponents(current, stack)) return stack;
         // Evita duplicar o mesmo tipo de item em dois compartimentos diferentes do Estoque Grande.
-        if (counts[slot] == 0) {
+        if (current.isEmpty()) {
             for (int i = 0; i < getSlotCount(); i++) {
-                if (i != slot && counts[i] > 0 && ItemStack.isSameItemSameComponents(templates[i], stack)) {
+                if (i != slot && !getTemplate(i).isEmpty() && ItemStack.isSameItemSameComponents(getTemplate(i), stack)) {
                     return stack;
                 }
             }
@@ -126,7 +176,7 @@ public class ItemStockBlockEntity extends StationControllerBlockEntity implement
         if (space <= 0) return stack;
         int added = Math.min(space, stack.getCount());
         if (!simulate) {
-            if (counts[slot] == 0) templates[slot] = stack.copyWithCount(1);
+            if (counts[slot] == 0 && !locked[slot]) templates[slot] = stack.copyWithCount(1);
             counts[slot] += added;
             setChanged();
         }
@@ -142,7 +192,7 @@ public class ItemStockBlockEntity extends StationControllerBlockEntity implement
             counts[slot] -= taken;
             if (counts[slot] <= 0) {
                 counts[slot] = 0;
-                templates[slot] = ItemStack.EMPTY;
+                if (!locked[slot]) templates[slot] = ItemStack.EMPTY;
             }
             setChanged();
         }
@@ -190,10 +240,11 @@ public class ItemStockBlockEntity extends StationControllerBlockEntity implement
         super.saveAdditional(tag, registries);
         ListTag list = new ListTag();
         for (int i = 0; i < MAX_SLOTS; i++) {
-            if (counts[i] <= 0 || templates[i].isEmpty()) continue;
+            if ((counts[i] <= 0 && !locked[i]) || templates[i].isEmpty()) continue;
             CompoundTag entry = new CompoundTag();
             entry.putInt("Slot", i);
             entry.putInt("Count", counts[i]);
+            entry.putBoolean("Locked", locked[i]);
             entry.put("Item", templates[i].save(registries));
             list.add(entry);
         }
@@ -206,16 +257,19 @@ public class ItemStockBlockEntity extends StationControllerBlockEntity implement
         for (int i = 0; i < MAX_SLOTS; i++) {
             templates[i] = ItemStack.EMPTY;
             counts[i] = 0;
+            locked[i] = false;
         }
         ListTag list = tag.getList("Stock", Tag.TAG_COMPOUND);
         for (int n = 0; n < list.size(); n++) {
             CompoundTag entry = list.getCompound(n);
             int slot = entry.getInt("Slot");
             int count = Math.clamp(entry.getInt("Count"), 0, SLOT_CAPACITY);
+            boolean lock = entry.getBoolean("Locked");
             ItemStack item = ItemStack.parseOptional(registries, entry.getCompound("Item"));
-            if (slot >= 0 && slot < MAX_SLOTS && count > 0 && !item.isEmpty()) {
+            if (slot >= 0 && slot < MAX_SLOTS && (count > 0 || lock) && !item.isEmpty()) {
                 templates[slot] = item.copyWithCount(1);
                 counts[slot] = count;
+                locked[slot] = lock;
             }
         }
     }
@@ -252,9 +306,10 @@ public class ItemStockBlockEntity extends StationControllerBlockEntity implement
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             if (slot < 0 || slot >= getSlotCount() || stack.isEmpty()) return false;
-            if (counts[slot] > 0) return ItemStack.isSameItemSameComponents(templates[slot], stack);
+            ItemStack current = getTemplate(slot);
+            if (!current.isEmpty()) return ItemStack.isSameItemSameComponents(current, stack);
             for (int i = 0; i < getSlotCount(); i++) {
-                if (i != slot && counts[i] > 0 && ItemStack.isSameItemSameComponents(templates[i], stack)) {
+                if (i != slot && !getTemplate(i).isEmpty() && ItemStack.isSameItemSameComponents(getTemplate(i), stack)) {
                     return false;
                 }
             }

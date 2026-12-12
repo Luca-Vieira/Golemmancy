@@ -66,6 +66,21 @@ public class EnergyStockMenu extends AbstractContainerMenu {
         return data.get(EnergyStockBlockEntity.DATA_IO) & 0xFFFF;
     }
 
+    public EnergyStockBlockEntity.TransferMode getTransferMode() {
+        return EnergyStockBlockEntity.TransferMode.byOrdinal(data.get(EnergyStockBlockEntity.DATA_MODE));
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (stock == null || stock.isRemoved()) return false;
+        if (id == 0) {
+            stock.cycleTransferMode();
+            broadcastChanges();
+            return true;
+        }
+        return false;
+    }
+
     @Override
     public boolean stillValid(Player player) {
         return stock != null && !stock.isRemoved()

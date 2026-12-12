@@ -46,11 +46,14 @@ public class FluidStockScreen extends AbstractContainerScreen<FluidStockMenu> {
 
         int count = Math.clamp(menu.getData(FluidStockBlockEntity.DATA_TANK_COUNT), 1, FluidStockBlockEntity.MAX_TANKS);
         for (int i = 0; i < count; i++) {
-            int by = y + 20 + i * 15;
+            int by = y + barY(i, count);
             int bx = x + 12;
             int bw = 152;
-            int bh = 11;
-            graphics.fill(bx - 1, by - 1, bx + bw + 1, by + bh + 1, 0xFF373737);
+            int bh = 12;
+            boolean hovered = mouseX >= bx && mouseX < bx + bw && mouseY >= by && mouseY < by + bh;
+            boolean locked = menu.isLocked(i);
+            int border = hovered ? 0xFFFFFFFF : (locked ? 0xFFC8A030 : 0xFF373737);
+            graphics.fill(bx - 1, by - 1, bx + bw + 1, by + bh + 1, border);
             graphics.fill(bx, by, bx + bw, by + bh, 0xFF606060);
 
             int amount = menu.getData(FluidStockBlockEntity.DATA_AMOUNT_START + i);
@@ -63,24 +66,56 @@ public class FluidStockScreen extends AbstractContainerScreen<FluidStockMenu> {
         }
     }
 
+    private static int barY(int index, int count) {
+        return count == 1 ? 32 : 18 + index * 15;
+    }
+
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         super.renderLabels(graphics, mouseX, mouseY);
         int count = Math.clamp(menu.getData(FluidStockBlockEntity.DATA_TANK_COUNT), 1, FluidStockBlockEntity.MAX_TANKS);
         for (int i = 0; i < count; i++) {
-            int ty = 22 + i * 15;
+            int ty = barY(i, count) + 2;
             int amount = menu.getData(FluidStockBlockEntity.DATA_AMOUNT_START + i);
             int fid = menu.getData(FluidStockBlockEntity.DATA_FLUID_START + i);
+            boolean locked = menu.isLocked(i);
             Component label;
-            if (amount <= 0 || fid < 0) {
+            if (fid < 0) {
                 label = Component.translatable("golemmancy.screen.stock.empty");
             } else {
                 Fluid fluid = BuiltInRegistries.FLUID.byId(fid);
-                Component name = new FluidStack(fluid, amount).getHoverName();
-                label = Component.translatable("golemmancy.screen.stock.entry", name, amount, FluidStockBlockEntity.TANK_CAPACITY);
+                Component name = new FluidStack(fluid, Math.max(1, amount)).getHoverName();
+                String prefix = locked ? "★ " : "";
+                label = Component.translatable("golemmancy.screen.stock.entry",
+                        prefix + name.getString(), amount, FluidStockBlockEntity.TANK_CAPACITY);
             }
-            graphics.drawString(font, label, 16, ty, 0xFFFFFF, true);
+            graphics.drawString(font, label, 16, ty, locked ? 0xFFFFE082 : 0xFFFFFF, true);
         }
+        if (count == 1) {
+            graphics.drawString(font, Component.translatable("golemmancy.screen.fluid_stock.hint"),
+                    12, 52, 0x555555, false);
+            graphics.drawString(font, Component.translatable("golemmancy.screen.stock.golem_only"),
+                    12, 62, 0x606060, false);
+        }
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0 || button == 1) {
+            int count = Math.clamp(menu.getData(FluidStockBlockEntity.DATA_TANK_COUNT), 1, FluidStockBlockEntity.MAX_TANKS);
+            for (int i = 0; i < count; i++) {
+                int bx = leftPos + 12;
+                int by = topPos + barY(i, count);
+                if (mouseX >= bx && mouseX < bx + 152 && mouseY >= by && mouseY < by + 12) {
+                    int action = button == 1 ? FluidStockMenu.ACTION_CLEAR_LOCK : FluidStockMenu.ACTION_SET_OR_TOGGLE;
+                    if (minecraft != null && minecraft.gameMode != null) {
+                        minecraft.gameMode.handleInventoryButtonClick(menu.containerId, FluidStockMenu.encodeButton(i, action));
+                    }
+                    return true;
+                }
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     private static int colorFor(Fluid fluid) {

@@ -1,25 +1,55 @@
 package com.golemmancy.client.screen;
 
+import com.golemmancy.structure.stock.EnergyStockBlockEntity;
 import com.golemmancy.structure.stock.EnergyStockMenu;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
-/** Tela do Estoque de Energia / RF: barra de carga, total em RF e taxa máxima de entrada/saída. */
+/** Tela de configuração do Estoque de Energia / RF: mostra carga, taxa e botão do modo de fluxo para golems. */
 public class EnergyStockScreen extends AbstractContainerScreen<EnergyStockMenu> {
     private static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");
     private static final int BAR_X = 16;
-    private static final int BAR_Y = 30;
+    private static final int BAR_Y = 26;
     private static final int BAR_W = 144;
-    private static final int BAR_H = 14;
+    private static final int BAR_H = 12;
+
+    private Button modeButton;
 
     public EnergyStockScreen(EnergyStockMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
         this.imageHeight = 166;
         this.inventoryLabelY = 72;
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        this.modeButton = addRenderableWidget(Button.builder(modeLabel(), b -> {
+            if (minecraft != null && minecraft.gameMode != null) {
+                minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0);
+            }
+        }).bounds(leftPos + 16, topPos + 50, 144, 16).build());
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        if (modeButton != null) modeButton.setMessage(modeLabel());
+    }
+
+    private Component modeLabel() {
+        EnergyStockBlockEntity.TransferMode mode = menu.getTransferMode();
+        String key = switch (mode) {
+            case BOTH -> "golemmancy.screen.energy_stock.mode.both";
+            case INPUT_ONLY -> "golemmancy.screen.energy_stock.mode.input";
+            case OUTPUT_ONLY -> "golemmancy.screen.energy_stock.mode.output";
+        };
+        return Component.translatable(key);
     }
 
     @Override
@@ -64,11 +94,11 @@ public class EnergyStockScreen extends AbstractContainerScreen<EnergyStockMenu> 
         int pct = Math.clamp((int) Math.round(energy * 100.0 / cap), 0, 100);
 
         graphics.drawString(font, Component.translatable("golemmancy.screen.energy_stock.stored", energy, cap),
-                BAR_X, BAR_Y - 10, 0x404040, false);
+                BAR_X, BAR_Y - 9, 0x404040, false);
         String pctStr = pct + "%";
-        graphics.drawString(font, pctStr, BAR_X + BAR_W - font.width(pctStr), BAR_Y - 10, 0x404040, false);
+        graphics.drawString(font, pctStr, BAR_X + BAR_W - font.width(pctStr), BAR_Y - 9, 0x404040, false);
 
         graphics.drawString(font, Component.translatable("golemmancy.screen.energy_stock.io", menu.getMaxTransfer()),
-                BAR_X, BAR_Y + BAR_H + 6, 0x555555, false);
+                BAR_X, BAR_Y + BAR_H + 3, 0x555555, false);
     }
 }

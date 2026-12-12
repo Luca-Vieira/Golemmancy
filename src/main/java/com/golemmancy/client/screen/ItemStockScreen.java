@@ -11,8 +11,9 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Tela do Estoque de Itens: 1 compartimento grande (Pequeno) ou 4 compartimentos (Grande) de até 4.096 itens cada.
- * Clique com item deposita; clique esquerdo pega 1 pilha; direito pega 1; Shift manda para o inventário.
+ * Tela de configuração do Estoque de Itens (somente golems inserem/retiram).
+ * O jogador pode clicar com um item para travar o filtro fantasma de cada compartimento,
+ * ou clicar com botão direito para destravar.
  */
 public class ItemStockScreen extends AbstractContainerScreen<ItemStockMenu> {
     private static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");
@@ -34,7 +35,7 @@ public class ItemStockScreen extends AbstractContainerScreen<ItemStockMenu> {
 
     private int rowY(int index) {
         int count = menu.getSlotCount();
-        return count == 1 ? 38 : 17 + index * 16;
+        return count == 1 ? 34 : 17 + index * 16;
     }
 
     @Override
@@ -57,7 +58,9 @@ public class ItemStockScreen extends AbstractContainerScreen<ItemStockMenu> {
             int rx = x + ROW_X;
             int ry = y + rowY(i);
             boolean hovered = mouseX >= rx && mouseX < rx + ROW_W && mouseY >= ry && mouseY < ry + ROW_H;
-            graphics.fill(rx - 1, ry - 1, rx + ROW_W + 1, ry + ROW_H + 1, hovered ? 0xFFFFFFFF : 0xFF373737);
+            boolean locked = menu.isLocked(i);
+            int border = hovered ? 0xFFFFFFFF : (locked ? 0xFFC8A030 : 0xFF373737);
+            graphics.fill(rx - 1, ry - 1, rx + ROW_W + 1, ry + ROW_H + 1, border);
             graphics.fill(rx, ry, rx + ROW_W, ry + ROW_H, 0xFF8B8B8B);
 
             int amount = menu.getCount(i);
@@ -66,7 +69,7 @@ public class ItemStockScreen extends AbstractContainerScreen<ItemStockMenu> {
                 graphics.fill(rx + 18, ry + 1, rx + 18 + fill, ry + ROW_H - 1, 0xFF4F87B5);
             }
             ItemStack item = menu.getPreviewItem(i);
-            if (!item.isEmpty() && amount > 0) {
+            if (!item.isEmpty()) {
                 graphics.renderItem(item, rx, ry);
             }
         }
@@ -79,20 +82,24 @@ public class ItemStockScreen extends AbstractContainerScreen<ItemStockMenu> {
         for (int i = 0; i < count; i++) {
             int ty = rowY(i) + 4;
             int amount = menu.getCount(i);
+            boolean locked = menu.isLocked(i);
             ItemStack item = menu.getPreviewItem(i);
             Component label;
-            if (amount <= 0 || item.isEmpty()) {
+            if (item.isEmpty()) {
                 label = Component.translatable("golemmancy.screen.stock.empty");
             } else {
+                String prefix = locked ? "★ " : "";
                 label = Component.translatable("golemmancy.screen.item_stock.entry",
-                        font.plainSubstrByWidth(item.getHoverName().getString(), 78),
+                        prefix + font.plainSubstrByWidth(item.getHoverName().getString(), 68),
                         amount, ItemStockBlockEntity.SLOT_CAPACITY);
             }
-            graphics.drawString(font, label, ROW_X + 20, ty, 0xFFFFFF, true);
+            graphics.drawString(font, label, ROW_X + 20, ty, locked ? 0xFFFFE082 : 0xFFFFFF, true);
         }
         if (count == 1) {
             graphics.drawString(font, Component.translatable("golemmancy.screen.item_stock.hint"),
-                    ROW_X, 60, 0x555555, false);
+                    ROW_X, 56, 0x555555, false);
+            graphics.drawString(font, Component.translatable("golemmancy.screen.stock.golem_only"),
+                    ROW_X, 66, 0x606060, false);
         }
     }
 
@@ -104,8 +111,7 @@ public class ItemStockScreen extends AbstractContainerScreen<ItemStockMenu> {
                 int rx = leftPos + ROW_X;
                 int ry = topPos + rowY(i);
                 if (mouseX >= rx && mouseX < rx + ROW_W && mouseY >= ry && mouseY < ry + ROW_H) {
-                    int action = hasShiftDown() ? ItemStockMenu.ACTION_SHIFT
-                            : (button == 1 ? ItemStockMenu.ACTION_SINGLE : ItemStockMenu.ACTION_PRIMARY);
+                    int action = button == 1 ? ItemStockMenu.ACTION_CLEAR_LOCK : ItemStockMenu.ACTION_SET_OR_TOGGLE;
                     int encoded = ItemStockMenu.encodeButton(i, action);
                     if (minecraft != null && minecraft.gameMode != null) {
                         minecraft.gameMode.handleInventoryButtonClick(menu.containerId, encoded);

@@ -226,9 +226,9 @@ Recursos em `src/main/resources/`:
 | Interface | Tábuas, lã, baús e mesa de trabalho | Pedidos, crafting e fila da rede |
 | Conector | Lã, graveto e laje de madeira | Liga um inventário à rede |
 | Bombas (Suco, Água, Lava) 🔨 | Cobre/pedra/obsidiana + balde + engrenagem | 3 estruturas 3×3×3 funcionais (16.000 mB, baldes, limites por chunk, Cobre +25% rápido) |
-| Estoques de Itens (Pequeno / Grande) 🔨 | Barris, tábuas e baús | Funcionais: 1 tipo (4.096 itens) ou até 4 tipos (4 × 4.096 itens), tela interativa e Portos de Golem |
-| Estoques de Líquidos (Pequeno / Grande) 🔨 | Pedra lisa/cobre + vidro + balde/caldeirão | Funcionais: 1 tipo (64 baldes) ou até 4 tipos (4 × 64 baldes), sem misturar fluidos, com tela e baldes |
-| Estoques de Energia / RF (Pequeno / Grande) 🔨 | Ardósia, cobre e bloco de redstone | Funcionais: 100.000 RF (2k RF/t) ou 500.000 RF (8k RF/t); compatíveis com FE/RF e carregáveis pelo Gerador via Porto de Rotação |
+| Estoques de Itens (Pequeno / Grande) 🔨 | Barris, tábuas e baús | Funcionais: 1 tipo (4.096 itens) ou até 4 tipos (4 × 4.096); só golems inserem/retiram (jogador configura trava fantasma) |
+| Estoques de Líquidos (Pequeno / Grande) 🔨 | Pedra lisa/cobre + vidro + balde/caldeirão | Funcionais: 1 tipo (64 baldes) ou até 4 tipos (4 × 64 baldes); só golems inserem/retiram (jogador configura trava fantasma) |
+| Estoques de Energia / RF (Pequeno / Grande) 🔨 | Ardósia, cobre e bloco de redstone | Funcionais: 100.000 RF ou 500.000 RF; só golems (Portos) e Gerador (Rotação); jogador configura modo Entrada/Saída |
 | Mineradoras (Inicial, Média, Avançada) *(formas)* | Pedra/ferro/ardósia + picareta | 3 estruturas (`3×3×3`, `3×4×3` e `5×4×5`, até 3 Upgrades) prontas para montar |
 | Estações de produção restantes *(formas)* | Materiais temáticos | Farm Aquática, Suqueira, Decantador, Eletrificador, Processador de Madeira, Mobtrap e Cultivador de Cérebros (todas montáveis com silhueta, auto-build e JEI) |
 | Estações avançadas e fim de jogo *(formas)* | Obsidiana / lã / ouro + estrela | Portal Dimensional, Estação de Transporte Distante e Montador da Golem Mãe (montáveis) |

@@ -554,8 +554,8 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
 | **Líquidos** | **1 tipo** (64.000 mB / 64 baldes) | **Até 4 tipos** (4 × 64.000 mB, sem misturar) |
 | **Energia (RF)** | **100.000 RF** (2.000 RF/t · 1 Porto de Rotação) | **500.000 RF** (8.000 RF/t · 2 Portos de Rotação) |
 
-- 🔨 **Estoques são para a produção:** guardam o que entra e o que sai das linhas, abastecidos por golems pelos **Portos de Golem** (os de Energia também aceitam FE/RF e rotação do Gerador pelos Portos de Rotação).
-- 🔨 **Prateleiras são para o jogador:** tela grande, com busca (§8.6).
+- 🔨 **Estoques são exclusivos de golems:** o jogador **não** insere nem retira itens, líquidos ou RF manualmente (apenas **configura** na tela: trava de item fantasma nos Estoques de Itens, trava de fluido fantasma nos Estoques de Líquidos e modo de fluxo Entrada/Saída nos Estoques de Energia). Toda entrada e saída passa pelos **golems nos Portos de Golem** (e o Gerador carrega RF via Porto de Rotação).
+- 🔨 **Prateleiras são para o jogador:** tela grande, com busca e acesso direto (§8.6).
 
 ---
 

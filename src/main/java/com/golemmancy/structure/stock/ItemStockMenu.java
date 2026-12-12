@@ -17,17 +17,12 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Menu do Estoque de Itens: mostra os 1 ou 4 compartimentos de grande capacidade.
- * Cliques nos compartimentos são tratados no servidor via {@link #clickMenuButton(Player, int)}.
+ * Menu do Estoque de Itens: somente configuração interna pelo jogador (travar/limpar item fantasma por compartimento).
+ * Inserção e retirada de itens são exclusivas dos golems pelos Portos de Golem.
  */
 public class ItemStockMenu extends AbstractContainerMenu {
-    public static final int ACTION_PRIMARY = 0;   // deposita cursor ou retira 1 pilha
-    public static final int ACTION_SINGLE = 1;    // retira 1 unidade (botão direito)
-    public static final int ACTION_SHIFT = 2;     // retira 1 pilha direto para o inventário
-
-    private static final int PLAYER_START = ItemStockBlockEntity.MAX_SLOTS;
-    private static final int HOTBAR_START = PLAYER_START + 27;
-    private static final int END = HOTBAR_START + 9;
+    public static final int ACTION_SET_OR_TOGGLE = 0; // com item no cursor: trava filtro fantasma; vazio: alterna trava
+    public static final int ACTION_CLEAR_LOCK = 1;    // botão direito: destrava/limpa filtro
 
     @Nullable private final ItemStockBlockEntity stock;
     private final Container preview;
@@ -81,6 +76,10 @@ public class ItemStockMenu extends AbstractContainerMenu {
         return data.get(ItemStockBlockEntity.DATA_AMOUNT_START + slot);
     }
 
+    public boolean isLocked(int slot) {
+        return (data.get(ItemStockBlockEntity.DATA_LOCK_MASK) & (1 << slot)) != 0;
+    }
+
     public ItemStack getPreviewItem(int slot) {
         return slot >= 0 && slot < ItemStockBlockEntity.MAX_SLOTS ? preview.getItem(slot) : ItemStack.EMPTY;
     }
@@ -89,6 +88,7 @@ public class ItemStockMenu extends AbstractContainerMenu {
         return slot * 4 + action;
     }
 
+    /** Só configura o filtro fantasma de cada compartimento — nunca transfere itens do/para o jogador. */
     @Override
     public boolean clickMenuButton(Player player, int id) {
         if (stock == null || stock.isRemoved()) return false;
@@ -96,32 +96,18 @@ public class ItemStockMenu extends AbstractContainerMenu {
         int action = id % 4;
         if (slot < 0 || slot >= stock.getSlotCount()) return false;
 
+        if (action == ACTION_CLEAR_LOCK) {
+            stock.setSlotFilter(slot, ItemStack.EMPTY);
+            broadcastChanges();
+            return true;
+        }
+
         ItemStack carried = getCarried();
         if (!carried.isEmpty()) {
-            // Deposita o item segurado no cursor neste compartimento.
-            ItemStack remainder = stock.insertIntoSlot(slot, carried, false);
-            setCarried(remainder);
-            broadcastChanges();
-            return true;
-        }
-
-        if (action == ACTION_SHIFT) {
-            ItemStack extracted = stock.extractFromSlot(slot, 64, false);
-            if (!extracted.isEmpty()) {
-                moveItemStackTo(extracted, PLAYER_START, END, true);
-                if (!extracted.isEmpty()) {
-                    // Se o inventário do jogador encheu, devolve o resto ao estoque sem perder nada.
-                    stock.insertIntoSlot(slot, extracted, false);
-                }
-            }
-            broadcastChanges();
-            return true;
-        }
-
-        int wanted = action == ACTION_SINGLE ? 1 : 64;
-        ItemStack extracted = stock.extractFromSlot(slot, wanted, false);
-        if (!extracted.isEmpty()) {
-            setCarried(extracted);
+            // Marca como filtro fantasma sem consumir nada do cursor do jogador!
+            stock.setSlotFilter(slot, carried);
+        } else {
+            stock.toggleLock(slot);
         }
         broadcastChanges();
         return true;
@@ -133,19 +119,10 @@ public class ItemStockMenu extends AbstractContainerMenu {
                 && player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) < 144.0;
     }
 
-    /** Shift + clique no inventário do jogador deposita direto no Estoque de Itens. */
+    /** Jogador não pode inserir/retirar itens por Shift+clique (somente golems acessam o Estoque). */
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
-        if (stock == null || index < PLAYER_START) return ItemStack.EMPTY;
-        Slot slot = this.slots.get(index);
-        if (!slot.hasItem()) return ItemStack.EMPTY;
-        ItemStack stack = slot.getItem();
-        ItemStack original = stack.copy();
-        ItemStack remainder = stock.insertAny(stack, false);
-        if (remainder.getCount() == original.getCount()) return ItemStack.EMPTY;
-        slot.setByPlayer(remainder);
-        broadcastChanges();
-        return original;
+        return ItemStack.EMPTY;
     }
 
     private static class PreviewSlot extends Slot {

@@ -216,20 +216,22 @@
 - Receita do **Tanque de Líquido** (peça de braço): 4 cobres + 4 vidros + 1 balde (também na Montadora). Confira o visual 3D nos braços do golem.
 - Monte um **Estoque de Líquidos (Pequeno — 1 tipo, 64 baldes)** ou **Grande (4 tipos, 64 baldes cada)**.
 - Com a **Batuta (modo Rota)**, selecione um golem com **Tanque de Líquido** (Golem de Cobre carrega **8 baldes** por viagem; outros carregam **4**), clique no **Porto de Golem da Bomba** (coleta, azul) e `Shift + clique` no **Porto de Golem do Estoque de Líquidos** (entrega, laranja).
-- Acompanhe o golem indo buscar Suco/Água/Lava na Bomba e enchendo o Estoque de Líquidos — confira a barra colorida na tela do Estoque e a indicação do líquido carregado na tela de peças do golem (`agachado + mão vazia`).
-- Teste também despejar/retirar líquidos com baldes clicando diretamente no controlador do Estoque de Líquidos (e confira no Grande que Água + Suco ficam em tanques separados sem misturar).
+- Acompanhe o golem indo buscar Suco/Água/Lava na Bomba e enchendo o Estoque de Líquidos — confira a barra colorida na tela do Estoque e a indicação do líquido carregado na tela de peças do golem (`agachado + mão vazia`). No Estoque Grande, mande outro golem levar Água para o mesmo Estoque e confira que Água e Suco ficam em tanques separados sem misturar.
 
 **Observação:**
 
 
-### 9.5 Estoques de Itens (1 e 4 tipos) e Estoques de Energia / RF (Pequeno e Grande)
-- **Estoque de Itens Pequeno (`3×2×3` — 1 tipo, até 4.096 itens):**
-  - Abra a tela, clique com um item para depositar, tente depositar um **2º tipo diferente** (deve recusar), e teste retirar: clique esquerdo pega 1 pilha, direito pega 1, `Shift + clique` manda pro inventário (e `Shift + clique` no seu inventário guarda direto no estoque).
-  - Mande um golem levar itens de um baú misto para o **Porto de Golem** do Estoque Pequeno: o golem só deve pegar o tipo que já está guardado lá!
-- **Estoque de Itens Grande (`3×3×3` — até 4 tipos, 4 × 4.096 itens):**
-  - Deposite até **4 tipos diferentes** (o 5º tipo deve ser recusado) e confira que desmontar um bloco da casca **não perde** os itens guardados ao remontar.
-- **Estoques de Energia / RF (Pequeno `100.000 RF` e Grande `500.000 RF`):**
-  - Ligue o **Porto de Rotação** de um **Gerador de Energia** ao **Porto de Rotação** do Estoque de Energia (com Caixas de Engrenagens) e veja a barra de RF carregar na tela!
-  - Confira também que aceitam entrada/saída de **RF/FE** padrão nos Portos de Rotação e controlador (compatível com cabos/máquinas de energia de outros mods).
+### 9.5 Estoques de Itens, Líquidos e Energia / RF (acesso exclusivo por golems + configuração interna)
+- **Regra geral dos 6 Estoques:** o jogador **não consegue** colocar nem tirar itens, baldes ou RF manualmente — apenas golems acessam pelos Portos de Golem (e o Gerador carrega RF via Porto de Rotação).
+- **Estoques de Itens (Pequeno = 1 tipo · Grande = 4 tipos; 4.096 itens cada):**
+  - Na tela, clique num compartimento segurando um item para **travar o filtro fantasma** (borda dourada + `★`, sem gastar o item!). Clique com botão direito para destravar/limpar.
+  - Confira que `Shift + clique` e cliques comuns **não** transferem itens do/para o jogador.
+  - Mande um golem levar itens de um baú misto para o **Porto de Golem**: ele só leva o item travado (ou até 1/4 tipos conforme o tamanho).
+- **Estoques de Líquidos (Pequeno = 1 tipo · Grande = 4 tipos; 64 baldes cada):**
+  - Confira que clicar com balde no controlador **não** despeja nem retira líquido.
+  - Na tela, clique num tanque segurando um balde cheio (ex.: Balde de Suco ou Água) para **travar o filtro fantasma** sem gastar o balde (botão direito limpa). Só golems com Tanque de Líquido entregam/retiram pelos Portos de Golem.
+- **Estoques de Energia / RF (Pequeno `100.000 RF` · Grande `500.000 RF`):**
+  - Na tela, teste o botão de configuração **Fluxo**: `Entrada e Saída` → `Somente Entrada` → `Somente Saída`.
+  - Ligue um **Gerador de Energia** pelo **Porto de Rotação** com Caixas de Engrenagens e veja que carrega em `Entrada e Saída`/`Somente Entrada` e para de receber em `Somente Saída`.
 
 **Observação:**

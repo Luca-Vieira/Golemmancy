@@ -60,10 +60,12 @@ public class StockGameTests {
         small.tryForm();
         helper.assertTrue(small.isFormed() && small.getSlotCount() == 1, "Estoque de Itens Pequeno não montou");
 
-        // Aceita 1 tipo (pedregulho) e recusa 2º tipo (carvão).
-        helper.assertTrue(small.insertAny(new ItemStack(Items.COBBLESTONE, 64), false).isEmpty(), "recusou 1º tipo");
+        // Trava filtro fantasma no Estoque Pequeno em pedregulho: não consome o item e recusa carvão mesmo vazio!
+        helper.assertTrue(small.setSlotFilter(0, new ItemStack(Items.COBBLESTONE)), "não travou filtro fantasma");
+        helper.assertTrue(small.isLocked(0), "devia estar travado");
         helper.assertTrue(small.insertAny(new ItemStack(Items.COAL, 10), false).getCount() == 10,
-                "Estoque Pequeno não devia aceitar 2º tipo!");
+                "Estoque Pequeno travado em pedregulho não devia aceitar carvão!");
+        helper.assertTrue(small.insertAny(new ItemStack(Items.COBBLESTONE, 64), false).isEmpty(), "recusou pedregulho");
 
         // Estoque Grande em (8, 2, 5): aceita 4 tipos e recusa o 5º!
         BlockPos largeCtrl = new BlockPos(8, 2, 5);
@@ -129,13 +131,24 @@ public class StockGameTests {
         // Liga os Portos de Rotação com Caixas de Engrenagens em z=8.
         for (int x = 2; x <= 8; x++) helper.setBlock(new BlockPos(x, 2, 8), ModBlocks.GEARBOX.get());
 
-        // Capability FE/RF no Porto de Rotação (8, 2, 7) aceita e entrega RF diretamente.
-        IEnergyStorage rfPort = helper.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK,
-                helper.absolutePos(new BlockPos(8, 2, 7)), Direction.SOUTH);
-        helper.assertTrue(rfPort != null, "Porto de Rotação do Estoque de Energia não expôs FE/RF");
-        helper.assertTrue(rfPort.receiveEnergy(1500, false) == 1500, "não recebeu 1500 RF");
-        helper.assertTrue(rfPort.extractEnergy(500, false) == 500, "não extraiu 500 RF");
+        // Cabos/canos externos (com lado) NÃO acessam o Estoque de Energia; apenas golems pelo Porto de Golem (sem lado)!
+        BlockPos golemPort = new BlockPos(7, 2, 6);
+        helper.assertTrue(helper.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK,
+                helper.absolutePos(golemPort), Direction.WEST) == null,
+                "cabo externo com lado não devia acessar Estoque de Energia");
+        IEnergyStorage golemRf = helper.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK,
+                helper.absolutePos(golemPort), null);
+        helper.assertTrue(golemRf != null, "Porto de Golem do Estoque de Energia não expôs RF para golems");
+        helper.assertTrue(golemRf.receiveEnergy(1500, false) == 1500, "não recebeu 1500 RF");
+        helper.assertTrue(golemRf.extractEnergy(500, false) == 500, "não extraiu 500 RF");
         helper.assertTrue(small.getEnergyStored() == 1000, "RF guardado após IO: " + small.getEnergyStored());
+
+        // Configuração do jogador: modo INPUT_ONLY bloqueia extração; OUTPUT_ONLY bloqueia entrada; volta para BOTH.
+        small.setTransferMode(EnergyStockBlockEntity.TransferMode.INPUT_ONLY);
+        helper.assertTrue(golemRf.extractEnergy(100, false) == 0, "INPUT_ONLY não bloqueou extração");
+        small.setTransferMode(EnergyStockBlockEntity.TransferMode.OUTPUT_ONLY);
+        helper.assertTrue(golemRf.receiveEnergy(100, false) == 0, "OUTPUT_ONLY não bloqueou entrada");
+        small.setTransferMode(EnergyStockBlockEntity.TransferMode.BOTH);
 
         // Corredor no Gerador envia rotação que vira RF no Estoque de Energia!
         StrawGolem runner = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(2, 1, 4));

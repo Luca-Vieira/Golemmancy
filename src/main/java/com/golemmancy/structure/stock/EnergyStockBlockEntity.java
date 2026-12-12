@@ -31,6 +31,31 @@ import net.neoforged.neoforge.items.ItemStackHandler;
  * ({@link #RF_PER_ROTATION} RF por unidade de rotação). Não precisa de operador.
  */
 public class EnergyStockBlockEntity extends StationControllerBlockEntity implements MenuProvider {
+    /** Regra de fluxo configurada pelo jogador na tela do Estoque de Energia. */
+    public enum TransferMode {
+        BOTH(true, true),
+        INPUT_ONLY(true, false),
+        OUTPUT_ONLY(false, true);
+
+        public final boolean allowIn;
+        public final boolean allowOut;
+
+        TransferMode(boolean allowIn, boolean allowOut) {
+            this.allowIn = allowIn;
+            this.allowOut = allowOut;
+        }
+
+        public TransferMode next() {
+            TransferMode[] all = values();
+            return all[(ordinal() + 1) % all.length];
+        }
+
+        public static TransferMode byOrdinal(int ordinal) {
+            TransferMode[] all = values();
+            return ordinal >= 0 && ordinal < all.length ? all[ordinal] : BOTH;
+        }
+    }
+
     public static final int SMALL_CAPACITY = 100_000;
     public static final int LARGE_CAPACITY = 500_000;
     public static final int SMALL_MAX_IO = 2_000;
@@ -44,11 +69,13 @@ public class EnergyStockBlockEntity extends StationControllerBlockEntity impleme
     public static final int DATA_CAP_LO = 2;
     public static final int DATA_CAP_HI = 3;
     public static final int DATA_IO = 4;
-    public static final int DATA_COUNT = 5;
+    public static final int DATA_MODE = 5;
+    public static final int DATA_COUNT = 6;
 
     private static final IItemHandler EMPTY_ITEMS = new ItemStackHandler(0);
 
     private int energy;
+    private TransferMode transferMode = TransferMode.BOTH;
     private final IEnergyStorage energyStorage = new StockEnergyStorage();
 
     private final ContainerData data = new ContainerData() {
@@ -61,6 +88,7 @@ public class EnergyStockBlockEntity extends StationControllerBlockEntity impleme
                 case DATA_CAP_LO -> cap & 0xFFFF;
                 case DATA_CAP_HI -> (cap >>> 16) & 0xFFFF;
                 case DATA_IO -> getMaxTransfer();
+                case DATA_MODE -> transferMode.ordinal();
                 default -> 0;
             };
         }
@@ -100,6 +128,20 @@ public class EnergyStockBlockEntity extends StationControllerBlockEntity impleme
         return energy;
     }
 
+    public TransferMode getTransferMode() {
+        return transferMode;
+    }
+
+    public void cycleTransferMode() {
+        this.transferMode = this.transferMode.next();
+        setChanged();
+    }
+
+    public void setTransferMode(TransferMode mode) {
+        this.transferMode = mode;
+        setChanged();
+    }
+
     public IEnergyStorage getEnergyStorage() {
         return energyStorage;
     }
@@ -110,7 +152,7 @@ public class EnergyStockBlockEntity extends StationControllerBlockEntity impleme
 
     /** Recebe rotação de um Gerador ligado ao Porto de Rotação e converte em RF; devolve quanta rotação foi consumida. */
     public int receiveRotation(int rotationAmount) {
-        if (!isFormed() || rotationAmount <= 0) return 0;
+        if (!isFormed() || !transferMode.allowIn || rotationAmount <= 0) return 0;
         int cap = getMaxEnergy();
         int spaceRf = cap - energy;
         if (spaceRf < RF_PER_ROTATION) return 0;
@@ -160,18 +202,20 @@ public class EnergyStockBlockEntity extends StationControllerBlockEntity impleme
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putInt("Energy", energy);
+        tag.putInt("TransferMode", transferMode.ordinal());
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         energy = Math.clamp(tag.getInt("Energy"), 0, getMaxEnergy());
+        transferMode = TransferMode.byOrdinal(tag.getInt("TransferMode"));
     }
 
     private class StockEnergyStorage implements IEnergyStorage {
         @Override
         public int receiveEnergy(int toReceive, boolean simulate) {
-            if (!isFormed() || toReceive <= 0) return 0;
+            if (!isFormed() || !transferMode.allowIn || toReceive <= 0) return 0;
             int accepted = Math.min(getMaxEnergy() - energy, Math.min(getMaxTransfer(), toReceive));
             if (accepted > 0 && !simulate) {
                 energy += accepted;
@@ -182,7 +226,7 @@ public class EnergyStockBlockEntity extends StationControllerBlockEntity impleme
 
         @Override
         public int extractEnergy(int toExtract, boolean simulate) {
-            if (!isFormed() || toExtract <= 0) return 0;
+            if (!isFormed() || !transferMode.allowOut || toExtract <= 0) return 0;
             int extracted = Math.min(energy, Math.min(getMaxTransfer(), toExtract));
             if (extracted > 0 && !simulate) {
                 energy -= extracted;
@@ -203,12 +247,12 @@ public class EnergyStockBlockEntity extends StationControllerBlockEntity impleme
 
         @Override
         public boolean canExtract() {
-            return isFormed();
+            return isFormed() && transferMode.allowOut;
         }
 
         @Override
         public boolean canReceive() {
-            return isFormed();
+            return isFormed() && transferMode.allowIn;
         }
     }
 }
