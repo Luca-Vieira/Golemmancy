@@ -123,6 +123,14 @@ public final class ModItems {
             properties -> new StationControllerItem(ModBlocks.SMALL_FLUID_STOCK.get(), properties));
     public static final DeferredItem<StationControllerItem> LARGE_FLUID_STOCK = ITEMS.registerItem("large_fluid_stock",
             properties -> new StationControllerItem(ModBlocks.LARGE_FLUID_STOCK.get(), properties));
+    public static final DeferredItem<StationControllerItem> SMALL_ITEM_STOCK = ITEMS.registerItem("small_item_stock",
+            properties -> new StationControllerItem(ModBlocks.SMALL_ITEM_STOCK.get(), properties));
+    public static final DeferredItem<StationControllerItem> LARGE_ITEM_STOCK = ITEMS.registerItem("large_item_stock",
+            properties -> new StationControllerItem(ModBlocks.LARGE_ITEM_STOCK.get(), properties));
+    public static final DeferredItem<StationControllerItem> SMALL_ENERGY_STOCK = ITEMS.registerItem("small_energy_stock",
+            properties -> new StationControllerItem(ModBlocks.SMALL_ENERGY_STOCK.get(), properties));
+    public static final DeferredItem<StationControllerItem> LARGE_ENERGY_STOCK = ITEMS.registerItem("large_energy_stock",
+            properties -> new StationControllerItem(ModBlocks.LARGE_ENERGY_STOCK.get(), properties));
 
     // ---- estruturas restantes (§8.3, §8.7 e §9.1 — todas com silhueta e auto-build)
     public static final List<DeferredItem<StationControllerItem>> GENERIC_STATIONS = ModBlocks.GENERIC_STATIONS.stream()

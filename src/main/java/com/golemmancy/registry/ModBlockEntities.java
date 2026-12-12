@@ -14,6 +14,8 @@ import com.golemmancy.structure.fluid.FluidPumpBlockEntity;
 import com.golemmancy.structure.fluid.FluidStockBlockEntity;
 import com.golemmancy.structure.furnace.GreatFurnaceBlockEntity;
 import com.golemmancy.structure.station.GenericStationBlockEntity;
+import com.golemmancy.structure.stock.EnergyStockBlockEntity;
+import com.golemmancy.structure.stock.ItemStockBlockEntity;
 import com.golemmancy.structure.table.AdvancedTableBlockEntity;
 
 import net.minecraft.core.registries.Registries;
@@ -109,6 +111,20 @@ public final class ModBlockEntities {
                             ModBlocks.SMALL_FLUID_STOCK.get(), ModBlocks.LARGE_FLUID_STOCK.get())
                     .build(null));
 
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ItemStockBlockEntity>> ITEM_STOCK =
+            BLOCK_ENTITIES.register("item_stock", () -> BlockEntityType.Builder
+                    .of(ItemStockBlockEntity::new,
+                            ModBlocks.SMALL_ITEM_STOCK.get(), ModBlocks.LARGE_ITEM_STOCK.get())
+                    .build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EnergyStockBlockEntity>> ENERGY_STOCK =
+            BLOCK_ENTITIES.register("energy_stock", () -> BlockEntityType.Builder
+                    .of(EnergyStockBlockEntity::new,
+                            ModBlocks.SMALL_ENERGY_STOCK.get(), ModBlocks.LARGE_ENERGY_STOCK.get())
+                    .build(null));
+
     /**
      * Os golems enxergam o porto como um inventário. Regra do mod: <b>só golems abastecem as estruturas</b>.
      * Funis e canos sempre perguntam "por qual lado?"; os golems perguntam sem lado. Então o porto só
@@ -123,8 +139,19 @@ public final class ModBlockEntities {
         // só sem lado). Assim um conector funciona grudado em qualquer bloco das prateleiras.
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, SHELF.get(),
                 (shelf, side) -> side == null ? shelf.getStorage() : null);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ITEM_STOCK.get(),
+                (stock, side) -> side == null && stock.isFormed() ? stock.getPortItemHandler() : null);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, STRUCTURE_PART.get(),
                 (part, side) -> side == null && part.getController() instanceof ShelfBlockEntity shelf ? shelf.getStorage() : null);
+        // Estoques de Energia / RF: expõem IEnergyStorage (FE/RF) no controlador, nos Portos de Rotação e nos Portos de Golem (sem lado).
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ENERGY_STOCK.get(),
+                (stock, side) -> stock.isFormed() ? stock.getEnergyStorage() : null);
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ROTATION_PORT.get(),
+                (port, side) -> port.getController() instanceof EnergyStockBlockEntity stock && stock.isFormed()
+                        ? stock.getEnergyStorage() : null);
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, GOLEM_PORT.get(),
+                (port, side) -> side == null && port.getController() instanceof EnergyStockBlockEntity stock && stock.isFormed()
+                        ? stock.getEnergyStorage() : null);
     }
 
     private ModBlockEntities() {}

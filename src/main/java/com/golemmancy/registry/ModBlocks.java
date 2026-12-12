@@ -21,6 +21,8 @@ import com.golemmancy.structure.fluid.FluidStockBlock;
 import com.golemmancy.structure.furnace.GreatFurnaceBlock;
 import com.golemmancy.structure.station.GenericStationBlock;
 import com.golemmancy.structure.station.StationSpec;
+import com.golemmancy.structure.stock.EnergyStockBlock;
+import com.golemmancy.structure.stock.ItemStockBlock;
 import com.golemmancy.structure.table.AdvancedTableBlock;
 import com.golemmancy.structure.upgrade.StructureUpgradeBlock;
 
@@ -214,11 +216,20 @@ public final class ModBlocks {
     public static final DeferredBlock<GenericStationBlock> DISTANT_TRANSPORT = genericWood(StationSpec.DISTANT_TRANSPORT);
     public static final DeferredBlock<GenericStationBlock> MOTHER_ASSEMBLER = genericStone(StationSpec.MOTHER_ASSEMBLER);
 
-    // Estoques multibloco (Pequeno = 1 tipo, Grande = 4 tipos)
-    public static final DeferredBlock<GenericStationBlock> SMALL_ITEM_STOCK = genericWood(StationSpec.SMALL_ITEM_STOCK);
-    public static final DeferredBlock<GenericStationBlock> LARGE_ITEM_STOCK = genericWood(StationSpec.LARGE_ITEM_STOCK);
-    public static final DeferredBlock<GenericStationBlock> SMALL_ENERGY_STOCK = genericStone(StationSpec.SMALL_ENERGY_STOCK);
-    public static final DeferredBlock<GenericStationBlock> LARGE_ENERGY_STOCK = genericStone(StationSpec.LARGE_ENERGY_STOCK);
+    // ---- Estoques multibloco funcionais (6 no total: Pequeno e Grande para Itens, Líquidos e Energia/RF)
+    public static final DeferredBlock<ItemStockBlock> SMALL_ITEM_STOCK = BLOCKS.registerBlock("small_item_stock",
+            props -> new ItemStockBlock(props, 1),
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD));
+    public static final DeferredBlock<ItemStockBlock> LARGE_ITEM_STOCK = BLOCKS.registerBlock("large_item_stock",
+            props -> new ItemStockBlock(props, 4),
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD));
+
+    public static final DeferredBlock<EnergyStockBlock> SMALL_ENERGY_STOCK = BLOCKS.registerBlock("small_energy_stock",
+            props -> new EnergyStockBlock(props, false),
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).requiresCorrectToolForDrops().strength(3.5F));
+    public static final DeferredBlock<EnergyStockBlock> LARGE_ENERGY_STOCK = BLOCKS.registerBlock("large_energy_stock",
+            props -> new EnergyStockBlock(props, true),
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).requiresCorrectToolForDrops().strength(3.5F));
 
     // Upgrades multibloco 2×2 (D103)
     public static final DeferredBlock<GenericStationBlock> CRANK_UPGRADE = genericWood(StationSpec.CRANK_UPGRADE);

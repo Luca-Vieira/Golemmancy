@@ -418,5 +418,9 @@
   "golemmancy.jei.awakening.copper.slots": "Encaixes: Cabeça, Braços, Pernas, 2 Corações",
   "golemmancy.jei.awakening.copper.spec": "Líquidos: 8 baldes e +25% rápido em bombas",
   "golemmancy.jei.proc.repair.copper.title": "Conserto: Golem de Cobre",
-  "golemmancy.jei.proc.repair.copper.1": "Lingote de Cobre: +6 · Bloco de Cobre: +18"
+  "golemmancy.jei.proc.repair.copper.1": "Lingote de Cobre: +6 · Bloco de Cobre: +18",
+  "golemmancy.screen.item_stock.entry": "%s: %s / %s",
+  "golemmancy.screen.item_stock.hint": "Clique: deposita/pega pilha · Dir.: 1 · Shift: inventário",
+  "golemmancy.screen.energy_stock.stored": "Energia: %s / %s RF",
+  "golemmancy.screen.energy_stock.io": "Taxa máx.: %s RF/tick (FE/RF e Porto de Rotação)"
 }

@@ -96,8 +96,12 @@ public class GolemmancyJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.JUICE_PUMP.get()), MultiblockCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.WATER_PUMP.get()), MultiblockCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.LAVA_PUMP.get()), MultiblockCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.SMALL_ITEM_STOCK.get()), MultiblockCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.LARGE_ITEM_STOCK.get()), MultiblockCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.SMALL_FLUID_STOCK.get()), MultiblockCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.LARGE_FLUID_STOCK.get()), MultiblockCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.SMALL_ENERGY_STOCK.get()), MultiblockCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.LARGE_ENERGY_STOCK.get()), MultiblockCategory.TYPE);
         for (var station : ModBlocks.GENERIC_STATIONS) {
             registration.addRecipeCatalyst(new ItemStack(station.get()), MultiblockCategory.TYPE);
         }

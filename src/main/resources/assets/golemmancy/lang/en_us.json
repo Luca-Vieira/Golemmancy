@@ -418,5 +418,9 @@
   "golemmancy.jei.awakening.copper.slots": "Slots: Head, Arms, Legs, 2 Cores",
   "golemmancy.jei.awakening.copper.spec": "Fluids: 8 buckets & +25% faster on pumps",
   "golemmancy.jei.proc.repair.copper.title": "Repair: Copper Golem",
-  "golemmancy.jei.proc.repair.copper.1": "Copper Ingot: +6 HP · Copper Block: +18 HP"
+  "golemmancy.jei.proc.repair.copper.1": "Copper Ingot: +6 HP · Copper Block: +18 HP",
+  "golemmancy.screen.item_stock.entry": "%s: %s / %s",
+  "golemmancy.screen.item_stock.hint": "Click: store/take stack · Right: 1 · Shift: inventory",
+  "golemmancy.screen.energy_stock.stored": "Energy: %s / %s RF",
+  "golemmancy.screen.energy_stock.io": "Max rate: %s RF/tick (FE/RF & Rotation Port)"
 }

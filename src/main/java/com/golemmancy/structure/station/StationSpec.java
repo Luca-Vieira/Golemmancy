@@ -34,12 +34,6 @@ public enum StationSpec {
     DISTANT_TRANSPORT("distant_transport", true, "op.any", "summary.distant_transport", "tip.distant_transport"),
     MOTHER_ASSEMBLER("mother_assembler", true, "op.any", "summary.mother_assembler", "tip.mother_assembler"),
 
-    // ---- Estoques Multibloco (Itens e Energia; Líquidos já têm classe funcional própria)
-    SMALL_ITEM_STOCK("small_item_stock", false, "op.none", "summary.small_item_stock", "tip.small_item_stock"),
-    LARGE_ITEM_STOCK("large_item_stock", false, "op.none", "summary.large_item_stock", "tip.large_item_stock"),
-    SMALL_ENERGY_STOCK("small_energy_stock", false, "op.none", "summary.small_energy_stock", "tip.small_energy_stock"),
-    LARGE_ENERGY_STOCK("large_energy_stock", false, "op.none", "summary.large_energy_stock", "tip.large_energy_stock"),
-
     // ---- Upgrades Multibloco 2×2 (2 — D103)
     CRANK_UPGRADE("crank_upgrade", true, "op.ground", "summary.crank_upgrade", "tip.crank_upgrade"),
     NETHER_UPGRADE("nether_upgrade", false, "op.none", "summary.nether_upgrade", "tip.nether_upgrade");

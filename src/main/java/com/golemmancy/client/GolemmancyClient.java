@@ -10,11 +10,13 @@ import com.golemmancy.client.render.StructurePartModel;
 import com.golemmancy.client.screen.AdvancedTableScreen;
 import com.golemmancy.client.screen.ChargingStationScreen;
 import com.golemmancy.client.screen.ConnectorScreen;
+import com.golemmancy.client.screen.EnergyStockScreen;
 import com.golemmancy.client.screen.FluidPumpScreen;
 import com.golemmancy.client.screen.FluidStockScreen;
 import com.golemmancy.client.screen.GenericStationScreen;
 import com.golemmancy.client.screen.GolemAssemblerScreen;
 import com.golemmancy.client.screen.GolemPartsScreen;
+import com.golemmancy.client.screen.ItemStockScreen;
 import com.golemmancy.client.structure.StructureOverlay;
 import com.golemmancy.client.screen.GreatFurnaceScreen;
 import com.golemmancy.client.screen.PointFilterScreen;
@@ -72,6 +74,8 @@ public class GolemmancyClient {
         event.register(ModMenus.GENERIC_STATION.get(), GenericStationScreen::new);
         event.register(ModMenus.FLUID_PUMP.get(), FluidPumpScreen::new);
         event.register(ModMenus.FLUID_STOCK.get(), FluidStockScreen::new);
+        event.register(ModMenus.ITEM_STOCK.get(), ItemStockScreen::new);
+        event.register(ModMenus.ENERGY_STOCK.get(), EnergyStockScreen::new);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {

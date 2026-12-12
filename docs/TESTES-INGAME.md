@@ -220,3 +220,16 @@
 - Teste também despejar/retirar líquidos com baldes clicando diretamente no controlador do Estoque de Líquidos (e confira no Grande que Água + Suco ficam em tanques separados sem misturar).
 
 **Observação:**
+
+
+### 9.5 Estoques de Itens (1 e 4 tipos) e Estoques de Energia / RF (Pequeno e Grande)
+- **Estoque de Itens Pequeno (`3×2×3` — 1 tipo, até 4.096 itens):**
+  - Abra a tela, clique com um item para depositar, tente depositar um **2º tipo diferente** (deve recusar), e teste retirar: clique esquerdo pega 1 pilha, direito pega 1, `Shift + clique` manda pro inventário (e `Shift + clique` no seu inventário guarda direto no estoque).
+  - Mande um golem levar itens de um baú misto para o **Porto de Golem** do Estoque Pequeno: o golem só deve pegar o tipo que já está guardado lá!
+- **Estoque de Itens Grande (`3×3×3` — até 4 tipos, 4 × 4.096 itens):**
+  - Deposite até **4 tipos diferentes** (o 5º tipo deve ser recusado) e confira que desmontar um bloco da casca **não perde** os itens guardados ao remontar.
+- **Estoques de Energia / RF (Pequeno `100.000 RF` e Grande `500.000 RF`):**
+  - Ligue o **Porto de Rotação** de um **Gerador de Energia** ao **Porto de Rotação** do Estoque de Energia (com Caixas de Engrenagens) e veja a barra de RF carregar na tela!
+  - Confira também que aceitam entrada/saída de **RF/FE** padrão nos Portos de Rotação e controlador (compatível com cabos/máquinas de energia de outros mods).
+
+**Observação:**

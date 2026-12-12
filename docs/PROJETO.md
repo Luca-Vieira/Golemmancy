@@ -226,14 +226,15 @@ Recursos em `src/main/resources/`:
 | Interface | Tábuas, lã, baús e mesa de trabalho | Pedidos, crafting e fila da rede |
 | Conector | Lã, graveto e laje de madeira | Liga um inventário à rede |
 | Bombas (Suco, Água, Lava) 🔨 | Cobre/pedra/obsidiana + balde + engrenagem | 3 estruturas 3×3×3 funcionais (16.000 mB, baldes, limites por chunk, Cobre +25% rápido) |
-| Estoques de Líquidos (Pequeno / Grande) 🔨 | Pedra lisa/cobre + vidro + balde/caldeirão | Funcionais: 64.000 mB (1 tipo) ou 4 × 64.000 mB (4 tipos), sem misturar fluidos, com tela e baldes |
+| Estoques de Itens (Pequeno / Grande) 🔨 | Barris, tábuas e baús | Funcionais: 1 tipo (4.096 itens) ou até 4 tipos (4 × 4.096 itens), tela interativa e Portos de Golem |
+| Estoques de Líquidos (Pequeno / Grande) 🔨 | Pedra lisa/cobre + vidro + balde/caldeirão | Funcionais: 1 tipo (64 baldes) ou até 4 tipos (4 × 64 baldes), sem misturar fluidos, com tela e baldes |
+| Estoques de Energia / RF (Pequeno / Grande) 🔨 | Ardósia, cobre e bloco de redstone | Funcionais: 100.000 RF (2k RF/t) ou 500.000 RF (8k RF/t); compatíveis com FE/RF e carregáveis pelo Gerador via Porto de Rotação |
 | Mineradoras (Inicial, Média, Avançada) *(formas)* | Pedra/ferro/ardósia + picareta | 3 estruturas (`3×3×3`, `3×4×3` e `5×4×5`, até 3 Upgrades) prontas para montar |
 | Estações de produção restantes *(formas)* | Materiais temáticos | Farm Aquática, Suqueira, Decantador, Eletrificador, Processador de Madeira, Mobtrap e Cultivador de Cérebros (todas montáveis com silhueta, auto-build e JEI) |
 | Estações avançadas e fim de jogo *(formas)* | Obsidiana / lã / ouro + estrela | Portal Dimensional, Estação de Transporte Distante e Montador da Golem Mãe (montáveis) |
-| Estoques multibloco (6) *(formas)* | Barris / vidro / cobre + redstone | Pequeno (`3×2×3`) e Grande (`3×3×3`) para Itens, Líquidos e Energia |
 | Upgrades de estrutura (5) *(acoplamento)* | Materiais temáticos | Combustão, Energia e Líquidos (bloco único) + Manivela e Nether (`2×2×2`, D103); já detectam acoplamento em 1 ou 2 Portos de Upgrade |
 
-**Etapas concluídas:** projeto base → primeiro golem → peças → armazenamento → base das estruturas + Fornão → plantação → golem de madeira + machado → energia (corda), gerador, engrenagens, Porto de Rotação e Carregadores (1, 2 e 4 vagas) → argila + Mesa Avançada + Montadora (receitas por dados, catalisadores e Coração de Despertar) + Carregador de campo + Portos de Upgrade + todas as 27 estruturas/upgrades restantes prontas para montar → **Etapa 9A: Golem de Cobre, Chunks Especiais + Detector, Suco, Chave Inglesa, Tanque de Líquido, Bombas e Estoques de Líquidos funcionais** + integração completa no JEI. Há **93 testes automáticos**, todos passando.
+**Etapas concluídas:** projeto base → primeiro golem → peças → armazenamento → base das estruturas + Fornão → plantação → golem de madeira + machado → energia (corda), gerador, engrenagens, Porto de Rotação e Carregadores (1, 2 e 4 vagas) → argila + Mesa Avançada + Montadora (receitas por dados, catalisadores e Coração de Despertar) + Carregador de campo + Portos de Upgrade + todas as 27 estruturas/upgrades restantes → **Etapa 9A + 6 Estoques funcionais (Itens 1/4 tipos, Líquidos 1/4 tipos e Energia/RF Pequeno/Grande)** + integração completa no JEI. Há **95 testes automáticos**, todos passando.
 
 ## 14. Roteiro
 

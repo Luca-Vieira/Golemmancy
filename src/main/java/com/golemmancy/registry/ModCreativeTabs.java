@@ -62,8 +62,12 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.JUICE_PUMP.get());
                         output.accept(ModItems.WATER_PUMP.get());
                         output.accept(ModItems.LAVA_PUMP.get());
+                        output.accept(ModItems.SMALL_ITEM_STOCK.get());
+                        output.accept(ModItems.LARGE_ITEM_STOCK.get());
                         output.accept(ModItems.SMALL_FLUID_STOCK.get());
                         output.accept(ModItems.LARGE_FLUID_STOCK.get());
+                        output.accept(ModItems.SMALL_ENERGY_STOCK.get());
+                        output.accept(ModItems.LARGE_ENERGY_STOCK.get());
                         for (var station : ModItems.GENERIC_STATIONS) {
                             output.accept(station.get());
                         }

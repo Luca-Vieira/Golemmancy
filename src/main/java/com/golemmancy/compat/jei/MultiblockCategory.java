@@ -18,6 +18,8 @@ import com.golemmancy.structure.energy.ChargingStationBlock;
 import com.golemmancy.structure.fluid.FluidPumpBlock;
 import com.golemmancy.structure.fluid.FluidStockBlock;
 import com.golemmancy.structure.station.GenericStationBlock;
+import com.golemmancy.structure.stock.EnergyStockBlock;
+import com.golemmancy.structure.stock.ItemStockBlock;
 
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -179,7 +181,8 @@ public class MultiblockCategory implements IRecipeCategory<MultiblockCategory.In
         if (controller instanceof GenericStationBlock generic) {
             return generic.getSpec().operatorRuleLabel();
         }
-        if (controller instanceof FluidStockBlock) {
+        if (controller instanceof FluidStockBlock || controller instanceof ItemStockBlock
+                || controller instanceof EnergyStockBlock) {
             return Component.translatable("golemmancy.jei.multiblock.op.none");
         }
         if (controller instanceof FluidPumpBlock pump) {
@@ -209,6 +212,16 @@ public class MultiblockCategory implements IRecipeCategory<MultiblockCategory.In
             return Component.translatable(stock.getTankCount() == 1
                     ? "golemmancy.jei.multiblock.tip.small_fluid_stock"
                     : "golemmancy.jei.multiblock.tip.large_fluid_stock");
+        }
+        if (controller instanceof ItemStockBlock stock) {
+            return Component.translatable(stock.getSlotCount() == 1
+                    ? "golemmancy.jei.multiblock.tip.small_item_stock"
+                    : "golemmancy.jei.multiblock.tip.large_item_stock");
+        }
+        if (controller instanceof EnergyStockBlock stock) {
+            return Component.translatable(stock.isLarge()
+                    ? "golemmancy.jei.multiblock.tip.large_energy_stock"
+                    : "golemmancy.jei.multiblock.tip.small_energy_stock");
         }
         if (controller instanceof ChargingStationBlock charger) {
             return Component.translatable("golemmancy.jei.multiblock.tip.charger_slots", charger.getCapacity());

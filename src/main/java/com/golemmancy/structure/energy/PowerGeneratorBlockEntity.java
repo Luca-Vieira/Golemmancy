@@ -8,6 +8,7 @@ import com.golemmancy.entity.BaseGolem;
 import com.golemmancy.registry.ModBlockEntities;
 import com.golemmancy.structure.StationControllerBlockEntity;
 import com.golemmancy.structure.StationStatus;
+import com.golemmancy.structure.stock.EnergyStockBlockEntity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -177,6 +178,10 @@ public class PowerGeneratorBlockEntity extends StationControllerBlockEntity impl
             if (level.getBlockEntity(pos) instanceof ChargingStationBlockEntity charger && charger.isFormed()) {
                 int maxSend = SEND_PER_STATION * charger.getCapacity();
                 int sent = charger.receiveRotation(Math.min(maxSend, buffer));
+                buffer -= sent;
+            } else if (level.getBlockEntity(pos) instanceof EnergyStockBlockEntity energyStock && energyStock.isFormed()) {
+                int maxSend = SEND_PER_STATION * (energyStock.isLarge() ? 4 : 2);
+                int sent = energyStock.receiveRotation(Math.min(maxSend, buffer));
                 buffer -= sent;
             }
         }

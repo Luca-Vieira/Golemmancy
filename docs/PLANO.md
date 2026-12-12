@@ -481,7 +481,7 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
 | **Montadora de golems** 🔨 | Itens + catalisador opcional (suco depois) | Golems montados (mais baratos e com buffs), peças e receitas customizadas | Forma provisória 3×3×3. Receitas por dados (`golemmancy:golem_assembly`, aceita datapacks e KubeJS) + aba e botão `+` no JEI. Operada por **Argila com Mãos Hábeis** (e no futuro também Ferro). Catalisador (também via porto): **Redstone** = +50% velocidade; **Pó de Pedra Luminosa** = golem **Vigoroso** (+25% corda máxima, +20% vida). Futuro: **suco** dará buffs ainda maiores |
 | **Estações de carregamento** 🔨 | Rotação (pelo Porto de Rotação) + ingredientes de conserto | Golems recarregados **e consertados** | **3 estruturas diferentes** (para **1, 2 ou 4 golems** ao mesmo tempo, todas no jogo): 1 vaga (`3×2×3`, 2.400 rot, 1R+1U), Dupla (`5×2×3`, 4.800 rot, 1R+1U) e Quádrupla (`5×2×5`, 9.600 rot, 2R+2U). Cada golem ocupa sua própria vaga na frente. Conserta com material do golem (trigo, madeira, lã, argila/terracota) |
 | **Gerador de energia** 🔨 | Um golem terrestre **correndo na roda** | Rotação pelo **Porto de Rotação** (com reserva interna) | Forma provisória 3×3×3 (1 Porto de Rotação + 1 Porto de Upgrade). Golems leves/rápidos (palha) rendem mais (§9.2) |
-| **Estoques** 🔨 *(formas)* | Itens, líquidos ou energia | — | 6 multiblocos (Pequeno 3×2×3 e Grande 3×3×3 para Itens, Líquidos e Energia) — §8.7 |
+| **Estoques** 🔨 | Itens, líquidos ou energia (RF) | — | **6 multiblocos funcionais** (Pequeno e Grande para Itens, Líquidos e Energia/RF) — §8.7 |
 | **Portal dimensional** 🔨 *(forma)* | Itens, energia, líquidos | Blobs de carne | Forma provisória 5×4×3 (2 Portos + 2 Upgrades) — §8.4 |
 | **Transporte distante** 🔨 *(forma)* | Itens, energia, líquidos | Entrega na estação ligada | Forma provisória 5×4×5 (2 Portos + 2 Upgrades) — §8.5 |
 | **Montador da Golem Mãe** 🔨 *(forma)* | Itens e líquidos | A Golem Mãe | Forma provisória 5×5×5 (4 Portos + 3 Upgrades) — §10 |
@@ -544,17 +544,18 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
 - ✅ **Interface de entrega:** uma interface de itens manual; os golems de lã levam itens dela para o sistema e trazem itens do sistema para ela. (D96)
 - 💡 **Ideia a elaborar — crafting automático por demanda:** com um golem delegado à interface, ela crafta sozinha o que for pedido e faltar. As receitas "ensinadas" ficam num bloco novo, encostado na interface. Detalhes (o que o golem faz, como ensinar, limites) ainda serão combinados; não implementar sem conversar.
 
-### 8.7 Estoques
+### 8.7 Estoques 🔨
 
-✅ Dois tamanhos, para **itens**, **líquidos** e **energia**, todos **multiblocos**:
+🔨 **6 estruturas multibloco funcionais** (dois tamanhos cada, para **itens**, **líquidos** e **energia / RF**), sem precisar de operador:
 
-| Tamanho | Aceita |
-|---|---|
-| **Pequeno** | **Só 1 tipo**, em grande quantidade |
-| **Grande** | **Até 4 tipos** |
+| Tipo | Pequeno (`3×2×3`) | Grande (`3×3×3`) |
+|---|---|---|
+| **Itens** | **1 tipo** (até 4.096 itens / 64 pilhas) | **Até 4 tipos** (4 × 4.096 itens, sem duplicar) |
+| **Líquidos** | **1 tipo** (64.000 mB / 64 baldes) | **Até 4 tipos** (4 × 64.000 mB, sem misturar) |
+| **Energia (RF)** | **100.000 RF** (2.000 RF/t · 1 Porto de Rotação) | **500.000 RF** (8.000 RF/t · 2 Portos de Rotação) |
 
-- ✅ **Estoques são para a produção:** guardam o que entra e o que sai das linhas, abastecidos por golems.
-- ✅ **Prateleiras são para o jogador:** tela grande, com busca (§8.6).
+- 🔨 **Estoques são para a produção:** guardam o que entra e o que sai das linhas, abastecidos por golems pelos **Portos de Golem** (os de Energia também aceitam FE/RF e rotação do Gerador pelos Portos de Rotação).
+- 🔨 **Prateleiras são para o jogador:** tela grande, com busca (§8.6).
 
 ---
 

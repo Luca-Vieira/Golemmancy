@@ -13,6 +13,8 @@ import com.golemmancy.structure.fluid.FluidPumpMenu;
 import com.golemmancy.structure.fluid.FluidStockMenu;
 import com.golemmancy.structure.furnace.GreatFurnaceMenu;
 import com.golemmancy.structure.station.GenericStationMenu;
+import com.golemmancy.structure.stock.EnergyStockMenu;
+import com.golemmancy.structure.stock.ItemStockMenu;
 import com.golemmancy.structure.table.AdvancedTableMenu;
 
 import net.minecraft.core.registries.Registries;
@@ -63,6 +65,12 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<FluidStockMenu>> FLUID_STOCK =
             MENUS.register("fluid_stock", () -> IMenuTypeExtension.create(FluidStockMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ItemStockMenu>> ITEM_STOCK =
+            MENUS.register("item_stock", () -> IMenuTypeExtension.create(ItemStockMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<EnergyStockMenu>> ENERGY_STOCK =
+            MENUS.register("energy_stock", () -> IMenuTypeExtension.create(EnergyStockMenu::new));
 
     private ModMenus() {}
 }
