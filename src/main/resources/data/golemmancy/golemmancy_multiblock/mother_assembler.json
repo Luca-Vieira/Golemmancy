@@ -1,0 +1,49 @@
+{
+  "_comentario": "Forma PROVISÓRIA de Montador da Golem Mãe. Troque por \"schematic\": \"golemmancy:mother_assembler\" quando a esquemática do Create estiver pronta.",
+  "controller": "golemmancy:mother_assembler",
+  "formed_model": false,
+  "pattern": [
+    [
+      "DDDDD",
+      "DDDDD",
+      "DDDDD",
+      "DDDDD",
+      "DDDDD"
+    ],
+    [
+      "DDCDD",
+      "O   O",
+      "D   D",
+      "O   O",
+      "DUUUD"
+    ],
+    [
+      "D   D",
+      "     ",
+      "     ",
+      "     ",
+      "D   D"
+    ],
+    [
+      "D   D",
+      "     ",
+      "     ",
+      "     ",
+      "D   D"
+    ],
+    [
+      "GGGGG",
+      "G   G",
+      "G   G",
+      "G   G",
+      "GGGGG"
+    ]
+  ],
+  "key": {
+    "D": "minecraft:deepslate_bricks",
+    "G": "minecraft:gold_block",
+    "O": "golemmancy:golem_port",
+    "U": "golemmancy:upgrade_port",
+    "C": "golemmancy:mother_assembler"
+  }
+}

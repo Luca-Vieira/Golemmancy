@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CKC",
+    "KPK",
+    "CGC"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "K": {
+      "item": "minecraft:cut_copper"
+    },
+    "P": {
+      "item": "minecraft:bucket"
+    },
+    "G": {
+      "item": "golemmancy:gearbox"
+    }
+  },
+  "result": {
+    "id": "golemmancy:juice_pump",
+    "count": 1
+  }
+}

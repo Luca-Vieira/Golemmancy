@@ -1,0 +1,20 @@
+{
+  "_comentario": "Forma PROVISÓRIA de Upgrade do Nether. Troque por \"schematic\": \"golemmancy:nether_upgrade\" quando a esquemática do Create estiver pronta.",
+  "controller": "golemmancy:nether_upgrade",
+  "formed_model": false,
+  "pattern": [
+    [
+      "NN",
+      "NN"
+    ],
+    [
+      "CO",
+      "OO"
+    ]
+  ],
+  "key": {
+    "N": "minecraft:nether_bricks",
+    "O": "minecraft:obsidian",
+    "C": "golemmancy:nether_upgrade"
+  }
+}

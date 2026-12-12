@@ -15,6 +15,7 @@ import com.golemmancy.registry.ModBlocks;
 import com.golemmancy.structure.MultiblockDefinition;
 import com.golemmancy.structure.MultiblockDefinitions;
 import com.golemmancy.structure.energy.ChargingStationBlock;
+import com.golemmancy.structure.station.GenericStationBlock;
 
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -173,6 +174,9 @@ public class MultiblockCategory implements IRecipeCategory<MultiblockCategory.In
     }
 
     private static Component operatorRuleFor(Block controller) {
+        if (controller instanceof GenericStationBlock generic) {
+            return generic.getSpec().operatorRuleLabel();
+        }
         if (controller == ModBlocks.SHELF.get() || controller instanceof ChargingStationBlock) {
             return Component.translatable("golemmancy.jei.multiblock.op.none");
         }
@@ -186,6 +190,9 @@ public class MultiblockCategory implements IRecipeCategory<MultiblockCategory.In
     }
 
     private static Component tipFor(Block controller) {
+        if (controller instanceof GenericStationBlock generic) {
+            return generic.getSpec().jeiTipLabel();
+        }
         if (controller instanceof ChargingStationBlock charger) {
             return Component.translatable("golemmancy.jei.multiblock.tip.charger_slots", charger.getCapacity());
         }

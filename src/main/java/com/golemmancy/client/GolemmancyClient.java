@@ -9,6 +9,7 @@ import com.golemmancy.client.render.StructurePartModel;
 import com.golemmancy.client.screen.AdvancedTableScreen;
 import com.golemmancy.client.screen.ChargingStationScreen;
 import com.golemmancy.client.screen.ConnectorScreen;
+import com.golemmancy.client.screen.GenericStationScreen;
 import com.golemmancy.client.screen.GolemAssemblerScreen;
 import com.golemmancy.client.screen.GolemPartsScreen;
 import com.golemmancy.client.structure.StructureOverlay;
@@ -60,6 +61,7 @@ public class GolemmancyClient {
         event.register(ModMenus.CHARGING_STATION.get(), ChargingStationScreen::new);
         event.register(ModMenus.ADVANCED_TABLE.get(), AdvancedTableScreen::new);
         event.register(ModMenus.GOLEM_ASSEMBLER.get(), GolemAssemblerScreen::new);
+        event.register(ModMenus.GENERIC_STATION.get(), GenericStationScreen::new);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {

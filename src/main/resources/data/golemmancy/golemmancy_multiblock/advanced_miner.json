@@ -1,0 +1,43 @@
+{
+  "_comentario": "Forma PROVISÓRIA de Mineradora Avançada. Troque por \"schematic\": \"golemmancy:advanced_miner\" quando a esquemática do Create estiver pronta.",
+  "controller": "golemmancy:advanced_miner",
+  "formed_model": false,
+  "pattern": [
+    [
+      "DDDDD",
+      "DDDDD",
+      "DDDDD",
+      "DDDDD",
+      "DDDDD"
+    ],
+    [
+      "PPCPP",
+      "O   O",
+      "P   P",
+      "U   U",
+      "PPUPP"
+    ],
+    [
+      "P   P",
+      "     ",
+      "     ",
+      "     ",
+      "P   P"
+    ],
+    [
+      "KKKKK",
+      "K   K",
+      "K   K",
+      "K   K",
+      "KKKKK"
+    ]
+  ],
+  "key": {
+    "D": "minecraft:deepslate_bricks",
+    "P": "minecraft:polished_deepslate",
+    "K": "minecraft:copper_block",
+    "O": "golemmancy:golem_port",
+    "U": "golemmancy:upgrade_port",
+    "C": "golemmancy:advanced_miner"
+  }
+}

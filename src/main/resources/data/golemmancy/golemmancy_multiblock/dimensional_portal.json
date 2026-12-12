@@ -1,0 +1,34 @@
+{
+  "_comentario": "Forma PROVISÓRIA de Portal Dimensional. Troque por \"schematic\": \"golemmancy:dimensional_portal\" quando a esquemática do Create estiver pronta.",
+  "controller": "golemmancy:dimensional_portal",
+  "formed_model": false,
+  "pattern": [
+    [
+      "DDDDD",
+      "DDDDD",
+      "DDDDD"
+    ],
+    [
+      "NNCNN",
+      "O   O",
+      "NUNUN"
+    ],
+    [
+      "N   N",
+      "     ",
+      "N   N"
+    ],
+    [
+      "NNNNN",
+      "     ",
+      "NNNNN"
+    ]
+  ],
+  "key": {
+    "D": "minecraft:deepslate_bricks",
+    "N": "minecraft:obsidian",
+    "O": "golemmancy:golem_port",
+    "U": "golemmancy:upgrade_port",
+    "C": "golemmancy:dimensional_portal"
+  }
+}

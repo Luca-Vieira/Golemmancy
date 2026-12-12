@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BIB",
+    "ITI",
+    "BMB"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:stone_bricks"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "T": {
+      "item": "minecraft:iron_pickaxe"
+    },
+    "M": {
+      "item": "golemmancy:basic_miner"
+    }
+  },
+  "result": {
+    "id": "golemmancy:medium_miner",
+    "count": 1
+  }
+}

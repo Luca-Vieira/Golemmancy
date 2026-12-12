@@ -1,0 +1,29 @@
+{
+  "_comentario": "Forma PROVISÓRIA de Bomba de Lava. Troque por \"schematic\": \"golemmancy:lava_pump\" quando a esquemática do Create estiver pronta.",
+  "controller": "golemmancy:lava_pump",
+  "formed_model": false,
+  "pattern": [
+    [
+      "DDD",
+      "DDD",
+      "DDD"
+    ],
+    [
+      "DCD",
+      "O N",
+      "DUD"
+    ],
+    [
+      "DDD",
+      "D D",
+      "DDD"
+    ]
+  ],
+  "key": {
+    "D": "minecraft:deepslate_bricks",
+    "N": "minecraft:obsidian",
+    "O": "golemmancy:golem_port",
+    "U": "golemmancy:upgrade_port",
+    "C": "golemmancy:lava_pump"
+  }
+}

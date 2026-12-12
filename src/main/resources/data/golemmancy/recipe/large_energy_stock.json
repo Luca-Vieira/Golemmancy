@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "KAK",
+    "SRS",
+    "KDK"
+  ],
+  "key": {
+    "K": {
+      "item": "minecraft:copper_block"
+    },
+    "A": {
+      "item": "minecraft:redstone_block"
+    },
+    "S": {
+      "item": "golemmancy:small_energy_stock"
+    },
+    "R": {
+      "item": "golemmancy:rotation_port"
+    },
+    "D": {
+      "item": "minecraft:deepslate_bricks"
+    }
+  },
+  "result": {
+    "id": "golemmancy:large_energy_stock",
+    "count": 1
+  }
+}

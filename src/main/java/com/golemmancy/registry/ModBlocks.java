@@ -1,5 +1,9 @@
 package com.golemmancy.registry;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 import com.golemmancy.Golemmancy;
 import com.golemmancy.structure.GolemPortBlock;
 import com.golemmancy.structure.StationControllerBlock;
@@ -13,7 +17,10 @@ import com.golemmancy.structure.energy.GearboxBlock;
 import com.golemmancy.structure.energy.PowerGeneratorBlock;
 import com.golemmancy.structure.energy.RotationPortBlock;
 import com.golemmancy.structure.furnace.GreatFurnaceBlock;
+import com.golemmancy.structure.station.GenericStationBlock;
+import com.golemmancy.structure.station.StationSpec;
 import com.golemmancy.structure.table.AdvancedTableBlock;
+import com.golemmancy.structure.upgrade.StructureUpgradeBlock;
 
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -146,6 +153,76 @@ public final class ModBlocks {
                     .mapColor(MapColor.STONE)
                     .requiresCorrectToolForDrops()
                     .strength(3.5F));
+
+    // ---- estruturas restantes (§8.3, §8.7 e §9.1)
+    private static final List<DeferredBlock<GenericStationBlock>> GENERIC_STATIONS_MUTABLE = new ArrayList<>();
+
+    private static DeferredBlock<GenericStationBlock> genericStone(StationSpec spec) {
+        DeferredBlock<GenericStationBlock> block = BLOCKS.registerBlock(spec.id(),
+                props -> new GenericStationBlock(props, spec),
+                BlockBehaviour.Properties.of().mapColor(MapColor.STONE).requiresCorrectToolForDrops().strength(3.5F));
+        GENERIC_STATIONS_MUTABLE.add(block);
+        return block;
+    }
+
+    private static DeferredBlock<GenericStationBlock> genericWood(StationSpec spec) {
+        DeferredBlock<GenericStationBlock> block = BLOCKS.registerBlock(spec.id(),
+                props -> new GenericStationBlock(props, spec),
+                BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD));
+        GENERIC_STATIONS_MUTABLE.add(block);
+        return block;
+    }
+
+    // Bombas
+    public static final DeferredBlock<GenericStationBlock> JUICE_PUMP = genericStone(StationSpec.JUICE_PUMP);
+    public static final DeferredBlock<GenericStationBlock> WATER_PUMP = genericWood(StationSpec.WATER_PUMP);
+    public static final DeferredBlock<GenericStationBlock> LAVA_PUMP = genericStone(StationSpec.LAVA_PUMP);
+
+    // Mineradoras
+    public static final DeferredBlock<GenericStationBlock> BASIC_MINER = genericStone(StationSpec.BASIC_MINER);
+    public static final DeferredBlock<GenericStationBlock> MEDIUM_MINER = genericStone(StationSpec.MEDIUM_MINER);
+    public static final DeferredBlock<GenericStationBlock> ADVANCED_MINER = genericStone(StationSpec.ADVANCED_MINER);
+
+    // Produção e processamento
+    public static final DeferredBlock<GenericStationBlock> AQUATIC_FARM = genericStone(StationSpec.AQUATIC_FARM);
+    public static final DeferredBlock<GenericStationBlock> JUICER = genericStone(StationSpec.JUICER);
+    public static final DeferredBlock<GenericStationBlock> DECANTER = genericStone(StationSpec.DECANTER);
+    public static final DeferredBlock<GenericStationBlock> ELECTRIFIER = genericStone(StationSpec.ELECTRIFIER);
+    public static final DeferredBlock<GenericStationBlock> WOOD_PROCESSOR = genericWood(StationSpec.WOOD_PROCESSOR);
+    public static final DeferredBlock<GenericStationBlock> MOB_TRAP = genericStone(StationSpec.MOB_TRAP);
+    public static final DeferredBlock<GenericStationBlock> BRAIN_CULTIVATOR = genericStone(StationSpec.BRAIN_CULTIVATOR);
+
+    // Avançadas e fim de jogo
+    public static final DeferredBlock<GenericStationBlock> DIMENSIONAL_PORTAL = genericStone(StationSpec.DIMENSIONAL_PORTAL);
+    public static final DeferredBlock<GenericStationBlock> DISTANT_TRANSPORT = genericWood(StationSpec.DISTANT_TRANSPORT);
+    public static final DeferredBlock<GenericStationBlock> MOTHER_ASSEMBLER = genericStone(StationSpec.MOTHER_ASSEMBLER);
+
+    // Estoques multibloco (Pequeno = 1 tipo, Grande = 4 tipos)
+    public static final DeferredBlock<GenericStationBlock> SMALL_ITEM_STOCK = genericWood(StationSpec.SMALL_ITEM_STOCK);
+    public static final DeferredBlock<GenericStationBlock> LARGE_ITEM_STOCK = genericWood(StationSpec.LARGE_ITEM_STOCK);
+    public static final DeferredBlock<GenericStationBlock> SMALL_FLUID_STOCK = genericStone(StationSpec.SMALL_FLUID_STOCK);
+    public static final DeferredBlock<GenericStationBlock> LARGE_FLUID_STOCK = genericStone(StationSpec.LARGE_FLUID_STOCK);
+    public static final DeferredBlock<GenericStationBlock> SMALL_ENERGY_STOCK = genericStone(StationSpec.SMALL_ENERGY_STOCK);
+    public static final DeferredBlock<GenericStationBlock> LARGE_ENERGY_STOCK = genericStone(StationSpec.LARGE_ENERGY_STOCK);
+
+    // Upgrades multibloco 2×2 (D103)
+    public static final DeferredBlock<GenericStationBlock> CRANK_UPGRADE = genericWood(StationSpec.CRANK_UPGRADE);
+    public static final DeferredBlock<GenericStationBlock> NETHER_UPGRADE = genericStone(StationSpec.NETHER_UPGRADE);
+
+    /** Todas as 24 estruturas multibloco genéricas registradas acima. */
+    public static final List<DeferredBlock<GenericStationBlock>> GENERIC_STATIONS =
+            Collections.unmodifiableList(GENERIC_STATIONS_MUTABLE);
+
+    // Upgrades de estrutura em bloco único (D103)
+    public static final DeferredBlock<StructureUpgradeBlock> COMBUSTION_UPGRADE = BLOCKS.registerBlock("combustion_upgrade",
+            props -> new StructureUpgradeBlock(props, StructureUpgradeBlock.Kind.COMBUSTION),
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).requiresCorrectToolForDrops().strength(3.0F));
+    public static final DeferredBlock<StructureUpgradeBlock> ENERGY_UPGRADE = BLOCKS.registerBlock("energy_upgrade",
+            props -> new StructureUpgradeBlock(props, StructureUpgradeBlock.Kind.ENERGY),
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(3.0F));
+    public static final DeferredBlock<StructureUpgradeBlock> FLUID_UPGRADE = BLOCKS.registerBlock("fluid_upgrade",
+            props -> new StructureUpgradeBlock(props, StructureUpgradeBlock.Kind.FLUID),
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(3.0F));
 
     private ModBlocks() {}
 }

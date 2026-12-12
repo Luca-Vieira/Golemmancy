@@ -219,8 +219,14 @@ Recursos em `src/main/resources/`:
 | Prateleiras | Estantes, tábuas e baú | Estrutura: 216 montes com busca |
 | Interface | Tábuas, lã, baús e mesa de trabalho | Pedidos, crafting e fila da rede |
 | Conector | Lã, graveto e laje de madeira | Liga um inventário à rede |
+| Bombas (Suco, Água, Lava) *(formas)* | Cobre/pedra/obsidiana + balde + engrenagem | 3 estruturas 3×3×3 prontas para montar (1 Porto + 1 Upgrade); funcionalidade entra na próxima etapa |
+| Mineradoras (Inicial, Média, Avançada) *(formas)* | Pedra/ferro/ardósia + picareta | 3 estruturas (`3×3×3`, `3×4×3` e `5×4×5`, até 3 Upgrades) prontas para montar |
+| Estações de produção restantes *(formas)* | Materiais temáticos | Farm Aquática, Suqueira, Decantador, Eletrificador, Processador de Madeira, Mobtrap e Cultivador de Cérebros (todas montáveis com silhueta, auto-build e JEI) |
+| Estações avançadas e fim de jogo *(formas)* | Obsidiana / lã / ouro + estrela | Portal Dimensional, Estação de Transporte Distante e Montador da Golem Mãe (montáveis) |
+| Estoques multibloco (6) *(formas)* | Barris / vidro / cobre + redstone | Pequeno (`3×2×3`) e Grande (`3×3×3`) para Itens, Líquidos e Energia |
+| Upgrades de estrutura (5) *(acoplamento)* | Materiais temáticos | Combustão, Energia e Líquidos (bloco único) + Manivela e Nether (`2×2×2`, D103); já detectam acoplamento em 1 ou 2 Portos de Upgrade |
 
-**Etapas concluídas:** projeto base → primeiro golem → peças → armazenamento → base das estruturas + Fornão → plantação → golem de madeira + machado → energia (corda), gerador, engrenagens, Porto de Rotação e Carregadores (1, 2 e 4 vagas) → argila + Mesa Avançada + Montadora (receitas por dados, catalisadores e Coração de Despertar) + Carregador de campo + Portos de Upgrade nas estruturas + integração completa no JEI. Há **85 testes automáticos**, todos passando.
+**Etapas concluídas:** projeto base → primeiro golem → peças → armazenamento → base das estruturas + Fornão → plantação → golem de madeira + machado → energia (corda), gerador, engrenagens, Porto de Rotação e Carregadores (1, 2 e 4 vagas) → argila + Mesa Avançada + Montadora (receitas por dados, catalisadores e Coração de Despertar) + Carregador de campo + Portos de Upgrade + **todas as 27 estruturas/upgrades restantes prontas para montar** + integração completa no JEI. Há **88 testes automáticos**, todos passando.
 
 ## 14. Roteiro
 

@@ -140,3 +140,45 @@
 - Confira que os espaços de **Coração (Core)** ficam limpos no topo à direita, todas as 5 linhas de status (**Cérebro**, **Corda**, **Vida**, **Capacidade**, **Armadura**) aparecem organizadas **abaixo** deles sem nada tapando, e o selo **`★ Vigoroso`** aparece centralizado logo abaixo do retrato do golem.
 
 **Observação:**
+
+---
+
+## Estruturas restantes (formas provisórias + acoplamento de upgrades)
+
+### E.1 Bombas (Suco, Água e Lava — 3×3×3)
+- Pegue os controladores **Bomba de Suco**, **Bomba d'Água** e **Bomba de Lava** na aba criativa (ou consulte a receita e blocos no JEI).
+- Teste a **silhueta** ao segurar o controlador, construa com **`Shift + clique direito`** (no criativo é de graça), clique para abrir a tela e verifique o resumo, a contagem de portos (1 Golem + 1 Upgrade) e o status mudando de **Sem operador** para **Pronta** ao atribuir um golem com a Batuta.
+
+**Observação:**
+
+### E.2 Mineradoras (Inicial 3×3×3, Média 3×4×3 e Avançada 5×4×5)
+- Monte as três mineradoras e compare a escala crescente entre elas (incluindo os **3 Portos de Upgrade** da Mineradora Avançada, já com espaço para o Upgrade do Nether).
+- Confira o visual dos blocos controladores e das formas provisórias, além das entradas no JEI.
+
+**Observação:**
+
+### E.3 Produção e Processamento (7 estruturas)
+- Monte e confira na tela + JEI: **Farm Aquática** (`5×3×5`), **Suqueira** (`3×3×3`), **Decantador** (`3×3×3`), **Eletrificador** (`3×4×3` com para-raios no topo), **Processador de Madeira** (`3×2×3`), **Mobtrap** (`5×4×5`) e **Cultivador de Cérebros** (`3×3×3`).
+- Anote nas observações se quer ajustar tamanho, quantidade de portos ou materiais de alguma delas antes de fazermos as esquemáticas e funcionalidades.
+
+**Observação:**
+
+### E.4 Estruturas Avançadas e Fim de Jogo (3 estruturas)
+- Monte e confira a proporção no mundo: **Portal Dimensional** (`5×4×3`), **Estação de Transporte Distante** (`5×4×5` com topo de balão) e **Montador da Golem Mãe** (`5×5×5`, 4 Portos de Golem + 3 Portos de Upgrade).
+
+**Observação:**
+
+### E.5 Estoques Multibloco (6 estruturas: Pequeno e Grande para Itens, Líquidos e Energia)
+- Monte os 6 estoques (**Pequeno** `3×2×3` e **Grande** `3×3×3` de **Itens**, **Líquidos** e **Energia**).
+- Confira que **não exigem operador** (já entram em **Pronta** ao montar) e que os Estoques de Energia já trazem **Portos de Rotação** (`1` no Pequeno, `2` no Grande).
+
+**Observação:**
+
+### E.6 Upgrades de Estrutura (3 blocos únicos + 2 multiblocos 2×2 — D103)
+- **Blocos únicos:** coloque **Upgrade de Combustão**, **Upgrade de Energia** e **Upgrade de Líquidos** encostados em um **Porto de Upgrade** de uma estrutura montada (ex.: Mesa Avançada ou Fornão) e clique com a mão vazia:
+  - Solto → avisa que está solto.
+  - Encostado em 1 estrutura → mostra o nome da estrutura acoplada.
+  - Encostado entre 2 Portos de Upgrade de 2 estruturas montadas → avisa que está compartilhado entre 2 estruturas (metade da eficiência em cada).
+- **Multiblocos 2×2:** construa o **Upgrade de Manivela** (`2×2×2`) encostado num Porto de Upgrade (aceita golem terrestre, recusa golem de lã) e o **Upgrade do Nether** (`2×2×2`) encostado num Porto de Upgrade da **Mineradora Avançada**: abra a tela e confira que mostram **`Acoplado a 1 estrutura(s) pelo Porto de Upgrade`**.
+
+**Observação:**

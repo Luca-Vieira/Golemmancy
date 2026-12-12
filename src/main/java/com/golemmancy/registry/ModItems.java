@@ -1,5 +1,7 @@
 package com.golemmancy.registry;
 
+import java.util.List;
+
 import com.golemmancy.Golemmancy;
 import com.golemmancy.entity.part.PartSlot;
 import com.golemmancy.item.AssembledGolemItem;
@@ -96,6 +98,17 @@ public final class ModItems {
             properties -> new StationControllerItem(ModBlocks.ADVANCED_TABLE.get(), properties));
     public static final DeferredItem<StationControllerItem> GOLEM_ASSEMBLER = ITEMS.registerItem("golem_assembler",
             properties -> new StationControllerItem(ModBlocks.GOLEM_ASSEMBLER.get(), properties));
+
+    // ---- estruturas restantes (§8.3, §8.7 e §9.1 — todas com silhueta e auto-build)
+    public static final List<DeferredItem<StationControllerItem>> GENERIC_STATIONS = ModBlocks.GENERIC_STATIONS.stream()
+            .map(block -> ITEMS.registerItem(block.getId().getPath(),
+                    properties -> new StationControllerItem(block.get(), properties)))
+            .toList();
+
+    // ---- upgrades de estrutura em bloco único (D103)
+    public static final DeferredItem<BlockItem> COMBUSTION_UPGRADE = ITEMS.registerSimpleBlockItem(ModBlocks.COMBUSTION_UPGRADE);
+    public static final DeferredItem<BlockItem> ENERGY_UPGRADE = ITEMS.registerSimpleBlockItem(ModBlocks.ENERGY_UPGRADE);
+    public static final DeferredItem<BlockItem> FLUID_UPGRADE = ITEMS.registerSimpleBlockItem(ModBlocks.FLUID_UPGRADE);
 
     // ---- golems montados (produzidos na Montadora de Golems)
     public static final DeferredItem<AssembledGolemItem> ASSEMBLED_STRAW_GOLEM = ITEMS.registerItem("assembled_straw_golem",

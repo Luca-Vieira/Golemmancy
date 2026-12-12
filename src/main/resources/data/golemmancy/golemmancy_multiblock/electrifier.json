@@ -1,0 +1,35 @@
+{
+  "_comentario": "Forma PROVISÓRIA de Eletrificador. Troque por \"schematic\": \"golemmancy:electrifier\" quando a esquemática do Create estiver pronta.",
+  "controller": "golemmancy:electrifier",
+  "formed_model": false,
+  "pattern": [
+    [
+      "DDD",
+      "DDD",
+      "DDD"
+    ],
+    [
+      "KCK",
+      "O O",
+      "KUK"
+    ],
+    [
+      "K K",
+      "   ",
+      "KUK"
+    ],
+    [
+      "   ",
+      " L ",
+      "   "
+    ]
+  ],
+  "key": {
+    "D": "minecraft:polished_deepslate",
+    "K": "minecraft:copper_block",
+    "L": "minecraft:lightning_rod",
+    "O": "golemmancy:golem_port",
+    "U": "golemmancy:upgrade_port",
+    "C": "golemmancy:electrifier"
+  }
+}

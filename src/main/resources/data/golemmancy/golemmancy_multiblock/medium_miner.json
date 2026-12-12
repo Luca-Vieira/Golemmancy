@@ -1,0 +1,35 @@
+{
+  "_comentario": "Forma PROVISÓRIA de Mineradora Média. Troque por \"schematic\": \"golemmancy:medium_miner\" quando a esquemática do Create estiver pronta.",
+  "controller": "golemmancy:medium_miner",
+  "formed_model": false,
+  "pattern": [
+    [
+      "BBB",
+      "BBB",
+      "BBB"
+    ],
+    [
+      "SCS",
+      "O O",
+      "SUS"
+    ],
+    [
+      "S S",
+      "I I",
+      "SUS"
+    ],
+    [
+      "SSS",
+      "SSS",
+      "SSS"
+    ]
+  ],
+  "key": {
+    "B": "minecraft:stone_bricks",
+    "S": "minecraft:smooth_stone",
+    "I": "minecraft:iron_bars",
+    "O": "golemmancy:golem_port",
+    "U": "golemmancy:upgrade_port",
+    "C": "golemmancy:medium_miner"
+  }
+}

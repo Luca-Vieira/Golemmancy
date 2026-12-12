@@ -1,0 +1,24 @@
+{
+  "_comentario": "Forma PROVISÓRIA de Processador de Madeira. Troque por \"schematic\": \"golemmancy:wood_processor\" quando a esquemática do Create estiver pronta.",
+  "controller": "golemmancy:wood_processor",
+  "formed_model": false,
+  "pattern": [
+    [
+      "LLL",
+      "LLL",
+      "LLL"
+    ],
+    [
+      "PCP",
+      "O O",
+      "PUP"
+    ]
+  ],
+  "key": {
+    "L": "minecraft:oak_log",
+    "P": "minecraft:oak_planks",
+    "O": "golemmancy:golem_port",
+    "U": "golemmancy:upgrade_port",
+    "C": "golemmancy:wood_processor"
+  }
+}

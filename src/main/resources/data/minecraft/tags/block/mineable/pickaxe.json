@@ -5,6 +5,27 @@
     "golemmancy:charging_station",
     "golemmancy:charging_station_2",
     "golemmancy:charging_station_4",
-    "golemmancy:golem_assembler"
+    "golemmancy:golem_assembler",
+    "golemmancy:juice_pump",
+    "golemmancy:lava_pump",
+    "golemmancy:basic_miner",
+    "golemmancy:medium_miner",
+    "golemmancy:advanced_miner",
+    "golemmancy:aquatic_farm",
+    "golemmancy:juicer",
+    "golemmancy:decanter",
+    "golemmancy:electrifier",
+    "golemmancy:mob_trap",
+    "golemmancy:brain_cultivator",
+    "golemmancy:dimensional_portal",
+    "golemmancy:mother_assembler",
+    "golemmancy:small_fluid_stock",
+    "golemmancy:large_fluid_stock",
+    "golemmancy:small_energy_stock",
+    "golemmancy:large_energy_stock",
+    "golemmancy:nether_upgrade",
+    "golemmancy:combustion_upgrade",
+    "golemmancy:energy_upgrade",
+    "golemmancy:fluid_upgrade"
   ]
 }

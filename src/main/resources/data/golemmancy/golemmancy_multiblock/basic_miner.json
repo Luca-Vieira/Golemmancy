@@ -1,0 +1,29 @@
+{
+  "_comentario": "Forma PROVISÓRIA de Mineradora Inicial. Troque por \"schematic\": \"golemmancy:basic_miner\" quando a esquemática do Create estiver pronta.",
+  "controller": "golemmancy:basic_miner",
+  "formed_model": false,
+  "pattern": [
+    [
+      "SSS",
+      "SSS",
+      "SSS"
+    ],
+    [
+      "PCP",
+      "O O",
+      "PUP"
+    ],
+    [
+      "PPP",
+      "P P",
+      "PPP"
+    ]
+  ],
+  "key": {
+    "S": "minecraft:cobblestone",
+    "P": "minecraft:oak_planks",
+    "O": "golemmancy:golem_port",
+    "U": "golemmancy:upgrade_port",
+    "C": "golemmancy:basic_miner"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "_comentario": "Forma PROVISÓRIA de Estação de Transporte Distante. Troque por \"schematic\": \"golemmancy:distant_transport\" quando a esquemática do Create estiver pronta.",
+  "controller": "golemmancy:distant_transport",
+  "formed_model": false,
+  "pattern": [
+    [
+      "BBBBB",
+      "BBBBB",
+      "BBBBB",
+      "BBBBB",
+      "BBBBB"
+    ],
+    [
+      "PPCPP",
+      "O   O",
+      "P   P",
+      "U   U",
+      "PPPPP"
+    ],
+    [
+      "P   P",
+      "     ",
+      "  W  ",
+      "     ",
+      "P   P"
+    ],
+    [
+      "     ",
+      " WWW ",
+      " WWW ",
+      " WWW ",
+      "     "
+    ]
+  ],
+  "key": {
+    "B": "minecraft:stone_bricks",
+    "P": "minecraft:oak_planks",
+    "W": "minecraft:white_wool",
+    "O": "golemmancy:golem_port",
+    "U": "golemmancy:upgrade_port",
+    "C": "golemmancy:distant_transport"
+  }
+}

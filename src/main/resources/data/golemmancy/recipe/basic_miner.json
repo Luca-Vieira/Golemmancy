@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SPS",
+    "ITI",
+    "SGS"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:cobblestone"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "T": {
+      "item": "minecraft:iron_pickaxe"
+    },
+    "G": {
+      "item": "golemmancy:gearbox"
+    }
+  },
+  "result": {
+    "id": "golemmancy:basic_miner",
+    "count": 1
+  }
+}

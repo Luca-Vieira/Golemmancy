@@ -1,0 +1,43 @@
+{
+  "_comentario": "Forma PROVISÓRIA de Mobtrap. Troque por \"schematic\": \"golemmancy:mob_trap\" quando a esquemática do Create estiver pronta.",
+  "controller": "golemmancy:mob_trap",
+  "formed_model": false,
+  "pattern": [
+    [
+      "BBBBB",
+      "BBBBB",
+      "BBBBB",
+      "BBBBB",
+      "BBBBB"
+    ],
+    [
+      "DDCDD",
+      "O   O",
+      "I   I",
+      "U   U",
+      "DDDDD"
+    ],
+    [
+      "D   D",
+      "I   I",
+      "I   I",
+      "I   I",
+      "D   D"
+    ],
+    [
+      "DDDDD",
+      "DDDDD",
+      "DDDDD",
+      "DDDDD",
+      "DDDDD"
+    ]
+  ],
+  "key": {
+    "B": "minecraft:stone_bricks",
+    "D": "minecraft:deepslate_bricks",
+    "I": "minecraft:iron_bars",
+    "O": "golemmancy:golem_port",
+    "U": "golemmancy:upgrade_port",
+    "C": "golemmancy:mob_trap"
+  }
+}

@@ -93,6 +93,9 @@ public class GolemmancyJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.GOLEM_PORT.get()), MultiblockCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.ROTATION_PORT.get()), MultiblockCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.UPGRADE_PORT.get()), MultiblockCategory.TYPE);
+        for (var station : ModBlocks.GENERIC_STATIONS) {
+            registration.addRecipeCatalyst(new ItemStack(station.get()), MultiblockCategory.TYPE);
+        }
 
         // Despertar no mundo.
         registration.addRecipeCatalyst(new ItemStack(ModItems.STRAW_HAT.get()), AwakeningCategory.TYPE);

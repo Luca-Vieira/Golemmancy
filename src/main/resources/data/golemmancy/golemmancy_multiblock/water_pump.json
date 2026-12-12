@@ -1,0 +1,30 @@
+{
+  "_comentario": "Forma PROVISÓRIA de Bomba d'Água. Troque por \"schematic\": \"golemmancy:water_pump\" quando a esquemática do Create estiver pronta.",
+  "controller": "golemmancy:water_pump",
+  "formed_model": false,
+  "pattern": [
+    [
+      "SSS",
+      "SSS",
+      "SSS"
+    ],
+    [
+      "PCP",
+      "O G",
+      "PUP"
+    ],
+    [
+      "PPP",
+      "P P",
+      "PPP"
+    ]
+  ],
+  "key": {
+    "S": "minecraft:cobblestone",
+    "P": "minecraft:oak_planks",
+    "G": "minecraft:glass",
+    "O": "golemmancy:golem_port",
+    "U": "golemmancy:upgrade_port",
+    "C": "golemmancy:water_pump"
+  }
+}

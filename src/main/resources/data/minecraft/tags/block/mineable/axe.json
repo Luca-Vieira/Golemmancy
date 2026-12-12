@@ -8,6 +8,12 @@
     "golemmancy:storage_interface",
     "golemmancy:power_generator",
     "golemmancy:gearbox",
-    "golemmancy:advanced_table"
+    "golemmancy:advanced_table",
+    "golemmancy:water_pump",
+    "golemmancy:wood_processor",
+    "golemmancy:distant_transport",
+    "golemmancy:small_item_stock",
+    "golemmancy:large_item_stock",
+    "golemmancy:crank_upgrade"
   ]
 }

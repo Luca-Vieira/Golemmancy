@@ -67,14 +67,6 @@ A maioria das peças que mexem com itens terá um pequeno inventário interno. Q
 
 **Resposta:**
 
-### D103. Tamanho dos upgrades de estrutura
-Os upgrades são estruturas adjacentes. Eles são:
-- (a) **um bloco** encostado na estrutura;
-- (b) **pequenos multiblocos** (ex.: 2×2) com desenho próprio.
-- 💡 (b) para manivela e Nether, com desenho próprio, e (a) para os outros. Você desenha as esquemáticas.
-
-**Resposta:**
-
 ### D104. Animações dos habitats e da mobtrap
 Cada caso novo precisaria de uma animação própria, o que dá trabalho.
 - 💡 Ter um **conjunto de animações genéricas** (andar e pular, ficar parado batendo, mexer as mãos, girar) que cada receita escolhe por dados.

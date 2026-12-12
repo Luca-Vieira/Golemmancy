@@ -1,0 +1,23 @@
+{
+  "_comentario": "Forma PROVISÓRIA de Estoque de Itens (Pequeno). Troque por \"schematic\": \"golemmancy:small_item_stock\" quando a esquemática do Create estiver pronta.",
+  "controller": "golemmancy:small_item_stock",
+  "formed_model": false,
+  "pattern": [
+    [
+      "PPP",
+      "PPP",
+      "PPP"
+    ],
+    [
+      "BCB",
+      "O O",
+      "BBB"
+    ]
+  ],
+  "key": {
+    "P": "minecraft:oak_planks",
+    "B": "minecraft:barrel",
+    "O": "golemmancy:golem_port",
+    "C": "golemmancy:small_item_stock"
+  }
+}

@@ -739,5 +739,9 @@ Vamos discutindo aos poucos
 
 **Resposta:** ok (~25% mais lento que a receita designada e escolhe a primeira receita completa que os itens formam)
 
+### D103. Tamanho dos upgrades de estrutura
+
+**Resposta:** ok (bloco único encostado no Porto de Upgrade para Combustão, Energia e Líquidos; pequeno multibloco 2×2 para Manivela e Nether)
+
 
 

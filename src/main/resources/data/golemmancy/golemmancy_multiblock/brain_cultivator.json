@@ -1,0 +1,30 @@
+{
+  "_comentario": "Forma PROVISÓRIA de Cultivador de Cérebros. Troque por \"schematic\": \"golemmancy:brain_cultivator\" quando a esquemática do Create estiver pronta.",
+  "controller": "golemmancy:brain_cultivator",
+  "formed_model": false,
+  "pattern": [
+    [
+      "SSS",
+      "SSS",
+      "SSS"
+    ],
+    [
+      "GCG",
+      "OAO",
+      "UGU"
+    ],
+    [
+      "SSS",
+      "SGS",
+      "SSS"
+    ]
+  ],
+  "key": {
+    "S": "minecraft:smooth_stone",
+    "G": "minecraft:glass",
+    "A": "minecraft:amethyst_block",
+    "O": "golemmancy:golem_port",
+    "U": "golemmancy:upgrade_port",
+    "C": "golemmancy:brain_cultivator"
+  }
+}

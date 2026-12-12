@@ -1,0 +1,30 @@
+{
+  "_comentario": "Forma PROVISÓRIA de Estoque de Energia (Grande). Troque por \"schematic\": \"golemmancy:large_energy_stock\" quando a esquemática do Create estiver pronta.",
+  "controller": "golemmancy:large_energy_stock",
+  "formed_model": false,
+  "pattern": [
+    [
+      "DDD",
+      "DDD",
+      "DDD"
+    ],
+    [
+      "KCK",
+      "O O",
+      "RKR"
+    ],
+    [
+      "KKK",
+      "KAK",
+      "KKK"
+    ]
+  ],
+  "key": {
+    "D": "minecraft:deepslate_bricks",
+    "K": "minecraft:copper_block",
+    "A": "minecraft:redstone_block",
+    "O": "golemmancy:golem_port",
+    "R": "golemmancy:rotation_port",
+    "C": "golemmancy:large_energy_stock"
+  }
+}

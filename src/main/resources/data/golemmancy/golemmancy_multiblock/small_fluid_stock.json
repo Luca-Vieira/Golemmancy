@@ -1,0 +1,23 @@
+{
+  "_comentario": "Forma PROVISÓRIA de Estoque de Líquidos (Pequeno). Troque por \"schematic\": \"golemmancy:small_fluid_stock\" quando a esquemática do Create estiver pronta.",
+  "controller": "golemmancy:small_fluid_stock",
+  "formed_model": false,
+  "pattern": [
+    [
+      "SSS",
+      "SSS",
+      "SSS"
+    ],
+    [
+      "GCG",
+      "O O",
+      "GGG"
+    ]
+  ],
+  "key": {
+    "S": "minecraft:smooth_stone",
+    "G": "minecraft:glass",
+    "O": "golemmancy:golem_port",
+    "C": "golemmancy:small_fluid_stock"
+  }
+}

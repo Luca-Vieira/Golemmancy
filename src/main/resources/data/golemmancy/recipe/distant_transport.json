@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WWW",
+    "PCP",
+    "BGB"
+  ],
+  "key": {
+    "W": {
+      "tag": "minecraft:wool"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "C": {
+      "item": "minecraft:chest"
+    },
+    "B": {
+      "item": "minecraft:stone_bricks"
+    },
+    "G": {
+      "item": "golemmancy:gearbox"
+    }
+  },
+  "result": {
+    "id": "golemmancy:distant_transport",
+    "count": 1
+  }
+}

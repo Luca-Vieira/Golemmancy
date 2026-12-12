@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DKD",
+    "GTG",
+    "DMD"
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:deepslate_bricks"
+    },
+    "K": {
+      "item": "minecraft:copper_block"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "T": {
+      "item": "minecraft:diamond_pickaxe"
+    },
+    "M": {
+      "item": "golemmancy:medium_miner"
+    }
+  },
+  "result": {
+    "id": "golemmancy:advanced_miner",
+    "count": 1
+  }
+}

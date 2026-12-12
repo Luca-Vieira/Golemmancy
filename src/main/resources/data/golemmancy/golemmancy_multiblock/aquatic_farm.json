@@ -1,0 +1,36 @@
+{
+  "_comentario": "Forma PROVISÓRIA de Farm Aquática. Troque por \"schematic\": \"golemmancy:aquatic_farm\" quando a esquemática do Create estiver pronta.",
+  "controller": "golemmancy:aquatic_farm",
+  "formed_model": false,
+  "pattern": [
+    [
+      "BBBBB",
+      "BBBBB",
+      "BBBBB",
+      "BBBBB",
+      "BBBBB"
+    ],
+    [
+      "GGCGG",
+      "O   O",
+      "G   G",
+      "U   U",
+      "GGGGG"
+    ],
+    [
+      "PPPPP",
+      "P   P",
+      "P   P",
+      "P   P",
+      "PPPPP"
+    ]
+  ],
+  "key": {
+    "B": "minecraft:stone_bricks",
+    "P": "minecraft:prismarine_bricks",
+    "G": "minecraft:glass",
+    "O": "golemmancy:golem_port",
+    "U": "golemmancy:upgrade_port",
+    "C": "golemmancy:aquatic_farm"
+  }
+}

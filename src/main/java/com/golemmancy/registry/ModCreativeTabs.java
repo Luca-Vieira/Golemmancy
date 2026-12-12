@@ -53,6 +53,12 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.SHELF.get());
                         output.accept(ModItems.STORAGE_INTERFACE.get());
                         output.accept(ModItems.CONNECTOR.get());
+                        for (var station : ModItems.GENERIC_STATIONS) {
+                            output.accept(station.get());
+                        }
+                        output.accept(ModItems.COMBUSTION_UPGRADE.get());
+                        output.accept(ModItems.ENERGY_UPGRADE.get());
+                        output.accept(ModItems.FLUID_UPGRADE.get());
                     })
                     .build());
 

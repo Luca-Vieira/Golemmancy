@@ -1,0 +1,24 @@
+{
+  "_comentario": "Forma PROVISÓRIA de Estoque de Energia (Pequeno). Troque por \"schematic\": \"golemmancy:small_energy_stock\" quando a esquemática do Create estiver pronta.",
+  "controller": "golemmancy:small_energy_stock",
+  "formed_model": false,
+  "pattern": [
+    [
+      "DDD",
+      "DDD",
+      "DDD"
+    ],
+    [
+      "KCK",
+      "O K",
+      "KRK"
+    ]
+  ],
+  "key": {
+    "D": "minecraft:deepslate_bricks",
+    "K": "minecraft:copper_block",
+    "O": "golemmancy:golem_port",
+    "R": "golemmancy:rotation_port",
+    "C": "golemmancy:small_energy_stock"
+  }
+}

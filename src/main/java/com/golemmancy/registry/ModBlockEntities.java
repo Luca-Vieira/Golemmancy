@@ -11,9 +11,11 @@ import com.golemmancy.structure.energy.ChargingStationBlockEntity;
 import com.golemmancy.structure.energy.PowerGeneratorBlockEntity;
 import com.golemmancy.structure.energy.RotationPortBlockEntity;
 import com.golemmancy.structure.furnace.GreatFurnaceBlockEntity;
+import com.golemmancy.structure.station.GenericStationBlockEntity;
 import com.golemmancy.structure.table.AdvancedTableBlockEntity;
 
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
@@ -83,6 +85,13 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GolemAssemblerBlockEntity>> GOLEM_ASSEMBLER =
             BLOCK_ENTITIES.register("golem_assembler", () -> BlockEntityType.Builder
                     .of(GolemAssemblerBlockEntity::new, ModBlocks.GOLEM_ASSEMBLER.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GenericStationBlockEntity>> GENERIC_STATION =
+            BLOCK_ENTITIES.register("generic_station", () -> BlockEntityType.Builder
+                    .of(GenericStationBlockEntity::new,
+                            ModBlocks.GENERIC_STATIONS.stream().map(DeferredHolder::get).toArray(Block[]::new))
+                    .build(null));
 
     /**
      * Os golems enxergam o porto como um inventário. Regra do mod: <b>só golems abastecem as estruturas</b>.

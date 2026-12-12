@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "golemmancy:block/combustion_upgrade"
+    },
+    "facing=east": {
+      "model": "golemmancy:block/combustion_upgrade",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "golemmancy:block/combustion_upgrade",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "golemmancy:block/combustion_upgrade",
+      "y": 270
+    }
+  }
+}

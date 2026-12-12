@@ -468,27 +468,27 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
 |---|---|---|---|
 | **Fornão** 🔨 | Combustível + item | Item cozido | Os upgrades de combustão, energia e líquido substituem o combustível |
 | **Prateleiras** 🔨 | Itens | Itens | §8.6 |
-| **Bomba de suco** | — | Suco, sem fim | Operada com **chave inglesa** |
-| **Bomba d'água** | — | Água, sem fim | Sem limite |
-| **Bomba de lava** | — | Lava, sem fim | Só em chunk com lava, 2 por chunk |
-| **Mineradora inicial** | — | Minérios básicos e pedras | Picareta |
-| **Mineradora média** | Talvez itens ou líquidos | Minérios médios | Picareta melhor |
-| **Mineradora avançada** | Talvez itens ou líquidos | Minérios avançados | **Upgrade do Nether**: gera recursos do Nether **no lugar** dos normais |
-| **Farm aquática** | Talvez itens ou líquidos | Recursos do mar | |
-| **Suqueira** | 2 líquidos, ou 1 a 4 itens diferentes | Sempre 1 líquido | |
-| **Decantador** | **Líquido + itens** | Sempre 1 item | |
-| **Eletrificador** | 1 ou mais itens | 1 ou mais itens | Acumula energia do upgrade de energia, da **chuva** e dos **raios** (que caem na ponta). A energia que sobra vai para a base |
-| **Processador de madeira** | Madeira | Itens processados | |
-| **Mobtrap** | Itens e líquidos | Itens e líquidos | Sem mobs de verdade: sorteia os drops, com uma **animação simples** |
-| **Cultivador de cérebros** | Itens e líquidos | Cérebros | Mais eficiente ao lado da bancada de pesquisa |
+| **Bomba de suco** 🔨 *(forma)* | — | Suco, sem fim | Forma provisória 3×3×3 (1 Porto + 1 Upgrade). Operada com **chave inglesa** *(funcionalidade na próxima etapa)* |
+| **Bomba d'água** 🔨 *(forma)* | — | Água, sem fim | Forma provisória 3×3×3 (1 Porto + 1 Upgrade). Sem limite *(funcionalidade na próxima etapa)* |
+| **Bomba de lava** 🔨 *(forma)* | — | Lava, sem fim | Forma provisória 3×3×3 (1 Porto + 1 Upgrade). Só em chunk com lava, 2 por chunk *(funcionalidade na próxima etapa)* |
+| **Mineradora inicial** 🔨 *(forma)* | — | Minérios básicos e pedras | Forma provisória 3×3×3 (2 Portos + 1 Upgrade). Picareta *(funcionalidade na próxima etapa)* |
+| **Mineradora média** 🔨 *(forma)* | Talvez itens ou líquidos | Minérios médios | Forma provisória 3×4×3 (2 Portos + 2 Upgrades). Picareta melhor *(funcionalidade na próxima etapa)* |
+| **Mineradora avançada** 🔨 *(forma)* | Talvez itens ou líquidos | Minérios avançados | Forma provisória 5×4×5 (2 Portos + 3 Upgrades). **Upgrade do Nether**: gera recursos do Nether **no lugar** dos normais *(funcionalidade na próxima etapa)* |
+| **Farm aquática** 🔨 *(forma)* | Talvez itens ou líquidos | Recursos do mar | Forma provisória 5×3×5 (2 Portos + 2 Upgrades) *(funcionalidade na próxima etapa)* |
+| **Suqueira** 🔨 *(forma)* | 2 líquidos, ou 1 a 4 itens diferentes | Sempre 1 líquido | Forma provisória 3×3×3 (2 Portos + 2 Upgrades) *(funcionalidade na próxima etapa)* |
+| **Decantador** 🔨 *(forma)* | **Líquido + itens** | Sempre 1 item | Forma provisória 3×3×3 (2 Portos + 2 Upgrades) *(funcionalidade na próxima etapa)* |
+| **Eletrificador** 🔨 *(forma)* | 1 ou mais itens | 1 ou mais itens | Forma provisória 3×4×3 com para-raios no topo (2 Portos + 2 Upgrades). Acumula energia do upgrade de energia, da **chuva** e dos **raios** *(funcionalidade na próxima etapa)* |
+| **Processador de madeira** 🔨 *(forma)* | Madeira | Itens processados | Forma provisória 3×2×3 (2 Portos + 1 Upgrade) *(funcionalidade na próxima etapa)* |
+| **Mobtrap** 🔨 *(forma)* | Itens e líquidos | Itens e líquidos | Forma provisória 5×4×5 (2 Portos + 2 Upgrades). Sem mobs de verdade: sorteia os drops *(funcionalidade na próxima etapa)* |
+| **Cultivador de cérebros** 🔨 *(forma)* | Itens e líquidos | Cérebros | Forma provisória 3×3×3 (2 Portos + 2 Upgrades). Mais eficiente ao lado da bancada de pesquisa *(funcionalidade na próxima etapa)* |
 | **Mesa avançada** 🔨 | Itens (+ líquidos e energia via upgrades) | Resultado | Forma provisória 3×2×3. Grade 3×3 designada (+ JEI) ou crafting livre; operada com **Luvas de Couro** (Argila +25% rápido). Aceita upgrades de desempenho (ex.: Manivela) e upgrades de líquido e energia que **desbloqueiam novas receitas** consumindo líquidos e energia |
 | **Montadora de golems** 🔨 | Itens + catalisador opcional (suco depois) | Golems montados (mais baratos e com buffs), peças e receitas customizadas | Forma provisória 3×3×3. Receitas por dados (`golemmancy:golem_assembly`, aceita datapacks e KubeJS) + aba e botão `+` no JEI. Operada por **Argila com Mãos Hábeis** (e no futuro também Ferro). Catalisador (também via porto): **Redstone** = +50% velocidade; **Pó de Pedra Luminosa** = golem **Vigoroso** (+25% corda máxima, +20% vida). Futuro: **suco** dará buffs ainda maiores |
 | **Estações de carregamento** 🔨 | Rotação (pelo Porto de Rotação) + ingredientes de conserto | Golems recarregados **e consertados** | **3 estruturas diferentes** (para **1, 2 ou 4 golems** ao mesmo tempo, todas no jogo): 1 vaga (`3×2×3`, 2.400 rot, 1R+1U), Dupla (`5×2×3`, 4.800 rot, 1R+1U) e Quádrupla (`5×2×5`, 9.600 rot, 2R+2U). Cada golem ocupa sua própria vaga na frente. Conserta com material do golem (trigo, madeira, lã, argila/terracota) |
 | **Gerador de energia** 🔨 | Um golem terrestre **correndo na roda** | Rotação pelo **Porto de Rotação** (com reserva interna) | Forma provisória 3×3×3 (1 Porto de Rotação + 1 Porto de Upgrade). Golems leves/rápidos (palha) rendem mais (§9.2) |
-| **Estoques** | Itens, líquidos ou energia | — | §8.7 |
-| **Portal dimensional** | Itens, energia, líquidos | Blobs de carne | §8.4 |
-| **Transporte distante** | Itens, energia, líquidos | Entrega na estação ligada | §8.5 |
-| **Montador da Golem Mãe** | Itens e líquidos | A Golem Mãe | §10 |
+| **Estoques** 🔨 *(formas)* | Itens, líquidos ou energia | — | 6 multiblocos (Pequeno 3×2×3 e Grande 3×3×3 para Itens, Líquidos e Energia) — §8.7 |
+| **Portal dimensional** 🔨 *(forma)* | Itens, energia, líquidos | Blobs de carne | Forma provisória 5×4×3 (2 Portos + 2 Upgrades) — §8.4 |
+| **Transporte distante** 🔨 *(forma)* | Itens, energia, líquidos | Entrega na estação ligada | Forma provisória 5×4×5 (2 Portos + 2 Upgrades) — §8.5 |
+| **Montador da Golem Mãe** 🔨 *(forma)* | Itens e líquidos | A Golem Mãe | Forma provisória 5×5×5 (4 Portos + 3 Upgrades) — §10 |
 
 ### 8.4 Portal dimensional
 
@@ -566,7 +566,7 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
 
 ### 9.1 Upgrades de estrutura
 
-- ✅ Os upgrades são **estruturas adjacentes** à principal (D103), encostadas num **Porto de Upgrade** da estrutura (cada estrutura define quantos portos de upgrade tem): **manivela**, **combustão**, **energia**, **líquidos** e **Nether** (só na mineradora avançada).
+- 🔨 **Formas e acoplamento (D103):** **Combustão**, **Energia** e **Líquidos** são blocos únicos encostados num **Porto de Upgrade**; **Manivela** e **Nether** são pequenos multiblocos **2×2×2**. Todos já existem no jogo e detectam se estão acoplados a 1 ou 2 estruturas montadas (os efeitos reais entram na próxima etapa).
 - ✅ **Limite por estrutura:** definido pelo número de **Portos de Upgrade** dela (a maioria aceita 1; estruturas de crafting como a Mesa Avançada e a Montadora aceitam mais para combinar desempenho + líquidos + energia).
 - ✅ **Um upgrade encostado em duas estruturas** funciona nas duas, com **metade da eficiência** em cada. A manivela só pode ser ligada a uma estrutura.
 - ✅ **Os golems abastecem os upgrades** diretamente (combustível, líquido).

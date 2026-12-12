@@ -1,0 +1,28 @@
+{
+  "_comentario": "Forma PROVISÓRIA de Estoque de Líquidos (Grande). Troque por \"schematic\": \"golemmancy:large_fluid_stock\" quando a esquemática do Create estiver pronta.",
+  "controller": "golemmancy:large_fluid_stock",
+  "formed_model": false,
+  "pattern": [
+    [
+      "KKK",
+      "KKK",
+      "KKK"
+    ],
+    [
+      "GCG",
+      "O O",
+      "OGO"
+    ],
+    [
+      "GGG",
+      "GGG",
+      "GGG"
+    ]
+  ],
+  "key": {
+    "K": "minecraft:cut_copper",
+    "G": "minecraft:glass",
+    "O": "golemmancy:golem_port",
+    "C": "golemmancy:large_fluid_stock"
+  }
+}
