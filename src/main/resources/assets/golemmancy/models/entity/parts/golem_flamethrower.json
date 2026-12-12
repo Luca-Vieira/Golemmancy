@@ -1,0 +1,13 @@
+{
+  "textures": {
+    "barrel": "minecraft:block/copper_block",
+    "tank": "minecraft:block/magma",
+    "trim": "minecraft:block/iron_block",
+    "particle": "minecraft:block/copper_block"
+  },
+  "elements": [
+    {"from": [0.4, -2.4, -8.5], "to": [2.6, -0.6, 0.5], "faces": {"north": {"texture": "#barrel"}, "south": {"texture": "#barrel"}, "east": {"texture": "#barrel"}, "west": {"texture": "#barrel"}, "up": {"texture": "#barrel"}, "down": {"texture": "#barrel"}}},
+    {"from": [0.2, -2.6, -9.5], "to": [2.8, -0.4, -8.5], "faces": {"north": {"texture": "#trim"}, "south": {"texture": "#trim"}, "east": {"texture": "#trim"}, "west": {"texture": "#trim"}, "up": {"texture": "#trim"}, "down": {"texture": "#trim"}}},
+    {"from": [-2.6, -2.8, -4.5], "to": [-0.4, -0.2, 0.5], "faces": {"north": {"texture": "#tank"}, "south": {"texture": "#tank"}, "east": {"texture": "#tank"}, "west": {"texture": "#tank"}, "up": {"texture": "#trim"}, "down": {"texture": "#trim"}}}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "textures": {
+    "plate": "minecraft:block/iron_block",
+    "trim": "minecraft:block/gold_block",
+    "core": "minecraft:block/blue_concrete",
+    "particle": "minecraft:block/iron_block"
+  },
+  "elements": [
+    {"from": [4.5, 0.0, 6.5], "to": [11.5, 6.2, 8.8], "faces": {"north": {"texture": "#plate"}, "south": {"texture": "#plate"}, "east": {"texture": "#trim"}, "west": {"texture": "#trim"}, "up": {"texture": "#trim"}, "down": {"texture": "#trim"}}},
+    {"from": [6.5, 1.8, 6.1], "to": [9.5, 4.8, 6.6], "faces": {"north": {"texture": "#core"}, "south": {"texture": "#core"}, "east": {"texture": "#trim"}, "west": {"texture": "#trim"}, "up": {"texture": "#trim"}, "down": {"texture": "#trim"}}}
+  ]
+}

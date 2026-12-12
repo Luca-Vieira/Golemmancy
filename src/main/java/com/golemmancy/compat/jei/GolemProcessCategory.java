@@ -247,6 +247,17 @@ public class GolemProcessCategory implements IRecipeCategory<GolemProcessCategor
                         Component.translatable("golemmancy.jei.proc.research.1"),
                         Component.translatable("golemmancy.jei.proc.research.2"),
                         Component.translatable("golemmancy.jei.proc.research.3")),
+                // Portal Dimensional + Blobs de Carne + Combate.
+                new Info(new ItemStack(ModBlocks.DIMENSIONAL_PORTAL.get()),
+                        List.of(List.of(new ItemStack(Items.ROTTEN_FLESH), new ItemStack(Items.BONE),
+                                        new ItemStack(Items.SPIDER_EYE), new ItemStack(Items.NETHERRACK)),
+                                List.of(new ItemStack(ModItems.GOLEM_SWORD.get()), new ItemStack(ModItems.GOLEM_SPEAR.get()),
+                                        new ItemStack(ModItems.GOLEM_CROSSBOW.get()), new ItemStack(ModItems.GOLEM_FLAMETHROWER.get()))),
+                        List.of(new ItemStack(ModItems.BLOB_ESSENCE.get()), new ItemStack(ModItems.BLOB_CORE.get())),
+                        Component.translatable("golemmancy.jei.proc.portal.title"),
+                        Component.translatable("golemmancy.jei.proc.portal.1"),
+                        Component.translatable("golemmancy.jei.proc.portal.2"),
+                        Component.translatable("golemmancy.jei.proc.portal.3")),
                 // Carregador de Campo e recarga manual.
                 new Info(new ItemStack(ModItems.FIELD_CHARGER.get()),
                         List.of(List.of(new ItemStack(ModItems.COMMAND_BATON.get()))),

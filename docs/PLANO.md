@@ -138,17 +138,16 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 | **Carregador de campo** | Recarrega outros golems numa área marcada (religa até desligados) | 🔨 |
 | **Pena e tinteiro** | Pesquisar na Bancada de Pesquisa (D38) | 🔨 |
 | **Tanque de líquido** | Leva fluidos entre Bombas, Estoques de Líquidos e tanques (4 baldes; Cobre = 8 baldes; nunca derrama) | 🔨 |
-| **Combate:** espadas, escudos, lanças, bestas, lança-chamas | Mão principal + mão secundária. Combinações: lança + escudo, espada + espada, espada + escudo | ✅ |
+| **Combate:** espada, lança, besta, lança-chamas | Armas de combate nos braços (+ Escudo / Explosão de Gelo no coração). Golem de Ferro dá +25% dano | 🔨 |
 
 ### 3.5 Peças de coração e pernas
 
 - **Coração:**
-  - 🔨 **placa de armadura** (+4);
-  - ✅ **barril** (inventário interno), **tanque**, **eficiência**, **energia**;
-  - ✅ **baterias** maiores;
-  - ✅ **motor a combustão** (a itens ou líquidos): o golem gera a própria energia, mas as estações de carregamento são **mais eficientes**;
-  - ✅ **aspirador de pó:** puxa itens até o golem e **aumenta a área de coleta**;
-  - ✅ **explosão de gelo:** perto de ser destruído, ou cercado de lava e fogo, o golem solta uma onda que apaga o fogo, solidifica a lava e congela inimigos.
+  - 🔨 **placa de armadura** (+4), **escudo de golem** (+6 armadura e −25% dano recebido);
+  - 🔨 **barril de carga** (+32 itens por viagem), **bateria de cobre** (+6.000 corda / +8.000 RF);
+  - ✅ **tanque**, **eficiência**, **baterias maiores**, **motor a combustão**;
+  - 🔨 **aspirador de pó:** puxa itens até o golem (4,5 blocos) e **aumenta a área de coleta (+2 raio)**;
+  - 🔨 **explosão de gelo:** abaixo de 35% de vida ou sob fogo/lava, apaga chamas, solidifica lava (obsidiana/pedregulho) e congela inimigos próximos (Lentidão III + 4 dano de gelo; recarga 15 s).
 - ✅ **Pernas:**
   - **pés** (padrão);
   - **rodas** (rápidas no plano, ruins em subidas);
@@ -478,25 +477,27 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
 | **Estações de carregamento** 🔨 | Rotação (pelo Porto de Rotação) + ingredientes de conserto | Golems recarregados **e consertados** | **3 estruturas diferentes** (para **1, 2 ou 4 golems** ao mesmo tempo, todas no jogo): 1 vaga (`3×2×3`, 2.400 rot, 1R+1U), Dupla (`5×2×3`, 4.800 rot, 1R+1U) e Quádrupla (`5×2×5`, 9.600 rot, 2R+2U). Cada golem ocupa sua própria vaga na frente. Conserta com material do golem (trigo, madeira, lã, argila/terracota) |
 | **Gerador de energia** 🔨 | Um golem terrestre **correndo na roda** | Rotação pelo **Porto de Rotação** (com reserva interna) | Forma provisória 3×3×3 (1 Porto de Rotação + 1 Porto de Upgrade). Golems leves/rápidos (palha) rendem mais (§9.2) |
 | **Estoques** 🔨 | Itens, líquidos ou energia (RF) | — | **6 multiblocos funcionais** (Pequeno e Grande para Itens, Líquidos e Energia/RF) — §8.7 |
-| **Portal dimensional** 🔨 *(forma)* | Itens, energia, líquidos | Blobs de carne | Forma provisória 5×4×3 (2 Portos + 2 Upgrades) — §8.4 |
+| **Portal dimensional** 🔨 | Catalisador (+ Suco / RF) | Blobs de carne (3 níveis) | 5×4×3 (2 Portos + 2 Upgrades). Exige golem lutador e arena limpa na frente — §8.4 |
 | **Transporte distante** 🔨 *(forma)* | Itens, energia, líquidos | Entrega na estação ligada | Forma provisória 5×4×5 (2 Portos + 2 Upgrades) — §8.5 |
 | **Montador da Golem Mãe** 🔨 *(forma)* | Itens e líquidos | A Golem Mãe | Forma provisória 5×5×5 (4 Portos + 3 Upgrades) — §10 |
 
-### 8.4 Portal dimensional
+### 8.4 Portal dimensional 🔨
 
-- ✅ Precisa de uma **área limpa em volta**, a arena, de **tamanho fixo**.
-- ✅ Recebe **itens, energia e líquidos** e invoca **blobs de carne** de níveis diferentes. O que decide o nível será discutido depois. (D47)
-- ✅ **Só golems** matam os blobs, e os blobs **atacam os golems**.
-- ✅ **Os blobs deixam:**
-  - material para as peças de combate;
-  - entradas para o montador da Golem Mãe;
-  - itens para linhas de produção mais específicas.
-- ✅ **Anti-lag:**
-  1. limite de blobs vivos por portal; ao atingir o limite, o portal para;
-  2. o blob que não morre a tempo derrete;
+- 🔨 Precisa de uma **arena limpa à frente** (`9×5×9`); se bloqueada, avisa `Arena obstruída`.
+- 🔨 Recebe **catalisador** (Carne Podre, Osso, Olho de Aranha, Pedra do Nether ou Creme de Magma) + upgrades opcionais e invoca **Blobs de Carne** de **3 níveis** escolhidos na tela:
+  - **Nível 1 (Menor, 20 HP):** 1 catalisador → dropa 1–2 **Essências de Blob**;
+  - **Nível 2 (Voraz, 45 HP):** 1 catalisador + 250 mB Suco ou 1.000 RF → dropa 2–3 Essências + 35% **Núcleo de Blob**;
+  - **Nível 3 (Abissal, 90 HP):** 1 catalisador + 500 mB Suco + 2.000 RF → dropa 3–5 Essências + 1–2 **Núcleos de Blob** garantidos.
+- 🔨 **Só golems** conseguem ferir e matar os Blobs (ataques de jogadores são bloqueados com aviso), e os Blobs **atacam os golems**.
+- 🔨 **Os blobs deixam:**
+  - **Essência de Blob** (para peças avançadas de combate como Lança-Chamas e Explosão de Gelo);
+  - **Núcleo de Blob** (entrada para o Montador da Golem Mãe).
+- 🔨 **Anti-lag:**
+  1. limite de **4 blobs vivos** por portal; ao atingir 4, pausa (`Arena cheia (4/4)`);
+  2. o blob que não morre em **60 s** derrete automaticamente;
   3. os blobs ficam presos à arena, com IA simples;
-  4. o portal só invoca se houver um golem lutador atribuído.
-- ✅ **Substitui os antigos "eventos de defesa"** e é o **ensaio da luta final**.
+  4. o portal só invoca se houver um **golem lutador** atribuído (outros golems lutadores com Área marcada podem lutar juntos na mesma arena).
+- 🔨 **Desempenho:** 150 golems lutadores patrulhando áreas vazias custam **~3,5 µs por golem por tick** (~0,54 ms para todos).
 
 ### 8.5 Estação de transporte distante
 

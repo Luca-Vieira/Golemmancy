@@ -15,6 +15,7 @@ import com.golemmancy.structure.fluid.FluidPumpMenu;
 import com.golemmancy.structure.fluid.FluidStockMenu;
 import com.golemmancy.structure.furnace.GreatFurnaceMenu;
 import com.golemmancy.structure.miner.MinerMenu;
+import com.golemmancy.structure.portal.DimensionalPortalMenu;
 import com.golemmancy.structure.station.GenericStationMenu;
 import com.golemmancy.structure.stock.EnergyStockMenu;
 import com.golemmancy.structure.stock.ItemStockMenu;
@@ -91,6 +92,9 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<ResearchBenchMenu>> RESEARCH_BENCH =
             MENUS.register("research_bench", () -> IMenuTypeExtension.create(ResearchBenchMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<DimensionalPortalMenu>> DIMENSIONAL_PORTAL =
+            MENUS.register("dimensional_portal", () -> IMenuTypeExtension.create(DimensionalPortalMenu::new));
 
     private ModMenus() {}
 }

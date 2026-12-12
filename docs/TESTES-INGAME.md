@@ -416,3 +416,42 @@
 - Apague todo o texto e aperte **Enter** / **`OK`**: o golem deve voltar ao nome padrão (ex.: `Golem de Madeira`).
 
 **Observação:**
+
+
+---
+
+## Etapa 13 — Combate, Peças de Combate, Blobs de Carne e Portal Dimensional
+
+### 13.1 Armas e Defesas de Combate (6 Peças)
+- **Braços:**
+  - **Espada de Golem** (`2 espadas de ferro + 2 ferros + 1 ouro`): corpo-a-corpo (6 dano; Ferro +25%).
+  - **Lança de Golem** (`1 diamante + 2 ferros + 2 gravetos`): alcance longo (5 dano a 3,8 blocos).
+  - **Besta de Golem** (`1 besta + 2 ferros + 2 fios`): dispara virotes à distância (até 10 blocos).
+  - **Lança-Chamas de Golem** (`2 Essências de Blob + 2 varas de blaze + 2 cobres + 1 ferro`): dano em área curta + incendeia inimigos com partículas de chama!
+- **Coração:**
+  - **Escudo de Golem** (`1 escudo + 5 ferros + 1 ouro`): **+6 armadura** e **−25% de dano recebido** (combine **Lança + Escudo** ou **Espada + Escudo**!).
+  - **Explosão de Gelo** (`2 Essências de Blob + 4 gelos compactados + 2 diamantes + 1 ferro`): quando o golem fica com menos de 35% de vida ou pega fogo/lava, solta uma onda gélida (apaga fogo, transforma lava próxima em obsidiana/pedregulho e congela inimigos com Lentidão III + dano).
+- Marque uma **Área** (Batuta modo Área) num golem equipado com arma e solte mobs hostis (ex.: Zumbi) dentro da área para testar a patrulha e os modelos 3D das armas.
+
+**Observação:**
+
+### 13.2 Blobs de Carne (3 Níveis + Regra "Só Golems Matam")
+- Use o **Ovo Gerador de Blob de Carne** (ou o Portal Dimensional) para ver o modelo 3D pulsante do **Blob de Carne**.
+- Tente bater no Blob à mão ou com espada de jogador: o dano deve ser **bloqueado** com o aviso vermelho **`Apenas golems conseguem ferir Blobs de Carne!`**.
+- Veja o Blob atacar seus golems e os golems lutadores revidarem até matá-lo, soltando **Essência de Blob** (e **Núcleo de Blob** nos níveis 2 e 3).
+- Confira que um Blob deixado sozinho por **60 s** derrete sozinho com partículas de fumaça (anti-lag).
+
+**Observação:**
+
+### 13.3 Portal Dimensional Funcional (Arena, Níveis 1/2/3 e JEI)
+- Monte o **Portal Dimensional (`5×4×3`, 2 Portos de Golem, 2 Portos de Upgrade)** com um espaço plano e limpo à frente (arena `9×5×9`).
+  - Se obstruir a frente com blocos, a tela deve avisar **`Arena obstruída`**.
+  - Tente atribuir um golem **sem arma** como operador → deve ser recusado (`Operador sem a peça certa` / não aceita).
+- Atribua um **Golem de Ferro** com **Espada/Lança + Escudo** como operador do Portal (e, se quiser, coloque outros golems com **Besta** ou **Lança-Chamas** patrulhando a arena pela Batuta + um golem **Coletor com Aspirador** recolhendo os espólios!).
+- Coloque **Carne Podre / Osso / Olho de Aranha / Pedra do Nether** no Portal e alterne o botão de nível na tela:
+  - **Nível 1 (Menor, 20 HP):** só catalisador → dropa Essência de Blob;
+  - **Nível 2 (Voraz, 45 HP):** exige Upgrade de Líquidos (250 mB Suco) ou Energia (1.000 RF) → chance de Núcleo de Blob;
+  - **Nível 3 (Abissal, 90 HP):** exige ambos (500 mB Suco + 2.000 RF) → **Núcleo de Blob garantido**!
+- Confira o limite anti-lag (`Blobs: 4/4` → `Arena cheia (4/4)`), o contador de `Abatidos`, e a nova ficha do **Portal Dimensional** no **JEI**.
+
+**Observação:**

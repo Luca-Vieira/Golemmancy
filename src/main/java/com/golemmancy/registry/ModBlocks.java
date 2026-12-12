@@ -22,6 +22,7 @@ import com.golemmancy.structure.fluid.FluidPumpBlock;
 import com.golemmancy.structure.fluid.FluidStockBlock;
 import com.golemmancy.structure.furnace.GreatFurnaceBlock;
 import com.golemmancy.structure.miner.MinerBlock;
+import com.golemmancy.structure.portal.DimensionalPortalBlock;
 import com.golemmancy.structure.station.GenericStationBlock;
 import com.golemmancy.structure.station.StationSpec;
 import com.golemmancy.structure.stock.EnergyStockBlock;
@@ -229,8 +230,13 @@ public final class ModBlocks {
             ResearchBenchBlock::new, BlockBehaviour.Properties.of()
                     .mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD));
 
-    // Avançadas e fim de jogo
-    public static final DeferredBlock<GenericStationBlock> DIMENSIONAL_PORTAL = genericStone(StationSpec.DIMENSIONAL_PORTAL);
+    // Avançadas e fim de jogo (Etapa 13: Portal Dimensional funcional)
+    public static final DeferredBlock<DimensionalPortalBlock> DIMENSIONAL_PORTAL = BLOCKS.registerBlock("dimensional_portal",
+            DimensionalPortalBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_PURPLE)
+                    .requiresCorrectToolForDrops()
+                    .strength(4.0F)
+                    .lightLevel(state -> state.getValue(StationControllerBlock.LIT) ? 11 : 0));
     public static final DeferredBlock<GenericStationBlock> DISTANT_TRANSPORT = genericWood(StationSpec.DISTANT_TRANSPORT);
     public static final DeferredBlock<GenericStationBlock> MOTHER_ASSEMBLER = genericStone(StationSpec.MOTHER_ASSEMBLER);
 

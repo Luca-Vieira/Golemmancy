@@ -202,6 +202,9 @@ public class MultiblockCategory implements IRecipeCategory<MultiblockCategory.In
         if (controller == ModBlocks.POWER_GENERATOR.get() || controller == ModBlocks.CRANK_UPGRADE.get()) {
             return Component.translatable("golemmancy.jei.multiblock.op.ground");
         }
+        if (controller == ModBlocks.DIMENSIONAL_PORTAL.get()) {
+            return Component.translatable("golemmancy.jei.multiblock.op.fighter");
+        }
         return Component.translatable("golemmancy.jei.multiblock.op.any_clay_bonus");
     }
 
@@ -220,6 +223,9 @@ public class MultiblockCategory implements IRecipeCategory<MultiblockCategory.In
         }
         if (controller == ModBlocks.BRAIN_CULTIVATOR.get()) {
             return Component.translatable("golemmancy.jei.multiblock.tip.brain_cultivator");
+        }
+        if (controller == ModBlocks.DIMENSIONAL_PORTAL.get()) {
+            return Component.translatable("golemmancy.jei.multiblock.tip.dimensional_portal");
         }
         if (controller instanceof FluidStockBlock stock) {
             return Component.translatable(stock.getTankCount() == 1

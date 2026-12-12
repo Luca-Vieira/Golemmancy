@@ -3,6 +3,7 @@ package com.golemmancy.client;
 import com.golemmancy.Golemmancy;
 import com.golemmancy.client.render.ClayGolemRenderer;
 import com.golemmancy.client.render.CopperGolemRenderer;
+import com.golemmancy.client.render.FleshBlobRenderer;
 import com.golemmancy.client.render.FormedStructureModel;
 import com.golemmancy.client.render.GolemPartModels;
 import com.golemmancy.client.render.IronGolemRenderer;
@@ -14,6 +15,7 @@ import com.golemmancy.client.screen.BrainCultivatorScreen;
 import com.golemmancy.client.screen.ChargingStationScreen;
 import com.golemmancy.client.screen.ConnectorScreen;
 import com.golemmancy.client.screen.CrankUpgradeScreen;
+import com.golemmancy.client.screen.DimensionalPortalScreen;
 import com.golemmancy.client.screen.EnergyStockScreen;
 import com.golemmancy.client.screen.FluidPumpScreen;
 import com.golemmancy.client.screen.FluidStockScreen;
@@ -88,6 +90,7 @@ public class GolemmancyClient {
         event.register(ModMenus.MINER.get(), MinerScreen::new);
         event.register(ModMenus.BRAIN_CULTIVATOR.get(), BrainCultivatorScreen::new);
         event.register(ModMenus.RESEARCH_BENCH.get(), ResearchBenchScreen::new);
+        event.register(ModMenus.DIMENSIONAL_PORTAL.get(), DimensionalPortalScreen::new);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -98,6 +101,7 @@ public class GolemmancyClient {
         event.registerEntityRenderer(ModEntities.COPPER_GOLEM.get(), CopperGolemRenderer::new);
         event.registerEntityRenderer(ModEntities.STONE_GOLEM.get(), StoneGolemRenderer::new);
         event.registerEntityRenderer(ModEntities.IRON_GOLEM.get(), IronGolemRenderer::new);
+        event.registerEntityRenderer(ModEntities.FLESH_BLOB.get(), FleshBlobRenderer::new);
     }
 
     /** Os modelos das partes dos golems não pertencem a nenhum bloco, então pedimos para o jogo carregá-los. */
@@ -109,6 +113,7 @@ public class GolemmancyClient {
         CopperGolemRenderer.MODELS.forEach(event::register);
         StoneGolemRenderer.MODELS.forEach(event::register);
         IronGolemRenderer.MODELS.forEach(event::register);
+        FleshBlobRenderer.MODELS.forEach(event::register);
         GolemPartModels.registerPartModels(event);
         FormedStructureModel.registerFormedModels(event);
     }

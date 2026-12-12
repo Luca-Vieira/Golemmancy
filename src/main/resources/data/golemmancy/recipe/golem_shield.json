@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IGI",
+    "ISI",
+    " I "
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "G": { "item": "minecraft:gold_ingot" },
+    "S": { "item": "minecraft:shield" }
+  },
+  "result": {
+    "id": "golemmancy:golem_shield",
+    "count": 1
+  }
+}

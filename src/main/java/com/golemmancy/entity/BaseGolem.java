@@ -25,6 +25,7 @@ import com.golemmancy.registry.ModDataComponents;
 import com.golemmancy.registry.ModItems;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -37,22 +38,31 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
 
@@ -151,6 +161,14 @@ public abstract class BaseGolem extends PathfinderMob {
     private int partCarryBonus;
     private int partWindBonus;
     private boolean hasVacuumCore;
+    private boolean hasShieldCore;
+    private boolean hasFrostNovaCore;
+    private float weaponDamage;
+    private double weaponRange;
+    private int weaponCooldown = 20;
+    private boolean rangedWeapon;
+    private boolean flamethrowerWeapon;
+    private long frostNovaReadyAt;
     private boolean onPreferredPath;
     @Nullable private Block cachedPathBlock;
     private String cachedPathBlockId = "";
@@ -274,6 +292,101 @@ public abstract class BaseGolem extends PathfinderMob {
     /** Multiplicador de velocidade em Mineradoras (ex.: Pedra = 1,3×; Ferro = 1,25×). */
     public float getMinerSpeedMultiplier() {
         return 1.0F;
+    }
+
+    /** Multiplicador de dano em combate (ex.: Ferro = 1,25×). */
+    public float getCombatDamageMultiplier() {
+        return 1.0F;
+    }
+
+    /** Equipado com arma de combate nos braços (Espada, Lança, Besta ou Lança-Chamas). */
+    public boolean isFighter() {
+        refreshPartsIfNeeded();
+        return weaponDamage > 0.0F;
+    }
+
+    public float getWeaponDamage() {
+        refreshPartsIfNeeded();
+        return weaponDamage;
+    }
+
+    public float getEffectiveAttackDamage() {
+        float dmg = getWeaponDamage() * getCombatDamageMultiplier();
+        if (getBoostTier() >= 2) dmg *= 1.15F;
+        return dmg;
+    }
+
+    public double getWeaponRange() {
+        refreshPartsIfNeeded();
+        return weaponRange;
+    }
+
+    public int getWeaponCooldownTicks() {
+        refreshPartsIfNeeded();
+        return weaponCooldown;
+    }
+
+    public boolean isRangedWeapon() {
+        refreshPartsIfNeeded();
+        return rangedWeapon;
+    }
+
+    public boolean isFlamethrower() {
+        refreshPartsIfNeeded();
+        return flamethrowerWeapon;
+    }
+
+    public boolean hasShieldCore() {
+        refreshPartsIfNeeded();
+        return hasShieldCore;
+    }
+
+    public boolean hasFrostNovaCore() {
+        refreshPartsIfNeeded();
+        return hasFrostNovaCore;
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        if (hasShieldCore() && !source.is(DamageTypeTags.BYPASSES_ARMOR)) {
+            amount *= 0.75F;
+        }
+        boolean hit = super.hurt(source, amount);
+        if (hit && !level().isClientSide && isAlive() && hasFrostNovaCore()) {
+            boolean thermal = source.is(DamageTypeTags.IS_FIRE) || isOnFire() || isInLava();
+            boolean lowHp = getHealth() <= getMaxHealth() * 0.35F;
+            if ((thermal || lowHp) && level().getGameTime() >= frostNovaReadyAt) {
+                triggerFrostNova();
+            }
+        }
+        return hit;
+    }
+
+    /** Explosão de Gelo (§3.5): apaga fogo, solidifica lava próxima e congela inimigos ao redor. */
+    public void triggerFrostNova() {
+        frostNovaReadyAt = level().getGameTime() + 300L;
+        clearFire();
+        BlockPos center = blockPosition();
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-2, -1, -2), center.offset(2, 1, 2))) {
+            FluidState fluid = level().getFluidState(pos);
+            if (fluid.is(Fluids.LAVA)) {
+                level().setBlockAndUpdate(pos, Blocks.OBSIDIAN.defaultBlockState());
+            } else if (fluid.is(Fluids.FLOWING_LAVA)) {
+                level().setBlockAndUpdate(pos, Blocks.COBBLESTONE.defaultBlockState());
+            } else if (level().getBlockState(pos).is(Blocks.FIRE) || level().getBlockState(pos).is(Blocks.SOUL_FIRE)) {
+                level().setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+            }
+        }
+        AABB box = getBoundingBox().inflate(4.0);
+        for (LivingEntity enemy : level().getEntitiesOfClass(LivingEntity.class, box,
+                e -> e.isAlive() && (e instanceof FleshBlob || e instanceof Monster))) {
+            enemy.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 2));
+            enemy.hurt(damageSources().mobAttack(this), 4.0F);
+        }
+        if (level() instanceof ServerLevel server) {
+            server.sendParticles(ParticleTypes.SNOWFLAKE, getX(), getY() + 0.8, getZ(), 24, 1.5, 0.5, 1.5, 0.05);
+        }
+        playSound(SoundEvents.GLASS_BREAK, 0.8F, 1.4F);
     }
 
     /** Nível da picareta equipada nos braços (0 = nenhuma, 1 = pedra, 2 = ferro, 3 = diamante). */
@@ -499,6 +612,13 @@ public abstract class BaseGolem extends PathfinderMob {
         int windBonus = 0;
         boolean brain = false;
         boolean vacuum = false;
+        boolean shield = false;
+        boolean frostNova = false;
+        float dmg = 0.0F;
+        double range = 2.2;
+        int cd = 20;
+        boolean ranged = false;
+        boolean flame = false;
         int tier = GolemPartItem.NOT_A_BRAIN;
         for (int i = 0; i < PartSlot.TOTAL; i++) {
             ItemStack partStack = getPart(i);
@@ -507,6 +627,29 @@ public abstract class BaseGolem extends PathfinderMob {
             armor += part.getStats().armor();
             windBonus += part.getStats().windBonus();
             if (partStack.is(ModItems.VACUUM_CORE.get())) vacuum = true;
+            if (partStack.is(ModItems.GOLEM_SHIELD.get())) shield = true;
+            if (partStack.is(ModItems.FROST_NOVA_CORE.get())) frostNova = true;
+            if (i == PartSlot.ARMS_INDEX) {
+                if (partStack.is(ModItems.GOLEM_SWORD.get())) {
+                    dmg = 6.0F;
+                    range = 2.4;
+                    cd = 18;
+                } else if (partStack.is(ModItems.GOLEM_SPEAR.get())) {
+                    dmg = 5.0F;
+                    range = 3.8;
+                    cd = 20;
+                } else if (partStack.is(ModItems.GOLEM_CROSSBOW.get())) {
+                    dmg = 5.0F;
+                    range = 10.0;
+                    cd = 26;
+                    ranged = true;
+                } else if (partStack.is(ModItems.GOLEM_FLAMETHROWER.get())) {
+                    dmg = 7.0F;
+                    range = 4.5;
+                    cd = 22;
+                    flame = true;
+                }
+            }
             if (i == PartSlot.HEAD_INDEX && part.isBrain()) {
                 brain = true;
                 tier = part.getStats().brainTier();
@@ -517,6 +660,13 @@ public abstract class BaseGolem extends PathfinderMob {
         this.hasBrain = brain;
         this.brainTier = tier;
         this.hasVacuumCore = vacuum;
+        this.hasShieldCore = shield;
+        this.hasFrostNovaCore = frostNova;
+        this.weaponDamage = dmg;
+        this.weaponRange = range;
+        this.weaponCooldown = cd;
+        this.rangedWeapon = ranged;
+        this.flamethrowerWeapon = flame;
 
         if (!level().isClientSide) {
             AttributeInstance armorAttribute = getAttribute(Attributes.ARMOR);
@@ -1130,6 +1280,7 @@ public abstract class BaseGolem extends PathfinderMob {
                 && !isLumberjack()
                 && !isFieldCharger()
                 && !isFluidCarrier()
+                && !isFighter()
                 && (getPickupPos() == null || hasVacuumCore());
     }
 
@@ -1241,6 +1392,10 @@ public abstract class BaseGolem extends PathfinderMob {
             }
             if (isFieldCharger()) {
                 return Component.translatable("golemmancy.message.status_charger", size, getWindPercent());
+            }
+            if (isFighter()) {
+                return Component.translatable("golemmancy.message.status_fighter", size,
+                        (int) Math.ceil(getEffectiveAttackDamage()));
             }
             if (isGroundCollector()) {
                 return Component.translatable("golemmancy.message.status_collector", size, getLoadCount(),

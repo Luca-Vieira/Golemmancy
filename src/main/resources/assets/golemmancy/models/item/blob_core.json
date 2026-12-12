@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "shell": "minecraft:block/obsidian",
+    "glow": "minecraft:block/shroomlight",
+    "flesh": "minecraft:block/nether_wart_block",
+    "particle": "minecraft:block/shroomlight"
+  },
+  "elements": [
+    {"from": [4.0, 4.0, 4.0], "to": [12.0, 12.0, 12.0], "faces": {"north": {"texture": "#flesh"}, "south": {"texture": "#flesh"}, "east": {"texture": "#flesh"}, "west": {"texture": "#flesh"}, "up": {"texture": "#flesh"}, "down": {"texture": "#flesh"}}},
+    {"from": [5.5, 5.5, 3.5], "to": [10.5, 10.5, 12.5], "faces": {"north": {"texture": "#glow"}, "south": {"texture": "#glow"}, "east": {"texture": "#shell"}, "west": {"texture": "#shell"}, "up": {"texture": "#shell"}, "down": {"texture": "#shell"}}}
+  ]
+}

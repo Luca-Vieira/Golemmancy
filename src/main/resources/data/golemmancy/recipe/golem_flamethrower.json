@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CBC",
+    "EIE",
+    " B "
+  ],
+  "key": {
+    "C": { "item": "minecraft:copper_ingot" },
+    "B": { "item": "minecraft:blaze_rod" },
+    "E": { "item": "golemmancy:blob_essence" },
+    "I": { "item": "minecraft:iron_ingot" }
+  },
+  "result": {
+    "id": "golemmancy:golem_flamethrower",
+    "count": 1
+  }
+}

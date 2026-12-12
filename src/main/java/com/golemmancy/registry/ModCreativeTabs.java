@@ -31,6 +31,8 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.COPPER_BATTERY.get());
                         output.accept(ModItems.VACUUM_CORE.get());
                         output.accept(ModItems.BARREL_CORE.get());
+                        output.accept(ModItems.GOLEM_SHIELD.get());
+                        output.accept(ModItems.FROST_NOVA_CORE.get());
                         output.accept(ModItems.OVEN_GLOVES.get());
                         output.accept(ModItems.LEATHER_GLOVES.get());
                         output.accept(ModItems.NIMBLE_HANDS.get());
@@ -42,6 +44,12 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.STONE_PICKAXE_PART.get());
                         output.accept(ModItems.IRON_PICKAXE_PART.get());
                         output.accept(ModItems.DIAMOND_PICKAXE_PART.get());
+                        output.accept(ModItems.GOLEM_SWORD.get());
+                        output.accept(ModItems.GOLEM_SPEAR.get());
+                        output.accept(ModItems.GOLEM_CROSSBOW.get());
+                        output.accept(ModItems.GOLEM_FLAMETHROWER.get());
+                        output.accept(ModItems.BLOB_ESSENCE.get());
+                        output.accept(ModItems.BLOB_CORE.get());
                         output.accept(ModItems.COMMAND_BATON.get());
                         output.accept(ModItems.RECALL_WAND.get());
                         output.accept(ModItems.CONFIG_CARD.get());
@@ -54,6 +62,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.COPPER_GOLEM_SPAWN_EGG.get());
                         output.accept(ModItems.STONE_GOLEM_SPAWN_EGG.get());
                         output.accept(ModItems.IRON_GOLEM_SPAWN_EGG.get());
+                        output.accept(ModItems.FLESH_BLOB_SPAWN_EGG.get());
                         output.accept(ModItems.ASSEMBLED_STRAW_GOLEM.get());
                         output.accept(ModItems.ASSEMBLED_WOOD_GOLEM.get());
                         output.accept(ModItems.ASSEMBLED_WOOL_GOLEM.get());
@@ -89,6 +98,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.ADVANCED_MINER.get());
                         output.accept(ModItems.BRAIN_CULTIVATOR.get());
                         output.accept(ModItems.RESEARCH_BENCH.get());
+                        output.accept(ModItems.DIMENSIONAL_PORTAL.get());
                         for (var station : ModItems.GENERIC_STATIONS) {
                             output.accept(station.get());
                         }

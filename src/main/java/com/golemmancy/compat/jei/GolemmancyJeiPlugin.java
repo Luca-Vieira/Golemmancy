@@ -131,6 +131,7 @@ public class GolemmancyJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.MEDIUM_MINER.get()), MultiblockCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.ADVANCED_MINER.get()), MultiblockCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.BRAIN_CULTIVATOR.get()), MultiblockCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.DIMENSIONAL_PORTAL.get()), MultiblockCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.CRANK_UPGRADE.get()), MultiblockCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.NETHER_UPGRADE.get()), MultiblockCategory.TYPE);
         for (var station : ModBlocks.GENERIC_STATIONS) {
@@ -155,6 +156,7 @@ public class GolemmancyJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.ENERGY_UPGRADE.get()), GolemProcessCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.BRAIN_CULTIVATOR.get()), GolemProcessCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.RESEARCH_BENCH.get()), GolemProcessCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.DIMENSIONAL_PORTAL.get()), GolemProcessCategory.TYPE);
     }
 
     @Override

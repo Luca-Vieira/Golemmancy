@@ -76,6 +76,16 @@ public final class ModItems {
             ITEMS.registerItem("barrel_core", props -> new GolemPartItem(props, PartSlot.CORE, GolemPartItem.Stats.carry(32)),
                     new Item.Properties().stacksTo(16));
 
+    /** Coração: escudo de golem (+6 armadura e -25% de dano recebido em combate — §3.4). */
+    public static final DeferredItem<GolemPartItem> GOLEM_SHIELD =
+            ITEMS.registerItem("golem_shield", props -> new GolemPartItem(props, PartSlot.CORE, GolemPartItem.Stats.armor(6)),
+                    new Item.Properties().stacksTo(16));
+
+    /** Coração: explosão de gelo (apaga fogo, solidifica lava e congela inimigos com vida baixa — §3.5). */
+    public static final DeferredItem<GolemPartItem> FROST_NOVA_CORE =
+            ITEMS.registerItem("frost_nova_core", props -> new GolemPartItem(props, PartSlot.CORE, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
     /** Braços: luvas de forno. Exigidas para operar o Fornão. */
     public static final DeferredItem<GolemPartItem> OVEN_GLOVES =
             ITEMS.registerItem("oven_gloves", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
@@ -130,6 +140,31 @@ public final class ModItems {
     public static final DeferredItem<GolemPartItem> DIAMOND_PICKAXE_PART =
             ITEMS.registerItem("diamond_pickaxe_part", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
                     new Item.Properties().stacksTo(16));
+
+    // ---- peças de combate (§3.4)
+    /** Braços: espada de golem (6 dano, alcance 2,4 — corpo-a-corpo). */
+    public static final DeferredItem<GolemPartItem> GOLEM_SWORD =
+            ITEMS.registerItem("golem_sword", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
+    /** Braços: lança de golem (5 dano, alcance longo 3,8). */
+    public static final DeferredItem<GolemPartItem> GOLEM_SPEAR =
+            ITEMS.registerItem("golem_spear", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
+    /** Braços: besta de golem (5 dano à distância até 10 blocos). */
+    public static final DeferredItem<GolemPartItem> GOLEM_CROSSBOW =
+            ITEMS.registerItem("golem_crossbow", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
+    /** Braços: lança-chamas de golem (7 dano + fogo em área curta até 4,5 blocos). */
+    public static final DeferredItem<GolemPartItem> GOLEM_FLAMETHROWER =
+            ITEMS.registerItem("golem_flamethrower", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
+    // ---- espólios dos Blobs de Carne (§8.4)
+    public static final DeferredItem<Item> BLOB_ESSENCE = ITEMS.registerSimpleItem("blob_essence");
+    public static final DeferredItem<Item> BLOB_CORE = ITEMS.registerSimpleItem("blob_core");
 
     // ---- blocos das estruturas
     public static final DeferredItem<BlockItem> GOLEM_PORT = ITEMS.registerSimpleBlockItem(ModBlocks.GOLEM_PORT);
@@ -195,6 +230,10 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> RESEARCH_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.RESEARCH_BENCH);
     public static final DeferredItem<ResearchBookItem> RESEARCH_BOOK = ITEMS.registerItem("research_book",
             ResearchBookItem::new, new Item.Properties().stacksTo(1));
+
+    // ---- combate e portal dimensional (Etapa 13)
+    public static final DeferredItem<StationControllerItem> DIMENSIONAL_PORTAL = ITEMS.registerItem("dimensional_portal",
+            properties -> new StationControllerItem(ModBlocks.DIMENSIONAL_PORTAL.get(), properties));
 
     // ---- estruturas restantes (§8.3, §8.7 e §9.1 — todas com silhueta e auto-build)
     public static final List<DeferredItem<StationControllerItem>> GENERIC_STATIONS = ModBlocks.GENERIC_STATIONS.stream()
@@ -279,6 +318,10 @@ public final class ModItems {
     public static final DeferredItem<DeferredSpawnEggItem> IRON_GOLEM_SPAWN_EGG =
             ITEMS.register("iron_golem_spawn_egg",
                     () -> new DeferredSpawnEggItem(ModEntities.IRON_GOLEM, 0xDCDCDC, 0x8F8F8F, new Item.Properties()));
+
+    public static final DeferredItem<DeferredSpawnEggItem> FLESH_BLOB_SPAWN_EGG =
+            ITEMS.register("flesh_blob_spawn_egg",
+                    () -> new DeferredSpawnEggItem(ModEntities.FLESH_BLOB, 0x8A1C2E, 0xE85A70, new Item.Properties()));
 
     private ModItems() {}
 }

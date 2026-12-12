@@ -16,6 +16,7 @@ import com.golemmancy.structure.fluid.FluidPumpBlockEntity;
 import com.golemmancy.structure.fluid.FluidStockBlockEntity;
 import com.golemmancy.structure.furnace.GreatFurnaceBlockEntity;
 import com.golemmancy.structure.miner.MinerBlockEntity;
+import com.golemmancy.structure.portal.DimensionalPortalBlockEntity;
 import com.golemmancy.structure.station.GenericStationBlockEntity;
 import com.golemmancy.structure.stock.EnergyStockBlockEntity;
 import com.golemmancy.structure.stock.ItemStockBlockEntity;
@@ -169,6 +170,12 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ResearchBenchBlockEntity>> RESEARCH_BENCH =
             BLOCK_ENTITIES.register("research_bench", () -> BlockEntityType.Builder
                     .of(ResearchBenchBlockEntity::new, ModBlocks.RESEARCH_BENCH.get())
+                    .build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DimensionalPortalBlockEntity>> DIMENSIONAL_PORTAL =
+            BLOCK_ENTITIES.register("dimensional_portal", () -> BlockEntityType.Builder
+                    .of(DimensionalPortalBlockEntity::new, ModBlocks.DIMENSIONAL_PORTAL.get())
                     .build(null));
 
     /**

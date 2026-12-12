@@ -1,0 +1,13 @@
+{
+  "textures": {
+    "shaft": "minecraft:block/spruce_planks",
+    "tip": "minecraft:block/diamond_block",
+    "ring": "minecraft:block/iron_block",
+    "particle": "minecraft:block/iron_block"
+  },
+  "elements": [
+    {"from": [1.0, -2.0, -10.5], "to": [2.0, -1.0, 2.5], "faces": {"north": {"texture": "#shaft"}, "south": {"texture": "#shaft"}, "east": {"texture": "#shaft"}, "west": {"texture": "#shaft"}, "up": {"texture": "#shaft"}, "down": {"texture": "#shaft"}}},
+    {"from": [0.7, -2.3, -11.5], "to": [2.3, -0.7, -10.5], "faces": {"north": {"texture": "#ring"}, "south": {"texture": "#ring"}, "east": {"texture": "#ring"}, "west": {"texture": "#ring"}, "up": {"texture": "#ring"}, "down": {"texture": "#ring"}}},
+    {"from": [0.9, -2.1, -15.0], "to": [2.1, -0.9, -11.5], "faces": {"north": {"texture": "#tip"}, "south": {"texture": "#tip"}, "east": {"texture": "#tip"}, "west": {"texture": "#tip"}, "up": {"texture": "#tip"}, "down": {"texture": "#tip"}}}
+  ]
+}

@@ -21,7 +21,9 @@ public enum StationStatus {
     SHARED_CRANK(0xAA2222),
     MISSING_UPGRADE(0xAA2222),
     NO_FLUID(0x8A6D00),
-    NO_ENERGY(0x8A6D00);
+    NO_ENERGY(0x8A6D00),
+    ARENA_BLOCKED(0xAA2222),
+    ARENA_FULL(0x8A6D00);
 
     private final int color;
 

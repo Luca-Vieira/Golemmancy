@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ICI",
+    "T T"
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "C": { "item": "minecraft:crossbow" },
+    "T": { "item": "minecraft:string" }
+  },
+  "result": {
+    "id": "golemmancy:golem_crossbow",
+    "count": 1
+  }
+}

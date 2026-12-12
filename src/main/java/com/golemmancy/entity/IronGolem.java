@@ -3,6 +3,7 @@ package com.golemmancy.entity;
 import com.golemmancy.entity.ai.CollectGroundItemsGoal;
 import com.golemmancy.entity.ai.FarmGoal;
 import com.golemmancy.entity.ai.FieldChargeGoal;
+import com.golemmancy.entity.ai.GolemCombatGoal;
 import com.golemmancy.entity.ai.OperateStationGoal;
 import com.golemmancy.entity.ai.RechargeAndRepairGoal;
 import com.golemmancy.entity.ai.TransportFluidsGoal;
@@ -72,6 +73,12 @@ public class IronGolem extends BaseGolem {
         return 1.25F;
     }
 
+    /** Especialista em combate: +25% de dano com qualquer arma de golem. */
+    @Override
+    public float getCombatDamageMultiplier() {
+        return 1.25F;
+    }
+
     @Override
     public boolean hasLegsSlot() {
         return true;
@@ -104,9 +111,10 @@ public class IronGolem extends BaseGolem {
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new RechargeAndRepairGoal(this, 1.0));
+        this.goalSelector.addGoal(2, new GolemCombatGoal(this, 1.1));
         this.goalSelector.addGoal(2, new TransportItemsGoal(this, 1.0));
         this.goalSelector.addGoal(2, new TransportFluidsGoal(this, 1.0));
-        this.goalSelector.addGoal(2, new OperateStationGoal(this, 1.0));
+        this.goalSelector.addGoal(3, new OperateStationGoal(this, 1.0));
         this.goalSelector.addGoal(2, new FarmGoal(this, 1.0));
         this.goalSelector.addGoal(2, new CollectGroundItemsGoal(this, 1.0));
         this.goalSelector.addGoal(2, new FieldChargeGoal(this, 1.0));

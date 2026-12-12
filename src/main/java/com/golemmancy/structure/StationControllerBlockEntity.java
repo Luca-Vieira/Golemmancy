@@ -489,15 +489,21 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
         return spot;
     }
 
+    /** Distância máxima em que o operador conta como "no posto" (o Portal Dimensional usa a arena inteira). */
+    protected double getOperatorRange() {
+        return OPERATOR_RANGE;
+    }
+
     private boolean checkOperator() {
         if (operatorId == null || !(level instanceof ServerLevel serverLevel)) {
             status = StationStatus.NO_OPERATOR;
             return false;
         }
         Entity entity = serverLevel.getEntity(operatorId);
+        double range = getOperatorRange();
         if (!(entity instanceof BaseGolem golem) || !golem.isAlive() || !golem.hasBrain()
                 || !worldPosition.equals(golem.getStationPos())
-                || golem.position().distanceToSqr(Vec3.atCenterOf(worldPosition)) > OPERATOR_RANGE * OPERATOR_RANGE) {
+                || golem.position().distanceToSqr(Vec3.atCenterOf(worldPosition)) > range * range) {
             status = StationStatus.NO_OPERATOR;
             return false;
         }

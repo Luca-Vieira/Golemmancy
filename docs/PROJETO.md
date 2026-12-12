@@ -137,7 +137,8 @@ A ordem das eras ainda está sendo ajustada (D87). Tabela completa no `PLANO.md`
 | Golem de lã trabalhando (60 golems) | ~6,5–12 |
 | Golem de cobre (tanque) ocioso | ~2,5–5 |
 | Golem de lã (RF) ocioso | ~1,2–1,6 |
-| Coletor de chão (com Aspirador) ocioso | ~2,4–2,5 |
+| Coletor de chão (com Aspirador) ocioso | ~1,7–2,5 |
+| Lutador (com Espada) patrulhando área vazia | ~3,5–3,6 |
 
 O que sobra no golem trabalhando é a física de andar do próprio Minecraft, igual para qualquer mob. **Toda mudança em código de golem é medida antes e depois** (ver `AGENTS.md`).
 
@@ -161,8 +162,8 @@ Código em `src/main/java/com/golemmancy/`:
 |---|---|
 | `Golemmancy.java` | Entrada do mod: registros, atributos, eventos |
 | `registry/` | Registro de itens, blocos, entidades, telas, abas e componentes de dados |
-| `entity/` | `BaseGolem` (base comum: peças, carga, pontos, área, corda, inventário de árvores, gravar e carregar) e um arquivo por golem (`StrawGolem`, `WoodGolem`, `WoolGolem`, `ClayGolem`) |
-| `entity/ai/` | Os comportamentos: recarga e conserto (`RechargeAndRepairGoal`), carregador de campo (`FieldChargeGoal`), transporte multi-ponto (`TransportItemsGoal`), coleta do chão (`CollectGroundItemsGoal`), operar estação, plantação (`FarmGoal`), lenhador (`LumberGoal`), golem de lã (rede e RF), navegação, lugar para ficar de pé (`WorkSpots`) |
+| `entity/` | `BaseGolem` (base comum: peças, combate, carga, múltiplos pontos, área, corda, inventário de árvores, gravar e carregar), 7 golems (`StrawGolem`..`IronGolem`) e `FleshBlob` (inimigo dimensional em 3 níveis) |
+| `entity/ai/` | Os comportamentos: recarga e conserto (`RechargeAndRepairGoal`), combate (`GolemCombatGoal`), carregador de campo (`FieldChargeGoal`), transporte multi-ponto (`TransportItemsGoal`), coleta do chão (`CollectGroundItemsGoal`), operar estação, plantação (`FarmGoal`), lenhador (`LumberGoal`), golem de lã (rede e RF), navegação, lugar para ficar de pé (`WorkSpots`) |
 | `entity/part/` | Encaixes de peças |
 | `item/` | Chapéu de palha, peças, Batuta e modos, Varinha de Recolher, Golem Recolhido, Cartão de Configuração, Detector 3×3, Livro de Pesquisa, item do controlador |
 | `logistics/` | Filtros dos pontos (`PointFilter`), modos de distribuição (`DistributionMode`) e cópia/cola de ordens (`GolemConfig`) |
@@ -206,6 +207,9 @@ Recursos em `src/main/resources/`:
 | Bateria de cobre | Coração | +6.000 corda máx. (+8.000 RF no Golem de Lã) | Mesa Avançada (4 cobres + 2 redstones + 500 mB Suco + 2.000 RF) |
 | Aspirador de pó | Coração | +2 de raio na área e puxa itens do chão a 4,5 blocos | 1 funil + 2 cobres + 3 ferros + 1 redstone |
 | Barril de carga | Coração | +32 itens por viagem (transporte pesado) | 1 barril + 3 ferros + 2 couros |
+| Escudo de golem | Coração | +6 armadura e −25% dano recebido em combate | 1 escudo + 5 ferros + 1 ouro |
+| Explosão de gelo | Coração | Com vida baixa/fogo: apaga chamas, solidifica lava e congela inimigos | 2 Essências de Blob + 4 gelos compactados + 2 diamantes + 1 ferro |
+| Espada / Lança / Besta / Lança-chamas | Braços | Armas de combate (corpo-a-corpo, alcance longo, distância e área de fogo; Ferro +25% dano) | Receitas de ferro/diamante/besta/Essência de Blob |
 | Luvas de forno | Braços | Operar o Fornão | 2 couros + 2 lãs brancas |
 | Luvas de couro | Braços | Operar a Mesa Avançada | 4 couros + 1 fio |
 | Mãos hábeis | Braços | Operar a Montadora de Golems | 2 ferros + 2 couros + 1 redstone |
@@ -246,11 +250,12 @@ Recursos em `src/main/resources/`:
 | Estoques de Energia / RF (Pequeno / Grande) 🔨 | Ardósia, cobre e bloco de redstone | Funcionais: 100.000 RF ou 500.000 RF; só golems (Portos) e Gerador (Rotação); jogador configura modo Entrada/Saída |
 | Mineradoras (Inicial, Média, Avançada) 🔨 | Pedra/ferro/ardósia + picareta | Funcionais em **Chunk Rica em Minérios** (máx. 4/nível); exigem Picareta de Pedra/Ferro/Diamante; tabela por dados (`golemmancy:mining`) + JEI; aceitam Manivela (+50%), RF (+50%), Água (+25%), Suco (2× drops) e **Upgrade do Nether** na Avançada |
 | Cultivador de Cérebros 🔨 | Materiais + Suco (+ RF) | Produz **Cérebro Simples** e **Cérebro Avançado** (`3×3×3`, 2 Portos + 2 Upgrades); **+50% mais rápido** ao lado de uma Bancada de Pesquisa |
+| Portal Dimensional 🔨 | Catalisador (+ Suco / RF) | Invoca **Blobs de Carne** (níveis 1/2/3, máx. 4 ativos) na arena limpa à frente; exige golem lutador; só golems matam Blobs (dropam **Essência** e **Núcleo de Blob**) |
 | Estações de produção restantes *(formas)* | Materiais temáticos | Farm Aquática, Suqueira, Decantador, Eletrificador, Processador de Madeira e Mobtrap (todas montáveis com silhueta, auto-build e JEI) |
-| Estações avançadas e fim de jogo *(formas)* | Obsidiana / lã / ouro + estrela | Portal Dimensional, Estação de Transporte Distante e Montador da Golem Mãe (montáveis) |
+| Estações avançadas e fim de jogo *(formas)* | Lã / ouro + estrela | Estação de Transporte Distante e Montador da Golem Mãe (montáveis) |
 | Upgrades de estrutura (5) 🔨 | Materiais temáticos | **Manivela** (`2×2×2`, +50% vel., só 1 estrutura), **Combustão**, **Líquidos** (8.000 mB), **Energia** (32.000 RF) (100% em 1 estrutura · 50% divididos) e **Upgrade do Nether** (`2×2×2`, converte Mineradora Avançada para recursos do Nether) — todos funcionais |
 
-**Etapas concluídas:** projeto base → primeiro golem → peças → armazenamento → base das estruturas + Fornão → plantação → golem de madeira + machado → energia (corda), gerador, engrenagens, Porto de Rotação e Carregadores (1, 2 e 4 vagas) → argila + Mesa Avançada + Montadora + Carregador de campo + Portos de Upgrade + todas as 27 estruturas/upgrades restantes → Etapa 9 (Cobre, Suco, Chunks Especiais, Bombas, 6 Estoques, Upgrades ativos, Manivela, Supervigoroso, Receitas Líquido/RF, Bateria de Cobre, Lã levando RF) → Etapa 10 (Golems de Pedra e Ferro, 3 Picaretas, Mineradoras Inicial/Média/Avançada + Upgrade do Nether) → Etapa 11 (Cérebros Simples/Avançados, Cultivador de Cérebros, Pena e Tinteiro, Bancada de Pesquisa e Livro da Árvore + UX/UI) → **Etapa 12 (Varinha de Recolher, Copiar/Colar na Batuta + Cartão de Configuração, Múltiplos Pontos + 5 Modos de Distribuição, Coleta do Chão com reserva de itens, Aspirador de Pó, Barril de Carga, Bloco de Caminho e renomear golem na interface)**. Há **115 testes automáticos**, todos passando.
+**Etapas concluídas:** projeto base → primeiro golem → peças → armazenamento → base das estruturas + Fornão → plantação → golem de madeira + machado → energia (corda), gerador, engrenagens, Porto de Rotação e Carregadores (1, 2 e 4 vagas) → argila + Mesa Avançada + Montadora + Carregador de campo + Portos de Upgrade + todas as 27 estruturas/upgrades restantes → Etapa 9 (Cobre, Suco, Chunks Especiais, Bombas, 6 Estoques, Upgrades ativos, Manivela, Supervigoroso, Receitas Líquido/RF, Bateria de Cobre, Lã levando RF) → Etapa 10 (Golems de Pedra e Ferro, 3 Picaretas, Mineradoras Inicial/Média/Avançada + Upgrade do Nether) → Etapa 11 (Cérebros Simples/Avançados, Cultivador de Cérebros, Pena e Tinteiro, Bancada de Pesquisa e Livro da Árvore + UX/UI) → Etapa 12 (Varinha de Recolher, Copiar/Colar, Múltiplos Pontos + 5 Modos de Distribuição, Coleta do Chão, Aspirador, Barril, Bloco de Caminho e renomear na interface) → **Etapa 13 (Combate: Espada, Lança, Besta, Lança-Chamas, Escudo, Explosão de Gelo; Blobs de Carne em 3 níveis + Essência/Núcleo de Blob; Portal Dimensional funcional com arena e JEI)**. Há **119 testes automáticos**, todos passando.
 
 ## 14. Roteiro
 
@@ -271,7 +276,7 @@ Cada etapa termina com algo **testável no jogo**. A ordem das próximas é uma 
 | 10 | Pedra, ferro e mineradoras | ✅ | Golems de Pedra (imune a fogo, +30% mineração) e Ferro (3 corações, +50% estruturas, Montadora), 3 Picaretas, Mineradoras (3 níveis + JEI) e Upgrade do Nether |
 | 11 | Pesquisa + cérebros | ✅ | Bancada de Pesquisa (manual + golems com Pena e Tinteiro), Livro da Árvore (12 tecnologias / 4 ramos), Cultivador de Cérebros (+50% ao lado da Bancada), Cérebros Simples e Avançados |
 | 12 | Ordens avançadas | ✅ | Varinha de Recolher, Copiar/Colar (Batuta + Cartão), vários pontos (4/8) + 5 modos de distribuição, coleta do chão + Aspirador + Barril (+32), Bloco de Caminho (+25% vel.) |
-| 13 | Combate + portal dimensional | — | Peças de combate, blobs, arena |
+| 13 | Combate + portal dimensional | ✅ | 6 peças de combate (Espada, Lança, Besta, Lança-Chamas, Escudo, Explosão de Gelo), Blobs de Carne (3 níveis), Essência/Núcleo de Blob e Portal Dimensional funcional |
 | 14 | Golem Mãe | — | Montador por estágios e a luta final |
 
 ## 15. Mapa dos documentos

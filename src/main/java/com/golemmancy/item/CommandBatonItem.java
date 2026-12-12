@@ -260,7 +260,8 @@ public class CommandBatonItem extends Item {
         golem.setStationPos(null);
         golem.setArea(pos, radius);
         int side = radius * 2 + 1;
-        boolean hasAreaTool = golem.isFarmer() || golem.isLumberjack() || golem.isFieldCharger() || golem.isGroundCollector();
+        boolean hasAreaTool = golem.isFarmer() || golem.isLumberjack() || golem.isFieldCharger()
+                || golem.isGroundCollector() || golem.isFighter();
         player.displayClientMessage(Component.translatable(hasAreaTool ? "golemmancy.message.area_set"
                 : "golemmancy.message.area_set_no_tool", radius, side, side), true);
         level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, 1.0F + radius * 0.15F);

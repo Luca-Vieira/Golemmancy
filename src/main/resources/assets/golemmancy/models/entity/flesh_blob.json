@@ -1,0 +1,49 @@
+{
+  "textures": {
+    "outer": "minecraft:block/nether_wart_block",
+    "core": "minecraft:block/shroomlight",
+    "eye": "minecraft:block/crimson_hyphae",
+    "particle": "minecraft:block/nether_wart_block"
+  },
+  "elements": [
+    {
+      "name": "body",
+      "from": [2, 0, 2],
+      "to": [14, 11, 14],
+      "faces": {
+        "north": {"texture": "#outer"},
+        "south": {"texture": "#outer"},
+        "east": {"texture": "#outer"},
+        "west": {"texture": "#outer"},
+        "up": {"texture": "#outer"},
+        "down": {"texture": "#outer"}
+      }
+    },
+    {
+      "name": "crest",
+      "from": [4, 11, 4],
+      "to": [12, 13.5, 12],
+      "faces": {
+        "north": {"texture": "#eye"},
+        "south": {"texture": "#eye"},
+        "east": {"texture": "#eye"},
+        "west": {"texture": "#eye"},
+        "up": {"texture": "#eye"},
+        "down": {"texture": "#eye"}
+      }
+    },
+    {
+      "name": "nucleus",
+      "from": [5.5, 4, 1.5],
+      "to": [10.5, 8.5, 3],
+      "faces": {
+        "north": {"texture": "#core"},
+        "south": {"texture": "#core"},
+        "east": {"texture": "#core"},
+        "west": {"texture": "#core"},
+        "up": {"texture": "#core"},
+        "down": {"texture": "#core"}
+      }
+    }
+  ]
+}

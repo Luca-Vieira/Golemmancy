@@ -3,6 +3,7 @@ package com.golemmancy.registry;
 import com.golemmancy.Golemmancy;
 import com.golemmancy.entity.ClayGolem;
 import com.golemmancy.entity.CopperGolem;
+import com.golemmancy.entity.FleshBlob;
 import com.golemmancy.entity.IronGolem;
 import com.golemmancy.entity.StoneGolem;
 import com.golemmancy.entity.StrawGolem;
@@ -67,6 +68,13 @@ public final class ModEntities {
                     .sized(0.85F, 1.8F)
                     .clientTrackingRange(10)
                     .build("iron_golem"));
+
+    /** Blob de carne (§8.4): inimigo invocado pelo Portal Dimensional; só golems conseguem feri-lo. */
+    public static final DeferredHolder<EntityType<?>, EntityType<FleshBlob>> FLESH_BLOB =
+            ENTITY_TYPES.register("flesh_blob", () -> EntityType.Builder.of(FleshBlob::new, MobCategory.MONSTER)
+                    .sized(0.9F, 0.9F)
+                    .clientTrackingRange(10)
+                    .build("flesh_blob"));
 
     private ModEntities() {}
 }
