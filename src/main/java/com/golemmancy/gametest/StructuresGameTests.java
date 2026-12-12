@@ -81,8 +81,9 @@ public class StructuresGameTests {
             tested++;
         }
 
-        helper.assertTrue(tested == 24, "esperava 24 estruturas genéricas, testou " + tested);
-        Golemmancy.LOGGER.info("[teste] todas as {} estruturas multibloco restantes montaram e desmontaram OK", tested);
+        helper.assertTrue(tested == ModBlocks.GENERIC_STATIONS.size() && tested == 19,
+                "esperava 19 estruturas genéricas, testou " + tested);
+        Golemmancy.LOGGER.info("[teste] todas as {} estruturas multibloco genéricas montaram e desmontaram OK", tested);
         helper.succeed();
     }
 

@@ -6,13 +6,16 @@ import com.golemmancy.Golemmancy;
 import com.golemmancy.entity.part.PartSlot;
 import com.golemmancy.item.AssembledGolemItem;
 import com.golemmancy.item.AwakeningCoreItem;
+import com.golemmancy.item.ChunkDetectorItem;
 import com.golemmancy.item.CommandBatonItem;
 import com.golemmancy.item.GolemPartItem;
 import com.golemmancy.item.StationControllerItem;
 import com.golemmancy.item.StrawHatItem;
 
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -69,6 +72,16 @@ public final class ModItems {
             ITEMS.registerItem("field_charger", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
                     new Item.Properties().stacksTo(16));
 
+    /** Braços: chave inglesa. Exigida para operar a Bomba de Suco. */
+    public static final DeferredItem<GolemPartItem> WRENCH =
+            ITEMS.registerItem("wrench", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
+    /** Braços: tanque de líquido. Permite ao golem transportar líquidos sem derramar (§2.1). */
+    public static final DeferredItem<GolemPartItem> FLUID_TANK_PART =
+            ITEMS.registerItem("fluid_tank_part", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
     // ---- blocos das estruturas
     public static final DeferredItem<BlockItem> GOLEM_PORT = ITEMS.registerSimpleBlockItem(ModBlocks.GOLEM_PORT);
     public static final DeferredItem<BlockItem> UPGRADE_PORT = ITEMS.registerSimpleBlockItem(ModBlocks.UPGRADE_PORT);
@@ -99,6 +112,18 @@ public final class ModItems {
     public static final DeferredItem<StationControllerItem> GOLEM_ASSEMBLER = ITEMS.registerItem("golem_assembler",
             properties -> new StationControllerItem(ModBlocks.GOLEM_ASSEMBLER.get(), properties));
 
+    // ---- líquidos (Bombas e Estoques de Líquidos funcionais)
+    public static final DeferredItem<StationControllerItem> JUICE_PUMP = ITEMS.registerItem("juice_pump",
+            properties -> new StationControllerItem(ModBlocks.JUICE_PUMP.get(), properties));
+    public static final DeferredItem<StationControllerItem> WATER_PUMP = ITEMS.registerItem("water_pump",
+            properties -> new StationControllerItem(ModBlocks.WATER_PUMP.get(), properties));
+    public static final DeferredItem<StationControllerItem> LAVA_PUMP = ITEMS.registerItem("lava_pump",
+            properties -> new StationControllerItem(ModBlocks.LAVA_PUMP.get(), properties));
+    public static final DeferredItem<StationControllerItem> SMALL_FLUID_STOCK = ITEMS.registerItem("small_fluid_stock",
+            properties -> new StationControllerItem(ModBlocks.SMALL_FLUID_STOCK.get(), properties));
+    public static final DeferredItem<StationControllerItem> LARGE_FLUID_STOCK = ITEMS.registerItem("large_fluid_stock",
+            properties -> new StationControllerItem(ModBlocks.LARGE_FLUID_STOCK.get(), properties));
+
     // ---- estruturas restantes (§8.3, §8.7 e §9.1 — todas com silhueta e auto-build)
     public static final List<DeferredItem<StationControllerItem>> GENERIC_STATIONS = ModBlocks.GENERIC_STATIONS.stream()
             .map(block -> ITEMS.registerItem(block.getId().getPath(),
@@ -119,10 +144,21 @@ public final class ModItems {
             props -> new AssembledGolemItem(props, ModEntities.WOOL_GOLEM), new Item.Properties().stacksTo(16));
     public static final DeferredItem<AssembledGolemItem> ASSEMBLED_CLAY_GOLEM = ITEMS.registerItem("assembled_clay_golem",
             props -> new AssembledGolemItem(props, ModEntities.CLAY_GOLEM), new Item.Properties().stacksTo(16));
+    public static final DeferredItem<AssembledGolemItem> ASSEMBLED_COPPER_GOLEM = ITEMS.registerItem("assembled_copper_golem",
+            props -> new AssembledGolemItem(props, ModEntities.COPPER_GOLEM), new Item.Properties().stacksTo(16));
 
     /** Ferramenta de ordens simples: seleciona golems e marca baús de coleta e entrega. */
     public static final DeferredItem<CommandBatonItem> COMMAND_BATON =
             ITEMS.registerItem("command_baton", CommandBatonItem::new, new Item.Properties().stacksTo(1));
+
+    /** Detector de chunks especiais: mostra se a chunk tem Suco, Lava ou é Rica em Minérios (§8.1). */
+    public static final DeferredItem<ChunkDetectorItem> CHUNK_DETECTOR =
+            ITEMS.registerItem("chunk_detector", ChunkDetectorItem::new, new Item.Properties().stacksTo(1));
+
+    /** Balde de Suco: transporta 1.000 mB de Suco (obtido da Bomba de Suco). */
+    public static final DeferredItem<BucketItem> JUICE_BUCKET =
+            ITEMS.register("juice_bucket", () -> new BucketItem(ModFluids.JUICE.get(),
+                    new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
 
     public static final DeferredItem<DeferredSpawnEggItem> STRAW_GOLEM_SPAWN_EGG =
             ITEMS.register("straw_golem_spawn_egg",
@@ -139,6 +175,10 @@ public final class ModItems {
     public static final DeferredItem<DeferredSpawnEggItem> CLAY_GOLEM_SPAWN_EGG =
             ITEMS.register("clay_golem_spawn_egg",
                     () -> new DeferredSpawnEggItem(ModEntities.CLAY_GOLEM, 0x985E43, 0x6E4230, new Item.Properties()));
+
+    public static final DeferredItem<DeferredSpawnEggItem> COPPER_GOLEM_SPAWN_EGG =
+            ITEMS.register("copper_golem_spawn_egg",
+                    () -> new DeferredSpawnEggItem(ModEntities.COPPER_GOLEM, 0xC86B49, 0x52A892, new Item.Properties()));
 
     private ModItems() {}
 }

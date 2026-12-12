@@ -16,6 +16,8 @@ import com.golemmancy.structure.energy.ChargingStationBlock;
 import com.golemmancy.structure.energy.GearboxBlock;
 import com.golemmancy.structure.energy.PowerGeneratorBlock;
 import com.golemmancy.structure.energy.RotationPortBlock;
+import com.golemmancy.structure.fluid.FluidPumpBlock;
+import com.golemmancy.structure.fluid.FluidStockBlock;
 import com.golemmancy.structure.furnace.GreatFurnaceBlock;
 import com.golemmancy.structure.station.GenericStationBlock;
 import com.golemmancy.structure.station.StationSpec;
@@ -23,6 +25,8 @@ import com.golemmancy.structure.table.AdvancedTableBlock;
 import com.golemmancy.structure.upgrade.StructureUpgradeBlock;
 
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -173,10 +177,23 @@ public final class ModBlocks {
         return block;
     }
 
-    // Bombas
-    public static final DeferredBlock<GenericStationBlock> JUICE_PUMP = genericStone(StationSpec.JUICE_PUMP);
-    public static final DeferredBlock<GenericStationBlock> WATER_PUMP = genericWood(StationSpec.WATER_PUMP);
-    public static final DeferredBlock<GenericStationBlock> LAVA_PUMP = genericStone(StationSpec.LAVA_PUMP);
+    // ---- líquidos (Etapa 9: Bombas e Estoques de Líquidos funcionais)
+    public static final DeferredBlock<FluidPumpBlock> JUICE_PUMP = BLOCKS.registerBlock("juice_pump",
+            props -> new FluidPumpBlock(props, FluidPumpBlock.Kind.JUICE),
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).requiresCorrectToolForDrops().strength(3.5F));
+    public static final DeferredBlock<FluidPumpBlock> WATER_PUMP = BLOCKS.registerBlock("water_pump",
+            props -> new FluidPumpBlock(props, FluidPumpBlock.Kind.WATER),
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD));
+    public static final DeferredBlock<FluidPumpBlock> LAVA_PUMP = BLOCKS.registerBlock("lava_pump",
+            props -> new FluidPumpBlock(props, FluidPumpBlock.Kind.LAVA),
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).requiresCorrectToolForDrops().strength(3.5F));
+
+    public static final DeferredBlock<FluidStockBlock> SMALL_FLUID_STOCK = BLOCKS.registerBlock("small_fluid_stock",
+            props -> new FluidStockBlock(props, 1),
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).requiresCorrectToolForDrops().strength(3.5F));
+    public static final DeferredBlock<FluidStockBlock> LARGE_FLUID_STOCK = BLOCKS.registerBlock("large_fluid_stock",
+            props -> new FluidStockBlock(props, 4),
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).requiresCorrectToolForDrops().strength(3.5F));
 
     // Mineradoras
     public static final DeferredBlock<GenericStationBlock> BASIC_MINER = genericStone(StationSpec.BASIC_MINER);
@@ -200,8 +217,6 @@ public final class ModBlocks {
     // Estoques multibloco (Pequeno = 1 tipo, Grande = 4 tipos)
     public static final DeferredBlock<GenericStationBlock> SMALL_ITEM_STOCK = genericWood(StationSpec.SMALL_ITEM_STOCK);
     public static final DeferredBlock<GenericStationBlock> LARGE_ITEM_STOCK = genericWood(StationSpec.LARGE_ITEM_STOCK);
-    public static final DeferredBlock<GenericStationBlock> SMALL_FLUID_STOCK = genericStone(StationSpec.SMALL_FLUID_STOCK);
-    public static final DeferredBlock<GenericStationBlock> LARGE_FLUID_STOCK = genericStone(StationSpec.LARGE_FLUID_STOCK);
     public static final DeferredBlock<GenericStationBlock> SMALL_ENERGY_STOCK = genericStone(StationSpec.SMALL_ENERGY_STOCK);
     public static final DeferredBlock<GenericStationBlock> LARGE_ENERGY_STOCK = genericStone(StationSpec.LARGE_ENERGY_STOCK);
 
@@ -223,6 +238,12 @@ public final class ModBlocks {
     public static final DeferredBlock<StructureUpgradeBlock> FLUID_UPGRADE = BLOCKS.registerBlock("fluid_upgrade",
             props -> new StructureUpgradeBlock(props, StructureUpgradeBlock.Kind.FLUID),
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(3.0F));
+
+    /** Bloco líquido do Suco (sem item próprio; obtido via Balde de Suco ou Bomba de Suco). */
+    public static final DeferredBlock<LiquidBlock> JUICE = BLOCKS.register("juice",
+            () -> new LiquidBlock(ModFluids.JUICE.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.WATER)
+                    .mapColor(MapColor.COLOR_LIGHT_GREEN)
+                    .lightLevel(state -> 4)));
 
     private ModBlocks() {}
 }

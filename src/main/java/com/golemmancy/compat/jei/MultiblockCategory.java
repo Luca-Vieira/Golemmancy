@@ -15,6 +15,8 @@ import com.golemmancy.registry.ModBlocks;
 import com.golemmancy.structure.MultiblockDefinition;
 import com.golemmancy.structure.MultiblockDefinitions;
 import com.golemmancy.structure.energy.ChargingStationBlock;
+import com.golemmancy.structure.fluid.FluidPumpBlock;
+import com.golemmancy.structure.fluid.FluidStockBlock;
 import com.golemmancy.structure.station.GenericStationBlock;
 
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -177,6 +179,13 @@ public class MultiblockCategory implements IRecipeCategory<MultiblockCategory.In
         if (controller instanceof GenericStationBlock generic) {
             return generic.getSpec().operatorRuleLabel();
         }
+        if (controller instanceof FluidStockBlock) {
+            return Component.translatable("golemmancy.jei.multiblock.op.none");
+        }
+        if (controller instanceof FluidPumpBlock pump) {
+            return Component.translatable(pump.getKind() == FluidPumpBlock.Kind.JUICE
+                    ? "golemmancy.jei.multiblock.op.wrench" : "golemmancy.jei.multiblock.op.copper_bonus");
+        }
         if (controller == ModBlocks.SHELF.get() || controller instanceof ChargingStationBlock) {
             return Component.translatable("golemmancy.jei.multiblock.op.none");
         }
@@ -192,6 +201,14 @@ public class MultiblockCategory implements IRecipeCategory<MultiblockCategory.In
     private static Component tipFor(Block controller) {
         if (controller instanceof GenericStationBlock generic) {
             return generic.getSpec().jeiTipLabel();
+        }
+        if (controller instanceof FluidPumpBlock pump) {
+            return Component.translatable("golemmancy.jei.multiblock.tip." + pump.getKind().id() + "_pump");
+        }
+        if (controller instanceof FluidStockBlock stock) {
+            return Component.translatable(stock.getTankCount() == 1
+                    ? "golemmancy.jei.multiblock.tip.small_fluid_stock"
+                    : "golemmancy.jei.multiblock.tip.large_fluid_stock");
         }
         if (controller instanceof ChargingStationBlock charger) {
             return Component.translatable("golemmancy.jei.multiblock.tip.charger_slots", charger.getCapacity());

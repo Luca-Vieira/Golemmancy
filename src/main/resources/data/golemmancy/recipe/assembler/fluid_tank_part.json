@@ -1,0 +1,11 @@
+{
+  "type": "golemmancy:golem_assembly",
+  "ingredients": [
+    { "item": "minecraft:copper_ingot", "count": 2 },
+    { "item": "minecraft:glass", "count": 3 },
+    { "item": "minecraft:bucket", "count": 1 }
+  ],
+  "result": { "id": "golemmancy:fluid_tank_part", "count": 1 },
+  "ticks": 100,
+  "allow_vigor": false
+}

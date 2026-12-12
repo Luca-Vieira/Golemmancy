@@ -70,8 +70,8 @@ public class TransportItemsGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        // Na plantação, no corte de árvores e no carregador de campo, o golem tem outro papel.
-        if (!golem.hasRoute() || golem.isFarmer() || golem.isLumberjack() || golem.isFieldCharger()) return false;
+        // Na plantação, no corte de árvores, no carregador de campo e no transporte de líquidos, o golem tem outro papel.
+        if (!golem.hasRoute() || golem.isFarmer() || golem.isLumberjack() || golem.isFieldCharger() || golem.isFluidCarrier()) return false;
         if (golem.isCarrying()) return true;
         // Ordem nova: olha o baú na hora, sem esperar a vez.
         if (golem.consumeOrdersChanged()) checkCooldown = 0;
@@ -82,7 +82,7 @@ public class TransportItemsGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        return golem.hasRoute() && !golem.isFarmer() && !golem.isLumberjack() && !golem.isFieldCharger()
+        return golem.hasRoute() && !golem.isFarmer() && !golem.isLumberjack() && !golem.isFieldCharger() && !golem.isFluidCarrier()
                 && travelSteps < MAX_TRAVEL_STEPS && !sourceEmpty;
     }
 

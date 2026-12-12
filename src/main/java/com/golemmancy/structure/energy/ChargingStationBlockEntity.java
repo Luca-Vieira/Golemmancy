@@ -330,7 +330,10 @@ public class ChargingStationBlockEntity extends StationControllerBlockEntity imp
                 || stack.is(ItemTags.WOOL)
                 || stack.is(Items.CLAY_BALL)
                 || stack.is(Items.BRICK)
-                || stack.is(ItemTags.TERRACOTTA);
+                || stack.is(ItemTags.TERRACOTTA)
+                || stack.is(Items.COPPER_INGOT)
+                || stack.is(Items.COPPER_BLOCK)
+                || stack.is(Items.CUT_COPPER);
     }
 
     @Override

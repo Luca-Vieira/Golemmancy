@@ -9,6 +9,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 
 /**
@@ -46,6 +47,13 @@ public class GolemPortBlockEntity extends BlockEntity {
     public IItemHandler getItemHandler() {
         StationControllerBlockEntity controller = getController();
         return controller == null ? null : controller.getPortItemHandler();
+    }
+
+    /** O tanque de líquidos que os golems enxergam neste porto (nulo se a estrutura não usa líquidos). */
+    @Nullable
+    public IFluidHandler getFluidHandler() {
+        StationControllerBlockEntity controller = getController();
+        return controller == null ? null : controller.getPortFluidHandler();
     }
 
     @Override

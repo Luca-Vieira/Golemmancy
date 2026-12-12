@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "tools",
+  "pattern": [
+    " R ",
+    "KCK",
+    "KAK"
+  ],
+  "key": {
+    "R": { "item": "minecraft:redstone" },
+    "K": { "item": "minecraft:copper_ingot" },
+    "C": { "item": "minecraft:compass" },
+    "A": { "item": "minecraft:amethyst_shard" }
+  },
+  "result": {
+    "id": "golemmancy:chunk_detector",
+    "count": 1
+  }
+}

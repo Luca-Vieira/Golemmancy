@@ -1,0 +1,11 @@
+{
+  "type": "golemmancy:golem_assembly",
+  "ingredients": [
+    { "item": "minecraft:copper_block", "count": 1 },
+    { "item": "minecraft:copper_ingot", "count": 2 },
+    { "item": "minecraft:redstone", "count": 2 },
+    { "item": "minecraft:wheat", "count": 2 }
+  ],
+  "result": { "id": "golemmancy:assembled_copper_golem", "count": 1 },
+  "ticks": 160
+}

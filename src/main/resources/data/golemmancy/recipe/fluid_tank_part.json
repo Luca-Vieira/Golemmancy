@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "KGK",
+    "GBG",
+    "KGK"
+  ],
+  "key": {
+    "K": { "item": "minecraft:copper_ingot" },
+    "G": { "item": "minecraft:glass" },
+    "B": { "item": "minecraft:bucket" }
+  },
+  "result": { "id": "golemmancy:fluid_tank_part", "count": 1 }
+}

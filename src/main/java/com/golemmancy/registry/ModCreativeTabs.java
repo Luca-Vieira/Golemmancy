@@ -30,15 +30,21 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.PLANTER.get());
                         output.accept(ModItems.GOLEM_AXE.get());
                         output.accept(ModItems.FIELD_CHARGER.get());
+                        output.accept(ModItems.WRENCH.get());
+                        output.accept(ModItems.FLUID_TANK_PART.get());
                         output.accept(ModItems.COMMAND_BATON.get());
+                        output.accept(ModItems.CHUNK_DETECTOR.get());
+                        output.accept(ModItems.JUICE_BUCKET.get());
                         output.accept(ModItems.STRAW_GOLEM_SPAWN_EGG.get());
                         output.accept(ModItems.WOOD_GOLEM_SPAWN_EGG.get());
                         output.accept(ModItems.WOOL_GOLEM_SPAWN_EGG.get());
                         output.accept(ModItems.CLAY_GOLEM_SPAWN_EGG.get());
+                        output.accept(ModItems.COPPER_GOLEM_SPAWN_EGG.get());
                         output.accept(ModItems.ASSEMBLED_STRAW_GOLEM.get());
                         output.accept(ModItems.ASSEMBLED_WOOD_GOLEM.get());
                         output.accept(ModItems.ASSEMBLED_WOOL_GOLEM.get());
                         output.accept(ModItems.ASSEMBLED_CLAY_GOLEM.get());
+                        output.accept(ModItems.ASSEMBLED_COPPER_GOLEM.get());
                         output.accept(ModItems.GOLEM_PORT.get());
                         output.accept(ModItems.ROTATION_PORT.get());
                         output.accept(ModItems.UPGRADE_PORT.get());
@@ -53,6 +59,11 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.SHELF.get());
                         output.accept(ModItems.STORAGE_INTERFACE.get());
                         output.accept(ModItems.CONNECTOR.get());
+                        output.accept(ModItems.JUICE_PUMP.get());
+                        output.accept(ModItems.WATER_PUMP.get());
+                        output.accept(ModItems.LAVA_PUMP.get());
+                        output.accept(ModItems.SMALL_FLUID_STOCK.get());
+                        output.accept(ModItems.LARGE_FLUID_STOCK.get());
                         for (var station : ModItems.GENERIC_STATIONS) {
                             output.accept(station.get());
                         }

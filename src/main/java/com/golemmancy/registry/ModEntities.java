@@ -2,6 +2,7 @@ package com.golemmancy.registry;
 
 import com.golemmancy.Golemmancy;
 import com.golemmancy.entity.ClayGolem;
+import com.golemmancy.entity.CopperGolem;
 import com.golemmancy.entity.StrawGolem;
 import com.golemmancy.entity.WoodGolem;
 import com.golemmancy.entity.WoolGolem;
@@ -43,6 +44,13 @@ public final class ModEntities {
                     .sized(0.65F, 1.55F)
                     .clientTrackingRange(10)
                     .build("clay_golem"));
+
+    /** Golem de cobre: compacto, com bobina nas costas. Energia, manutenção e líquidos. */
+    public static final DeferredHolder<EntityType<?>, EntityType<CopperGolem>> COPPER_GOLEM =
+            ENTITY_TYPES.register("copper_golem", () -> EntityType.Builder.of(CopperGolem::new, MobCategory.MISC)
+                    .sized(0.65F, 1.4F)
+                    .clientTrackingRange(10)
+                    .build("copper_golem"));
 
     private ModEntities() {}
 }

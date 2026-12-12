@@ -64,7 +64,7 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 | **Madeira** | Fazendas e coleta. Também faz **pesquisas de plantação** | Alto e fino, tipo tronco | 🔨 |
 | **Lã** | **Só** o sistema de inventários e o transporte de energia | Balão com bracinhos, **voa** | 🔨 |
 | **Argila** | Produção e pesquisa. Opera estruturas (+25% mais rápido) e a bancada de pesquisa | Humanoide médio | 🔨 |
-| **Cobre** | Energia, manutenção e líquidos. Também faz **pesquisas de líquidos**. Não oxida | Compacto, com bobina nas costas 💡 | ✅ |
+| **Cobre** | Energia, manutenção e líquidos. Também faz **pesquisas de líquidos**. Não oxida. +25% corda base (15.000), 8 baldes de líquido e +25% rápido em bombas | Compacto, com bobina nas costas e antena | 🔨 |
 | **Pedra** | Mineração e calor: picareta, pá, lava; trabalha nas mineradoras | Largo, baixo, pesado | ✅ |
 | **Ferro** | Versão eficiente da argila; combate. Também faz **pesquisas de combate**; opera a montadora | Robusto | ✅ |
 
@@ -82,6 +82,7 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 | Madeira | 20 | 12 | cabeça, braços, pernas, 2 corações | avançado | 0,25 |
 | Lã | 10 | 16 | cabeça, braços, 1 coração | simples | voo 0,2 |
 | Argila | 16 | 12 | cabeça, braços, pernas, 2 corações | avançado | 0,26 |
+| Cobre | 18 (+2 arm.) | 12 (8 baldes) | cabeça, braços, pernas, 2 corações | avançado | 0,26 |
 
 ### 3.2 Encaixes de peças
 
@@ -127,14 +128,14 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 | **Cata-insetos** | Trabalha no habitat de borboletas | ✅ |
 | **Peneira** | Peneira um bloco e tira itens sorteados | ✅ |
 | **Martelo** | Transforma blocos (pedregulho → cascalho → areia) | ✅ |
-| **Chave inglesa** | Opera a **bomba de suco** | ✅ |
+| **Chave inglesa** | Opera a **bomba de suco** | 🔨 |
 | **Picaretas em níveis** | Operam as mineradoras | ✅ |
 | **Pá, balde de ferro, vara de pesca** | Cavar, lava, pescar | ✅ |
 | **Luvas de couro** | Operar a Mesa Avançada | 🔨 |
 | **Mãos hábeis** | Operar a Montadora de Golems | 🔨 |
 | **Carregador de campo** | Recarrega outros golems numa área marcada (religa até desligados) | 🔨 |
 | **Pena e tinteiro** | Pesquisar na bancada (D38) | ✅ |
-| **Tanque de líquido** | Levar fluido | ✅ |
+| **Tanque de líquido** | Leva fluidos entre Bombas, Estoques de Líquidos e tanques (4 baldes; Cobre = 8 baldes; nunca derrama) | 🔨 |
 | **Combate:** espadas, escudos, lanças, bestas, lança-chamas | Mão principal + mão secundária. Combinações: lança + escudo, espada + espada, espada + escudo | ✅ |
 
 ### 3.5 Peças de coração e pernas
@@ -187,7 +188,7 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 | Batuta: mais funções | Pontos de caminho; ligar estações distantes; **copiar e colar configurações** (D94) | ✅ |
 | **Varinha de recolher** | Transforma o golem num **item que guarda tudo** (peças, carga, ordens). Ao ser colocado, ele volta igual | ✅ |
 | **Cadeira de controle** (bloco) | O jogador senta e **controla um golem** em qualquer situação. Alcance razoável. Era avançada | ✅ |
-| **Detector de chunks** | Mostra se a chunk tem suco, lava ou é rica em minérios | ✅ |
+| **Detector de chunks** | Mostra se a chunk tem suco, lava ou é rica em minérios | 🔨 |
 
 ---
 
@@ -448,13 +449,8 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
 | **Rica em minérios** | Mineradoras | **4 de cada nível** |
 
 - ✅ Essas chunks **não podem ser raras** e **duram para sempre**. Uma chunk pode ser de **mais de um tipo**.
-- ✅ O tipo é uma propriedade escondida, sorteada pela semente do mundo. O **detector** mostra o tipo. Frequência de partida: 1 em cada 3 a 4 chunks. (D92)
-- ✅ **"Rica em minérios" é genérico, por nível:**
-  - a mineradora inicial dá **todos os minérios básicos**;
-  - a média, **todos os médios**;
-  - a avançada, **todos os avançados**;
-  - sempre por chance (ex.: 15% ferro, 25% cobre...). O balanceamento vem depois. (D40)
-- ✅ A **bomba d'água** não tem limite e funciona em qualquer lugar.
+- 🔨 O tipo é uma propriedade escondida, sorteada de forma determinística pela semente do mundo (~1 em 4 chunks para cada tipo; uma chunk pode acumular mais de um). O **Detector de Chunks** revela na hora o que existe na chunk. (D92)
+- 🔨 A **Bomba d'Água** funciona em qualquer lugar sem limite; **Bomba de Suco** exige chunk com suco (máx. 1/chunk) e **Chave Inglesa**; **Bomba de Lava** exige chunk com lava (máx. 2/chunk). Todas funcionam com tela de nível, baldes e golems com Tanque de Líquido (Cobre +25% mais rápido).
 
 ### 8.2 Crafting nas estruturas
 
@@ -468,9 +464,9 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
 |---|---|---|---|
 | **Fornão** 🔨 | Combustível + item | Item cozido | Os upgrades de combustão, energia e líquido substituem o combustível |
 | **Prateleiras** 🔨 | Itens | Itens | §8.6 |
-| **Bomba de suco** 🔨 *(forma)* | — | Suco, sem fim | Forma provisória 3×3×3 (1 Porto + 1 Upgrade). Operada com **chave inglesa** *(funcionalidade na próxima etapa)* |
-| **Bomba d'água** 🔨 *(forma)* | — | Água, sem fim | Forma provisória 3×3×3 (1 Porto + 1 Upgrade). Sem limite *(funcionalidade na próxima etapa)* |
-| **Bomba de lava** 🔨 *(forma)* | — | Lava, sem fim | Forma provisória 3×3×3 (1 Porto + 1 Upgrade). Só em chunk com lava, 2 por chunk *(funcionalidade na próxima etapa)* |
+| **Bomba de suco** 🔨 | — | **Suco**, sem fim | 3×3×3 (1 Porto + 1 Upgrade). Exige chunk com Suco (1/chunk) e operador com **Chave Inglesa** (Cobre +25% vel.). Balde ou golem com Tanque |
+| **Bomba d'água** 🔨 | — | **Água**, sem fim | 3×3×3 (1 Porto + 1 Upgrade). Funciona em qualquer chunk sem limite (Cobre +25% vel.) |
+| **Bomba de lava** 🔨 | — | **Lava**, sem fim | 3×3×3 (1 Porto + 1 Upgrade). Exige chunk com Lava (máx. 2/chunk; Cobre +25% vel.) |
 | **Mineradora inicial** 🔨 *(forma)* | — | Minérios básicos e pedras | Forma provisória 3×3×3 (2 Portos + 1 Upgrade). Picareta *(funcionalidade na próxima etapa)* |
 | **Mineradora média** 🔨 *(forma)* | Talvez itens ou líquidos | Minérios médios | Forma provisória 3×4×3 (2 Portos + 2 Upgrades). Picareta melhor *(funcionalidade na próxima etapa)* |
 | **Mineradora avançada** 🔨 *(forma)* | Talvez itens ou líquidos | Minérios avançados | Forma provisória 5×4×5 (2 Portos + 3 Upgrades). **Upgrade do Nether**: gera recursos do Nether **no lugar** dos normais *(funcionalidade na próxima etapa)* |

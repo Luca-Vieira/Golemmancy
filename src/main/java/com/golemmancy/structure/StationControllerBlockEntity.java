@@ -42,6 +42,7 @@ import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.client.model.data.ModelProperty;
 import net.neoforged.neoforge.common.util.BlockSnapshot;
 import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -93,6 +94,12 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
 
     /** O inventário visto pelos golems nos portos. */
     public abstract IItemHandler getPortItemHandler();
+
+    /** O tanque de fluidos visto pelos golems nos portos (nulo se a estrutura não usa líquidos). */
+    @Nullable
+    public IFluidHandler getPortFluidHandler() {
+        return null;
+    }
 
     /** Joga no chão o que estava guardado (quando o controlador é quebrado). */
     public abstract void dropContents();

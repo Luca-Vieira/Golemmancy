@@ -110,11 +110,16 @@ public class GolemPartsScreen extends AbstractContainerScreen<GolemPartsMenu> {
         graphics.drawString(this.font, Component.translatable("golemmancy.screen.parts.armor", golem.getArmorValue()),
                 textX, textY + step * 4, TEXT_COLOR, false);
 
-        // Selo de buff (ex.: ★ Vigoroso) centralizado logo abaixo do retrato do golem.
+        // Selo de buff (ex.: ★ Vigoroso) ou líquido carregado logo abaixo do retrato do golem.
         if (golem.getBoostTier() >= 1) {
             Component boost = Component.translatable("golemmancy.screen.parts.boost_vigorous");
             int bx = 26 + (52 - this.font.width(boost)) / 2;
             graphics.drawString(this.font, boost, bx, 75, 0x9E6B00, false);
+        } else if (golem.isCarryingFluid()) {
+            var fluid = golem.getCarriedFluid();
+            Component fluidText = Component.translatable("golemmancy.screen.parts.fluid",
+                    fluid.getHoverName(), fluid.getAmount());
+            graphics.drawString(this.font, this.font.plainSubstrByWidth(fluidText.getString(), 74), 8, 75, 0x206890, false);
         }
     }
 

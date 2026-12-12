@@ -182,3 +182,41 @@
 - **Multiblocos 2×2:** construa o **Upgrade de Manivela** (`2×2×2`) encostado num Porto de Upgrade (aceita golem terrestre, recusa golem de lã) e o **Upgrade do Nether** (`2×2×2`) encostado num Porto de Upgrade da **Mineradora Avançada**: abra a tela e confira que mostram **`Acoplado a 1 estrutura(s) pelo Porto de Upgrade`**.
 
 **Observação:**
+
+
+---
+
+## Etapa 9A — Golem de Cobre, Chunks Especiais, Suco, Bombas e Estoques de Líquidos
+
+### 9.1 Golem de Cobre
+- Empilhe **2 Blocos de Cobre** (ou Cobre Cortado) e use o **Coração de Despertar**: deve despertar o **Golem de Cobre** (compacto, bobina vermelha nas costas e anteninha na cabeça; 18 de vida, 2 de armadura, 15.000 de corda máxima, 2 corações + pernas).
+- Teste produzi-lo mais barato na **Montadora de Golems** (`Golem de Cobre (Montado)`), inclusive no JEI.
+- Fira um Golem de Cobre e teste o conserto na **Estação de Carregamento** com **Lingote de Cobre** (+6 vida) ou **Bloco de Cobre** (+18 vida).
+
+**Observação:**
+
+### 9.2 Chunks Especiais e Detector de Chunks
+- Receita do **Detector de Chunks**: 4 lingotes de cobre + 1 bússola + 1 redstone + 1 fragmento de ametista.
+- Ande por várias chunks clicando com o botão direito segurando o Detector: ele deve tocar som e mostrar na barra de ação se a chunk tem **Suco**, **Lava**, **Rica em Minérios** (ou mais de um ao mesmo tempo) ou se está sem reservas.
+
+**Observação:**
+
+### 9.3 Fluido Suco, Chave Inglesa e Bombas (Água, Suco e Lava)
+- Receita da **Chave Inglesa**: 2 ferros + 2 cobres (também na Montadora). Confira o visual 3D equipada nos braços do golem.
+- **Bomba de Suco:**
+  - Monte numa chunk **sem Suco** com operador → a tela deve avisar **`Chunk sem reserva`** e não produzir.
+  - Monte numa chunk **com Suco** sem Chave Inglesa → avisa **`Operador sem a peça certa`**. Equipe a **Chave Inglesa** (com Golem de Cobre gera +25% mais rápido!) e veja a barra verde-dourada de **Suco** encher.
+  - Tente montar uma **2ª Bomba de Suco na mesma chunk** → deve acusar **`Limite da chunk atingido`**.
+  - Clique com um **balde vazio** no controlador da bomba → recebe um **Balde de Suco** (pode até despejar no chão para ver o Suco brilhante!).
+- **Bomba d'Água e Bomba de Lava:** confira que a Bomba d'Água funciona em qualquer chunk e a Bomba de Lava exige chunk com Lava (máximo 2 por chunk).
+
+**Observação:**
+
+### 9.4 Tanque de Líquido, Transporte por Golems e Estoques de Líquidos
+- Receita do **Tanque de Líquido** (peça de braço): 4 cobres + 4 vidros + 1 balde (também na Montadora). Confira o visual 3D nos braços do golem.
+- Monte um **Estoque de Líquidos (Pequeno — 1 tipo, 64 baldes)** ou **Grande (4 tipos, 64 baldes cada)**.
+- Com a **Batuta (modo Rota)**, selecione um golem com **Tanque de Líquido** (Golem de Cobre carrega **8 baldes** por viagem; outros carregam **4**), clique no **Porto de Golem da Bomba** (coleta, azul) e `Shift + clique` no **Porto de Golem do Estoque de Líquidos** (entrega, laranja).
+- Acompanhe o golem indo buscar Suco/Água/Lava na Bomba e enchendo o Estoque de Líquidos — confira a barra colorida na tela do Estoque e a indicação do líquido carregado na tela de peças do golem (`agachado + mão vazia`).
+- Teste também despejar/retirar líquidos com baldes clicando diretamente no controlador do Estoque de Líquidos (e confira no Grande que Água + Suco ficam em tanques separados sem misturar).
+
+**Observação:**

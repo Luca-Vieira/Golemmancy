@@ -1,0 +1,63 @@
+{
+  "textures": {
+    "copper": "minecraft:block/cut_copper",
+    "top": "minecraft:block/chiseled_copper",
+    "eye": "minecraft:block/oxidized_copper",
+    "rod": "minecraft:block/copper_block",
+    "particle": "minecraft:block/copper_block"
+  },
+  "elements": [
+    {
+      "name": "head",
+      "from": [5, 0, 5],
+      "to": [11, 5.5, 11],
+      "faces": {
+        "north": {"texture": "#copper"},
+        "south": {"texture": "#copper"},
+        "east": {"texture": "#copper"},
+        "west": {"texture": "#copper"},
+        "up": {"texture": "#top"},
+        "down": {"texture": "#top"}
+      }
+    },
+    {
+      "name": "antenna",
+      "from": [7.5, 5.5, 7.5],
+      "to": [8.5, 8.5, 8.5],
+      "faces": {
+        "north": {"texture": "#rod"},
+        "south": {"texture": "#rod"},
+        "east": {"texture": "#rod"},
+        "west": {"texture": "#rod"},
+        "up": {"texture": "#eye"},
+        "down": {"texture": "#rod"}
+      }
+    },
+    {
+      "name": "left_eye",
+      "from": [6, 2.5, 4.5],
+      "to": [7, 3.5, 5],
+      "faces": {
+        "north": {"texture": "#eye"},
+        "south": {"texture": "#eye"},
+        "east": {"texture": "#eye"},
+        "west": {"texture": "#eye"},
+        "up": {"texture": "#eye"},
+        "down": {"texture": "#eye"}
+      }
+    },
+    {
+      "name": "right_eye",
+      "from": [9, 2.5, 4.5],
+      "to": [10, 3.5, 5],
+      "faces": {
+        "north": {"texture": "#eye"},
+        "south": {"texture": "#eye"},
+        "east": {"texture": "#eye"},
+        "west": {"texture": "#eye"},
+        "up": {"texture": "#eye"},
+        "down": {"texture": "#eye"}
+      }
+    }
+  ]
+}

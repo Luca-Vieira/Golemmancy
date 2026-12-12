@@ -142,6 +142,13 @@ public class GolemProcessCategory implements IRecipeCategory<GolemProcessCategor
                         Component.translatable("golemmancy.jei.proc.repair.clay.1"),
                         Component.translatable("golemmancy.jei.proc.repair.common.2"),
                         Component.translatable("golemmancy.jei.proc.repair.common.3")),
+                new Info(charger,
+                        List.of(List.of(new ItemStack(Items.COPPER_INGOT)), List.of(new ItemStack(Items.COPPER_BLOCK))),
+                        List.of(new ItemStack(ModItems.ASSEMBLED_COPPER_GOLEM.get())),
+                        Component.translatable("golemmancy.jei.proc.repair.copper.title"),
+                        Component.translatable("golemmancy.jei.proc.repair.copper.1"),
+                        Component.translatable("golemmancy.jei.proc.repair.common.2"),
+                        Component.translatable("golemmancy.jei.proc.repair.common.3")),
                 // Geração de rotação e rede (somente via Portos de Rotação).
                 new Info(generator,
                         List.of(List.of(new ItemStack(ModItems.ASSEMBLED_STRAW_GOLEM.get()),

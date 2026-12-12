@@ -1,0 +1,21 @@
+{
+  "textures": {
+    "copper": "minecraft:block/chiseled_copper",
+    "particle": "minecraft:block/copper_block"
+  },
+  "elements": [
+    {
+      "name": "right_leg",
+      "from": [8.75, 0, 6.5],
+      "to": [11.75, 6, 9.5],
+      "faces": {
+        "north": {"texture": "#copper"},
+        "south": {"texture": "#copper"},
+        "east": {"texture": "#copper"},
+        "west": {"texture": "#copper"},
+        "up": {"texture": "#copper"},
+        "down": {"texture": "#copper"}
+      }
+    }
+  ]
+}

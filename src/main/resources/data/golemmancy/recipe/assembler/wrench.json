@@ -1,0 +1,10 @@
+{
+  "type": "golemmancy:golem_assembly",
+  "ingredients": [
+    { "item": "minecraft:copper_ingot", "count": 2 },
+    { "item": "minecraft:iron_ingot", "count": 1 }
+  ],
+  "result": { "id": "golemmancy:wrench", "count": 1 },
+  "ticks": 80,
+  "allow_vigor": false
+}

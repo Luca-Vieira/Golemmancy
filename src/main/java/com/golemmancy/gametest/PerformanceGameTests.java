@@ -7,8 +7,10 @@ import com.golemmancy.Golemmancy;
 import com.golemmancy.debug.GolemTickTimer;
 import com.golemmancy.entity.StrawGolem;
 import com.golemmancy.entity.WoolGolem;
+import com.golemmancy.entity.part.PartSlot;
 import com.golemmancy.registry.ModBlocks;
 import com.golemmancy.registry.ModEntities;
+import com.golemmancy.registry.ModItems;
 import com.golemmancy.storage.ConnectorBlockEntity;
 import com.golemmancy.storage.StorageInterfaceBlockEntity;
 
@@ -186,6 +188,22 @@ public class PerformanceGameTests {
         }
         helper.runAtTickTime(WARMUP, GolemTickTimer::start);
         helper.runAtTickTime(MEASURE_AT, () -> report(helper, GOLEMS + " carregadores de campo vigiando", new Scene(), GOLEMS));
+    }
+
+    /** 150 Golems de Cobre com Tanque de Líquido esperando fluido (custo do TransportFluidsGoal ocioso). */
+    @GameTest(template = AREA, batch = "perf_fluid_carriers", timeoutTicks = MEASURE_AT + 40)
+    public static void fluidCarriersIdle(GameTestHelper helper) {
+        Scene scene = buildScene(helper);
+        for (int i = 0; i < GOLEMS; i++) {
+            int x = 1 + (i % 15) * 2;
+            int z = 4 + (i / 15) * 2;
+            var golem = helper.spawn(ModEntities.COPPER_GOLEM.get(), new BlockPos(x, 1, z));
+            golem.setPart(PartSlot.ARMS_INDEX, new ItemStack(ModItems.FLUID_TANK_PART.get()));
+            golem.setPickupPos(helper.absolutePos(scene.pickups.get(i % CHESTS_PER_SIDE)));
+            golem.setDropoffPos(helper.absolutePos(scene.dropoffs.get(i % CHESTS_PER_SIDE)));
+        }
+        helper.runAtTickTime(WARMUP, GolemTickTimer::start);
+        helper.runAtTickTime(MEASURE_AT, () -> report(helper, GOLEMS + " golems de cobre (tanque) ociosos", new Scene(), GOLEMS));
     }
 
     /** Interface no meio do chão, com um conector encostado em cada baú de entrega. */

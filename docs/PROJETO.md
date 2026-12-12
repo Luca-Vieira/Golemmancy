@@ -135,6 +135,7 @@ A ordem das eras ainda está sendo ajustada (D87). Tabela completa no `PLANO.md`
 | Lenhador sem árvores | ~3–4,5 |
 | Golem de lã parado no ar | ~4–5 |
 | Golem de lã trabalhando (60 golems) | ~6,5–12 |
+| Golem de cobre (tanque) ocioso | ~3,5 |
 
 O que sobra no golem trabalhando é a física de andar do próprio Minecraft, igual para qualquer mob. **Toda mudança em código de golem é medida antes e depois** (ver `AGENTS.md`).
 
@@ -186,6 +187,7 @@ Recursos em `src/main/resources/`:
 | Madeira | Coração de Despertar sobre 2 troncos (ou Montadora) | 20 | 12 | cabeça, braços, pernas, 2 corações | nível 2 | Plantação, derrubar árvores, transporte |
 | Lã | Coração de Despertar sobre 2 lãs (ou Montadora) | 10 | 16 | cabeça, braços, 1 coração | nível 1 | Voa; trabalha na rede de armazenamento |
 | Argila | Coração de Despertar sobre 2 terracotas (ou Montadora) | 16 | 12 | cabeça, braços, pernas, 2 corações | nível 2 | Especialista em produção (+25% mais rápido em estruturas); opera a Montadora |
+| Cobre | Coração de Despertar sobre 2 blocos de cobre (ou Montadora) | 18 (+2 arm.) | 12 (8 baldes) | cabeça, braços, pernas, 2 corações | nível 2 | Especialista em energia e líquidos (+25% corda base, 8 baldes de fluido, +25% rápido em bombas) |
 
 **Peças:**
 
@@ -200,12 +202,16 @@ Recursos em `src/main/resources/`:
 | Plantador | Braços | Plantação numa área | 2 enxadas + 1 trigo |
 | Machado de golem | Braços | Derrubar árvores numa área | 2 machados + 1 tronco |
 | Carregador de campo | Braços | Recarregar golems numa área | 2 ferros + 3 redstones + 1 caixa de engrenagens + 1 cobre |
+| Chave inglesa | Braços | Operar a Bomba de Suco | 2 ferros + 2 cobres |
+| Tanque de líquido | Braços | Transportar líquidos entre Bombas, Estoques e tanques (sem derramar) | 4 cobres + 4 vidros + 1 balde |
 
 **Blocos e estruturas:**
 
 | Item | Receita | Uso |
 |---|---|---|
-| Batuta | 2 gravetos + 1 pepita de ouro | Seleciona golems e dá ordens; modos Rota, Filtro, Altura e Área |
+| Batuta | 2 gravetos + 1 pepita de ouro | Seleciona golems e dá ordens; modos Rota, Filtro, Altura e Área (aceita tanques) |
+| Detector de chunks | 4 cobres + 1 bússola + 1 redstone + 1 ametista | Mostra se a chunk atual tem Suco, Lava ou é Rica em Minérios |
+| Balde de Suco | Extraído da Bomba de Suco com balde | Fluido energético usado nas linhas de líquidos e buffs |
 | Coração de Despertar | 4 ferros + 4 redstones + 1 ouro | Item caro consumido para despertar Madeira, Lã e Argila à mão no mundo |
 | Porto de golem | Barril entre 2 gravetos | Entrada e saída de itens das estruturas |
 | Porto de rotação | Tábuas, ferro e Caixa de Engrenagens (faz 2) | Ponto de entrada/saída de rotação em Geradores e Carregadores |
@@ -219,14 +225,15 @@ Recursos em `src/main/resources/`:
 | Prateleiras | Estantes, tábuas e baú | Estrutura: 216 montes com busca |
 | Interface | Tábuas, lã, baús e mesa de trabalho | Pedidos, crafting e fila da rede |
 | Conector | Lã, graveto e laje de madeira | Liga um inventário à rede |
-| Bombas (Suco, Água, Lava) *(formas)* | Cobre/pedra/obsidiana + balde + engrenagem | 3 estruturas 3×3×3 prontas para montar (1 Porto + 1 Upgrade); funcionalidade entra na próxima etapa |
+| Bombas (Suco, Água, Lava) 🔨 | Cobre/pedra/obsidiana + balde + engrenagem | 3 estruturas 3×3×3 funcionais (16.000 mB, baldes, limites por chunk, Cobre +25% rápido) |
+| Estoques de Líquidos (Pequeno / Grande) 🔨 | Pedra lisa/cobre + vidro + balde/caldeirão | Funcionais: 64.000 mB (1 tipo) ou 4 × 64.000 mB (4 tipos), sem misturar fluidos, com tela e baldes |
 | Mineradoras (Inicial, Média, Avançada) *(formas)* | Pedra/ferro/ardósia + picareta | 3 estruturas (`3×3×3`, `3×4×3` e `5×4×5`, até 3 Upgrades) prontas para montar |
 | Estações de produção restantes *(formas)* | Materiais temáticos | Farm Aquática, Suqueira, Decantador, Eletrificador, Processador de Madeira, Mobtrap e Cultivador de Cérebros (todas montáveis com silhueta, auto-build e JEI) |
 | Estações avançadas e fim de jogo *(formas)* | Obsidiana / lã / ouro + estrela | Portal Dimensional, Estação de Transporte Distante e Montador da Golem Mãe (montáveis) |
 | Estoques multibloco (6) *(formas)* | Barris / vidro / cobre + redstone | Pequeno (`3×2×3`) e Grande (`3×3×3`) para Itens, Líquidos e Energia |
 | Upgrades de estrutura (5) *(acoplamento)* | Materiais temáticos | Combustão, Energia e Líquidos (bloco único) + Manivela e Nether (`2×2×2`, D103); já detectam acoplamento em 1 ou 2 Portos de Upgrade |
 
-**Etapas concluídas:** projeto base → primeiro golem → peças → armazenamento → base das estruturas + Fornão → plantação → golem de madeira + machado → energia (corda), gerador, engrenagens, Porto de Rotação e Carregadores (1, 2 e 4 vagas) → argila + Mesa Avançada + Montadora (receitas por dados, catalisadores e Coração de Despertar) + Carregador de campo + Portos de Upgrade + **todas as 27 estruturas/upgrades restantes prontas para montar** + integração completa no JEI. Há **88 testes automáticos**, todos passando.
+**Etapas concluídas:** projeto base → primeiro golem → peças → armazenamento → base das estruturas + Fornão → plantação → golem de madeira + machado → energia (corda), gerador, engrenagens, Porto de Rotação e Carregadores (1, 2 e 4 vagas) → argila + Mesa Avançada + Montadora (receitas por dados, catalisadores e Coração de Despertar) + Carregador de campo + Portos de Upgrade + todas as 27 estruturas/upgrades restantes prontas para montar → **Etapa 9A: Golem de Cobre, Chunks Especiais + Detector, Suco, Chave Inglesa, Tanque de Líquido, Bombas e Estoques de Líquidos funcionais** + integração completa no JEI. Há **93 testes automáticos**, todos passando.
 
 ## 14. Roteiro
 
@@ -243,7 +250,7 @@ Cada etapa termina com algo **testável no jogo**. A ordem das próximas é uma 
 | 6 | Golem de madeira + machado | ✅ | Árvores inteiras, inventário de árvores, mudas |
 | 7 | Energia (corda) + carregadores | ✅ | Corda dos golems, recarga à mão, Gerador com roda, Engrenagens e Estação de Carregamento com conserto |
 | 8 | Argila + estações da Oficina | ✅ | Golem de Argila (+25% em estruturas), Mesa Avançada (+ JEI), Montadora de Golems, Carregador de Campo |
-| 9 | Golem de cobre | — | Energia, manutenção e líquidos |
+| 9 | Golem de cobre | 🔨 (9A) | Cobre, Suco, Chunks Especiais + Detector, Chave Inglesa, Tanque, Bombas e Estoques de Líquidos (9B: Upgrades ativos + receitas de líquido/energia) |
 | 10 | Pedra, ferro e mineradoras | — | Os materiais completos; chunks especiais; mineradoras |
 | 11 | Pesquisa + cérebros | — | Bancada, livro da árvore, cultivador de cérebros, cérebros simples e avançados |
 | 12 | Ordens avançadas | — | Vários pontos, distribuição, caminhos, copiar e colar, programação |

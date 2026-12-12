@@ -15,7 +15,9 @@ public enum StationStatus {
     OPERATOR_WOUND_DOWN(0xAA2222),
     NO_ROTATION(0x8A6D00),
     READY(0x2E7D32),
-    BUFFER_RUNNING(0x8A6D00);
+    BUFFER_RUNNING(0x8A6D00),
+    WRONG_CHUNK(0xAA2222),
+    CHUNK_LIMIT(0xAA2222);
 
     private final int color;
 

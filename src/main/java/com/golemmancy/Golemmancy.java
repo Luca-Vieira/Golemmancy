@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 
 import com.golemmancy.entity.BaseGolem;
 import com.golemmancy.entity.ClayGolem;
+import com.golemmancy.entity.CopperGolem;
 import com.golemmancy.entity.StrawGolem;
 import com.golemmancy.entity.WoodGolem;
 import com.golemmancy.entity.WoolGolem;
@@ -13,6 +14,7 @@ import com.golemmancy.registry.ModBlocks;
 import com.golemmancy.registry.ModCreativeTabs;
 import com.golemmancy.registry.ModDataComponents;
 import com.golemmancy.registry.ModEntities;
+import com.golemmancy.registry.ModFluids;
 import com.golemmancy.registry.ModItems;
 import com.golemmancy.registry.ModMenus;
 import com.golemmancy.registry.ModRecipes;
@@ -40,6 +42,8 @@ public class Golemmancy {
 
     public Golemmancy(IEventBus modEventBus, ModContainer modContainer) {
         ModDataComponents.DATA_COMPONENTS.register(modEventBus);
+        ModFluids.FLUID_TYPES.register(modEventBus);
+        ModFluids.FLUIDS.register(modEventBus);
         ModBlocks.BLOCKS.register(modEventBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
         ModEntities.ENTITY_TYPES.register(modEventBus);
@@ -76,5 +80,6 @@ public class Golemmancy {
         event.put(ModEntities.WOOL_GOLEM.get(), WoolGolem.createAttributes().build());
         event.put(ModEntities.WOOD_GOLEM.get(), WoodGolem.createAttributes().build());
         event.put(ModEntities.CLAY_GOLEM.get(), ClayGolem.createAttributes().build());
+        event.put(ModEntities.COPPER_GOLEM.get(), CopperGolem.createAttributes().build());
     }
 }

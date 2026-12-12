@@ -10,6 +10,8 @@ import com.golemmancy.structure.assembler.GolemAssemblerBlockEntity;
 import com.golemmancy.structure.energy.ChargingStationBlockEntity;
 import com.golemmancy.structure.energy.PowerGeneratorBlockEntity;
 import com.golemmancy.structure.energy.RotationPortBlockEntity;
+import com.golemmancy.structure.fluid.FluidPumpBlockEntity;
+import com.golemmancy.structure.fluid.FluidStockBlockEntity;
 import com.golemmancy.structure.furnace.GreatFurnaceBlockEntity;
 import com.golemmancy.structure.station.GenericStationBlockEntity;
 import com.golemmancy.structure.table.AdvancedTableBlockEntity;
@@ -93,6 +95,20 @@ public final class ModBlockEntities {
                             ModBlocks.GENERIC_STATIONS.stream().map(DeferredHolder::get).toArray(Block[]::new))
                     .build(null));
 
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FluidPumpBlockEntity>> FLUID_PUMP =
+            BLOCK_ENTITIES.register("fluid_pump", () -> BlockEntityType.Builder
+                    .of(FluidPumpBlockEntity::new,
+                            ModBlocks.JUICE_PUMP.get(), ModBlocks.WATER_PUMP.get(), ModBlocks.LAVA_PUMP.get())
+                    .build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FluidStockBlockEntity>> FLUID_STOCK =
+            BLOCK_ENTITIES.register("fluid_stock", () -> BlockEntityType.Builder
+                    .of(FluidStockBlockEntity::new,
+                            ModBlocks.SMALL_FLUID_STOCK.get(), ModBlocks.LARGE_FLUID_STOCK.get())
+                    .build(null));
+
     /**
      * Os golems enxergam o porto como um inventário. Regra do mod: <b>só golems abastecem as estruturas</b>.
      * Funis e canos sempre perguntam "por qual lado?"; os golems perguntam sem lado. Então o porto só
@@ -101,6 +117,8 @@ public final class ModBlockEntities {
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, GOLEM_PORT.get(),
                 (port, side) -> side == null ? port.getItemHandler() : null);
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, GOLEM_PORT.get(),
+                (port, side) -> side == null ? port.getFluidHandler() : null);
         // Prateleiras: o controlador e qualquer bloco da casca também são pontos de acesso (mesma regra:
         // só sem lado). Assim um conector funciona grudado em qualquer bloco das prateleiras.
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, SHELF.get(),

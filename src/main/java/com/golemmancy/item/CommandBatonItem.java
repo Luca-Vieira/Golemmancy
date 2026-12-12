@@ -13,6 +13,7 @@ import com.golemmancy.structure.energy.ChargingStationBlockEntity;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -64,9 +65,11 @@ public class CommandBatonItem extends Item {
         }
         boolean station = level.getBlockEntity(pos) instanceof StationControllerBlockEntity;
         boolean network = level.getBlockEntity(pos) instanceof StorageInterfaceBlockEntity;
-        // Só reage a controladores de estrutura, interfaces e blocos com inventário (no modo altura, a qualquer bloco).
-        if (mode != BatonMode.ALTITUDE && !station && !network
-                && level.getCapability(Capabilities.ItemHandler.BLOCK, pos, null) == null) return InteractionResult.PASS;
+        // Só reage a controladores de estrutura, interfaces e blocos com inventário ou tanque (no modo altura, qualquer bloco).
+        boolean hasContainer = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, null) != null
+                || level.getCapability(Capabilities.FluidHandler.BLOCK, pos, null) != null
+                || level.getCapability(Capabilities.FluidHandler.BLOCK, pos, Direction.UP) != null;
+        if (mode != BatonMode.ALTITUDE && !station && !network && !hasContainer) return InteractionResult.PASS;
         if (level.isClientSide) return InteractionResult.SUCCESS;
 
         UUID selected = stack.get(ModDataComponents.SELECTED_GOLEM.get());

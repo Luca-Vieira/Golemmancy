@@ -15,11 +15,6 @@ import net.minecraft.network.chat.Component;
  * trocar a classe de bloco/entidade mantendo o mesmo ID, forma JSON, receita e traduções.
  */
 public enum StationSpec {
-    // ---- Bombas (3)
-    JUICE_PUMP("juice_pump", true, "op.wrench", "summary.juice_pump", "tip.juice_pump"),
-    WATER_PUMP("water_pump", true, "op.any", "summary.water_pump", "tip.water_pump"),
-    LAVA_PUMP("lava_pump", true, "op.any", "summary.lava_pump", "tip.lava_pump"),
-
     // ---- Mineradoras (3)
     BASIC_MINER("basic_miner", true, "op.pickaxe", "summary.basic_miner", "tip.basic_miner"),
     MEDIUM_MINER("medium_miner", true, "op.pickaxe", "summary.medium_miner", "tip.medium_miner"),
@@ -39,11 +34,9 @@ public enum StationSpec {
     DISTANT_TRANSPORT("distant_transport", true, "op.any", "summary.distant_transport", "tip.distant_transport"),
     MOTHER_ASSEMBLER("mother_assembler", true, "op.any", "summary.mother_assembler", "tip.mother_assembler"),
 
-    // ---- Estoques Multibloco (6 — 2 tamanhos × 3 tipos)
+    // ---- Estoques Multibloco (Itens e Energia; Líquidos já têm classe funcional própria)
     SMALL_ITEM_STOCK("small_item_stock", false, "op.none", "summary.small_item_stock", "tip.small_item_stock"),
     LARGE_ITEM_STOCK("large_item_stock", false, "op.none", "summary.large_item_stock", "tip.large_item_stock"),
-    SMALL_FLUID_STOCK("small_fluid_stock", false, "op.none", "summary.small_fluid_stock", "tip.small_fluid_stock"),
-    LARGE_FLUID_STOCK("large_fluid_stock", false, "op.none", "summary.large_fluid_stock", "tip.large_fluid_stock"),
     SMALL_ENERGY_STOCK("small_energy_stock", false, "op.none", "summary.small_energy_stock", "tip.small_energy_stock"),
     LARGE_ENERGY_STOCK("large_energy_stock", false, "op.none", "summary.large_energy_stock", "tip.large_energy_stock"),
 
@@ -93,11 +86,11 @@ public enum StationSpec {
     }
 
     public static StationSpec byId(String id) {
-        return BY_ID.getOrDefault(id, JUICE_PUMP);
+        return BY_ID.getOrDefault(id, BASIC_MINER);
     }
 
     public static StationSpec byOrdinal(int ordinal) {
         StationSpec[] all = values();
-        return ordinal >= 0 && ordinal < all.length ? all[ordinal] : JUICE_PUMP;
+        return ordinal >= 0 && ordinal < all.length ? all[ordinal] : BASIC_MINER;
     }
 }

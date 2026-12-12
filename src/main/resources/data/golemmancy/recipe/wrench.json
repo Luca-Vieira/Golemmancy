@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "I I",
+    " K ",
+    " K "
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "K": { "item": "minecraft:copper_ingot" }
+  },
+  "result": { "id": "golemmancy:wrench", "count": 1 }
+}

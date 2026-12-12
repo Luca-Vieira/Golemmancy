@@ -136,6 +136,15 @@ public class AwakeningCategory implements IRecipeCategory<AwakeningCategory.Info
                         Component.translatable("golemmancy.jei.awakening.clay.stats"),
                         Component.translatable("golemmancy.jei.awakening.clay.slots"),
                         Component.translatable("golemmancy.jei.awakening.clay.spec"),
+                        Component.translatable("golemmancy.jei.awakening.cheaper")),
+                new Info(
+                        List.of(new ItemStack(Items.COPPER_BLOCK, 2), new ItemStack(Items.CUT_COPPER, 2)),
+                        new ItemStack(ModItems.AWAKENING_CORE.get()),
+                        new ItemStack(ModItems.ASSEMBLED_COPPER_GOLEM.get()),
+                        new ItemStack(ModItems.COPPER_GOLEM_SPAWN_EGG.get()),
+                        Component.translatable("golemmancy.jei.awakening.copper.stats"),
+                        Component.translatable("golemmancy.jei.awakening.copper.slots"),
+                        Component.translatable("golemmancy.jei.awakening.copper.spec"),
                         Component.translatable("golemmancy.jei.awakening.cheaper"))
         );
     }

@@ -47,6 +47,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.fluids.FluidStack;
 
 /**
  * Base de todos os golems do Golemmancy.
@@ -90,6 +91,11 @@ public abstract class BaseGolem extends PathfinderMob {
     /** Buff permanente recebido na Montadora (0 = nenhum, 1 = Vigoroso: +25% corda e +20% vida). */
     private static final EntityDataAccessor<Integer> DATA_BOOST_TIER =
             SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.INT);
+    /** Fluido carregado no tanque interno (sincronizado só quando muda; nunca derrama no chão). */
+    private static final EntityDataAccessor<String> DATA_FLUID_ID =
+            SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Integer> DATA_FLUID_AMOUNT =
+            SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.INT);
 
     /** Corda padrão (5 minutos de movimento contínuo com chapéu de palha). */
     public static final int DEFAULT_MAX_WIND = 12000;
@@ -129,6 +135,8 @@ public abstract class BaseGolem extends PathfinderMob {
     private int lastSyncedWind = DEFAULT_MAX_WIND;
     /** Até qual tick este golem está recebendo corda de um Carregador de Campo (evita fugir no meio da recarga). */
     private long fieldChargedUntil;
+    /** Fluido carregado no tanque interno (servidor). */
+    private FluidStack carriedFluid = FluidStack.EMPTY;
 
     protected BaseGolem(EntityType<? extends BaseGolem> type, Level level) {
         super(type, level);
@@ -216,6 +224,54 @@ public abstract class BaseGolem extends PathfinderMob {
     /** Multiplicador de velocidade quando este golem opera uma estrutura (ex.: Argila = 1,25×). */
     public float getStationSpeedMultiplier() {
         return 1.0F;
+    }
+
+    /** Multiplicador de velocidade em bombas e estruturas de líquidos (ex.: Cobre = 1,25×). */
+    public float getFluidStationSpeedMultiplier() {
+        return 1.0F;
+    }
+
+    /** Capacidade do tanque interno de líquidos em mB (4.000 mB padrão; Cobre = 8.000 mB). */
+    public int getFluidCapacity() {
+        return 4000;
+    }
+
+    public boolean isFluidCarrier() {
+        return getPart(PartSlot.ARMS_INDEX).is(ModItems.FLUID_TANK_PART.get());
+    }
+
+    public boolean isCarryingFluid() {
+        return !getCarriedFluid().isEmpty();
+    }
+
+    public FluidStack getCarriedFluid() {
+        if (!level().isClientSide) return carriedFluid;
+        int amount = this.entityData.get(DATA_FLUID_AMOUNT);
+        if (amount <= 0) return FluidStack.EMPTY;
+        String id = this.entityData.get(DATA_FLUID_ID);
+        if (id.isEmpty()) return FluidStack.EMPTY;
+        ResourceLocation rl = ResourceLocation.tryParse(id);
+        if (rl == null) return FluidStack.EMPTY;
+        var fluid = BuiltInRegistries.FLUID.getOptional(rl).orElse(null);
+        return fluid == null ? FluidStack.EMPTY : new FluidStack(fluid, amount);
+    }
+
+    public void setCarriedFluid(FluidStack stack) {
+        if (stack.isEmpty() || stack.getAmount() <= 0) {
+            this.carriedFluid = FluidStack.EMPTY;
+            if (!level().isClientSide) {
+                this.entityData.set(DATA_FLUID_ID, "");
+                this.entityData.set(DATA_FLUID_AMOUNT, 0);
+            }
+            return;
+        }
+        int clamped = Math.min(stack.getAmount(), getFluidCapacity());
+        this.carriedFluid = stack.copyWithAmount(clamped);
+        if (!level().isClientSide) {
+            ResourceLocation key = BuiltInRegistries.FLUID.getKey(this.carriedFluid.getFluid());
+            this.entityData.set(DATA_FLUID_ID, key.toString());
+            this.entityData.set(DATA_FLUID_AMOUNT, clamped);
+        }
     }
 
     // ---------------------------------------------------------------- corda e conserto
@@ -441,6 +497,8 @@ public abstract class BaseGolem extends PathfinderMob {
         builder.define(DATA_CHARGER, Optional.empty());
         builder.define(DATA_RUNNING_WHEEL, false);
         builder.define(DATA_BOOST_TIER, 0);
+        builder.define(DATA_FLUID_ID, "");
+        builder.define(DATA_FLUID_AMOUNT, 0);
         for (EntityDataAccessor<ItemStack> part : DATA_PARTS) {
             builder.define(part, ItemStack.EMPTY);
         }
@@ -1002,6 +1060,7 @@ public abstract class BaseGolem extends PathfinderMob {
         if (getChargerPos() != null) tag.putLong("ChargerPos", getChargerPos().asLong());
         tag.putInt("Wind", wind);
         if (getBoostTier() > 0) tag.putInt("BoostTier", getBoostTier());
+        if (!carriedFluid.isEmpty()) tag.put("CarriedFluid", carriedFluid.save(registryAccess()));
         if (isCarrying()) tag.put("Carried", getCarried().save(registryAccess()));
         if (!extraLoad.isEmpty()) {
             ListTag extra = new ListTag();
@@ -1054,6 +1113,8 @@ public abstract class BaseGolem extends PathfinderMob {
         pickupFilter = tag.contains("PickupFilter") ? PointFilter.load(tag.getCompound("PickupFilter"), registryAccess()) : new PointFilter();
         dropoffFilter = tag.contains("DropoffFilter") ? PointFilter.load(tag.getCompound("DropoffFilter"), registryAccess()) : new PointFilter();
         setCarried(tag.contains("Carried") ? ItemStack.parseOptional(registryAccess(), tag.getCompound("Carried")) : ItemStack.EMPTY);
+        setCarriedFluid(tag.contains("CarriedFluid")
+                ? FluidStack.parseOptional(registryAccess(), tag.getCompound("CarriedFluid")) : FluidStack.EMPTY);
         extraLoad.clear();
         ListTag extra = tag.getList("ExtraLoad", Tag.TAG_COMPOUND);
         for (int n = 0; n < extra.size(); n++) {
