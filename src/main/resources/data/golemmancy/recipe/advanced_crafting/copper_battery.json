@@ -1,0 +1,11 @@
+{
+  "type": "golemmancy:advanced_crafting",
+  "ingredients": [
+    { "item": "minecraft:copper_ingot", "count": 4 },
+    { "item": "minecraft:redstone", "count": 2 }
+  ],
+  "fluid": { "id": "golemmancy:juice", "amount": 500 },
+  "energy": 2000,
+  "result": { "id": "golemmancy:copper_battery", "count": 1 },
+  "ticks": 80
+}

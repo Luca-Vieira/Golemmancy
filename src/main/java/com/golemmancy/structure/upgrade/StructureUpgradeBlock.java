@@ -16,7 +16,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -24,10 +26,13 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.neoforge.fluids.FluidUtil;
 
 /**
  * Upgrade de estrutura em bloco único (Combustão, Energia ou Líquidos — D103).
@@ -36,7 +41,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * estruturas, atuando com metade da eficiência em cada — §9.1). Clicar com a mão vazia informa
  * na barra de ação em qual(is) estrutura(s) está acoplado.
  */
-public class StructureUpgradeBlock extends HorizontalDirectionalBlock {
+public class StructureUpgradeBlock extends HorizontalDirectionalBlock implements EntityBlock {
     public enum Kind {
         COMBUSTION("combustion"),
         ENERGY("energy"),
@@ -94,20 +99,38 @@ public class StructureUpgradeBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!level.isClientSide) {
-            List<StationControllerBlockEntity> attached = findAttachedStations(level, pos);
-            if (attached.isEmpty()) {
-                player.displayClientMessage(Component.translatable("golemmancy.message.upgrade_detached"), true);
-            } else if (attached.size() == 1) {
-                player.displayClientMessage(Component.translatable("golemmancy.message.upgrade_attached_one",
-                        attached.getFirst().getBlockState().getBlock().getName()), true);
-            } else {
-                player.displayClientMessage(Component.translatable("golemmancy.message.upgrade_attached_shared",
-                        attached.size()), true);
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new StructureUpgradeBlockEntity(pos, state);
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                                              Player player, InteractionHand hand, BlockHitResult hit) {
+        if (kind == Kind.FLUID && level.getBlockEntity(pos) instanceof StructureUpgradeBlockEntity upgrade) {
+            if (FluidUtil.interactWithFluidHandler(player, hand, upgrade.getFluidTank())) {
+                return ItemInteractionResult.sidedSuccess(level.isClientSide);
             }
         }
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof StructureUpgradeBlockEntity upgrade) {
+            player.openMenu(upgrade, buf -> {
+                buf.writeBlockPos(pos);
+                buf.writeVarInt(upgrade.getKind().ordinal());
+            });
+        }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof StructureUpgradeBlockEntity upgrade) {
+            upgrade.dropContents();
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
     @Override

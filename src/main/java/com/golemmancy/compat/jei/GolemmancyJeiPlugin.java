@@ -8,6 +8,7 @@ import com.golemmancy.client.screen.StorageScreen;
 import com.golemmancy.registry.ModBlocks;
 import com.golemmancy.registry.ModItems;
 import com.golemmancy.structure.assembler.GolemAssemblerRecipes;
+import com.golemmancy.structure.table.AdvancedCraftingRecipes;
 
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
@@ -48,6 +49,7 @@ public class GolemmancyJeiPlugin implements IModPlugin {
         IGuiHelper helper = registration.getJeiHelpers().getGuiHelper();
         registration.addRecipeCategories(
                 new GolemAssemblyCategory(helper),
+                new AdvancedCraftingCategory(helper),
                 new MultiblockCategory(helper),
                 new AwakeningCategory(helper),
                 new GolemProcessCategory(helper)
@@ -62,6 +64,11 @@ public class GolemmancyJeiPlugin implements IModPlugin {
                     .map(h -> new GolemAssemblyCategory.Display(h.id(), h.value()))
                     .toList();
             registration.addRecipes(GolemAssemblyCategory.TYPE, assemblies);
+
+            List<AdvancedCraftingCategory.Display> advanced = AdvancedCraftingRecipes.all(level).stream()
+                    .map(h -> new AdvancedCraftingCategory.Display(h.id(), h.value()))
+                    .toList();
+            registration.addRecipes(AdvancedCraftingCategory.TYPE, advanced);
         }
         registration.addRecipes(MultiblockCategory.TYPE, MultiblockCategory.collectAll());
         registration.addRecipes(AwakeningCategory.TYPE, AwakeningCategory.all());
@@ -80,6 +87,12 @@ public class GolemmancyJeiPlugin implements IModPlugin {
         // Montadora de Golems.
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.GOLEM_ASSEMBLER.get()), GolemAssemblyCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModItems.NIMBLE_HANDS.get()), GolemAssemblyCategory.TYPE);
+
+        // Mesa Avançada (Líquido e Energia).
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.ADVANCED_TABLE.get()), AdvancedCraftingCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.FLUID_UPGRADE.get()), AdvancedCraftingCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.ENERGY_UPGRADE.get()), AdvancedCraftingCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModItems.LEATHER_GLOVES.get()), AdvancedCraftingCategory.TYPE);
 
         // Estruturas Multibloco.
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.GREAT_FURNACE.get()), MultiblockCategory.TYPE);
@@ -102,6 +115,7 @@ public class GolemmancyJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.LARGE_FLUID_STOCK.get()), MultiblockCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.SMALL_ENERGY_STOCK.get()), MultiblockCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.LARGE_ENERGY_STOCK.get()), MultiblockCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.CRANK_UPGRADE.get()), MultiblockCategory.TYPE);
         for (var station : ModBlocks.GENERIC_STATIONS) {
             registration.addRecipeCatalyst(new ItemStack(station.get()), MultiblockCategory.TYPE);
         }
@@ -118,6 +132,10 @@ public class GolemmancyJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.ROTATION_PORT.get()), GolemProcessCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.GEARBOX.get()), GolemProcessCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModItems.FIELD_CHARGER.get()), GolemProcessCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.CRANK_UPGRADE.get()), GolemProcessCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.COMBUSTION_UPGRADE.get()), GolemProcessCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.FLUID_UPGRADE.get()), GolemProcessCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.ENERGY_UPGRADE.get()), GolemProcessCategory.TYPE);
     }
 
     @Override
@@ -138,6 +156,7 @@ public class GolemmancyJeiPlugin implements IModPlugin {
     public void registerRecipeTransferHandlers(IRecipeTransferRegistration registration) {
         registration.addRecipeTransferHandler(new InterfaceCraftingTransfer(), RecipeTypes.CRAFTING);
         registration.addRecipeTransferHandler(new AdvancedTableTransfer(), RecipeTypes.CRAFTING);
+        registration.addRecipeTransferHandler(new AdvancedTableAdvancedTransfer(), AdvancedCraftingCategory.TYPE);
         registration.addRecipeTransferHandler(new GolemAssemblerTransfer(), GolemAssemblyCategory.TYPE);
     }
 }

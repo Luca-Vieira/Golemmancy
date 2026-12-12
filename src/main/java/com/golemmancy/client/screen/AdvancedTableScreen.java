@@ -3,8 +3,11 @@ package com.golemmancy.client.screen;
 import java.util.List;
 
 import com.golemmancy.structure.StationStatus;
+import com.golemmancy.structure.table.AdvancedCraftingRecipe;
+import com.golemmancy.structure.table.AdvancedCraftingRecipes;
 import com.golemmancy.structure.table.AdvancedTableBlockEntity;
 import com.golemmancy.structure.table.AdvancedTableMenu;
+import com.golemmancy.structure.upgrade.StructureUpgrades;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -30,7 +33,15 @@ public class AdvancedTableScreen extends AbstractContainerScreen<AdvancedTableMe
     protected void init() {
         super.init();
         addRenderableWidget(Button.builder(Component.translatable("golemmancy.screen.table.clear"), b -> press(AdvancedTableMenu.BUTTON_CLEAR_PATTERN))
-                .bounds(leftPos + 7, topPos + 80, 56, 14)
+                .bounds(leftPos + 7, topPos + 80, 42, 14)
+                .build());
+        addRenderableWidget(Button.builder(Component.literal("<"), b -> press(AdvancedTableMenu.BUTTON_ADV_PREV))
+                .bounds(leftPos + 51, topPos + 80, 14, 14)
+                .tooltip(Tooltip.create(Component.translatable("golemmancy.screen.table.adv_cycle")))
+                .build());
+        addRenderableWidget(Button.builder(Component.literal(">"), b -> press(AdvancedTableMenu.BUTTON_ADV_NEXT))
+                .bounds(leftPos + 67, topPos + 80, 14, 14)
+                .tooltip(Tooltip.create(Component.translatable("golemmancy.screen.table.adv_cycle")))
                 .build());
         freeButton = addRenderableWidget(Button.builder(freeLabel(), b -> press(AdvancedTableMenu.BUTTON_FREE_CRAFTING))
                 .bounds(leftPos + 88, topPos + 80, 78, 14)
@@ -105,6 +116,43 @@ public class AdvancedTableScreen extends AbstractContainerScreen<AdvancedTableMe
                 AdvancedTableMenu.PATTERN_X, 15, 0x404040, false);
         graphics.drawString(font, Component.translatable("golemmancy.screen.table.inputs"),
                 AdvancedTableMenu.INPUT_X, 15, 0x404040, false);
+
+        // Linha de requisitos da receita avançada (se selecionada) + selos dos upgrades acoplados.
+        int advIdx = menu.getData(AdvancedTableBlockEntity.DATA_ADV_INDEX);
+        if (advIdx >= 0 && minecraft != null && minecraft.level != null) {
+            var holder = AdvancedCraftingRecipes.byIndex(minecraft.level, advIdx);
+            if (holder != null) {
+                AdvancedCraftingRecipe adv = holder.value();
+                StringBuilder req = new StringBuilder();
+                if (adv.requiresFluid()) {
+                    req.append(adv.fluid().getAmount()).append("mB ").append(adv.fluid().getHoverName().getString());
+                }
+                if (adv.requiresEnergy()) {
+                    if (!req.isEmpty()) req.append(" + ");
+                    req.append(adv.energy()).append(" RF");
+                }
+                graphics.drawString(font, font.plainSubstrByWidth(req.toString(), 112), 8, 97, 0x1E5E8A, false);
+            }
+        }
+        int mask = menu.getData(AdvancedTableBlockEntity.DATA_UPGRADES);
+        int bx = imageWidth - 8;
+        if ((mask & StructureUpgrades.MASK_CRANK_ACTIVE) != 0) {
+            String tag = "+50%";
+            bx -= font.width(tag);
+            graphics.drawString(font, tag, bx, 97, 0x2E7D32, false);
+            bx -= 4;
+        }
+        if ((mask & StructureUpgrades.MASK_ENERGY) != 0) {
+            String tag = "RF";
+            bx -= font.width(tag);
+            graphics.drawString(font, tag, bx, 97, 0xB82E22, false);
+            bx -= 4;
+        }
+        if ((mask & StructureUpgrades.MASK_FLUID) != 0) {
+            String tag = "mB";
+            bx -= font.width(tag);
+            graphics.drawString(font, tag, bx, 97, 0x2268A8, false);
+        }
     }
 
     @Override

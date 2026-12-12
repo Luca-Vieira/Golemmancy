@@ -8,6 +8,7 @@ import com.golemmancy.registry.ModMenus;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -29,6 +30,8 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 public class AdvancedTableMenu extends AbstractContainerMenu {
     public static final int BUTTON_FREE_CRAFTING = 0;
     public static final int BUTTON_CLEAR_PATTERN = 1;
+    public static final int BUTTON_ADV_PREV = 2;
+    public static final int BUTTON_ADV_NEXT = 3;
 
     public static final int PATTERN_X = 8;
     public static final int PATTERN_Y = 24;
@@ -38,7 +41,7 @@ public class AdvancedTableMenu extends AbstractContainerMenu {
     public static final int INPUT_Y = 24;
     public static final int OUTPUT_X = 150;
     public static final int OUTPUT_Y = 24;
-    public static final int INVENTORY_Y = 110;
+    public static final int INVENTORY_Y = 118;
 
     public static final int PATTERN_START = 0;
     public static final int PREVIEW_SLOT = PATTERN_START + AdvancedTableBlockEntity.PATTERN_SLOTS;
@@ -125,9 +128,14 @@ public class AdvancedTableMenu extends AbstractContainerMenu {
         return data.get(index);
     }
 
-    /** Aplicado pelo servidor quando o jogador usa o "+" do JEI. */
+    /** Aplicado pelo servidor quando o jogador usa o "+" do JEI (receita 3×3). */
     public void applyPattern(List<ItemStack> stacks) {
         if (table != null) table.setPattern(stacks);
+    }
+
+    /** Aplicado pelo servidor quando o jogador usa o "+" do JEI (receita avançada de líquido/RF). */
+    public void selectAdvancedRecipe(ResourceLocation recipeId) {
+        if (table != null) table.selectAdvancedRecipe(recipeId);
     }
 
     @Override
@@ -153,6 +161,14 @@ public class AdvancedTableMenu extends AbstractContainerMenu {
         }
         if (id == BUTTON_CLEAR_PATTERN) {
             table.clearPattern();
+            return true;
+        }
+        if (id == BUTTON_ADV_PREV) {
+            table.cycleAdvancedRecipe(-1);
+            return true;
+        }
+        if (id == BUTTON_ADV_NEXT) {
+            table.cycleAdvancedRecipe(1);
             return true;
         }
         return false;

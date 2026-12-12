@@ -8,6 +8,7 @@ import com.golemmancy.entity.BaseGolem;
 import com.golemmancy.entity.ClayGolem;
 import com.golemmancy.registry.ModBlockEntities;
 import com.golemmancy.registry.ModDataComponents;
+import com.golemmancy.registry.ModFluids;
 import com.golemmancy.structure.StationControllerBlockEntity;
 import com.golemmancy.structure.StationStatus;
 
@@ -51,6 +52,9 @@ public class GolemAssemblerBlockEntity extends StationControllerBlockEntity impl
     public static final int OUTPUT_START = 5;
     public static final int OUTPUT_COUNT = 2;
     public static final int SIZE = OUTPUT_START + OUTPUT_COUNT;
+
+    /** Suco consumido de um Upgrade de Líquidos acoplado para produzir um golem Supervigoroso (a 100% de eficiência). */
+    public static final int JUICE_BOOST_MB = 1000;
 
     public static final int DATA_PROGRESS = 0;
     public static final int DATA_TOTAL = 1;
@@ -198,8 +202,11 @@ public class GolemAssemblerBlockEntity extends StationControllerBlockEntity impl
         ItemStack result = recipe.result().copy();
         ItemStack catalyst = items.getStackInSlot(CATALYST_SLOT);
         boolean speedBoost = catalyst.is(Items.REDSTONE);
-        boolean vigorBoost = catalyst.is(Items.GLOWSTONE_DUST) && recipe.allowVigor();
-        if (vigorBoost) {
+        boolean juiceSuperBoost = recipe.allowVigor() && hasUpgradeFluid(ModFluids.JUICE.get(), JUICE_BOOST_MB);
+        boolean vigorBoost = !juiceSuperBoost && catalyst.is(Items.GLOWSTONE_DUST) && recipe.allowVigor();
+        if (juiceSuperBoost) {
+            result.set(ModDataComponents.GOLEM_BOOST.get(), 2);
+        } else if (vigorBoost) {
             result.set(ModDataComponents.GOLEM_BOOST.get(), 1);
         }
         if (!ItemHandlerHelper.insertItemStacked(outputs, result.copy(), true).isEmpty()) {
@@ -211,7 +218,7 @@ public class GolemAssemblerBlockEntity extends StationControllerBlockEntity impl
         if (level != null && (level.getGameTime() & 1L) == 0 && operator != null) {
             operator.drainWind(1);
         }
-        float speed = operator != null ? operator.getStationSpeedMultiplier() : 1.0F;
+        float speed = (operator != null ? operator.getStationSpeedMultiplier() : 1.0F) * getUpgradeSpeedMultiplier();
         if (speedBoost) speed *= 1.5F;
         workTotal = Math.max(1, Math.round(recipe.ticks() / speed));
         setLit(true);
@@ -219,6 +226,9 @@ public class GolemAssemblerBlockEntity extends StationControllerBlockEntity impl
         if (++progress >= workTotal) {
             progress = 0;
             consumeIngredients(recipe);
+            if (juiceSuperBoost) {
+                consumeUpgradeFluid(ModFluids.JUICE.get(), JUICE_BOOST_MB);
+            }
             if (speedBoost || vigorBoost) {
                 items.extractItem(CATALYST_SLOT, 1, false);
             }

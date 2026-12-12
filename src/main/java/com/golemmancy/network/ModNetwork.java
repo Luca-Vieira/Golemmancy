@@ -71,6 +71,13 @@ public final class ModNetwork {
                         menu.applyPattern(payload.pattern());
                     }
                 }));
+        registrar.playToServer(TableAdvancedRecipePayload.TYPE, TableAdvancedRecipePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof AdvancedTableMenu menu
+                            && menu.containerId == payload.containerId() && menu.stillValid(player)) {
+                        menu.selectAdvancedRecipe(payload.recipeId());
+                    }
+                }));
         registrar.playToServer(AssemblerRecipePayload.TYPE, AssemblerRecipePayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof GolemAssemblerMenu menu

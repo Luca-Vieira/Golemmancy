@@ -1,0 +1,11 @@
+{
+  "type": "golemmancy:advanced_crafting",
+  "ingredients": [
+    { "item": "minecraft:redstone", "count": 2 },
+    { "item": "minecraft:glass", "count": 1 }
+  ],
+  "fluid": { "id": "golemmancy:juice", "amount": 500 },
+  "energy": 1000,
+  "result": { "id": "minecraft:glowstone_dust", "count": 4 },
+  "ticks": 60
+}

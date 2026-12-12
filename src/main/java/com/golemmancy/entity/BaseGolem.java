@@ -115,6 +115,7 @@ public abstract class BaseGolem extends PathfinderMob {
 
     private static final ResourceLocation PART_ARMOR_ID = Golemmancy.id("part_armor");
     private static final ResourceLocation BOOST_HEALTH_ID = Golemmancy.id("boost_health");
+    private static final ResourceLocation BOOST_SPEED_ID = Golemmancy.id("boost_speed");
 
     /** Distância (em blocos) do centro do baú em que o golem já consegue mexer nele. */
     private static final double REACH = 2.0;
@@ -129,6 +130,7 @@ public abstract class BaseGolem extends PathfinderMob {
     private boolean hasBrain;
     private int brainTier = GolemPartItem.NOT_A_BRAIN;
     private int partCarryBonus;
+    private int partWindBonus;
 
     // Corda (energia dos golems): mantida em campo no servidor para não sincronizar a cada tick.
     private int wind = DEFAULT_MAX_WIND;
@@ -173,18 +175,22 @@ public abstract class BaseGolem extends PathfinderMob {
         return DEFAULT_MAX_WIND;
     }
 
-    /** Corda máxima total (corpo + buff da Montadora + futuras baterias). */
+    /** Corda máxima total (corpo + baterias no coração + buff da Montadora). */
     public int getMaxWind() {
-        int base = getBaseMaxWind();
-        return getBoostTier() >= 1 ? base * 5 / 4 : base;
+        refreshPartsIfNeeded();
+        int base = getBaseMaxWind() + partWindBonus;
+        int tier = getBoostTier();
+        if (tier >= 2) return base * 3 / 2;
+        if (tier >= 1) return base * 5 / 4;
+        return base;
     }
 
-    /** Nível de buff recebido na Montadora (0 = padrão, 1 = Vigoroso). */
+    /** Nível de buff recebido na Montadora (0 = padrão, 1 = Vigoroso, 2 = Supervigoroso com Suco). */
     public int getBoostTier() {
         return this.entityData.get(DATA_BOOST_TIER);
     }
 
-    /** Aplica o buff permanente da Montadora (ex.: 1 = Vigoroso: +25% corda máxima e +20% vida máxima). */
+    /** Aplica o buff permanente da Montadora (1 = Vigoroso; 2 = Supervigoroso com Suco). */
     public void setBoostTier(int tier) {
         int clamped = Math.max(0, tier);
         this.entityData.set(DATA_BOOST_TIER, clamped);
@@ -198,11 +204,22 @@ public abstract class BaseGolem extends PathfinderMob {
         AttributeInstance health = getAttribute(Attributes.MAX_HEALTH);
         if (health != null) {
             health.removeModifier(BOOST_HEALTH_ID);
-            if (tier >= 1) {
+            if (tier >= 2) {
+                health.addTransientModifier(new AttributeModifier(BOOST_HEALTH_ID, 0.40,
+                        AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+            } else if (tier >= 1) {
                 health.addTransientModifier(new AttributeModifier(BOOST_HEALTH_ID, 0.20,
                         AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
             }
             if (getHealth() > getMaxHealth()) setHealth(getMaxHealth());
+        }
+        AttributeInstance moveSpeed = getAttribute(Attributes.MOVEMENT_SPEED);
+        if (moveSpeed != null) {
+            moveSpeed.removeModifier(BOOST_SPEED_ID);
+            if (tier >= 2) {
+                moveSpeed.addTransientModifier(new AttributeModifier(BOOST_SPEED_ID, 0.15,
+                        AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+            }
         }
     }
 
@@ -442,18 +459,21 @@ public abstract class BaseGolem extends PathfinderMob {
 
         int carry = 0;
         int armor = 0;
+        int windBonus = 0;
         boolean brain = false;
         int tier = GolemPartItem.NOT_A_BRAIN;
         for (int i = 0; i < PartSlot.TOTAL; i++) {
             if (!(getPart(i).getItem() instanceof GolemPartItem part)) continue;
             carry += part.getStats().carryBonus();
             armor += part.getStats().armor();
+            windBonus += part.getStats().windBonus();
             if (i == PartSlot.HEAD_INDEX && part.isBrain()) {
                 brain = true;
                 tier = part.getStats().brainTier();
             }
         }
         this.partCarryBonus = carry;
+        this.partWindBonus = windBonus;
         this.hasBrain = brain;
         this.brainTier = tier;
 

@@ -65,10 +65,11 @@ public class CommandBatonItem extends Item {
         }
         boolean station = level.getBlockEntity(pos) instanceof StationControllerBlockEntity;
         boolean network = level.getBlockEntity(pos) instanceof StorageInterfaceBlockEntity;
-        // Só reage a controladores de estrutura, interfaces e blocos com inventário ou tanque (no modo altura, qualquer bloco).
+        // Só reage a controladores de estrutura, interfaces e blocos com inventário, tanque ou energia (no modo altura, qualquer bloco).
         boolean hasContainer = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, null) != null
                 || level.getCapability(Capabilities.FluidHandler.BLOCK, pos, null) != null
-                || level.getCapability(Capabilities.FluidHandler.BLOCK, pos, Direction.UP) != null;
+                || level.getCapability(Capabilities.FluidHandler.BLOCK, pos, Direction.UP) != null
+                || level.getCapability(Capabilities.EnergyStorage.BLOCK, pos, null) != null;
         if (mode != BatonMode.ALTITUDE && !station && !network && !hasContainer) return InteractionResult.PASS;
         if (level.isClientSide) return InteractionResult.SUCCESS;
 
@@ -85,7 +86,7 @@ public class CommandBatonItem extends Item {
         }
 
         if (golem instanceof WoolGolem wool) {
-            commandWoolGolem(player, wool, pos.relative(context.getClickedFace()), level.getBlockEntity(pos), mode);
+            commandWoolGolem(player, wool, pos, pos.relative(context.getClickedFace()), level.getBlockEntity(pos), mode);
             return InteractionResult.SUCCESS;
         }
         if (mode == BatonMode.ALTITUDE) {
@@ -132,10 +133,11 @@ public class CommandBatonItem extends Item {
     }
 
     /**
-     * Golem de lã: modo rota + interface = entra na rede; modo altura + qualquer bloco = altura de cruzeiro
-     * da rede (a altura do espaço em cima do bloco clicado).
+     * Golem de lã: modo rota + interface = entra na rede; modo rota + bloco com RF (Upgrade de Energia ou
+     * Porto de Estoque de Energia) = rota aérea de energia (clique = coleta, agachado = entrega);
+     * modo altura + qualquer bloco = altura de cruzeiro da rede.
      */
-    private static void commandWoolGolem(Player player, WoolGolem golem, BlockPos clickedSpace,
+    private static void commandWoolGolem(Player player, WoolGolem golem, BlockPos clickedPos, BlockPos clickedSpace,
                                          @javax.annotation.Nullable net.minecraft.world.level.block.entity.BlockEntity target,
                                          BatonMode mode) {
         Level level = golem.level();
@@ -160,6 +162,28 @@ public class CommandBatonItem extends Item {
         }
         if (target instanceof ChargingStationBlockEntity charger && mode == BatonMode.ROUTE) {
             assignCharger(player, golem, charger);
+            return;
+        }
+        if (mode == BatonMode.ROUTE && level.getCapability(Capabilities.EnergyStorage.BLOCK, clickedPos, null) != null) {
+            boolean dropoff = player.isShiftKeyDown();
+            if (clickedPos.equals(dropoff ? golem.getPickupPos() : golem.getDropoffPos())) {
+                player.displayClientMessage(Component.translatable(dropoff ? "golemmancy.message.already_pickup"
+                        : "golemmancy.message.already_dropoff").withStyle(ChatFormatting.RED), true);
+                level.playSound(null, clickedPos, SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.PLAYERS, 0.6F, 0.6F);
+                return;
+            }
+            golem.setNetworkPos(null);
+            if (dropoff) {
+                golem.setDropoffPos(clickedPos.immutable());
+                player.displayClientMessage(Component.translatable("golemmancy.message.energy_dropoff_set",
+                        clickedPos.toShortString()), true);
+            } else {
+                golem.setPickupPos(clickedPos.immutable());
+                player.displayClientMessage(Component.translatable("golemmancy.message.energy_pickup_set",
+                        clickedPos.toShortString()), true);
+            }
+            level.playSound(null, clickedPos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F,
+                    dropoff ? 0.8F : 1.2F);
             return;
         }
         player.displayClientMessage(Component.translatable("golemmancy.message.wool_only_network"), true);

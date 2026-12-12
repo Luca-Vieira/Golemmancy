@@ -1,0 +1,9 @@
+{
+  "type": "golemmancy:advanced_crafting",
+  "ingredients": [
+    { "item": "minecraft:clay_ball", "count": 4 }
+  ],
+  "fluid": { "id": "minecraft:water", "amount": 500 },
+  "result": { "id": "minecraft:terracotta", "count": 8 },
+  "ticks": 50
+}

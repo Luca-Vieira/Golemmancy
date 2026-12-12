@@ -10,6 +10,7 @@ import com.golemmancy.client.render.StructurePartModel;
 import com.golemmancy.client.screen.AdvancedTableScreen;
 import com.golemmancy.client.screen.ChargingStationScreen;
 import com.golemmancy.client.screen.ConnectorScreen;
+import com.golemmancy.client.screen.CrankUpgradeScreen;
 import com.golemmancy.client.screen.EnergyStockScreen;
 import com.golemmancy.client.screen.FluidPumpScreen;
 import com.golemmancy.client.screen.FluidStockScreen;
@@ -22,6 +23,7 @@ import com.golemmancy.client.screen.GreatFurnaceScreen;
 import com.golemmancy.client.screen.PointFilterScreen;
 import com.golemmancy.client.screen.PowerGeneratorScreen;
 import com.golemmancy.client.screen.StorageScreen;
+import com.golemmancy.client.screen.StructureUpgradeScreen;
 import com.golemmancy.client.render.WoodGolemRenderer;
 import com.golemmancy.client.render.WoolGolemRenderer;
 import com.golemmancy.registry.ModEntities;
@@ -76,6 +78,8 @@ public class GolemmancyClient {
         event.register(ModMenus.FLUID_STOCK.get(), FluidStockScreen::new);
         event.register(ModMenus.ITEM_STOCK.get(), ItemStockScreen::new);
         event.register(ModMenus.ENERGY_STOCK.get(), EnergyStockScreen::new);
+        event.register(ModMenus.STRUCTURE_UPGRADE.get(), StructureUpgradeScreen::new);
+        event.register(ModMenus.CRANK_UPGRADE.get(), CrankUpgradeScreen::new);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {

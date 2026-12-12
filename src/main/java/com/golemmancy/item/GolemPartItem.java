@@ -53,6 +53,9 @@ public class GolemPartItem extends Item {
         if (stats.armor() != 0) {
             tooltip.add(Component.translatable("golemmancy.part.armor", stats.armor()).withStyle(ChatFormatting.BLUE));
         }
+        if (stats.windBonus() != 0) {
+            tooltip.add(Component.translatable("golemmancy.part.wind", stats.windBonus()).withStyle(ChatFormatting.BLUE));
+        }
         if (stats == Stats.NONE) {
             // Ferramentas: uma linha dizendo o trabalho que a peça libera.
             tooltip.add(Component.translatable(getDescriptionId() + ".desc").withStyle(ChatFormatting.GRAY));
@@ -65,21 +68,26 @@ public class GolemPartItem extends Item {
      * @param brainTier  nível do cérebro (0 = chapéu de palha), ou {@link #NOT_A_BRAIN}
      * @param carryBonus itens a mais por viagem
      * @param armor      pontos de armadura
+     * @param windBonus  corda máxima extra (baterias no encaixe de coração)
      */
-    public record Stats(int brainTier, int carryBonus, int armor) {
+    public record Stats(int brainTier, int carryBonus, int armor, int windBonus) {
         /** Peça que não muda os números do golem (ex.: ferramentas que só liberam um trabalho). */
-        public static final Stats NONE = new Stats(NOT_A_BRAIN, 0, 0);
+        public static final Stats NONE = new Stats(NOT_A_BRAIN, 0, 0, 0);
 
         public static Stats brain(int tier) {
-            return new Stats(tier, 0, 0);
+            return new Stats(tier, 0, 0, 0);
         }
 
         public static Stats carry(int bonus) {
-            return new Stats(NOT_A_BRAIN, bonus, 0);
+            return new Stats(NOT_A_BRAIN, bonus, 0, 0);
         }
 
         public static Stats armor(int armor) {
-            return new Stats(NOT_A_BRAIN, 0, armor);
+            return new Stats(NOT_A_BRAIN, 0, armor, 0);
+        }
+
+        public static Stats wind(int windBonus) {
+            return new Stats(NOT_A_BRAIN, 0, 0, windBonus);
         }
     }
 }

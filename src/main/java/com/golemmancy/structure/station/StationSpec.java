@@ -34,8 +34,7 @@ public enum StationSpec {
     DISTANT_TRANSPORT("distant_transport", true, "op.any", "summary.distant_transport", "tip.distant_transport"),
     MOTHER_ASSEMBLER("mother_assembler", true, "op.any", "summary.mother_assembler", "tip.mother_assembler"),
 
-    // ---- Upgrades Multibloco 2×2 (2 — D103)
-    CRANK_UPGRADE("crank_upgrade", true, "op.ground", "summary.crank_upgrade", "tip.crank_upgrade"),
+    // ---- Upgrades Multibloco 2×2 (D103; Manivela usa CrankUpgradeBlock próprio)
     NETHER_UPGRADE("nether_upgrade", false, "op.none", "summary.nether_upgrade", "tip.nether_upgrade");
 
     private static final Map<String, StationSpec> BY_ID = Arrays.stream(values())
@@ -64,7 +63,7 @@ public enum StationSpec {
     }
 
     public boolean isUpgradeMultiblock() {
-        return this == CRANK_UPGRADE || this == NETHER_UPGRADE;
+        return this == NETHER_UPGRADE;
     }
 
     public Component operatorRuleLabel() {

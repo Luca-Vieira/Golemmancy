@@ -42,6 +42,11 @@ public final class ModItems {
             ITEMS.registerItem("armor_plate", props -> new GolemPartItem(props, PartSlot.CORE, GolemPartItem.Stats.armor(4)),
                     new Item.Properties().stacksTo(16));
 
+    /** Coração: bateria de cobre. Aumenta a corda máxima (+6.000) e a carga de RF do Golem de Lã. */
+    public static final DeferredItem<GolemPartItem> COPPER_BATTERY =
+            ITEMS.registerItem("copper_battery", props -> new GolemPartItem(props, PartSlot.CORE, GolemPartItem.Stats.wind(6000)),
+                    new Item.Properties().stacksTo(16));
+
     /** Braços: luvas de forno. Exigidas para operar o Fornão. */
     public static final DeferredItem<GolemPartItem> OVEN_GLOVES =
             ITEMS.registerItem("oven_gloves", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
@@ -138,7 +143,9 @@ public final class ModItems {
                     properties -> new StationControllerItem(block.get(), properties)))
             .toList();
 
-    // ---- upgrades de estrutura em bloco único (D103)
+    // ---- upgrades de estrutura (Manivela 2×2 + 3 blocos únicos — D103)
+    public static final DeferredItem<StationControllerItem> CRANK_UPGRADE = ITEMS.registerItem("crank_upgrade",
+            properties -> new StationControllerItem(ModBlocks.CRANK_UPGRADE.get(), properties));
     public static final DeferredItem<BlockItem> COMBUSTION_UPGRADE = ITEMS.registerSimpleBlockItem(ModBlocks.COMBUSTION_UPGRADE);
     public static final DeferredItem<BlockItem> ENERGY_UPGRADE = ITEMS.registerSimpleBlockItem(ModBlocks.ENERGY_UPGRADE);
     public static final DeferredItem<BlockItem> FLUID_UPGRADE = ITEMS.registerSimpleBlockItem(ModBlocks.FLUID_UPGRADE);

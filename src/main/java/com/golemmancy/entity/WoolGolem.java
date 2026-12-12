@@ -3,6 +3,7 @@ package com.golemmancy.entity;
 import javax.annotation.Nullable;
 
 import com.golemmancy.entity.ai.RechargeAndRepairGoal;
+import com.golemmancy.entity.ai.WoolEnergyGoal;
 import com.golemmancy.entity.ai.WoolGolemWorkGoal;
 import com.golemmancy.entity.part.PartSlot;
 import com.golemmancy.registry.ModItems;
@@ -12,6 +13,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
@@ -63,6 +67,14 @@ public class WoolGolem extends BaseGolem {
 
     /** Resultado de um passo de voo. */
     public enum Flight { MOVING, ARRIVED, STUCK }
+
+    /** RF carregado por viagem quando o Golem de Lã transporta energia (§3.6 / §9.2). */
+    public static final int BASE_ENERGY_CAPACITY = 4_000;
+    /** Bônus de carga de RF quando equipado com uma Bateria de Cobre no encaixe de coração. */
+    public static final int BATTERY_ENERGY_BONUS = 8_000;
+
+    private static final EntityDataAccessor<Integer> DATA_CARRIED_ENERGY =
+            SynchedEntityData.defineId(WoolGolem.class, EntityDataSerializers.INT);
 
     private static final double ARRIVE_DISTANCE = 0.2;
     /** Quanto subir a mais quando algo bloqueia o caminho na altura de cruzeiro. */
@@ -150,11 +162,46 @@ public class WoolGolem extends BaseGolem {
     }
 
     @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_CARRIED_ENERGY, 0);
+    }
+
+    @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new RechargeAndRepairGoal(this, 1.0));
         this.goalSelector.addGoal(2, new WoolGolemWorkGoal(this));
+        this.goalSelector.addGoal(2, new WoolEnergyGoal(this));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6.0F));
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
+    }
+
+    // ---------------------------------------------------------------- energia (RF)
+
+    /** Quantos RF este Golem de Lã leva por viagem (aumentado pela Bateria de Cobre no coração). */
+    public int getEnergyCapacity() {
+        int cap = BASE_ENERGY_CAPACITY;
+        if (getPart(PartSlot.FIRST_CORE_INDEX).is(ModItems.COPPER_BATTERY.get())) {
+            cap += BATTERY_ENERGY_BONUS;
+        }
+        return cap;
+    }
+
+    public int getCarriedEnergy() {
+        return this.entityData.get(DATA_CARRIED_ENERGY);
+    }
+
+    public void setCarriedEnergy(int energy) {
+        this.entityData.set(DATA_CARRIED_ENERGY, Math.clamp(energy, 0, getEnergyCapacity()));
+    }
+
+    public boolean isCarryingEnergy() {
+        return getCarriedEnergy() > 0;
+    }
+
+    /** Está em modo transporte aéreo de RF (tem coleta e entrega e não está numa rede de armazenamento)? */
+    public boolean hasEnergyRoute() {
+        return networkPos == null && hasRoute();
     }
 
     // ---------------------------------------------------------------- rede
@@ -164,11 +211,15 @@ public class WoolGolem extends BaseGolem {
         return networkPos;
     }
 
-    /** Entra numa rede de armazenamento (a interface). Larga o serviço atual. */
+    /** Entra numa rede de armazenamento (a interface). Larga o serviço atual e limpa rota de RF. */
     public void setNetworkPos(@Nullable BlockPos pos) {
         StorageInterfaceBlockEntity old = getNetwork();
         if (old != null) old.finishJob(getUUID());
         this.networkPos = pos == null ? null : pos.immutable();
+        if (pos != null) {
+            setPickupPos(null);
+            setDropoffPos(null);
+        }
         if (phase != Phase.IDLE) setPhase(Phase.IDLE);
     }
 
@@ -231,6 +282,11 @@ public class WoolGolem extends BaseGolem {
 
     @Override
     protected Component statusMessage() {
+        if (hasEnergyRoute() || isCarryingEnergy()) {
+            return Component.translatable("golemmancy.message.wool_energy_status",
+                    getCarriedEnergy(), getEnergyCapacity(),
+                    describe(getPickupPos()), describe(getDropoffPos()));
+        }
         return Component.translatable("golemmancy.message.wool_status",
                 isCarrying() ? describe(getCarried()) : Component.translatable("golemmancy.message.nothing"),
                 describe(networkPos),
@@ -417,6 +473,7 @@ public class WoolGolem extends BaseGolem {
         if (jobInventory != null) tag.putLong("JobInventory", jobInventory.asLong());
         if (jobSlot >= 0) tag.putInt("JobSlot", jobSlot);
         if (jobCraft) tag.putBoolean("JobCraft", true);
+        if (getCarriedEnergy() > 0) tag.putInt("CarriedEnergy", getCarriedEnergy());
     }
 
     @Override
@@ -433,6 +490,7 @@ public class WoolGolem extends BaseGolem {
         jobInventory = tag.contains("JobInventory") ? BlockPos.of(tag.getLong("JobInventory")) : null;
         jobSlot = tag.contains("JobSlot") ? tag.getInt("JobSlot") : -1;
         jobCraft = tag.getBoolean("JobCraft");
+        setCarriedEnergy(tag.getInt("CarriedEnergy"));
         setNoGravity(true);
     }
 }

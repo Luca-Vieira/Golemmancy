@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 import com.golemmancy.registry.ModBlockEntities;
 import com.golemmancy.structure.StationControllerBlockEntity;
 import com.golemmancy.structure.StationStatus;
+import com.golemmancy.structure.upgrade.StructureUpgradeBlockEntity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -214,7 +215,7 @@ public class GreatFurnaceBlockEntity extends StationControllerBlockEntity implem
         int baseCook = Math.max(1, recipe.value().getCookingTime() / 2);
         // Crafting livre é ~25% mais lento (D97); Golem de Argila trabalha 25% mais rápido.
         if (freeCrafting) baseCook = baseCook * 5 / 4;
-        float speed = operator != null ? operator.getStationSpeedMultiplier() : 1.0F;
+        float speed = (operator != null ? operator.getStationSpeedMultiplier() : 1.0F) * getUpgradeSpeedMultiplier();
         cookTotal = Math.max(1, Math.round(baseCook / speed));
         if (++progress >= cookTotal) {
             progress = 0;
@@ -227,13 +228,32 @@ public class GreatFurnaceBlockEntity extends StationControllerBlockEntity implem
     private boolean consumeFuel() {
         ItemStack fuel = items.getStackInSlot(FUEL_SLOT);
         int time = fuel.getBurnTime(RecipeType.SMELTING);
-        if (time <= 0) return false;
-        ItemStack remainder = fuel.getCraftingRemainingItem();
-        items.extractItem(FUEL_SLOT, 1, false);
-        if (items.getStackInSlot(FUEL_SLOT).isEmpty() && !remainder.isEmpty()) items.setStackInSlot(FUEL_SLOT, remainder);
-        burnTime = time;
-        burnDuration = time;
-        return true;
+        if (time > 0) {
+            ItemStack remainder = fuel.getCraftingRemainingItem();
+            items.extractItem(FUEL_SLOT, 1, false);
+            if (items.getStackInSlot(FUEL_SLOT).isEmpty() && !remainder.isEmpty()) items.setStackInSlot(FUEL_SLOT, remainder);
+            burnTime = time;
+            burnDuration = time;
+            return true;
+        }
+        int upgradeBurn = consumeUpgradeCombustionFuel();
+        if (upgradeBurn > 0) {
+            burnTime = upgradeBurn;
+            burnDuration = upgradeBurn;
+            return true;
+        }
+        int fluidBurn = consumeUpgradeFurnaceFluid();
+        if (fluidBurn > 0) {
+            burnTime = fluidBurn;
+            burnDuration = fluidBurn;
+            return true;
+        }
+        if (consumeUpgradeEnergy(StructureUpgradeBlockEntity.FURNACE_RF_PER_STEP)) {
+            burnTime = StructureUpgradeBlockEntity.FURNACE_RF_BURN_TICKS;
+            burnDuration = StructureUpgradeBlockEntity.FURNACE_RF_BURN_TICKS;
+            return true;
+        }
+        return false;
     }
 
     @Override

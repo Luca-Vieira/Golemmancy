@@ -14,6 +14,7 @@ import com.golemmancy.structure.StationControllerBlockEntity;
 import com.golemmancy.structure.StationStatus;
 import com.golemmancy.structure.station.GenericStationBlock;
 import com.golemmancy.structure.station.GenericStationBlockEntity;
+import com.golemmancy.structure.upgrade.CrankUpgradeBlockEntity;
 import com.golemmancy.structure.upgrade.StructureUpgradeBlock;
 
 import net.minecraft.core.BlockPos;
@@ -81,8 +82,8 @@ public class StructuresGameTests {
             tested++;
         }
 
-        helper.assertTrue(tested == ModBlocks.GENERIC_STATIONS.size() && tested == 15,
-                "esperava 15 estruturas genéricas, testou " + tested);
+        helper.assertTrue(tested == ModBlocks.GENERIC_STATIONS.size() && tested == 14,
+                "esperava 14 estruturas genéricas, testou " + tested);
         Golemmancy.LOGGER.info("[teste] todas as {} estruturas multibloco genéricas montaram e desmontaram OK", tested);
         helper.succeed();
     }
@@ -138,12 +139,12 @@ public class StructuresGameTests {
         BlockPos crankCtrl = new BlockPos(5, 2, 5);
         helper.setBlock(crankCtrl, ModBlocks.CRANK_UPGRADE.get().defaultBlockState()
                 .setValue(StationControllerBlock.FACING, Direction.NORTH));
-        GenericStationBlockEntity crank = helper.getBlockEntity(crankCtrl);
+        CrankUpgradeBlockEntity crank = helper.getBlockEntity(crankCtrl);
         crank.autoBuild(creative);
         var crankMsg = crank.tryForm();
         helper.assertTrue(crank.isFormed(), "Upgrade de Manivela 2×2 não montou: " + crankMsg.getString());
-        helper.assertTrue(crank.getAttachedStationCount() == 1,
-                "Manivela devia detectar a Mesa Avançada pelo Porto de Upgrade: " + crank.getAttachedStationCount());
+        helper.assertTrue(crank.getAttachedCount() == 1,
+                "Manivela devia detectar a Mesa Avançada pelo Porto de Upgrade: " + crank.getAttachedCount());
 
         // Confere que a Manivela aceita golem terrestre e recusa golem de lã.
         StrawGolem straw = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(8, 1, 2));

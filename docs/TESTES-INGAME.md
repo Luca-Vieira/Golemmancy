@@ -235,3 +235,51 @@
   - Ligue um **Gerador de Energia** pelo **Porto de Rotação** com Caixas de Engrenagens e veja que carrega em `Entrada e Saída`/`Somente Entrada` e para de receber em `Somente Saída`.
 
 **Observação:**
+
+
+---
+
+## Etapa 9B — Upgrades Ativos, Manivela 2×2, Supervigoroso com Suco, Mesa Avançada (Líquido/RF), Bateria de Cobre e Golem de Lã (RF)
+
+### 9.6 Upgrade de Manivela (`2×2×2`)
+- Monte o **Upgrade de Manivela** encostado no **Porto de Upgrade** de um **Fornão**, **Mesa Avançada**, **Montadora**, **Bomba** ou **Gerador** (deixe a frente do controlador da Manivela livre para o golem operador).
+- Atribua um golem terrestre (Palha, Madeira, Argila ou Cobre) com a Batuta: confira na tela da Manivela **`Ativa: acelerando estrutura em +50%`** e veja a máquina acelerar! (Na Montadora, acumula com Redstone!)
+- Monte uma **2ª estrutura** encostando o Porto de Upgrade dela na mesma Manivela: confira que a Manivela para com o aviso **`Manivela não divide`** / **`Erro: toca 2 estruturas (máx. 1)`**.
+
+**Observação:**
+
+### 9.7 Upgrades de Combustão, Líquidos e Energia no Fornão (+ eficiência 50% compartilhada)
+- Clique direito em cada upgrade de bloco único (**Combustão**, **Líquidos**, **Energia**) para abrir a **tela nova** dele: confira a reserva (combustível / `8.000 mB` / `32.000 RF`) e a linha **`Acoplado (100% de eficiência)`**.
+- **Fornão sem carvão interno:** teste alimentar o Fornão usando cada um dos 3 upgrades encostados no Porto de Upgrade:
+  - **Combustão:** coloque carvão/madeira (à mão na tela ou por golem transportador).
+  - **Líquidos:** coloque **Lava** (balde no bloco ou golem com Tanque) ou **Suco** — o Fornão queima 100 mB por ciclo.
+  - **Energia:** alimente com RF (via Golem de Lã) — o Fornão consome 400 RF por ciclo.
+- **Divisão entre 2 estruturas:** encoste um mesmo upgrade entre os Portos de Upgrade de **2 estruturas montadas** e confira na tela **`Dividido em 2 estruturas (50% ef.)`** (rende metade / consome o dobro).
+
+**Observação:**
+
+### 9.8 Buff ★ Supervigoroso com Suco na Montadora
+- Encoste um **Upgrade de Líquidos** no Porto de Upgrade da **Montadora de Golems** e abasteça com pelo menos **1.000 mB de Suco** (balde ou golem com Tanque de Líquido).
+- Monte qualquer golem (ex.: Golem de Palha ou Cobre): o item produzido deve vir brilhando como **`★ Supervigoroso (Suco)`** (`+50% corda, +40% vida e +15% velocidade`).
+- Coloque o golem no mundo e abra a tela de peças (`agachado + mão vazia`): confira o selo verde **`★ Super`** abaixo do retrato, a vida maior e a velocidade maior.
+
+**Observação:**
+
+### 9.9 Mesa Avançada (Receitas de Líquido e Energia) + Bateria de Cobre + JEI
+- Abra o **JEI** e confira a nova aba **`Mesa Avançada (Líquido e RF)`** com as 5 receitas (incluindo **Bateria de Cobre**, Coração de Despertar energizado, Engrenagens em lote, Terracota hidratada e Pedra Luminosa energizada).
+- Na tela da **Mesa Avançada**, teste selecionar uma receita avançada tanto pelos botões **`<`** / **`>`** quanto pelo botão **`+`** do JEI (confira os requisitos em mB/RF e os selos `mB`, `RF`, `+50%` na parte inferior).
+- Sem os upgrades encostados nos Portos de Upgrade, a tela deve avisar **`Falta upgrade`**; com upgrades vazios, **`Sem líquido`** / **`Sem energia`**.
+- Encoste **Upgrade de Líquidos** (com Suco) + **Upgrade de Energia** (com RF) e produza a **Bateria de Cobre**:
+  - Equipe a **Bateria de Cobre** no encaixe de **Coração** de qualquer golem e confira o modelo 3D no peito e o bônus **`+6000 corda máxima`**.
+
+**Observação:**
+
+### 9.10 Transporte Aéreo de RF pelo Golem de Lã
+- Encoste um **Upgrade de Energia** no Porto de Upgrade de um **Gerador de Energia** funcionando (golem correndo na roda): abra a tela do Upgrade de Energia e veja o RF subir sozinho!
+- Coloque outro **Upgrade de Energia** (ex.: na Mesa Avançada ou no Fornão) ou monte um **Estoque de Energia** a alguns blocos de distância.
+- Com a **Batuta (modo Rota)**, selecione um **Golem de Lã**:
+  - Clique no Upgrade de Energia do Gerador → **`Coleta de RF marcada`**;
+  - `Shift + clique` no Upgrade de Energia de destino (ou no Porto de Golem do Estoque de Energia) → **`Entrega de RF marcada`**.
+- Veja o Golem de Lã voar levando **4.000 RF por viagem** (ou **12.000 RF** se você equipar a **Bateria de Cobre** no coração dele!). Confira também o indicador `⚡ X / Y RF` ao clicar nele com a mão vazia ou na tela de peças.
+
+**Observação:**

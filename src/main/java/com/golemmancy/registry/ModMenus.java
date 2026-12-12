@@ -16,6 +16,8 @@ import com.golemmancy.structure.station.GenericStationMenu;
 import com.golemmancy.structure.stock.EnergyStockMenu;
 import com.golemmancy.structure.stock.ItemStockMenu;
 import com.golemmancy.structure.table.AdvancedTableMenu;
+import com.golemmancy.structure.upgrade.CrankUpgradeMenu;
+import com.golemmancy.structure.upgrade.StructureUpgradeMenu;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
@@ -71,6 +73,12 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<EnergyStockMenu>> ENERGY_STOCK =
             MENUS.register("energy_stock", () -> IMenuTypeExtension.create(EnergyStockMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<StructureUpgradeMenu>> STRUCTURE_UPGRADE =
+            MENUS.register("structure_upgrade", () -> IMenuTypeExtension.create(StructureUpgradeMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<CrankUpgradeMenu>> CRANK_UPGRADE =
+            MENUS.register("crank_upgrade", () -> IMenuTypeExtension.create(CrankUpgradeMenu::new));
 
     private ModMenus() {}
 }

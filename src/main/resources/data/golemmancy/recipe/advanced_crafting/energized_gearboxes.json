@@ -1,0 +1,10 @@
+{
+  "type": "golemmancy:advanced_crafting",
+  "ingredients": [
+    { "tag": "minecraft:planks", "count": 4 },
+    { "item": "minecraft:iron_ingot", "count": 1 }
+  ],
+  "energy": 1000,
+  "result": { "id": "golemmancy:gearbox", "count": 8 },
+  "ticks": 60
+}

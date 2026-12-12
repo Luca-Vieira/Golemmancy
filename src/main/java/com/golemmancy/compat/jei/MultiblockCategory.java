@@ -195,7 +195,7 @@ public class MultiblockCategory implements IRecipeCategory<MultiblockCategory.In
         if (controller == ModBlocks.GOLEM_ASSEMBLER.get()) {
             return Component.translatable("golemmancy.jei.multiblock.op.clay");
         }
-        if (controller == ModBlocks.POWER_GENERATOR.get()) {
+        if (controller == ModBlocks.POWER_GENERATOR.get() || controller == ModBlocks.CRANK_UPGRADE.get()) {
             return Component.translatable("golemmancy.jei.multiblock.op.ground");
         }
         return Component.translatable("golemmancy.jei.multiblock.op.any_clay_bonus");
@@ -237,6 +237,9 @@ public class MultiblockCategory implements IRecipeCategory<MultiblockCategory.In
         }
         if (controller == ModBlocks.SHELF.get()) {
             return Component.translatable("golemmancy.jei.multiblock.tip.shelf");
+        }
+        if (controller == ModBlocks.CRANK_UPGRADE.get()) {
+            return Component.translatable("golemmancy.jei.multiblock.tip.crank_upgrade");
         }
         return Component.translatable("golemmancy.jei.multiblock.tip.autobuild");
     }

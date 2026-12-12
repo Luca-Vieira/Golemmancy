@@ -24,6 +24,7 @@ import com.golemmancy.structure.station.StationSpec;
 import com.golemmancy.structure.stock.EnergyStockBlock;
 import com.golemmancy.structure.stock.ItemStockBlock;
 import com.golemmancy.structure.table.AdvancedTableBlock;
+import com.golemmancy.structure.upgrade.CrankUpgradeBlock;
 import com.golemmancy.structure.upgrade.StructureUpgradeBlock;
 
 import net.minecraft.world.level.block.Block;
@@ -232,10 +233,14 @@ public final class ModBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.STONE).requiresCorrectToolForDrops().strength(3.5F));
 
     // Upgrades multibloco 2×2 (D103)
-    public static final DeferredBlock<GenericStationBlock> CRANK_UPGRADE = genericWood(StationSpec.CRANK_UPGRADE);
+    public static final DeferredBlock<CrankUpgradeBlock> CRANK_UPGRADE = BLOCKS.registerBlock("crank_upgrade",
+            CrankUpgradeBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.5F)
+                    .sound(SoundType.WOOD));
     public static final DeferredBlock<GenericStationBlock> NETHER_UPGRADE = genericStone(StationSpec.NETHER_UPGRADE);
 
-    /** Todas as 24 estruturas multibloco genéricas registradas acima. */
+    /** Todas as 14 estruturas multibloco genéricas registradas acima. */
     public static final List<DeferredBlock<GenericStationBlock>> GENERIC_STATIONS =
             Collections.unmodifiableList(GENERIC_STATIONS_MUTABLE);
 

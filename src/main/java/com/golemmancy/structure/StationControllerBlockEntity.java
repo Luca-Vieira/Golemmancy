@@ -49,6 +49,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import com.golemmancy.network.StructureProblemsPayload;
 import com.golemmancy.registry.ModBlocks;
 import com.golemmancy.structure.energy.RotationPortBlockEntity;
+import com.golemmancy.structure.upgrade.StructureUpgradeBlock;
+import com.golemmancy.structure.upgrade.StructureUpgrades;
+import net.minecraft.world.level.material.Fluid;
 
 /**
  * O "cérebro" de uma estrutura de vários blocos. Cuida do que toda estrutura tem em comum:
@@ -72,6 +75,7 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
     private final List<BlockPos> members = new ArrayList<>();
     private final List<BlockPos> rotationPorts = new ArrayList<>();
     private final List<BlockPos> upgradePorts = new ArrayList<>();
+    private final StructureUpgrades upgrades = new StructureUpgrades();
     private boolean unforming;
     @Nullable private UUID operatorId;
     private boolean operatorReady;
@@ -138,6 +142,61 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
     /** Portos de Upgrade desta estrutura montada (onde estruturas de upgrade adjacentes conectam). */
     public List<BlockPos> getUpgradePorts() {
         return java.util.Collections.unmodifiableList(upgradePorts);
+    }
+
+    /** Multiplicador de velocidade vindo de uma Manivela 2×2 ativa encostada (1,5× ou 1,0×). */
+    public float getUpgradeSpeedMultiplier() {
+        return upgrades.getSpeedMultiplier(this);
+    }
+
+    /** Há algum upgrade deste tipo acoplado a um Porto de Upgrade desta estrutura? */
+    public boolean hasUpgrade(StructureUpgradeBlock.Kind kind) {
+        return upgrades.hasKind(this, kind);
+    }
+
+    /** Consome combustível sólido de um Upgrade de Combustão acoplado. Devolve ticks de queima ou 0. */
+    public int consumeUpgradeCombustionFuel() {
+        return upgrades.consumeCombustionFuel(this);
+    }
+
+    /** Consome Lava/Suco de um Upgrade de Líquidos acoplado para aquecer fornalhas. Devolve ticks de queima ou 0. */
+    public int consumeUpgradeFurnaceFluid() {
+        return upgrades.consumeFurnaceFluid(this);
+    }
+
+    /** Há líquido suficiente num Upgrade de Líquidos acoplado (respeitando eficiência compartilhada)? */
+    public boolean hasUpgradeFluid(Fluid fluid, int baseAmountMb) {
+        return upgrades.hasFluid(this, fluid, baseAmountMb);
+    }
+
+    /** Consome líquido de um Upgrade de Líquidos acoplado (respeitando eficiência compartilhada). */
+    public boolean consumeUpgradeFluid(Fluid fluid, int baseAmountMb) {
+        return upgrades.consumeFluid(this, fluid, baseAmountMb);
+    }
+
+    /** Há RF suficiente num Upgrade de Energia acoplado (respeitando eficiência compartilhada)? */
+    public boolean hasUpgradeEnergy(int baseRf) {
+        return upgrades.hasEnergy(this, baseRf);
+    }
+
+    /** Consome RF de um Upgrade de Energia acoplado (respeitando eficiência compartilhada). */
+    public boolean consumeUpgradeEnergy(int baseRf) {
+        return upgrades.consumeEnergy(this, baseRf);
+    }
+
+    /** Envia RF gerado pelo Gerador de Energia para Upgrades de Energia acoplados. */
+    public int chargeEnergyUpgrades(int baseRf) {
+        return upgrades.chargeEnergyUpgrades(this, baseRf);
+    }
+
+    /** Máscara de bits dos upgrades acoplados (para sincronizar ícones na tela via ContainerData). */
+    public int getUpgradeSummaryMask() {
+        return upgrades.getSummaryMask(this);
+    }
+
+    /** Força rechecagem dos upgrades acoplados na próxima consulta (útil em testes ou ao trocar blocos). */
+    public void invalidateUpgrades() {
+        upgrades.markDirty();
     }
 
     protected void setStatus(StationStatus status) {
@@ -295,6 +354,7 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
         members.clear();
         rotationPorts.clear();
         upgradePorts.clear();
+        upgrades.clear();
         BlockState partState = ModBlocks.STRUCTURE_PART.get().defaultBlockState()
                 .setValue(StructurePartBlock.HIDDEN, definition.hasFormedModel());
         for (MultiblockDefinition.Entry entry : definition.entries()) {
@@ -333,6 +393,7 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
         level.invalidateCapabilities(worldPosition);
         // As peças passam a responder pela estrutura (ex.: inventário das Prateleiras).
         for (BlockPos member : members) level.invalidateCapabilities(member);
+        upgrades.markDirty();
         onFormed();
         setChanged();
     }
@@ -354,6 +415,7 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
         members.clear();
         rotationPorts.clear();
         upgradePorts.clear();
+        upgrades.clear();
         formed = false;
         formedModel = null;
         unforming = false;

@@ -80,7 +80,6 @@ public class GenericStationBlockEntity extends StationControllerBlockEntity impl
 
     @Override
     public boolean canOperate(BaseGolem golem) {
-        if (getSpec() == StationSpec.CRANK_UPGRADE) return golem.canRunGenerator();
         return true;
     }
 

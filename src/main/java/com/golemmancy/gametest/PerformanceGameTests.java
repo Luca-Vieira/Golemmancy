@@ -206,6 +206,29 @@ public class PerformanceGameTests {
         helper.runAtTickTime(MEASURE_AT, () -> report(helper, GOLEMS + " golems de cobre (tanque) ociosos", new Scene(), GOLEMS));
     }
 
+    /** 150 golems de lã em rota de transporte de RF ociosos (origem vazia — mede custo de espera). */
+    @GameTest(template = AREA, batch = "perf_wool_energy", timeoutTicks = MEASURE_AT + 40)
+    public static void woolEnergyCarriersIdlePerformance(GameTestHelper helper) {
+        BlockPos pickup = new BlockPos(4, 1, 4);
+        BlockPos dropoff = new BlockPos(26, 1, 26);
+        for (int x = 0; x < 32; x++) {
+            for (int z = 0; z < 32; z++) {
+                helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+            }
+        }
+        helper.setBlock(pickup, ModBlocks.ENERGY_UPGRADE.get());
+        helper.setBlock(dropoff, ModBlocks.ENERGY_UPGRADE.get());
+        for (int i = 0; i < GOLEMS; i++) {
+            int x = 2 + (i % 15) * 2;
+            int z = 4 + (i / 15) * 2;
+            var golem = helper.spawn(ModEntities.WOOL_GOLEM.get(), new BlockPos(x, 4, z));
+            golem.setPickupPos(helper.absolutePos(pickup));
+            golem.setDropoffPos(helper.absolutePos(dropoff));
+        }
+        helper.runAtTickTime(WARMUP, GolemTickTimer::start);
+        helper.runAtTickTime(MEASURE_AT, () -> report(helper, GOLEMS + " golems de lã (RF) ociosos", new Scene(), GOLEMS));
+    }
+
     /** Interface no meio do chão, com um conector encostado em cada baú de entrega. */
     private static StorageInterfaceBlockEntity buildNetwork(GameTestHelper helper, Scene scene) {
         BlockPos center = new BlockPos(16, 1, 16);

@@ -110,6 +110,8 @@ public class GolemProcessCategory implements IRecipeCategory<GolemProcessCategor
         ItemStack assembler = new ItemStack(ModBlocks.GOLEM_ASSEMBLER.get());
         ItemStack vigorousStraw = new ItemStack(ModItems.ASSEMBLED_STRAW_GOLEM.get());
         vigorousStraw.set(ModDataComponents.GOLEM_BOOST.get(), 1);
+        ItemStack superStraw = new ItemStack(ModItems.ASSEMBLED_STRAW_GOLEM.get());
+        superStraw.set(ModDataComponents.GOLEM_BOOST.get(), 2);
 
         return List.of(
                 // Conserto por material (D101).
@@ -176,6 +178,33 @@ public class GolemProcessCategory implements IRecipeCategory<GolemProcessCategor
                         Component.translatable("golemmancy.jei.proc.cat.glow.1"),
                         Component.translatable("golemmancy.jei.proc.cat.common.2"),
                         Component.translatable("golemmancy.jei.proc.cat.glow.3")),
+                new Info(assembler,
+                        List.of(List.of(new ItemStack(ModBlocks.FLUID_UPGRADE.get())),
+                                List.of(new ItemStack(ModItems.JUICE_BUCKET.get()))),
+                        List.of(superStraw),
+                        Component.translatable("golemmancy.jei.proc.cat.juice.title"),
+                        Component.translatable("golemmancy.jei.proc.cat.juice.1"),
+                        Component.translatable("golemmancy.jei.proc.cat.juice.2"),
+                        Component.translatable("golemmancy.jei.proc.cat.juice.3")),
+                // Upgrades ativos e transporte aéreo de RF pelo Golem de Lã.
+                new Info(new ItemStack(ModBlocks.CRANK_UPGRADE.get()),
+                        List.of(List.of(new ItemStack(ModBlocks.UPGRADE_PORT.get())),
+                                List.of(new ItemStack(ModItems.ASSEMBLED_STRAW_GOLEM.get()))),
+                        List.of(new ItemStack(ModBlocks.GREAT_FURNACE.get()),
+                                new ItemStack(ModBlocks.ADVANCED_TABLE.get())),
+                        Component.translatable("golemmancy.jei.proc.crank.title"),
+                        Component.translatable("golemmancy.jei.proc.crank.1"),
+                        Component.translatable("golemmancy.jei.proc.crank.2"),
+                        Component.translatable("golemmancy.jei.proc.crank.3")),
+                new Info(new ItemStack(ModBlocks.ENERGY_UPGRADE.get()),
+                        List.of(List.of(new ItemStack(ModItems.ASSEMBLED_WOOL_GOLEM.get())),
+                                List.of(new ItemStack(ModItems.COPPER_BATTERY.get()))),
+                        List.of(new ItemStack(ModBlocks.SMALL_ENERGY_STOCK.get()),
+                                new ItemStack(ModBlocks.ADVANCED_TABLE.get())),
+                        Component.translatable("golemmancy.jei.proc.wool_rf.title"),
+                        Component.translatable("golemmancy.jei.proc.wool_rf.1"),
+                        Component.translatable("golemmancy.jei.proc.wool_rf.2"),
+                        Component.translatable("golemmancy.jei.proc.wool_rf.3")),
                 // Carregador de Campo e recarga manual.
                 new Info(new ItemStack(ModItems.FIELD_CHARGER.get()),
                         List.of(List.of(new ItemStack(ModItems.COMMAND_BATON.get()))),

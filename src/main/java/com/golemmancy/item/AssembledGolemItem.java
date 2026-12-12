@@ -75,7 +75,10 @@ public class AssembledGolemItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         int boost = stack.getOrDefault(ModDataComponents.GOLEM_BOOST.get(), 0);
-        if (boost >= 1) {
+        if (boost >= 2) {
+            tooltip.add(Component.translatable("golemmancy.boost.supervigorous").withStyle(ChatFormatting.GREEN));
+            tooltip.add(Component.translatable("golemmancy.boost.supervigorous.desc").withStyle(ChatFormatting.YELLOW));
+        } else if (boost >= 1) {
             tooltip.add(Component.translatable("golemmancy.boost.vigorous").withStyle(ChatFormatting.GOLD));
             tooltip.add(Component.translatable("golemmancy.boost.vigorous.desc").withStyle(ChatFormatting.YELLOW));
         }

@@ -17,6 +17,8 @@ import com.golemmancy.structure.station.GenericStationBlockEntity;
 import com.golemmancy.structure.stock.EnergyStockBlockEntity;
 import com.golemmancy.structure.stock.ItemStockBlockEntity;
 import com.golemmancy.structure.table.AdvancedTableBlockEntity;
+import com.golemmancy.structure.upgrade.CrankUpgradeBlockEntity;
+import com.golemmancy.structure.upgrade.StructureUpgradeBlockEntity;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
@@ -125,6 +127,21 @@ public final class ModBlockEntities {
                             ModBlocks.SMALL_ENERGY_STOCK.get(), ModBlocks.LARGE_ENERGY_STOCK.get())
                     .build(null));
 
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StructureUpgradeBlockEntity>> STRUCTURE_UPGRADE =
+            BLOCK_ENTITIES.register("structure_upgrade", () -> BlockEntityType.Builder
+                    .of(StructureUpgradeBlockEntity::new,
+                            ModBlocks.COMBUSTION_UPGRADE.get(),
+                            ModBlocks.ENERGY_UPGRADE.get(),
+                            ModBlocks.FLUID_UPGRADE.get())
+                    .build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CrankUpgradeBlockEntity>> CRANK_UPGRADE =
+            BLOCK_ENTITIES.register("crank_upgrade", () -> BlockEntityType.Builder
+                    .of(CrankUpgradeBlockEntity::new, ModBlocks.CRANK_UPGRADE.get())
+                    .build(null));
+
     /**
      * Os golems enxergam o porto como um inventário. Regra do mod: <b>só golems abastecem as estruturas</b>.
      * Funis e canos sempre perguntam "por qual lado?"; os golems perguntam sem lado. Então o porto só
@@ -146,6 +163,13 @@ public final class ModBlockEntities {
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, GOLEM_PORT.get(),
                 (port, side) -> side == null && port.getController() instanceof EnergyStockBlockEntity stock && stock.isFormed()
                         ? stock.getEnergyStorage() : null);
+        // Upgrades de bloco único: também abastecidos só por golems (sem lado).
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, STRUCTURE_UPGRADE.get(),
+                (upgrade, side) -> side == null ? upgrade.getPortItemHandler() : null);
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, STRUCTURE_UPGRADE.get(),
+                (upgrade, side) -> side == null ? upgrade.getPortFluidHandler() : null);
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, STRUCTURE_UPGRADE.get(),
+                (upgrade, side) -> side == null ? upgrade.getEnergyStorage() : null);
     }
 
     private ModBlockEntities() {}

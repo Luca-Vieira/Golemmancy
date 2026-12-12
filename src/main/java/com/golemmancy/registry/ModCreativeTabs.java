@@ -24,6 +24,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.AWAKENING_CORE.get());
                         output.accept(ModItems.BASKET.get());
                         output.accept(ModItems.ARMOR_PLATE.get());
+                        output.accept(ModItems.COPPER_BATTERY.get());
                         output.accept(ModItems.OVEN_GLOVES.get());
                         output.accept(ModItems.LEATHER_GLOVES.get());
                         output.accept(ModItems.NIMBLE_HANDS.get());
@@ -71,6 +72,7 @@ public final class ModCreativeTabs {
                         for (var station : ModItems.GENERIC_STATIONS) {
                             output.accept(station.get());
                         }
+                        output.accept(ModItems.CRANK_UPGRADE.get());
                         output.accept(ModItems.COMBUSTION_UPGRADE.get());
                         output.accept(ModItems.ENERGY_UPGRADE.get());
                         output.accept(ModItems.FLUID_UPGRADE.get());

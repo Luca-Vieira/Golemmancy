@@ -17,7 +17,11 @@ public enum StationStatus {
     READY(0x2E7D32),
     BUFFER_RUNNING(0x8A6D00),
     WRONG_CHUNK(0xAA2222),
-    CHUNK_LIMIT(0xAA2222);
+    CHUNK_LIMIT(0xAA2222),
+    SHARED_CRANK(0xAA2222),
+    MISSING_UPGRADE(0xAA2222),
+    NO_FLUID(0x8A6D00),
+    NO_ENERGY(0x8A6D00);
 
     private final int color;
 

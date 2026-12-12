@@ -135,7 +135,8 @@ A ordem das eras ainda está sendo ajustada (D87). Tabela completa no `PLANO.md`
 | Lenhador sem árvores | ~3–4,5 |
 | Golem de lã parado no ar | ~4–5 |
 | Golem de lã trabalhando (60 golems) | ~6,5–12 |
-| Golem de cobre (tanque) ocioso | ~3,5 |
+| Golem de cobre (tanque) ocioso | ~3,5–5 |
+| Golem de lã (RF) ocioso | ~1,2–1,4 |
 
 O que sobra no golem trabalhando é a física de andar do próprio Minecraft, igual para qualquer mob. **Toda mudança em código de golem é medida antes e depois** (ver `AGENTS.md`).
 
@@ -169,7 +170,7 @@ Código em `src/main/java/com/golemmancy/`:
 | `menu/`, `client/screen/` | Telas (servidor e cliente) |
 | `network/` | Mensagens entre servidor e cliente |
 | `client/render/` | Desenho dos golems (`HumanoidGolemRenderer` genérico), destaques da Batuta, modelos montados |
-| `compat/jei/` | Integração completa com o JEI: 4 abas (Montadora com `+`, Estruturas Multibloco dinâmica, Despertar, Energia/Conserto/Buffs) + Fornão/Mesa Avançada/Interface nas abas vanilla |
+| `compat/jei/` | Integração completa com o JEI: 5 abas (Montadora com `+`, Mesa Avançada Líquido/RF com `+`, Estruturas Multibloco dinâmica, Despertar, Energia/Conserto/Upgrades/Buffs) + Fornão/Mesa Avançada/Interface nas abas vanilla |
 | `debug/` | Cronômetro do tick dos golems (teste de carga) |
 | `gametest/` | Testes automáticos dentro do jogo, incluindo o de desempenho |
 
@@ -185,7 +186,7 @@ Recursos em `src/main/resources/`:
 |---|---|---|---|---|---|---|
 | Palha | Chapéu sobre 2 fardos de feno (ou Montadora) | 8 | 8 | cabeça, braços, 1 coração | nível 1 | Transporte, plantação, operar estrutura, correr na roda (mais rápido) |
 | Madeira | Coração de Despertar sobre 2 troncos (ou Montadora) | 20 | 12 | cabeça, braços, pernas, 2 corações | nível 2 | Plantação, derrubar árvores, transporte |
-| Lã | Coração de Despertar sobre 2 lãs (ou Montadora) | 10 | 16 | cabeça, braços, 1 coração | nível 1 | Voa; trabalha na rede de armazenamento |
+| Lã | Coração de Despertar sobre 2 lãs (ou Montadora) | 10 | 16 | cabeça, braços, 1 coração | nível 1 | Voa; trabalha na rede de armazenamento ou transporta RF (4.000 RF; 12.000 RF com Bateria de Cobre) |
 | Argila | Coração de Despertar sobre 2 terracotas (ou Montadora) | 16 | 12 | cabeça, braços, pernas, 2 corações | nível 2 | Especialista em produção (+25% mais rápido em estruturas); opera a Montadora |
 | Cobre | Coração de Despertar sobre 2 blocos de cobre (ou Montadora) | 18 (+2 arm.) | 12 (8 baldes) | cabeça, braços, pernas, 2 corações | nível 2 | Especialista em energia e líquidos (+25% corda base, 8 baldes de fluido, +25% rápido em bombas) |
 
@@ -196,6 +197,7 @@ Recursos em `src/main/resources/`:
 | Chapéu de palha | Cabeça | Cérebro nível 0 | 4 trigos |
 | Cesto de bambu | Braços | +8 itens por viagem | 5 gravetos |
 | Placa de armadura | Coração | +4 de armadura | 5 ferros + 1 couro |
+| Bateria de cobre | Coração | +6.000 corda máx. (+8.000 RF no Golem de Lã) | Mesa Avançada (4 cobres + 2 redstones + 500 mB Suco + 2.000 RF) |
 | Luvas de forno | Braços | Operar o Fornão | 2 couros + 2 lãs brancas |
 | Luvas de couro | Braços | Operar a Mesa Avançada | 4 couros + 1 fio |
 | Mãos hábeis | Braços | Operar a Montadora de Golems | 2 ferros + 2 couros + 1 redstone |
@@ -217,8 +219,8 @@ Recursos em `src/main/resources/`:
 | Porto de rotação | Tábuas, ferro e Caixa de Engrenagens (faz 2) | Ponto de entrada/saída de rotação em Geradores e Carregadores |
 | Porto de upgrade | Graveto, mesa de ferraria, graveto | Ponto de encaixe de upgrades nas estruturas (1 no Fornão/Gerador/Carregador 1 e 2; 2 na Montadora/Carregador 4; 3 na Mesa Avançada) |
 | Fornão | Fornalha cercada de tijolos | Estrutura: fornalha 2× mais rápida, com receita designada, crafting livre e 1 Porto de Upgrade |
-| Mesa Avançada | Pedra lisa, tábuas e mesa de trabalho | Estrutura: crafting automático 3×3 com receita designada (+ JEI), crafting livre e 3 Portos de Upgrade (desempenho, líquido e energia) |
-| Montadora de Golems | Terracota, tijolos de pedra e mesa de ferraria | Estrutura: produz golems prontos (mais baratos), peças, aceita Catalisadores (Redstone = +50% vel.; Glowstone = Vigoroso) e tem 2 Portos de Upgrade |
+| Mesa Avançada | Pedra lisa, tábuas e mesa de trabalho | Estrutura: crafting automático 3×3 + receitas especiais de Líquido e Energia (`golemmancy:advanced_crafting`, `< >` e `+` no JEI), crafting livre e 3 Portos de Upgrade |
+| Montadora de Golems | Terracota, tijolos de pedra e mesa de ferraria | Estrutura: produz golems prontos (mais baratos), peças, Catalisadores (Redstone = +50% vel.; Glowstone = Vigoroso), **Suco via Upgrade de Líquidos = ★ Supervigoroso (+50% corda, +40% vida, +15% vel.)** e 2 Portos de Upgrade |
 | Gerador de Energia | Pedregulho, tábuas e ferro | Estrutura: golem terrestre corre na roda e gera rotação pelo Porto de Rotação (com reserva interna e 1 Porto de Upgrade) |
 | Estações de Carregamento (1 / 2 / 4 vagas) | Tijolos/ferro/redstone (1); 2× Carregador + ferro + engrenagem (2); 2× Duplo + ouro + porto de rotação (4) | 3 estruturas distintas (`3×2×3`, `5×2×3` e `5×2×5`) que recebem rotação pelo Porto de Rotação, recarregam 1, 2 ou 4 golems simultaneamente e consertam feridos |
 | Caixa de Engrenagens | Tábuas, gravetos e ferro (faz 4) | Transmite rotação entre Portos de Rotação do Gerador e dos Carregadores |
@@ -232,9 +234,9 @@ Recursos em `src/main/resources/`:
 | Mineradoras (Inicial, Média, Avançada) *(formas)* | Pedra/ferro/ardósia + picareta | 3 estruturas (`3×3×3`, `3×4×3` e `5×4×5`, até 3 Upgrades) prontas para montar |
 | Estações de produção restantes *(formas)* | Materiais temáticos | Farm Aquática, Suqueira, Decantador, Eletrificador, Processador de Madeira, Mobtrap e Cultivador de Cérebros (todas montáveis com silhueta, auto-build e JEI) |
 | Estações avançadas e fim de jogo *(formas)* | Obsidiana / lã / ouro + estrela | Portal Dimensional, Estação de Transporte Distante e Montador da Golem Mãe (montáveis) |
-| Upgrades de estrutura (5) *(acoplamento)* | Materiais temáticos | Combustão, Energia e Líquidos (bloco único) + Manivela e Nether (`2×2×2`, D103); já detectam acoplamento em 1 ou 2 Portos de Upgrade |
+| Upgrades de estrutura (5) 🔨 | Materiais temáticos | **Manivela** (`2×2×2`, +50% vel., só 1 estrutura), **Combustão**, **Líquidos** (8.000 mB) e **Energia** (32.000 RF) funcionais (100% em 1 estrutura · 50% se divididos em 2+); **Nether** (`2×2×2`) pronto para Mineradora Avançada |
 
-**Etapas concluídas:** projeto base → primeiro golem → peças → armazenamento → base das estruturas + Fornão → plantação → golem de madeira + machado → energia (corda), gerador, engrenagens, Porto de Rotação e Carregadores (1, 2 e 4 vagas) → argila + Mesa Avançada + Montadora (receitas por dados, catalisadores e Coração de Despertar) + Carregador de campo + Portos de Upgrade + todas as 27 estruturas/upgrades restantes → **Etapa 9A + 6 Estoques funcionais (Itens 1/4 tipos, Líquidos 1/4 tipos e Energia/RF Pequeno/Grande)** + integração completa no JEI. Há **95 testes automáticos**, todos passando.
+**Etapas concluídas:** projeto base → primeiro golem → peças → armazenamento → base das estruturas + Fornão → plantação → golem de madeira + machado → energia (corda), gerador, engrenagens, Porto de Rotação e Carregadores (1, 2 e 4 vagas) → argila + Mesa Avançada + Montadora (receitas por dados, catalisadores e Coração de Despertar) + Carregador de campo + Portos de Upgrade + todas as 27 estruturas/upgrades restantes → **Etapa 9 completa (9A + 6 Estoques funcionais + 9B: Upgrades ativos, Manivela 2×2, Supervigoroso com Suco, Receitas Líquido/RF na Mesa Avançada, Bateria de Cobre, Transporte de RF no Golem de Lã e JEI)**. Há **101 testes automáticos**, todos passando.
 
 ## 14. Roteiro
 
@@ -251,7 +253,7 @@ Cada etapa termina com algo **testável no jogo**. A ordem das próximas é uma 
 | 6 | Golem de madeira + machado | ✅ | Árvores inteiras, inventário de árvores, mudas |
 | 7 | Energia (corda) + carregadores | ✅ | Corda dos golems, recarga à mão, Gerador com roda, Engrenagens e Estação de Carregamento com conserto |
 | 8 | Argila + estações da Oficina | ✅ | Golem de Argila (+25% em estruturas), Mesa Avançada (+ JEI), Montadora de Golems, Carregador de Campo |
-| 9 | Golem de cobre | 🔨 (9A) | Cobre, Suco, Chunks Especiais + Detector, Chave Inglesa, Tanque, Bombas e Estoques de Líquidos (9B: Upgrades ativos + receitas de líquido/energia) |
+| 9 | Golem de cobre | ✅ | Cobre, Suco, Chunks Especiais + Detector, Bombas, 6 Estoques, Upgrades ativos + Manivela, Supervigoroso, Receitas Líquido/RF, Bateria de Cobre e Lã transportando RF |
 | 10 | Pedra, ferro e mineradoras | — | Os materiais completos; chunks especiais; mineradoras |
 | 11 | Pesquisa + cérebros | — | Bancada, livro da árvore, cultivador de cérebros, cérebros simples e avançados |
 | 12 | Ordens avançadas | — | Vários pontos, distribuição, caminhos, copiar e colar, programação |

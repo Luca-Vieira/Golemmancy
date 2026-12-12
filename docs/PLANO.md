@@ -563,18 +563,24 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
 
 ### 9.1 Upgrades de estrutura
 
-- 🔨 **Formas e acoplamento (D103):** **Combustão**, **Energia** e **Líquidos** são blocos únicos encostados num **Porto de Upgrade**; **Manivela** e **Nether** são pequenos multiblocos **2×2×2**. Todos já existem no jogo e detectam se estão acoplados a 1 ou 2 estruturas montadas (os efeitos reais entram na próxima etapa).
-- ✅ **Limite por estrutura:** definido pelo número de **Portos de Upgrade** dela (a maioria aceita 1; estruturas de crafting como a Mesa Avançada e a Montadora aceitam mais para combinar desempenho + líquidos + energia).
-- ✅ **Um upgrade encostado em duas estruturas** funciona nas duas, com **metade da eficiência** em cada. A manivela só pode ser ligada a uma estrutura.
-- ✅ **Os golems abastecem os upgrades** diretamente (combustível, líquido).
+- 🔨 **Formas, telas e funcionamento (D103):** **Combustão** (1 slot de combustível), **Energia** (`32.000 RF`) e **Líquidos** (`8.000 mB`) são blocos únicos com tela própria encostados num **Porto de Upgrade**; **Manivela** (`2×2×2`, +50% velocidade com golem terrestre) e **Nether** (`2×2×2`) são pequenos multiblocos.
+- 🔨 **Limite por estrutura:** definido pelo número de **Portos de Upgrade** dela (Fornão/Gerador/Bombas: 1 · Montadora: 2 · Mesa Avançada: 3).
+- 🔨 **Eficiência compartilhada:** encostado em 1 estrutura trabalha a **100%**; encostado em 2 ou mais estruturas trabalha a **50% de eficiência** (rende metade ou consome o dobro). A **Manivela** recusa 2+ estruturas (`Manivela não divide`).
+- 🔨 **Abastecimento por golems:** golems abastecem diretamente Combustão (itens), Líquidos (Tanque de Líquido) e Energia (Golem de Lã voando RF); funis e cabos laterais não burlam os golems.
+- 🔨 **Efeitos já ativos:**
+  - **Manivela (`2×2×2`):** acelera em **+50%** Fornão, Mesa Avançada, Montadora (acumula com Redstone), Bombas de Líquidos e Gerador.
+  - **Fornão:** puxa combustível automaticamente de **Combustão** (sólido), **Líquidos** (100 mB de Lava = 1.600 ticks ou Suco = 800 ticks) e **Energia** (400 RF = 200 ticks).
+  - **Montadora de Golems + Upgrade de Líquidos (Suco):** 1.000 mB de Suco produz golem **★ Supervigoroso** (+50% corda máxima, +40% vida máxima, +15% velocidade).
+  - **Mesa Avançada + Upgrades de Líquidos e Energia:** desbloqueia receitas especiais definidas por dados (`golemmancy:advanced_crafting`, selecionáveis com `< >` ou `+` no JEI), incluindo **Bateria de Cobre** (+6.000 corda máx. no coração; +8.000 RF no Golem de Lã), Coração de Despertar energizado, Engrenagens em lote, Terracota hidratada e Pedra Luminosa energizada.
+  - **Gerador de Energia + Upgrade de Energia:** o Gerador carrega o Upgrade de Energia acoplado com RF enquanto o corredor gira a roda.
 
 | Upgrade | Depende de | Funções |
 |---|---|---|
-| **Manivela** | Um golem girando | **Aumenta a velocidade** da estrutura enquanto o golem gira |
-| **Combustão** | Itens que queimam | Substitui o combustível do fornão |
-| **Energia** | Energia | Substitui o combustível do fornão; libera receitas com energia; recebe ou distribui energia |
-| **Líquidos** | Líquidos | Substitui o combustível do fornão; libera receitas com líquidos |
-| **Nether** | ? | Mineradora avançada gera recursos do Nether |
+| **Manivela** 🔨 | Um golem terrestre girando | **+50% de velocidade** na estrutura acoplada (máx. 1 estrutura) |
+| **Combustão** 🔨 | Itens que queimam | Substitui o combustível do Fornão (100% ou 50% se dividido) |
+| **Energia** 🔨 | RF (`32.000 RF`) | Substitui combustível do Fornão; libera receitas com RF na Mesa Avançada; recebe RF do Gerador e de Golems de Lã |
+| **Líquidos** 🔨 | Líquidos (`8.000 mB`) | Substitui combustível do Fornão (Lava/Suco); gera **★ Supervigoroso** na Montadora (Suco); libera receitas com líquidos na Mesa Avançada |
+| **Nether** *(forma)* | — | Mineradora Avançada gera recursos do Nether *(na Etapa 10)* |
 
 ### 9.2 Energia
 
@@ -587,11 +593,11 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
   - **Gerador de Energia** 🔨 (`3×3×3`, 1 Porto de Rotação + 1 de Upgrade): aceita qualquer golem terrestre (golem de lã não pode). Golems mais leves/rápidos rendem mais (palha = 16 rot/t, madeira = 12 rot/t, argila = 10 rot/t). O corredor gasta menos corda (1 a cada 2 ticks), e a **reserva interna** (3.200 de rotação) segura os carregadores enquanto ele sai para recarregar e volta.
   - **Porto de Rotação e Caixa de Engrenagens** 🔨: a rotação só sai/entra pelos **Portos de Rotação** (diretamente porto com porto, ou ligada por linhas de Caixas de Engrenagens). A casca não transmite rotação.
   - **Desempenho:** 150 golems sem corda custam ~1,2–1,6 µs/tick (0,18–0,22 ms total); caixas de engrenagens não têm tick e a rede de rotação fica em cache até algum bloco mudar.
-  - **Carregador de campo:** peça de braço que faz o golem vigiar uma área marcada e recarregar colegas com corda baixa ou desligados até 90% (pausando o retorno do colega durante a recarga). Desempenho: 150 carregadores vigiando custam ~2,7–3,5 µs/tick.
+  - **Carregador de campo:** peça de braço que faz o golem vigiar uma área marcada e recarregar colegas com corda baixa ou desligados até 90% (pausando o retorno do colega durante a recarga). Desempenho: 150 carregadores vigiando custam ~2,3–3,5 µs/tick.
+  - **Logística aérea de RF (Golem de Lã) e Bateria de Cobre** 🔨: o **Gerador de Energia** carrega Upgrades de Energia acoplados e Estoques de Energia (via Porto de Rotação). Com a **Batuta (modo Rota)**, o **Golem de Lã** voa levando **4.000 RF** por viagem (ou **12.000 RF** com **Bateria de Cobre** no coração!) entre Upgrades de Energia e Portos de Estoques de Energia. Desempenho: 150 golems de lã (RF) ociosos custam ~1,2–1,4 µs/tick.
 - ✅ **Ainda falta nesta área:**
   - compatibilidade direta das caixas de engrenagens / Portos de Rotação com a rotação do Create;
-  - upgrade de energia no gerador (para estruturas com upgrade de energia) e **golem de lã** levando energia entre upgrades de energia;
-  - **eletrificador**, **estoques de energia** (§8.7), **baterias** e **motor a combustão** no coração.
+  - **eletrificador** e **motor a combustão** no coração.
 - Em aberto:
   - se as integrações com a energia de outros mods continuam (D112).
 
