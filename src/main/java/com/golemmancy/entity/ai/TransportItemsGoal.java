@@ -79,7 +79,8 @@ public class TransportItemsGoal extends Goal {
                 && !golem.isLumberjack()
                 && !golem.isFieldCharger()
                 && !golem.isFluidCarrier()
-                && !golem.isGroundCollector();
+                && !golem.isGroundCollector()
+                && !golem.isWorldBlockWorker();
     }
 
     @Override

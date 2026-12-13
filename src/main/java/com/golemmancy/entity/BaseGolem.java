@@ -1328,9 +1328,40 @@ public abstract class BaseGolem extends PathfinderMob {
         return hasArea() && getPart(PartSlot.ARMS).is(ModItems.FIELD_CHARGER.get());
     }
 
+    /** Colocador de blocos (§3.2): área marcada + peça Colocador nos braços. */
+    public boolean isBlockPlacer() {
+        return hasArea() && getPart(PartSlot.ARMS).is(ModItems.BLOCK_PLACER.get());
+    }
+
+    /** Quebrador de blocos (§3.2): área marcada + peça Quebrador nos braços. */
+    public boolean isBlockBreaker() {
+        return hasArea() && getPart(PartSlot.ARMS).is(ModItems.BLOCK_BREAKER.get());
+    }
+
+    /** Regador (§3.2): área marcada + peça Regador nos braços. */
+    public boolean isWateringCan() {
+        return hasArea() && getPart(PartSlot.ARMS).is(ModItems.WATERING_CAN.get());
+    }
+
+    /** Martelo de golem (§5.2): área marcada + peça Martelo nos braços. */
+    public boolean isHammerWorker() {
+        return hasArea() && getPart(PartSlot.ARMS).is(ModItems.GOLEM_HAMMER.get());
+    }
+
+    /** Peneira de golem (§5.2): área marcada + peça Peneira nos braços. */
+    public boolean isSieveWorker() {
+        return hasArea() && getPart(PartSlot.ARMS).is(ModItems.GOLEM_SIEVE.get());
+    }
+
+    /** Trabalha em blocos na área (Colocador, Quebrador, Regador, Martelo ou Peneira). */
+    public boolean isWorldBlockWorker() {
+        return stationPos == null
+                && (isBlockPlacer() || isBlockBreaker() || isWateringCan() || isHammerWorker() || isSieveWorker());
+    }
+
     /**
      * Coletor de itens do chão (§4.5): tem área marcada + ponto de entrega, sem outra função de área
-     * (plantador, machado, carregador de campo, tanque ou operador) e sem ponto de coleta (ou com Aspirador).
+     * (plantador, machado, carregador de campo, tanque, operador ou trabalhador de blocos) e sem ponto de coleta (ou com Aspirador).
      */
     public boolean isGroundCollector() {
         return hasArea()
@@ -1341,6 +1372,7 @@ public abstract class BaseGolem extends PathfinderMob {
                 && !isFieldCharger()
                 && !isFluidCarrier()
                 && !isFighter()
+                && !isWorldBlockWorker()
                 && (getPickupPos() == null || hasVacuumCore());
     }
 

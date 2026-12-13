@@ -1,0 +1,14 @@
+{
+  "textures": {
+    "copper": "minecraft:block/copper_block",
+    "spout": "minecraft:block/exposed_copper",
+    "water": "minecraft:block/light_blue_stained_glass",
+    "particle": "minecraft:block/copper_block"
+  },
+  "elements": [
+    { "from": [1.0, 1.5, 4.5], "to": [5.0, 5.5, 8.5], "faces": { "north": {"texture": "#copper"}, "south": {"texture": "#copper"}, "east": {"texture": "#copper"}, "west": {"texture": "#copper"}, "up": {"texture": "#copper"}, "down": {"texture": "#copper"} } },
+    { "from": [2.2, 3.2, 2.0], "to": [3.8, 4.5, 4.5], "faces": { "north": {"texture": "#spout"}, "south": {"texture": "#spout"}, "east": {"texture": "#spout"}, "west": {"texture": "#spout"}, "up": {"texture": "#spout"}, "down": {"texture": "#spout"} } },
+    { "from": [1.8, 2.8, 1.0], "to": [4.2, 5.0, 2.0], "faces": { "north": {"texture": "#water"}, "south": {"texture": "#spout"}, "east": {"texture": "#spout"}, "west": {"texture": "#spout"}, "up": {"texture": "#spout"}, "down": {"texture": "#spout"} } },
+    { "from": [11.5, 2.0, 5.5], "to": [14.5, 5.0, 8.5], "faces": { "north": {"texture": "#copper"}, "south": {"texture": "#copper"}, "east": {"texture": "#copper"}, "west": {"texture": "#copper"}, "up": {"texture": "#copper"}, "down": {"texture": "#copper"} } }
+  ]
+}

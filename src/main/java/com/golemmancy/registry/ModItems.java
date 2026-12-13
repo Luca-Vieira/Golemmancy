@@ -179,6 +179,32 @@ public final class ModItems {
             ITEMS.registerItem("golem_flamethrower", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
                     new Item.Properties().stacksTo(16));
 
+    // ---- peças de interação com blocos no mundo (§3.2, §4.1, §5.2, §7)
+    /** Braços: colocador de blocos (pega do baú de coleta e coloca na área marcada). */
+    public static final DeferredItem<GolemPartItem> BLOCK_PLACER =
+            ITEMS.registerItem("block_placer", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
+    /** Braços: quebrador de blocos (quebra blocos na área marcada e entrega no baú). */
+    public static final DeferredItem<GolemPartItem> BLOCK_BREAKER =
+            ITEMS.registerItem("block_breaker", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
+    /** Braços: regador (acelera plantações na área com Farinha de Osso ou Suco). */
+    public static final DeferredItem<GolemPartItem> WATERING_CAN =
+            ITEMS.registerItem("watering_can", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
+    /** Braços: martelo de golem (transforma blocos no lugar: pedregulho → cascalho → areia...). */
+    public static final DeferredItem<GolemPartItem> GOLEM_HAMMER =
+            ITEMS.registerItem("golem_hammer", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
+    /** Braços: peneira de golem (peneira blocos como cascalho/areia/terra em itens sorteados). */
+    public static final DeferredItem<GolemPartItem> GOLEM_SIEVE =
+            ITEMS.registerItem("golem_sieve", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
     // ---- espólios dos Blobs de Carne (§8.4) e itens processados (§8.3)
     public static final DeferredItem<Item> BLOB_ESSENCE = ITEMS.registerSimpleItem("blob_essence");
     public static final DeferredItem<Item> BLOB_CORE = ITEMS.registerSimpleItem("blob_core");

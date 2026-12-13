@@ -119,17 +119,17 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 | **Luvas de forno** | Operar o Fornão | 🔨 |
 | **Plantador** (= a antiga enxada) | Ara, planta e colhe plantas, cana, cacto, mudas e outros cultiváveis (§7) | 🔨 |
 | **Machado** | Derruba a **árvore inteira** de uma vez. **Não replanta** (D106) | 🔨 |
-| **Colocador de blocos** | Coloca um bloco. Se o lugar estiver ocupado, devolve o item à entrada e espera | ✅ |
+| **Colocador de blocos** | Coloca blocos do ponto de coleta na área marcada; se ocupado, devolve e espera | 🔨 |
 | **Colocador avançado** | Vários blocos designados (ex.: mudas em posições escolhidas) | ✅ |
-| **Quebrador de blocos** | Quebra um bloco | ✅ |
-| **Regador** | Acelera o crescimento. **Só ele usa farinha de osso.** Aceita **upgrade de tanque**: com **suco**, acelera mais e gasta menos | ✅ |
+| **Quebrador de blocos** | Quebra blocos na área (protege estruturas/chão; respeita filtro) e leva ao destino | 🔨 |
+| **Regador** | Acelera crescimento com Farinha de Osso (1 bloco) ou Suco (50 mB → área 3×3!) | 🔨 |
 | **Tesoura** | Tosquia lã | ✅ |
 | **Balde de madeira** | Água e leite. Sem o upgrade de tanque, o leite sai em **baldes** e o golem deposita num tanque | ✅ |
 | **Cesto de ração** | Reproduz animais | ✅ |
 | **Cutelo** | Abate animais, com condições | ✅ |
 | **Cata-insetos** | Trabalha no habitat de borboletas | ✅ |
-| **Peneira** | Peneira um bloco e tira itens sorteados | ✅ |
-| **Martelo** | Transforma blocos (pedregulho → cascalho → areia) | ✅ |
+| **Peneira** | Peneira Cascalho, Areia, Terra, Areia das Almas e Argila em itens sorteados | 🔨 |
+| **Martelo** | Tritura blocos no lugar (Pedra → Pedregulho → Cascalho → Areia → Argila...; filtro define parada) | 🔨 |
 | **Chave inglesa** | Opera a **bomba de suco** | 🔨 |
 | **Picaretas em níveis** | Operam as mineradoras (Pedra = Inicial, Ferro = Média, Diamante = Avançada) | 🔨 |
 | **Pá, balde de ferro, vara de pesca** | Cavar, lava, pescar | ✅ |
@@ -301,14 +301,15 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 - ✅ Se uma condição deixa de valer (alguém quebra as flores), o golem **para e espera**, e a Batuta mostra o motivo.
 - ✅ **Haverá outros habitats** além das borboletas.
 
-### 5.2 Processamento de bloco (um bloco + peça)
+### 5.2 Processamento de bloco (um bloco + peça) 🔨
 
-- ✅ Um golem com a peça certa é atribuído a **um bloco** e sempre trabalha nele.
-- ✅ **Dois tipos de resultado:**
-  1. **transformar o bloco no lugar** (martelo: pedregulho → cascalho);
-  2. **quebrar o bloco em itens** (peneira: itens sorteados, guardados no inventário interno do golem).
-- ✅ **Transformações em sequência:** a opção **Continuar** segue enquanto houver receita; **Esperar** para no primeiro passo.
-- O que cada bloco dá e quanto tempo leva entra nas fichas. (D30)
+- 🔨 Um golem com **Martelo** ou **Peneira** nos braços e **Área** marcada trabalha nos blocos elegíveis (com reserva de blocos e cooldown de 30 s para inalcançáveis).
+- 🔨 **Dois tipos de resultado:**
+  1. **transformar o bloco no lugar** (**Martelo:** Pedra → Pedregulho → Cascalho → Areia → Argila; Ardósia → Cascalho; Netherrack → Areia das Almas; etc.);
+  2. **quebrar o bloco em itens** (**Peneira:** Cascalho, Areia, Terra, Areia das Almas e Argila rendem minérios/recursos sorteados levados ao ponto de entrega).
+- 🔨 **Transformações em sequência:** o filtro do ponto de entrega no Martelo define o estágio em que ele **para** (ex.: filtro = Areia → tritura Pedregulho → Cascalho → Areia e para!). Sem filtro, tritura até o fim da cadeia.
+- 🔨 **Desempenho:** 150 golems trabalhadores de blocos (Colocador, Quebrador, Regador, Martelo, Peneira) vigiando áreas vazias custam **~2,85 µs por golem por tick** (~0,43 ms para todos).
+- Balanceamento fino de chances fica aberto em (D30).
 
 ---
 

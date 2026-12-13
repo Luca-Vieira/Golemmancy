@@ -139,6 +139,7 @@ A ordem das eras ainda está sendo ajustada (D87). Tabela completa no `PLANO.md`
 | Golem de lã (RF) ocioso | ~1,2–1,6 |
 | Coletor de chão (com Aspirador) ocioso | ~1,7–2,5 |
 | Lutador (com Espada) patrulhando área vazia | ~3,5–3,6 |
+| Trabalhador de blocos (Colocador/Quebrador/Regador/Martelo/Peneira) ocioso | ~2,85 |
 
 O que sobra no golem trabalhando é a física de andar do próprio Minecraft, igual para qualquer mob. **Toda mudança em código de golem é medida antes e depois** (ver `AGENTS.md`).
 
@@ -220,6 +221,8 @@ Recursos em `src/main/resources/`:
 | Chave inglesa | Braços | Operar a Bomba de Suco | 2 ferros + 2 cobres |
 | Tanque de líquido | Braços | Transportar líquidos entre Bombas, Estoques e tanques (sem derramar) | 4 cobres + 4 vidros + 1 balde |
 | Picareta de pedra / ferro / diamante | Braços | Operar Mineradora Inicial (nível 1), Média (nível 2) e Avançada (nível 3) | 2 picaretas + 1 pedra / ferro / diamante |
+| Colocador / Quebrador de blocos | Braços | Colocar blocos do baú na Área / quebrar blocos da Área e entregar no destino | Distribuidor+tábuas+ferro / picareta+pá+pistão+ferro |
+| Regador / Martelo / Peneira | Braços | Acelerar plantações (Farinha de Osso ou Suco 3×3) / triturar blocos no lugar / peneirar blocos em recursos | Cobre+balde+farinha / pedregulho+ferro+graveto / tábuas+fios+gravetos |
 
 **Blocos e estruturas:**
 
@@ -262,7 +265,7 @@ Recursos em `src/main/resources/`:
 | Transporte Distante 🔨 | Itens + 1–4 Golems de Lã (balões) | Envia 16–64 itens/viagem por endereço via correio global persistido (funciona em chunks descarregados e entre dimensões com 500 RF); modo Recebimento puxa para golems retirarem |
 | Upgrades de estrutura (5) 🔨 | Materiais temáticos | **Manivela** (`2×2×2`, +50% vel., só 1 estrutura), **Combustão**, **Líquidos** (8.000 mB), **Energia** (32.000 RF) (100% em 1 estrutura · 50% divididos) e **Upgrade do Nether** (`2×2×2`, converte Mineradora Avançada para recursos do Nether) — todos funcionais |
 
-**Etapas concluídas:** projeto base → primeiro golem → peças → armazenamento → base das estruturas + Fornão → plantação → golem de madeira + machado → energia (corda), gerador, engrenagens, Porto de Rotação e Carregadores (1, 2 e 4 vagas) → argila + Mesa Avançada + Montadora + Carregador de campo + Portos de Upgrade + todas as 27 estruturas/upgrades restantes → Etapa 9 (Cobre, Suco, Chunks Especiais, Bombas, 6 Estoques, Upgrades ativos, Manivela, Supervigoroso, Receitas Líquido/RF, Bateria de Cobre, Lã levando RF) → Etapa 10 (Golems de Pedra e Ferro, 3 Picaretas, Mineradoras Inicial/Média/Avançada + Upgrade do Nether) → Etapa 11 (Cérebros Simples/Avançados, Cultivador de Cérebros, Pena e Tinteiro, Bancada de Pesquisa e Livro da Árvore + UX/UI) → Etapa 12 (Varinha de Recolher, Copiar/Colar, Múltiplos Pontos + 5 Modos de Distribuição, Coleta do Chão, Aspirador, Barril, Bloco de Caminho e renomear na interface) → Etapa 13 (Combate, 6 peças, Blobs de Carne e Portal Dimensional) → Etapa 14 (Golem Mãe, Montador por 4 estágios e troféu Amor pelos Filhos) → Etapa 15 (Peças de Pernas: Rodas, Pistões, Boia; Processador de Madeira, Farm Aquática, Mobtrap, Eletrificador com chuva/raios e Lingote Eletrificado) → Etapa 16 (Suqueira, Decantador e Estação de Transporte Distante com correio global — 100% das estruturas do mod funcionais) → **Polimento pós-teste (Livro de Golemancia com Guia em 10 capítulos entregue ao nascer, Pesquisa expandida com 24 projetos em 6 ramos + 4 amostras + bônus passivos reais na fábrica, e Blobs de Carne com tamanhos aleatórios e stats proporcionais)**. Há **129 testes automáticos**, todos passando.
+**Etapas concluídas:** projeto base → primeiro golem → peças → armazenamento → base das estruturas + Fornão → plantação → golem de madeira + machado → energia (corda), gerador, engrenagens, Porto de Rotação e Carregadores (1, 2 e 4 vagas) → argila + Mesa Avançada + Montadora + Carregador de campo + Portos de Upgrade + todas as 27 estruturas/upgrades restantes → Etapa 9 (Cobre, Suco, Chunks Especiais, Bombas, 6 Estoques, Upgrades ativos, Manivela, Supervigoroso, Receitas Líquido/RF, Bateria de Cobre, Lã levando RF) → Etapa 10 (Golems de Pedra e Ferro, 3 Picaretas, Mineradoras Inicial/Média/Avançada + Upgrade do Nether) → Etapa 11 (Cérebros Simples/Avançados, Cultivador de Cérebros, Pena e Tinteiro, Bancada de Pesquisa e Livro da Árvore + UX/UI) → Etapa 12 (Varinha de Recolher, Copiar/Colar, Múltiplos Pontos + 5 Modos de Distribuição, Coleta do Chão, Aspirador, Barril, Bloco de Caminho e renomear na interface) → Etapa 13 (Combate, 6 peças, Blobs de Carne e Portal Dimensional) → Etapa 14 (Golem Mãe, Montador por 4 estágios e troféu Amor pelos Filhos) → Etapa 15 (Peças de Pernas: Rodas, Pistões, Boia; Processador de Madeira, Farm Aquática, Mobtrap, Eletrificador com chuva/raios e Lingote Eletrificado) → Etapa 16 (Suqueira, Decantador e Estação de Transporte Distante com correio global — 100% das estruturas do mod funcionais) → Polimento pós-teste (Livro de Golemancia com Guia em 10 capítulos entregue ao nascer, Pesquisa expandida com 24 projetos em 6 ramos + bônus passivos, e Blobs de tamanhos aleatórios) → **Etapa 17 (5 Peças de Interação com Blocos no Mundo: Colocador, Quebrador, Regador com Suco 3×3, Martelo com parada por filtro e Peneira de recursos)**. Há **135 testes automáticos**, todos passando.
 
 ## 14. Roteiro
 
@@ -287,6 +290,9 @@ Cada etapa termina com algo **testável no jogo**. A ordem das próximas é uma 
 | 14 | Golem Mãe | ✅ | Montador por 4 estágios contínuos (0–100%), chefe Golem Mãe (500 HP, 2 fases, 1–8 lutadores, recuo −25%) e troféu Amor pelos Filhos |
 | 15 | Estações especializadas + pernas | ✅ | Peças de Pernas (Rodas, Pistões, Boia), Processador de Madeira, Farm Aquática, Mobtrap, Eletrificador (chuva/raios/RF) e Lingote Eletrificado |
 | 16 | Estações finais | ✅ | Suqueira, Decantador e Estação de Transporte Distante (balões + correio global) — **100% das estruturas funcionais** |
+| 17 | Interação com blocos no mundo | ✅ | Colocador, Quebrador, Regador (Farinha de Osso / Suco 3×3), Martelo (trituração no mundo) e Peneira (extração de recursos) + JEI |
+| 18 | Pecuária automatizada | — | Tesoura, Balde de Madeira (leite/água), Cesto de Ração (reprodução com teto) e Cutelo (abate com condições) |
+| 19 | Habitats e Interface de Entrega | — | Farm de Borboletas (Bloco de Açúcar + Cata-Insetos) e Interface de Entrega ligada à rede de lã |
 
 ## 15. Mapa dos documentos
 

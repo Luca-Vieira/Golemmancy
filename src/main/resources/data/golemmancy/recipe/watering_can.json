@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " C ",
+    "CBC",
+    " M "
+  ],
+  "key": {
+    "C": { "item": "minecraft:copper_ingot" },
+    "B": { "item": "minecraft:bucket" },
+    "M": { "item": "minecraft:bone_meal" }
+  },
+  "result": {
+    "id": "golemmancy:watering_can",
+    "count": 1
+  }
+}

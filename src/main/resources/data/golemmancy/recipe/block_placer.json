@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IPI",
+    "PDP",
+    "   "
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "P": { "tag": "minecraft:planks" },
+    "D": { "item": "minecraft:dispenser" }
+  },
+  "result": {
+    "id": "golemmancy:block_placer",
+    "count": 1
+  }
+}

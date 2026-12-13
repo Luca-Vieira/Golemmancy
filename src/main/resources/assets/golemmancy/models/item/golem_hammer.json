@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "handle": "minecraft:block/stripped_spruce_log",
+    "head": "minecraft:block/cobblestone",
+    "band": "minecraft:block/iron_block",
+    "particle": "minecraft:block/cobblestone"
+  },
+  "elements": [
+    { "from": [7, 1, 7], "to": [9, 13, 9], "faces": { "north": {"texture": "#handle"}, "south": {"texture": "#handle"}, "east": {"texture": "#handle"}, "west": {"texture": "#handle"}, "up": {"texture": "#handle"}, "down": {"texture": "#handle"} } },
+    { "from": [4, 10, 3], "to": [12, 15, 13], "faces": { "north": {"texture": "#head"}, "south": {"texture": "#head"}, "east": {"texture": "#head"}, "west": {"texture": "#head"}, "up": {"texture": "#head"}, "down": {"texture": "#head"} } },
+    { "from": [3.8, 11.5, 6.5], "to": [12.2, 13.5, 9.5], "faces": { "north": {"texture": "#band"}, "south": {"texture": "#band"}, "east": {"texture": "#band"}, "west": {"texture": "#band"}, "up": {"texture": "#band"}, "down": {"texture": "#band"} } }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "wood": "minecraft:block/oak_planks",
+    "iron": "minecraft:block/iron_block",
+    "red": "minecraft:block/redstone_block",
+    "particle": "minecraft:block/oak_planks"
+  },
+  "elements": [
+    { "from": [4, 5, 5], "to": [12, 11, 12], "faces": { "north": {"texture": "#iron"}, "south": {"texture": "#iron"}, "east": {"texture": "#iron"}, "west": {"texture": "#iron"}, "up": {"texture": "#iron"}, "down": {"texture": "#iron"} } },
+    { "from": [4.5, 6.5, 2], "to": [6.5, 9.5, 5], "faces": { "north": {"texture": "#wood"}, "south": {"texture": "#wood"}, "east": {"texture": "#wood"}, "west": {"texture": "#wood"}, "up": {"texture": "#wood"}, "down": {"texture": "#wood"} } },
+    { "from": [9.5, 6.5, 2], "to": [11.5, 9.5, 5], "faces": { "north": {"texture": "#wood"}, "south": {"texture": "#wood"}, "east": {"texture": "#wood"}, "west": {"texture": "#wood"}, "up": {"texture": "#wood"}, "down": {"texture": "#wood"} } },
+    { "from": [6.5, 11, 7], "to": [9.5, 12.5, 10], "faces": { "north": {"texture": "#red"}, "south": {"texture": "#red"}, "east": {"texture": "#red"}, "west": {"texture": "#red"}, "up": {"texture": "#red"}, "down": {"texture": "#red"} } }
+  ]
+}

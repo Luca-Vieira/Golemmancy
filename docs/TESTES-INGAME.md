@@ -606,3 +606,36 @@
   - Compare em combate: Blobs menores se movem mais rápido e têm menos vida; Blobs maiores aguentam bem mais dano, batem mais forte e dropam **`+1 Essência de Blob`** extra ao morrer.
 
 **Observação:**
+
+
+---
+
+## Etapa 17 — Peças de Interação com Blocos no Mundo (Colocador, Quebrador, Regador, Martelo e Peneira)
+
+### 17.1 Colocador e Quebrador de Blocos
+- **Colocador de Blocos** (`1 distribuidor + 2 tábuas + 2 ferros`): equipe nos braços de um golem terrestre, marque um **baú de coleta** com blocos (ex.: Pedregulho) e uma **Área** vazia:
+  - Confira o modelo 3D das pinças no golem, os blocos sendo posicionados nos espaços vazios e o golem devolvendo a sobra ao baú quando a área enche!
+- **Quebrador de Blocos** (`1 picareta de ferro + 1 pá de ferro + 2 ferros + 1 pistão`): equipe nos braços, marque uma **Área** e um **baú de entrega**:
+  - Coloque blocos (ex.: Pedra ou Pedregulho) dentro da área e veja o golem quebrar e entregar os drops no baú — sem nunca quebrar o chão sob seus pés nem estruturas/baús!
+  - Teste configurar um **Filtro** no ponto de entrega para o Quebrador quebrar apenas o tipo de bloco escolhido.
+
+**Observação:**
+
+### 17.2 Regador de Golem (Farinha de Osso e Suco 3×3)
+- **Regador de Golem** (`3 cobres + 1 balde + 1 farinha de osso`): equipe nos braços de um golem e marque a **Área** sobre uma plantação de trigo ou mudas.
+- Teste nos 3 modos de suprimento:
+  - Sem ponto de coleta: aplica estímulo leve de água com partículas de gotas (`SPLASH`);
+  - Com **Farinha de Osso** no ponto de coleta: busca e aplica crescimento garantido com partículas verdes;
+  - Com **Balde de Suco** no baú (ou tanque/Bomba de Suco) no ponto de coleta: consome `50 mB` por uso e acelera uma **área 3×3 inteira** de uma só vez!
+
+**Observação:**
+
+### 17.3 Martelo e Peneira de Golem (Linha de Processamento no Mundo)
+- **Martelo de Golem** (`3 pedregulhos + 2 ferros + 2 gravetos`): equipe nos braços e marque a **Área** sobre blocos de Pedra / Pedregulho / Netherrack:
+  - Veja ele triturar no lugar: `Pedra → Pedregulho → Cascalho → Areia → Argila` (e `Netherrack → Areia das Almas`).
+  - Teste colocar `Areia` no **Filtro do ponto de entrega** (Batuta modo Filtro): o Martelo deve triturar até virar `Areia` e **parar ali** sem virar Argila!
+- **Peneira de Golem** (`4 tábuas + 3 fios + 2 gravetos`): equipe nos braços, marque a **Área** sobre Cascalho / Areia / Terra / Areia das Almas e um **baú de entrega**:
+  - Veja ele peneirar os blocos e entregar minérios/recursos sorteados (Sílex, Pepitas de Ferro/Ouro, Cobre Bruto, Redstone, Lápis, Quartzo, Glowstone, Diamante/Esmeralda raros) no baú!
+- Dica divertida: combine **Colocador + Martelo + Peneira** na mesma área para criar uma fábrica de minérios totalmente no mundo, e confira as 4 novas fichas no **JEI**!
+
+**Observação:**
