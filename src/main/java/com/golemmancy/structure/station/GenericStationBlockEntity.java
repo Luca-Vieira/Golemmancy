@@ -70,7 +70,7 @@ public class GenericStationBlockEntity extends StationControllerBlockEntity impl
     }
 
     public StationSpec getSpec() {
-        return getBlockState().getBlock() instanceof GenericStationBlock block ? block.getSpec() : StationSpec.AQUATIC_FARM;
+        return getBlockState().getBlock() instanceof GenericStationBlock block ? block.getSpec() : StationSpec.JUICER;
     }
 
     @Override

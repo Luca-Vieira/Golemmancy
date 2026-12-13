@@ -1,0 +1,14 @@
+{
+  "textures": {
+    "base": "minecraft:block/piston_side",
+    "head": "minecraft:block/oak_planks",
+    "rod": "minecraft:block/iron_block",
+    "particle": "minecraft:block/piston_side"
+  },
+  "elements": [
+    {"name": "piston_l", "from": [4.5, 2.5, 6.5], "to": [7.5, 6.0, 9.5], "faces": {"north": {"texture": "#base"}, "south": {"texture": "#base"}, "east": {"texture": "#base"}, "west": {"texture": "#base"}, "up": {"texture": "#head"}, "down": {"texture": "#base"}}},
+    {"name": "rod_l", "from": [5.2, 0.0, 7.2], "to": [6.8, 2.5, 8.8], "faces": {"north": {"texture": "#rod"}, "south": {"texture": "#rod"}, "east": {"texture": "#rod"}, "west": {"texture": "#rod"}, "up": {"texture": "#rod"}, "down": {"texture": "#head"}}},
+    {"name": "piston_r", "from": [8.5, 2.5, 6.5], "to": [11.5, 6.0, 9.5], "faces": {"north": {"texture": "#base"}, "south": {"texture": "#base"}, "east": {"texture": "#base"}, "west": {"texture": "#base"}, "up": {"texture": "#head"}, "down": {"texture": "#base"}}},
+    {"name": "rod_r", "from": [9.2, 0.0, 7.2], "to": [10.8, 2.5, 8.8], "faces": {"north": {"texture": "#rod"}, "south": {"texture": "#rod"}, "east": {"texture": "#rod"}, "west": {"texture": "#rod"}, "up": {"texture": "#rod"}, "down": {"texture": "#head"}}}
+  ]
+}

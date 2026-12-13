@@ -319,7 +319,7 @@ public class GolemPartsScreen extends AbstractContainerScreen<GolemPartsMenu> {
             case HEAD -> new ItemStack(ModItems.STRAW_HAT.get());
             case ARMS -> new ItemStack(ModItems.BASKET.get());
             case CORE -> new ItemStack(ModItems.ARMOR_PLATE.get());
-            case LEGS -> ItemStack.EMPTY;
+            case LEGS -> new ItemStack(ModItems.WHEEL_LEGS.get());
         };
     }
 }

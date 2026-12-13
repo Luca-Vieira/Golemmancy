@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "WWW",
+    "PBP"
+  ],
+  "key": {
+    "W": { "tag": "minecraft:wool" },
+    "P": { "tag": "minecraft:planks" },
+    "B": { "item": "minecraft:oak_boat" }
+  },
+  "result": {
+    "id": "golemmancy:float_legs",
+    "count": 1
+  }
+}

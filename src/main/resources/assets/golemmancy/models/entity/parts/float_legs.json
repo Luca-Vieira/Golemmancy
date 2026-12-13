@@ -1,0 +1,12 @@
+{
+  "textures": {
+    "buoy": "minecraft:block/orange_wool",
+    "trim": "minecraft:block/white_wool",
+    "wood": "minecraft:block/oak_planks",
+    "particle": "minecraft:block/orange_wool"
+  },
+  "elements": [
+    {"name": "ring", "from": [2.5, 0.5, 4.5], "to": [13.5, 3.8, 11.5], "faces": {"north": {"texture": "#buoy"}, "south": {"texture": "#buoy"}, "east": {"texture": "#trim"}, "west": {"texture": "#trim"}, "up": {"texture": "#buoy"}, "down": {"texture": "#wood"}}},
+    {"name": "keel", "from": [4.5, 0.0, 5.5], "to": [11.5, 1.0, 10.5], "faces": {"north": {"texture": "#wood"}, "south": {"texture": "#wood"}, "east": {"texture": "#wood"}, "west": {"texture": "#wood"}, "up": {"texture": "#wood"}, "down": {"texture": "#wood"}}}
+  ]
+}

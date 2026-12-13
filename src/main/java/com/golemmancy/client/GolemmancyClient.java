@@ -12,11 +12,13 @@ import com.golemmancy.client.render.StoneGolemRenderer;
 import com.golemmancy.client.render.StrawGolemRenderer;
 import com.golemmancy.client.render.StructurePartModel;
 import com.golemmancy.client.screen.AdvancedTableScreen;
+import com.golemmancy.client.screen.AquaticFarmScreen;
 import com.golemmancy.client.screen.BrainCultivatorScreen;
 import com.golemmancy.client.screen.ChargingStationScreen;
 import com.golemmancy.client.screen.ConnectorScreen;
 import com.golemmancy.client.screen.CrankUpgradeScreen;
 import com.golemmancy.client.screen.DimensionalPortalScreen;
+import com.golemmancy.client.screen.ElectrifierScreen;
 import com.golemmancy.client.screen.EnergyStockScreen;
 import com.golemmancy.client.screen.FluidPumpScreen;
 import com.golemmancy.client.screen.FluidStockScreen;
@@ -25,7 +27,9 @@ import com.golemmancy.client.screen.GolemAssemblerScreen;
 import com.golemmancy.client.screen.GolemPartsScreen;
 import com.golemmancy.client.screen.ItemStockScreen;
 import com.golemmancy.client.screen.MinerScreen;
+import com.golemmancy.client.screen.MobTrapScreen;
 import com.golemmancy.client.screen.MotherAssemblerScreen;
+import com.golemmancy.client.screen.WoodProcessorScreen;
 import com.golemmancy.client.structure.StructureOverlay;
 import com.golemmancy.client.screen.GreatFurnaceScreen;
 import com.golemmancy.client.screen.PointFilterScreen;
@@ -94,6 +98,10 @@ public class GolemmancyClient {
         event.register(ModMenus.RESEARCH_BENCH.get(), ResearchBenchScreen::new);
         event.register(ModMenus.DIMENSIONAL_PORTAL.get(), DimensionalPortalScreen::new);
         event.register(ModMenus.MOTHER_ASSEMBLER.get(), MotherAssemblerScreen::new);
+        event.register(ModMenus.WOOD_PROCESSOR.get(), WoodProcessorScreen::new);
+        event.register(ModMenus.AQUATIC_FARM.get(), AquaticFarmScreen::new);
+        event.register(ModMenus.MOB_TRAP.get(), MobTrapScreen::new);
+        event.register(ModMenus.ELECTRIFIER.get(), ElectrifierScreen::new);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {

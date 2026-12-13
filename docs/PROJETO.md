@@ -210,6 +210,7 @@ Recursos em `src/main/resources/`:
 | Escudo de golem | Coração | +6 armadura e −25% dano recebido em combate | 1 escudo + 5 ferros + 1 ouro |
 | Explosão de gelo | Coração | Com vida baixa/fogo: apaga chamas, solidifica lava e congela inimigos | 2 Essências de Blob + 4 gelos compactados + 2 diamantes + 1 ferro |
 | Espada / Lança / Besta / Lança-chamas | Braços | Armas de combate (corpo-a-corpo, alcance longo, distância e área de fogo; Ferro +25% dano) | Receitas de ferro/diamante/besta/Essência de Blob |
+| Rodas / Pistões / Boia | Pernas | +40% vel. no plano / sobe degraus de 2 blocos (+10% vel.) / anda sobre a água | Tábuas+engrenagem+ferro / pistões+ferro+redstone / lã+tábuas+bote |
 | Luvas de forno | Braços | Operar o Fornão | 2 couros + 2 lãs brancas |
 | Luvas de couro | Braços | Operar a Mesa Avançada | 4 couros + 1 fio |
 | Mãos hábeis | Braços | Operar a Montadora de Golems | 2 ferros + 2 couros + 1 redstone |
@@ -252,10 +253,14 @@ Recursos em `src/main/resources/`:
 | Cultivador de Cérebros 🔨 | Materiais + Suco (+ RF) | Produz **Cérebro Simples** e **Cérebro Avançado** (`3×3×3`, 2 Portos + 2 Upgrades); **+50% mais rápido** ao lado de uma Bancada de Pesquisa |
 | Portal Dimensional 🔨 | Catalisador (+ Suco / RF) | Invoca **Blobs de Carne** (níveis 1/2/3, máx. 4 ativos) na arena limpa à frente; exige golem lutador; só golems matam Blobs (dropam **Essência** e **Núcleo de Blob**) |
 | Montador da Golem Mãe 🔨 | 4 estágios contínuos (itens + Suco/RF) | Monta a **Golem Mãe** (0–100%), desperta a luta final (1–8 golems lutadores; perder recua −25%); vitória dropa o troféu **Amor pelos Filhos** |
-| Estações de produção restantes *(formas)* | Materiais temáticos | Farm Aquática, Suqueira, Decantador, Eletrificador, Processador de Madeira, Mobtrap e Estação de Transporte Distante (todas montáveis com silhueta, auto-build e JEI) |
+| Processador de Madeira 🔨 | Troncos | 1 Tronco → 6 Tábuas (+25% Papel), 12 Gravetos, Descascado (+1 Graveto) ou 12 Lajes; Madeira +30%, RF +50%, Manivela +50% |
+| Farm Aquática 🔨 | Água / Suco (opcionais) | Recursos marinhos (Alga, Peixes, Tinta, Prismarinho, Náutilo, Coração do Mar); Água +50% vel., Suco 2× drops, Cobre +25% |
+| Mobtrap 🔨 | Operador lutador (+ RF/Suco) | Sorteia drops de Overworld, Nether (Blaze/Magma/Ghast) e End/Raro (Ender/Shulker/Slime) sem gerar mobs; Ferro +25% |
+| Eletrificador 🔨 | Itens + RF / Chuva / Raios | Acumula até 100.000 RF (Upgrade, chuva +25/t, tempestade +120/t, raios +15.000 RF); gera **Lingote Eletrificado**, Diamante, Redstone e Núcleo de Blob |
+| Estações restantes *(formas)* | Materiais temáticos | Suqueira, Decantador e Estação de Transporte Distante (3 restantes, todas montáveis com silhueta, auto-build e JEI) |
 | Upgrades de estrutura (5) 🔨 | Materiais temáticos | **Manivela** (`2×2×2`, +50% vel., só 1 estrutura), **Combustão**, **Líquidos** (8.000 mB), **Energia** (32.000 RF) (100% em 1 estrutura · 50% divididos) e **Upgrade do Nether** (`2×2×2`, converte Mineradora Avançada para recursos do Nether) — todos funcionais |
 
-**Etapas concluídas:** projeto base → primeiro golem → peças → armazenamento → base das estruturas + Fornão → plantação → golem de madeira + machado → energia (corda), gerador, engrenagens, Porto de Rotação e Carregadores (1, 2 e 4 vagas) → argila + Mesa Avançada + Montadora + Carregador de campo + Portos de Upgrade + todas as 27 estruturas/upgrades restantes → Etapa 9 (Cobre, Suco, Chunks Especiais, Bombas, 6 Estoques, Upgrades ativos, Manivela, Supervigoroso, Receitas Líquido/RF, Bateria de Cobre, Lã levando RF) → Etapa 10 (Golems de Pedra e Ferro, 3 Picaretas, Mineradoras Inicial/Média/Avançada + Upgrade do Nether) → Etapa 11 (Cérebros Simples/Avançados, Cultivador de Cérebros, Pena e Tinteiro, Bancada de Pesquisa e Livro da Árvore + UX/UI) → Etapa 12 (Varinha de Recolher, Copiar/Colar, Múltiplos Pontos + 5 Modos de Distribuição, Coleta do Chão, Aspirador, Barril, Bloco de Caminho e renomear na interface) → Etapa 13 (Combate, 6 peças, Blobs de Carne e Portal Dimensional) → **Etapa 14 (Golem Mãe — chefe final com 2 fases e barra de boss, Montador da Golem Mãe por 4 estágios contínuos com limite 1–8 lutadores e recuo −25%, e troféu Amor pelos Filhos)**. Há **121 testes automáticos**, todos passando.
+**Etapas concluídas:** projeto base → primeiro golem → peças → armazenamento → base das estruturas + Fornão → plantação → golem de madeira + machado → energia (corda), gerador, engrenagens, Porto de Rotação e Carregadores (1, 2 e 4 vagas) → argila + Mesa Avançada + Montadora + Carregador de campo + Portos de Upgrade + todas as 27 estruturas/upgrades restantes → Etapa 9 (Cobre, Suco, Chunks Especiais, Bombas, 6 Estoques, Upgrades ativos, Manivela, Supervigoroso, Receitas Líquido/RF, Bateria de Cobre, Lã levando RF) → Etapa 10 (Golems de Pedra e Ferro, 3 Picaretas, Mineradoras Inicial/Média/Avançada + Upgrade do Nether) → Etapa 11 (Cérebros Simples/Avançados, Cultivador de Cérebros, Pena e Tinteiro, Bancada de Pesquisa e Livro da Árvore + UX/UI) → Etapa 12 (Varinha de Recolher, Copiar/Colar, Múltiplos Pontos + 5 Modos de Distribuição, Coleta do Chão, Aspirador, Barril, Bloco de Caminho e renomear na interface) → Etapa 13 (Combate, 6 peças, Blobs de Carne e Portal Dimensional) → Etapa 14 (Golem Mãe, Montador por 4 estágios e troféu Amor pelos Filhos) → **Etapa 15 (Peças de Pernas: Rodas, Pistões, Boia; Processador de Madeira, Farm Aquática, Mobtrap, Eletrificador com chuva/raios e Lingote Eletrificado)**. Há **125 testes automáticos**, todos passando.
 
 ## 14. Roteiro
 
@@ -278,6 +283,8 @@ Cada etapa termina com algo **testável no jogo**. A ordem das próximas é uma 
 | 12 | Ordens avançadas | ✅ | Varinha de Recolher, Copiar/Colar (Batuta + Cartão), vários pontos (4/8) + 5 modos de distribuição, coleta do chão + Aspirador + Barril (+32), Bloco de Caminho (+25% vel.) |
 | 13 | Combate + portal dimensional | ✅ | 6 peças de combate (Espada, Lança, Besta, Lança-Chamas, Escudo, Explosão de Gelo), Blobs de Carne (3 níveis), Essência/Núcleo de Blob e Portal Dimensional funcional |
 | 14 | Golem Mãe | ✅ | Montador por 4 estágios contínuos (0–100%), chefe Golem Mãe (500 HP, 2 fases, 1–8 lutadores, recuo −25%) e troféu Amor pelos Filhos |
+| 15 | Estações especializadas + pernas | ✅ | Peças de Pernas (Rodas, Pistões, Boia), Processador de Madeira, Farm Aquática, Mobtrap, Eletrificador (chuva/raios/RF) e Lingote Eletrificado |
+| 16 | Estações finais | — | Suqueira, Decantador e Estação de Transporte Distante |
 
 ## 15. Mapa dos documentos
 

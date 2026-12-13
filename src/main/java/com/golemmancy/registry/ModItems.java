@@ -87,6 +87,22 @@ public final class ModItems {
             ITEMS.registerItem("frost_nova_core", props -> new GolemPartItem(props, PartSlot.CORE, GolemPartItem.Stats.NONE),
                     new Item.Properties().stacksTo(16));
 
+    // ---- peças de pernas (§3.5)
+    /** Pernas: rodas (+40% velocidade no plano). */
+    public static final DeferredItem<GolemPartItem> WHEEL_LEGS =
+            ITEMS.registerItem("wheel_legs", props -> new GolemPartItem(props, PartSlot.LEGS, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
+    /** Pernas: pistões (sobe degraus de até 2 blocos + 10% velocidade). */
+    public static final DeferredItem<GolemPartItem> PISTON_LEGS =
+            ITEMS.registerItem("piston_legs", props -> new GolemPartItem(props, PartSlot.LEGS, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
+    /** Pernas: boia (anda sobre a água sem afundar). */
+    public static final DeferredItem<GolemPartItem> FLOAT_LEGS =
+            ITEMS.registerItem("float_legs", props -> new GolemPartItem(props, PartSlot.LEGS, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
     /** Braços: luvas de forno. Exigidas para operar o Fornão. */
     public static final DeferredItem<GolemPartItem> OVEN_GLOVES =
             ITEMS.registerItem("oven_gloves", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
@@ -163,9 +179,10 @@ public final class ModItems {
             ITEMS.registerItem("golem_flamethrower", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
                     new Item.Properties().stacksTo(16));
 
-    // ---- espólios dos Blobs de Carne (§8.4)
+    // ---- espólios dos Blobs de Carne (§8.4) e itens processados (§8.3)
     public static final DeferredItem<Item> BLOB_ESSENCE = ITEMS.registerSimpleItem("blob_essence");
     public static final DeferredItem<Item> BLOB_CORE = ITEMS.registerSimpleItem("blob_core");
+    public static final DeferredItem<Item> ELECTRIFIED_INGOT = ITEMS.registerSimpleItem("electrified_ingot");
 
     // ---- blocos das estruturas
     public static final DeferredItem<BlockItem> GOLEM_PORT = ITEMS.registerSimpleBlockItem(ModBlocks.GOLEM_PORT);
@@ -241,6 +258,16 @@ public final class ModItems {
             properties -> new StationControllerItem(ModBlocks.MOTHER_ASSEMBLER.get(), properties));
     public static final DeferredItem<LoveForChildrenItem> LOVE_FOR_CHILDREN = ITEMS.registerItem("love_for_children",
             LoveForChildrenItem::new, new Item.Properties());
+
+    // ---- estações especializadas (Etapa 15)
+    public static final DeferredItem<StationControllerItem> WOOD_PROCESSOR = ITEMS.registerItem("wood_processor",
+            properties -> new StationControllerItem(ModBlocks.WOOD_PROCESSOR.get(), properties));
+    public static final DeferredItem<StationControllerItem> AQUATIC_FARM = ITEMS.registerItem("aquatic_farm",
+            properties -> new StationControllerItem(ModBlocks.AQUATIC_FARM.get(), properties));
+    public static final DeferredItem<StationControllerItem> MOB_TRAP = ITEMS.registerItem("mob_trap",
+            properties -> new StationControllerItem(ModBlocks.MOB_TRAP.get(), properties));
+    public static final DeferredItem<StationControllerItem> ELECTRIFIER = ITEMS.registerItem("electrifier",
+            properties -> new StationControllerItem(ModBlocks.ELECTRIFIER.get(), properties));
 
     // ---- estruturas restantes (§8.3, §8.7 e §9.1 — todas com silhueta e auto-build)
     public static final List<DeferredItem<StationControllerItem>> GENERIC_STATIONS = ModBlocks.GENERIC_STATIONS.stream()

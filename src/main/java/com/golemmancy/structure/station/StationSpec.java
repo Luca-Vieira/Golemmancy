@@ -15,15 +15,11 @@ import net.minecraft.network.chat.Component;
  * trocar a classe de bloco/entidade mantendo o mesmo ID, forma JSON, receita e traduções.
  */
 public enum StationSpec {
-    // ---- Produção e Processamento (7)
-    AQUATIC_FARM("aquatic_farm", true, "op.any", "summary.aquatic_farm", "tip.aquatic_farm"),
+    // ---- Produção e Processamento (2 restantes)
     JUICER("juicer", true, "op.any", "summary.juicer", "tip.juicer"),
     DECANTER("decanter", true, "op.any", "summary.decanter", "tip.decanter"),
-    ELECTRIFIER("electrifier", true, "op.any", "summary.electrifier", "tip.electrifier"),
-    WOOD_PROCESSOR("wood_processor", true, "op.any", "summary.wood_processor", "tip.wood_processor"),
-    MOB_TRAP("mob_trap", true, "op.any", "summary.mob_trap", "tip.mob_trap"),
 
-    // ---- Avançadas (1)
+    // ---- Avançadas (1 restante)
     DISTANT_TRANSPORT("distant_transport", true, "op.any", "summary.distant_transport", "tip.distant_transport");
 
     private static final Map<String, StationSpec> BY_ID = Arrays.stream(values())
@@ -68,11 +64,11 @@ public enum StationSpec {
     }
 
     public static StationSpec byId(String id) {
-        return BY_ID.getOrDefault(id, AQUATIC_FARM);
+        return BY_ID.getOrDefault(id, JUICER);
     }
 
     public static StationSpec byOrdinal(int ordinal) {
         StationSpec[] all = values();
-        return ordinal >= 0 && ordinal < all.length ? all[ordinal] : AQUATIC_FARM;
+        return ordinal >= 0 && ordinal < all.length ? all[ordinal] : JUICER;
     }
 }

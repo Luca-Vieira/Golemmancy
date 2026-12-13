@@ -146,6 +146,8 @@ public abstract class BaseGolem extends PathfinderMob {
     private static final ResourceLocation BOOST_HEALTH_ID = Golemmancy.id("boost_health");
     private static final ResourceLocation BOOST_SPEED_ID = Golemmancy.id("boost_speed");
     private static final ResourceLocation PATH_SPEED_ID = Golemmancy.id("path_speed");
+    private static final ResourceLocation LEGS_SPEED_ID = Golemmancy.id("legs_speed");
+    private static final ResourceLocation LEGS_STEP_ID = Golemmancy.id("legs_step");
 
     /** Distância (em blocos) do centro do baú em que o golem já consegue mexer nele. */
     private static final double REACH = 2.0;
@@ -164,6 +166,9 @@ public abstract class BaseGolem extends PathfinderMob {
     private boolean hasVacuumCore;
     private boolean hasShieldCore;
     private boolean hasFrostNovaCore;
+    private boolean hasWheelLegs;
+    private boolean hasPistonLegs;
+    private boolean hasFloatLegs;
     private float weaponDamage;
     private double weaponRange;
     private int weaponCooldown = 20;
@@ -345,6 +350,27 @@ public abstract class BaseGolem extends PathfinderMob {
     public boolean hasFrostNovaCore() {
         refreshPartsIfNeeded();
         return hasFrostNovaCore;
+    }
+
+    public boolean hasWheelLegs() {
+        refreshPartsIfNeeded();
+        return hasWheelLegs;
+    }
+
+    public boolean hasPistonLegs() {
+        refreshPartsIfNeeded();
+        return hasPistonLegs;
+    }
+
+    public boolean hasFloatLegs() {
+        refreshPartsIfNeeded();
+        return hasFloatLegs;
+    }
+
+    /** Boia (§3.5): mantém o golem flutuando na superfície da água sem afundar. */
+    @Override
+    public boolean canStandOnFluid(net.minecraft.world.level.material.FluidState fluidState) {
+        return hasFloatLegs() && fluidState.is(net.minecraft.tags.FluidTags.WATER);
     }
 
     @Override
@@ -615,6 +641,9 @@ public abstract class BaseGolem extends PathfinderMob {
         boolean vacuum = false;
         boolean shield = false;
         boolean frostNova = false;
+        boolean wheels = false;
+        boolean pistons = false;
+        boolean floats = false;
         float dmg = 0.0F;
         double range = 2.2;
         int cd = 20;
@@ -630,6 +659,11 @@ public abstract class BaseGolem extends PathfinderMob {
             if (partStack.is(ModItems.VACUUM_CORE.get())) vacuum = true;
             if (partStack.is(ModItems.GOLEM_SHIELD.get())) shield = true;
             if (partStack.is(ModItems.FROST_NOVA_CORE.get())) frostNova = true;
+            if (i == PartSlot.LEGS_INDEX) {
+                if (partStack.is(ModItems.WHEEL_LEGS.get())) wheels = true;
+                else if (partStack.is(ModItems.PISTON_LEGS.get())) pistons = true;
+                else if (partStack.is(ModItems.FLOAT_LEGS.get())) floats = true;
+            }
             if (i == PartSlot.ARMS_INDEX) {
                 if (partStack.is(ModItems.GOLEM_SWORD.get())) {
                     dmg = 6.0F;
@@ -663,6 +697,9 @@ public abstract class BaseGolem extends PathfinderMob {
         this.hasVacuumCore = vacuum;
         this.hasShieldCore = shield;
         this.hasFrostNovaCore = frostNova;
+        this.hasWheelLegs = wheels;
+        this.hasPistonLegs = pistons;
+        this.hasFloatLegs = floats;
         this.weaponDamage = dmg;
         this.weaponRange = range;
         this.weaponCooldown = cd;
@@ -676,6 +713,25 @@ public abstract class BaseGolem extends PathfinderMob {
                 if (armor > 0) {
                     armorAttribute.addTransientModifier(
                             new AttributeModifier(PART_ARMOR_ID, armor, AttributeModifier.Operation.ADD_VALUE));
+                }
+            }
+            AttributeInstance moveSpeed = getAttribute(Attributes.MOVEMENT_SPEED);
+            if (moveSpeed != null) {
+                moveSpeed.removeModifier(LEGS_SPEED_ID);
+                if (wheels) {
+                    moveSpeed.addTransientModifier(new AttributeModifier(LEGS_SPEED_ID, 0.40,
+                            AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+                } else if (pistons) {
+                    moveSpeed.addTransientModifier(new AttributeModifier(LEGS_SPEED_ID, 0.10,
+                            AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+                }
+            }
+            AttributeInstance stepHeight = getAttribute(Attributes.STEP_HEIGHT);
+            if (stepHeight != null) {
+                stepHeight.removeModifier(LEGS_STEP_ID);
+                if (pistons) {
+                    stepHeight.addTransientModifier(new AttributeModifier(LEGS_STEP_ID, 1.5,
+                            AttributeModifier.Operation.ADD_VALUE));
                 }
             }
             if (!brain) getNavigation().stop();
@@ -1490,6 +1546,11 @@ public abstract class BaseGolem extends PathfinderMob {
         super.aiStep();
         if (!level().isClientSide && hasBrain() && !isWoundDown() && isMovingForWind()) {
             drainWind(getMovementWindDrain());
+            // Boia nas pernas: sobe rapidamente para a superfície se entrar na água.
+            if (hasFloatLegs() && isInWater()) {
+                Vec3 v = getDeltaMovement();
+                if (v.y < 0.08) setDeltaMovement(v.x, 0.08, v.z);
+            }
             if ((tickCount + getId()) % 10 == 0) {
                 Block pathBlock = getPathBlock();
                 if (pathBlock != null) {

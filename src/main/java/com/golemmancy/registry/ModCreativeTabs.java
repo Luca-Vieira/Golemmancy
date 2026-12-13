@@ -33,6 +33,9 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.BARREL_CORE.get());
                         output.accept(ModItems.GOLEM_SHIELD.get());
                         output.accept(ModItems.FROST_NOVA_CORE.get());
+                        output.accept(ModItems.WHEEL_LEGS.get());
+                        output.accept(ModItems.PISTON_LEGS.get());
+                        output.accept(ModItems.FLOAT_LEGS.get());
                         output.accept(ModItems.OVEN_GLOVES.get());
                         output.accept(ModItems.LEATHER_GLOVES.get());
                         output.accept(ModItems.NIMBLE_HANDS.get());
@@ -50,6 +53,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.GOLEM_FLAMETHROWER.get());
                         output.accept(ModItems.BLOB_ESSENCE.get());
                         output.accept(ModItems.BLOB_CORE.get());
+                        output.accept(ModItems.ELECTRIFIED_INGOT.get());
                         output.accept(ModItems.LOVE_FOR_CHILDREN.get());
                         output.accept(ModItems.COMMAND_BATON.get());
                         output.accept(ModItems.RECALL_WAND.get());
@@ -102,6 +106,10 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.RESEARCH_BENCH.get());
                         output.accept(ModItems.DIMENSIONAL_PORTAL.get());
                         output.accept(ModItems.MOTHER_ASSEMBLER.get());
+                        output.accept(ModItems.WOOD_PROCESSOR.get());
+                        output.accept(ModItems.AQUATIC_FARM.get());
+                        output.accept(ModItems.MOB_TRAP.get());
+                        output.accept(ModItems.ELECTRIFIER.get());
                         for (var station : ModItems.GENERIC_STATIONS) {
                             output.accept(station.get());
                         }

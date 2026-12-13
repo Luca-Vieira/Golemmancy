@@ -7,8 +7,10 @@ import com.golemmancy.storage.ShelfBlockEntity;
 import com.golemmancy.storage.StorageInterfaceBlockEntity;
 import com.golemmancy.structure.GolemPortBlockEntity;
 import com.golemmancy.structure.StructurePartBlockEntity;
+import com.golemmancy.structure.aquatic.AquaticFarmBlockEntity;
 import com.golemmancy.structure.assembler.GolemAssemblerBlockEntity;
 import com.golemmancy.structure.brain.BrainCultivatorBlockEntity;
+import com.golemmancy.structure.electrifier.ElectrifierBlockEntity;
 import com.golemmancy.structure.energy.ChargingStationBlockEntity;
 import com.golemmancy.structure.energy.PowerGeneratorBlockEntity;
 import com.golemmancy.structure.energy.RotationPortBlockEntity;
@@ -16,6 +18,7 @@ import com.golemmancy.structure.fluid.FluidPumpBlockEntity;
 import com.golemmancy.structure.fluid.FluidStockBlockEntity;
 import com.golemmancy.structure.furnace.GreatFurnaceBlockEntity;
 import com.golemmancy.structure.miner.MinerBlockEntity;
+import com.golemmancy.structure.mobtrap.MobTrapBlockEntity;
 import com.golemmancy.structure.mother.MotherAssemblerBlockEntity;
 import com.golemmancy.structure.portal.DimensionalPortalBlockEntity;
 import com.golemmancy.structure.station.GenericStationBlockEntity;
@@ -25,6 +28,7 @@ import com.golemmancy.structure.table.AdvancedTableBlockEntity;
 import com.golemmancy.structure.upgrade.CrankUpgradeBlockEntity;
 import com.golemmancy.structure.upgrade.NetherUpgradeBlockEntity;
 import com.golemmancy.structure.upgrade.StructureUpgradeBlockEntity;
+import com.golemmancy.structure.wood.WoodProcessorBlockEntity;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
@@ -183,6 +187,30 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MotherAssemblerBlockEntity>> MOTHER_ASSEMBLER =
             BLOCK_ENTITIES.register("mother_assembler", () -> BlockEntityType.Builder
                     .of(MotherAssemblerBlockEntity::new, ModBlocks.MOTHER_ASSEMBLER.get())
+                    .build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WoodProcessorBlockEntity>> WOOD_PROCESSOR =
+            BLOCK_ENTITIES.register("wood_processor", () -> BlockEntityType.Builder
+                    .of(WoodProcessorBlockEntity::new, ModBlocks.WOOD_PROCESSOR.get())
+                    .build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AquaticFarmBlockEntity>> AQUATIC_FARM =
+            BLOCK_ENTITIES.register("aquatic_farm", () -> BlockEntityType.Builder
+                    .of(AquaticFarmBlockEntity::new, ModBlocks.AQUATIC_FARM.get())
+                    .build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MobTrapBlockEntity>> MOB_TRAP =
+            BLOCK_ENTITIES.register("mob_trap", () -> BlockEntityType.Builder
+                    .of(MobTrapBlockEntity::new, ModBlocks.MOB_TRAP.get())
+                    .build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ElectrifierBlockEntity>> ELECTRIFIER =
+            BLOCK_ENTITIES.register("electrifier", () -> BlockEntityType.Builder
+                    .of(ElectrifierBlockEntity::new, ModBlocks.ELECTRIFIER.get())
                     .build(null));
 
     /**

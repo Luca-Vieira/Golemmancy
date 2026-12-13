@@ -148,11 +148,11 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
   - ✅ **tanque**, **eficiência**, **baterias maiores**, **motor a combustão**;
   - 🔨 **aspirador de pó:** puxa itens até o golem (4,5 blocos) e **aumenta a área de coleta (+2 raio)**;
   - 🔨 **explosão de gelo:** abaixo de 35% de vida ou sob fogo/lava, apaga chamas, solidifica lava (obsidiana/pedregulho) e congela inimigos próximos (Lentidão III + 4 dano de gelo; recarga 15 s).
-- ✅ **Pernas:**
+- 🔨 **Pernas:**
   - **pés** (padrão);
-  - **rodas** (rápidas no plano, ruins em subidas);
-  - **pistões** (pulam alto, sobem 2 blocos);
-  - **boia** (anda na água).
+  - **rodas** (+40% velocidade no plano);
+  - **pistões** (sobe degraus de até 2 blocos + 10% velocidade);
+  - **boia** (anda sobre a água sem afundar).
 
 ### 3.6 Golem de lã
 
@@ -465,12 +465,12 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
 | **Mineradora inicial** 🔨 | — | Minérios básicos e pedras | 3×3×3 (2 Portos + 1 Upgrade). Exige Chunk Rica em Minérios (máx. 4/nível) e Picareta de Pedra+ (Pedra +30%). Tabela por dados (`golemmancy:mining`) + JEI |
 | **Mineradora média** 🔨 | Upgrades opcionais (RF / Água / Suco) | Minérios médios | 3×4×3 (2 Portos + 2 Upgrades). Exige Picareta de Ferro+. RF +50% vel., Água +25% vel., Suco 2× drops |
 | **Mineradora avançada** 🔨 | Upgrades opcionais + Upgrade do Nether | Minérios avançados (ou Nether) | 5×4×5 (2 Portos + 3 Upgrades). Exige Picareta de Diamante. **Upgrade do Nether (`2×2×2`)** troca para recursos do Nether (Quartzo, Pedra Luminosa, Ouro, Magma, Detritos Ancestrais) |
-| **Farm aquática** 🔨 *(forma)* | Talvez itens ou líquidos | Recursos do mar | Forma provisória 5×3×5 (2 Portos + 2 Upgrades) *(funcionalidade na próxima etapa)* |
+| **Farm aquática** 🔨 | Água / Suco (opcionais) | Recursos do mar (Alga, Peixes, Tinta, Prismarinho, Náutilo, Coração do Mar) | 5×3×5 (2 Portos + 2 Upgrades). Água +50% vel., Suco 2× drops, Cobre +25%, Manivela +50% |
 | **Suqueira** 🔨 *(forma)* | 2 líquidos, ou 1 a 4 itens diferentes | Sempre 1 líquido | Forma provisória 3×3×3 (2 Portos + 2 Upgrades) *(funcionalidade na próxima etapa)* |
 | **Decantador** 🔨 *(forma)* | **Líquido + itens** | Sempre 1 item | Forma provisória 3×3×3 (2 Portos + 2 Upgrades) *(funcionalidade na próxima etapa)* |
-| **Eletrificador** 🔨 *(forma)* | 1 ou mais itens | 1 ou mais itens | Forma provisória 3×4×3 com para-raios no topo (2 Portos + 2 Upgrades). Acumula energia do upgrade de energia, da **chuva** e dos **raios** *(funcionalidade na próxima etapa)* |
-| **Processador de madeira** 🔨 *(forma)* | Madeira | Itens processados | Forma provisória 3×2×3 (2 Portos + 1 Upgrade) *(funcionalidade na próxima etapa)* |
-| **Mobtrap** 🔨 *(forma)* | Itens e líquidos | Itens e líquidos | Forma provisória 5×4×5 (2 Portos + 2 Upgrades). Sem mobs de verdade: sorteia os drops *(funcionalidade na próxima etapa)* |
+| **Eletrificador** 🔨 | Itens + carga (RF, chuva ou raios) | Lingote Eletrificado, Diamante, Redstone, Núcleo de Blob | 3×4×3 com para-raios no topo (2 Portos + 2 Upgrades). Acumula RF do Upgrade, chuva (+25/t), tempestade (+120/t) e raios (+15.000 RF). Cobre +25% |
+| **Processador de madeira** 🔨 | Troncos | 6 Tábuas (+Papel), 12 Gravetos, Descascado (+Graveto) ou 12 Lajes | 3×2×3 (2 Portos + 1 Upgrade). 50% mais rendimento que bancada; Madeira +30% vel., RF +50%, Manivela +50% |
+| **Mobtrap** 🔨 | Operador lutador (+ RF/Suco nos modos avançados) | Drops de Overworld, Nether e End/Raro | 5×4×5 (2 Portos + 2 Upgrades). Zero entidades reais (sem lag); Ferro +25% vel., Manivela +50% |
 | **Cultivador de cérebros** 🔨 | Itens + Suco (+ RF no Avançado) | Cérebro Simples e Avançado | 3×3×3 (2 Portos + 2 Upgrades). **+50% velocidade** ao lado de uma Bancada de Pesquisa |
 | **Mesa avançada** 🔨 | Itens (+ líquidos e energia via upgrades) | Resultado | Forma provisória 3×2×3. Grade 3×3 designada (+ JEI) ou crafting livre; operada com **Luvas de Couro** (Argila +25% rápido). Aceita upgrades de desempenho (ex.: Manivela) e upgrades de líquido e energia que **desbloqueiam novas receitas** consumindo líquidos e energia |
 | **Montadora de golems** 🔨 | Itens + catalisador opcional (suco depois) | Golems montados (mais baratos e com buffs), peças e receitas customizadas | Forma provisória 3×3×3. Receitas por dados (`golemmancy:golem_assembly`, aceita datapacks e KubeJS) + aba e botão `+` no JEI. Operada por **Argila com Mãos Hábeis** (e no futuro também Ferro). Catalisador (também via porto): **Redstone** = +50% velocidade; **Pó de Pedra Luminosa** = golem **Vigoroso** (+25% corda máxima, +20% vida). Futuro: **suco** dará buffs ainda maiores |

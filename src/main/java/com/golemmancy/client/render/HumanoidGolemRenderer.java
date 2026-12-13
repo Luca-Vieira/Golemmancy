@@ -117,6 +117,7 @@ public class HumanoidGolemRenderer<T extends BaseGolem> extends EntityRenderer<T
         boolean carrying = !carried.isEmpty();
         ItemStack headPart = golem.getPart(PartSlot.HEAD_INDEX);
         ItemStack armsPart = golem.getPart(PartSlot.ARMS_INDEX);
+        ItemStack legsPart = golem.getPart(PartSlot.LEGS_INDEX);
         ItemStack corePart = golem.getPart(PartSlot.FIRST_CORE_INDEX);
         boolean holdsArmsPart = !armsPart.isEmpty();
         // Carregando (ou segurando o cesto): braços esticados para frente. Andando sem nada: balançam.
@@ -128,8 +129,12 @@ public class HumanoidGolemRenderer<T extends BaseGolem> extends EntityRenderer<T
         int overlay = LivingEntityRenderer.getOverlayCoords(golem, 0.0F);
 
         Layout l = layout;
-        renderPart(poseStack, vertices, leftLeg, l.leftLegX(), l.legPivotY(), 8, legSwing, 0, packedLight, overlay);
-        renderPart(poseStack, vertices, rightLeg, 16 - l.leftLegX(), l.legPivotY(), 8, -legSwing, 0, packedLight, overlay);
+        if (!legsPart.isEmpty()) {
+            renderModel(poseStack, vertices, GolemPartModels.forPart(legsPart.getItem()), packedLight, overlay);
+        } else {
+            renderPart(poseStack, vertices, leftLeg, l.leftLegX(), l.legPivotY(), 8, legSwing, 0, packedLight, overlay);
+            renderPart(poseStack, vertices, rightLeg, 16 - l.leftLegX(), l.legPivotY(), 8, -legSwing, 0, packedLight, overlay);
+        }
         renderPart(poseStack, vertices, body, 8, 0, 8, 0, 0, packedLight, overlay);
         renderPart(poseStack, vertices, leftArm, l.leftArmX(), l.armPivotY(), 8, leftArmSwing + useArm, 0, packedLight, overlay);
         renderPart(poseStack, vertices, rightArm, 16 - l.leftArmX(), l.armPivotY(), 8, rightArmSwing + useArm, 0, packedLight, overlay);

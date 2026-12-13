@@ -1,0 +1,12 @@
+{
+  "textures": {
+    "rim": "minecraft:block/dark_oak_planks",
+    "axle": "minecraft:block/iron_block",
+    "particle": "minecraft:block/dark_oak_planks"
+  },
+  "elements": [
+    {"name": "axle", "from": [3.5, 1.5, 7.0], "to": [12.5, 3.5, 9.0], "faces": {"north": {"texture": "#axle"}, "south": {"texture": "#axle"}, "east": {"texture": "#axle"}, "west": {"texture": "#axle"}, "up": {"texture": "#axle"}, "down": {"texture": "#axle"}}},
+    {"name": "wheel_l", "from": [2.0, 0.0, 5.5], "to": [4.0, 5.0, 10.5], "faces": {"north": {"texture": "#rim"}, "south": {"texture": "#rim"}, "east": {"texture": "#rim"}, "west": {"texture": "#rim"}, "up": {"texture": "#rim"}, "down": {"texture": "#rim"}}},
+    {"name": "wheel_r", "from": [12.0, 0.0, 5.5], "to": [14.0, 5.0, 10.5], "faces": {"north": {"texture": "#rim"}, "south": {"texture": "#rim"}, "east": {"texture": "#rim"}, "west": {"texture": "#rim"}, "up": {"texture": "#rim"}, "down": {"texture": "#rim"}}}
+  ]
+}

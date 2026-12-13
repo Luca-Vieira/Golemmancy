@@ -7,14 +7,17 @@ import com.golemmancy.research.ResearchBenchMenu;
 import com.golemmancy.storage.ConnectorMenu;
 import com.golemmancy.storage.ShelfMenu;
 import com.golemmancy.storage.StorageInterfaceMenu;
+import com.golemmancy.structure.aquatic.AquaticFarmMenu;
 import com.golemmancy.structure.assembler.GolemAssemblerMenu;
 import com.golemmancy.structure.brain.BrainCultivatorMenu;
+import com.golemmancy.structure.electrifier.ElectrifierMenu;
 import com.golemmancy.structure.energy.ChargingStationMenu;
 import com.golemmancy.structure.energy.PowerGeneratorMenu;
 import com.golemmancy.structure.fluid.FluidPumpMenu;
 import com.golemmancy.structure.fluid.FluidStockMenu;
 import com.golemmancy.structure.furnace.GreatFurnaceMenu;
 import com.golemmancy.structure.miner.MinerMenu;
+import com.golemmancy.structure.mobtrap.MobTrapMenu;
 import com.golemmancy.structure.mother.MotherAssemblerMenu;
 import com.golemmancy.structure.portal.DimensionalPortalMenu;
 import com.golemmancy.structure.station.GenericStationMenu;
@@ -23,6 +26,7 @@ import com.golemmancy.structure.stock.ItemStockMenu;
 import com.golemmancy.structure.table.AdvancedTableMenu;
 import com.golemmancy.structure.upgrade.CrankUpgradeMenu;
 import com.golemmancy.structure.upgrade.StructureUpgradeMenu;
+import com.golemmancy.structure.wood.WoodProcessorMenu;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
@@ -99,6 +103,18 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<MotherAssemblerMenu>> MOTHER_ASSEMBLER =
             MENUS.register("mother_assembler", () -> IMenuTypeExtension.create(MotherAssemblerMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<WoodProcessorMenu>> WOOD_PROCESSOR =
+            MENUS.register("wood_processor", () -> IMenuTypeExtension.create(WoodProcessorMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<AquaticFarmMenu>> AQUATIC_FARM =
+            MENUS.register("aquatic_farm", () -> IMenuTypeExtension.create(AquaticFarmMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<MobTrapMenu>> MOB_TRAP =
+            MENUS.register("mob_trap", () -> IMenuTypeExtension.create(MobTrapMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ElectrifierMenu>> ELECTRIFIER =
+            MENUS.register("electrifier", () -> IMenuTypeExtension.create(ElectrifierMenu::new));
 
     private ModMenus() {}
 }

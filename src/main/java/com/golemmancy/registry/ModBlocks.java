@@ -12,8 +12,10 @@ import com.golemmancy.structure.StructurePartBlock;
 import com.golemmancy.storage.ConnectorBlock;
 import com.golemmancy.storage.ShelfBlock;
 import com.golemmancy.storage.StorageInterfaceBlock;
+import com.golemmancy.structure.aquatic.AquaticFarmBlock;
 import com.golemmancy.structure.assembler.GolemAssemblerBlock;
 import com.golemmancy.structure.brain.BrainCultivatorBlock;
+import com.golemmancy.structure.electrifier.ElectrifierBlock;
 import com.golemmancy.structure.energy.ChargingStationBlock;
 import com.golemmancy.structure.energy.GearboxBlock;
 import com.golemmancy.structure.energy.PowerGeneratorBlock;
@@ -22,6 +24,7 @@ import com.golemmancy.structure.fluid.FluidPumpBlock;
 import com.golemmancy.structure.fluid.FluidStockBlock;
 import com.golemmancy.structure.furnace.GreatFurnaceBlock;
 import com.golemmancy.structure.miner.MinerBlock;
+import com.golemmancy.structure.mobtrap.MobTrapBlock;
 import com.golemmancy.structure.mother.MotherAssemblerBlock;
 import com.golemmancy.structure.portal.DimensionalPortalBlock;
 import com.golemmancy.structure.station.GenericStationBlock;
@@ -32,6 +35,7 @@ import com.golemmancy.structure.table.AdvancedTableBlock;
 import com.golemmancy.structure.upgrade.CrankUpgradeBlock;
 import com.golemmancy.structure.upgrade.NetherUpgradeBlock;
 import com.golemmancy.structure.upgrade.StructureUpgradeBlock;
+import com.golemmancy.structure.wood.WoodProcessorBlock;
 
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -215,13 +219,22 @@ public final class ModBlocks {
             props -> new MinerBlock(props, MinerBlock.Tier.ADVANCED),
             BlockBehaviour.Properties.of().mapColor(MapColor.STONE).requiresCorrectToolForDrops().strength(4.0F));
 
-    // Produção e processamento
-    public static final DeferredBlock<GenericStationBlock> AQUATIC_FARM = genericStone(StationSpec.AQUATIC_FARM);
+    // Produção e processamento (Etapa 15: Processador de Madeira, Farm Aquática, Mobtrap e Eletrificador funcionais)
+    public static final DeferredBlock<AquaticFarmBlock> AQUATIC_FARM = BLOCKS.registerBlock("aquatic_farm",
+            AquaticFarmBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_CYAN).requiresCorrectToolForDrops().strength(3.5F));
     public static final DeferredBlock<GenericStationBlock> JUICER = genericStone(StationSpec.JUICER);
     public static final DeferredBlock<GenericStationBlock> DECANTER = genericStone(StationSpec.DECANTER);
-    public static final DeferredBlock<GenericStationBlock> ELECTRIFIER = genericStone(StationSpec.ELECTRIFIER);
-    public static final DeferredBlock<GenericStationBlock> WOOD_PROCESSOR = genericWood(StationSpec.WOOD_PROCESSOR);
-    public static final DeferredBlock<GenericStationBlock> MOB_TRAP = genericStone(StationSpec.MOB_TRAP);
+    public static final DeferredBlock<ElectrifierBlock> ELECTRIFIER = BLOCKS.registerBlock("electrifier",
+            ElectrifierBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_ORANGE).requiresCorrectToolForDrops().strength(3.5F)
+                    .lightLevel(state -> state.getValue(StationControllerBlock.LIT) ? 10 : 0));
+    public static final DeferredBlock<WoodProcessorBlock> WOOD_PROCESSOR = BLOCKS.registerBlock("wood_processor",
+            WoodProcessorBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD));
+    public static final DeferredBlock<MobTrapBlock> MOB_TRAP = BLOCKS.registerBlock("mob_trap",
+            MobTrapBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE).requiresCorrectToolForDrops().strength(3.5F));
 
     // Pesquisa e Cérebros (Etapa 11)
     public static final DeferredBlock<BrainCultivatorBlock> BRAIN_CULTIVATOR = BLOCKS.registerBlock("brain_cultivator",

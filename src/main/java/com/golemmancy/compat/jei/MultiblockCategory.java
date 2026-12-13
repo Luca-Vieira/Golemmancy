@@ -202,7 +202,7 @@ public class MultiblockCategory implements IRecipeCategory<MultiblockCategory.In
         if (controller == ModBlocks.POWER_GENERATOR.get() || controller == ModBlocks.CRANK_UPGRADE.get()) {
             return Component.translatable("golemmancy.jei.multiblock.op.ground");
         }
-        if (controller == ModBlocks.DIMENSIONAL_PORTAL.get()) {
+        if (controller == ModBlocks.DIMENSIONAL_PORTAL.get() || controller == ModBlocks.MOB_TRAP.get()) {
             return Component.translatable("golemmancy.jei.multiblock.op.fighter");
         }
         if (controller == ModBlocks.MOTHER_ASSEMBLER.get()) {
@@ -232,6 +232,18 @@ public class MultiblockCategory implements IRecipeCategory<MultiblockCategory.In
         }
         if (controller == ModBlocks.MOTHER_ASSEMBLER.get()) {
             return Component.translatable("golemmancy.jei.multiblock.tip.mother_assembler");
+        }
+        if (controller == ModBlocks.WOOD_PROCESSOR.get()) {
+            return Component.translatable("golemmancy.jei.multiblock.tip.wood_processor");
+        }
+        if (controller == ModBlocks.AQUATIC_FARM.get()) {
+            return Component.translatable("golemmancy.jei.multiblock.tip.aquatic_farm");
+        }
+        if (controller == ModBlocks.MOB_TRAP.get()) {
+            return Component.translatable("golemmancy.jei.multiblock.tip.mob_trap");
+        }
+        if (controller == ModBlocks.ELECTRIFIER.get()) {
+            return Component.translatable("golemmancy.jei.multiblock.tip.electrifier");
         }
         if (controller instanceof FluidStockBlock stock) {
             return Component.translatable(stock.getTankCount() == 1

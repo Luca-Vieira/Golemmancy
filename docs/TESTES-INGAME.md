@@ -490,3 +490,54 @@
 - Clique direito em qualquer golem (mesmo ferido e sem corda) segurando **`Amor pelos Filhos`**: o troféu **não** é consumido, solta corações e concede **`★ Supervigoroso`** + **100% de vida e corda**!
 
 **Observação:**
+
+
+---
+
+## Etapa 15 — Peças de Pernas e Estações Especializadas
+
+### 15.1 Peças de Pernas (Rodas, Pistões e Boia)
+- Equipe no encaixe de **Pernas** de qualquer golem que tenha pernas (Madeira, Argila, Cobre, Pedra ou Ferro — Palha recusa) e confira o modelo 3D no lugar das pernas:
+  - **Rodas de Golem** (`4 tábuas + 1 Caixa de Engrenagens + 2 ferros`): **+40% de velocidade** no plano!
+  - **Pistões de Golem** (`2 pistões + 2 ferros + 1 redstone`): o golem **sobe degraus de 2 blocos** direto sem precisar de escada (+10% velocidade)!
+  - **Boia de Golem** (`3 lãs + 2 tábuas + 1 bote de carvalho`): o golem **anda sobre a água sem afundar**!
+
+**Observação:**
+
+### 15.2 Processador de Madeira (`3×2×3`)
+- Monte o **Processador de Madeira** (`2 Portos + 1 Upgrade`), atribua um golem (Golem de Madeira trabalha **+30% mais rápido!**) e coloque qualquer tronco na entrada.
+- Teste alternar os **4 modos** no botão da tela:
+  - **Tábuas:** 1 tronco → **6 tábuas** (+25% chance de 1 Papel);
+  - **Gravetos:** 1 tronco → **12 gravetos**;
+  - **Tronco Descascado:** 1 tronco → **1 descascado** + 1 graveto;
+  - **Lajes:** 1 tronco → **12 lajes**.
+- Teste acoplar **Upgrade de Energia** (+50% vel.) ou **Manivela** (+50% vel.) e confira a ficha no **JEI**.
+
+**Observação:**
+
+### 15.3 Farm Aquática (`5×3×5`)
+- Monte a **Farm Aquática** (`2 Portos + 2 Upgrades`) com um operador (Golem de Cobre trabalha **+25% mais rápido!**).
+- Confira os 6 slots de saída enchendo com **Alga, Bacalhau, Salmão, Saco de Tinta, Fragmento/Cristal de Prismarinho, Concha de Náutilo e Coração do Mar**.
+- Encoste **Upgrade de Líquidos** com **Água** (+50% velocidade) ou **Suco** (**2× drops!**) e **Manivela** (+50%) e confira os selos na tela e a ficha no **JEI**.
+
+**Observação:**
+
+### 15.4 Mobtrap (`5×4×5`, Zero Entidades)
+- Monte a **Mobtrap** (`2 Portos + 2 Upgrades`): teste que ela **recusa** golem sem arma e **aceita** qualquer golem lutador (Golem de Ferro +25% velocidade!).
+- Alterne os **3 modos** no botão da tela e confira os drops nos 6 slots (sem gerar nenhum mob de verdade!):
+  - **Overworld:** Carne Podre, Osso, Flecha, Fio, Pólvora, Olho de Aranha (alimenta direto o Portal Dimensional!);
+  - **Nether** (500 RF ou 250 mB Suco): Vara de Blaze, Creme de Magma, Pepita de Ouro, Carvão, Lágrima de Ghast;
+  - **End / Raro** (1.000 RF + 250 mB Suco): Pérola de Ender, Bola de Slime, Membrana de Phantom, Casco de Shulker.
+
+**Observação:**
+
+### 15.5 Eletrificador (`3×4×3` com Para-Raios) e Lingote Eletrificado
+- Monte o **Eletrificador** (`2 Portos + 2 Upgrades`) com céu aberto sobre o para-raios e um operador (Golem de Cobre +25%!).
+- Teste carregar a reserva interna (`100.000 RF`) tanto por **Upgrade de Energia** quanto ligando `/weather rain` (**+25 RF/t**) ou `/weather thunder` (**+120 RF/t** e **`+15.000 RF`** quando um raio cai perto!) — confira o indicador de clima na tela.
+- Teste as 4 conversões automáticas:
+  - `1 Lingote de Ferro` (4.000 RF) → **`1 Lingote Eletrificado`**;
+  - `2 Pós de Pedra Luminosa` (2.000 RF) → `4 Redstones`;
+  - `4 Carvões` (6.000 RF) → `1 Diamante`;
+  - `2 Essências de Blob` (5.000 RF) → `1 Núcleo de Blob`.
+
+**Observação:**

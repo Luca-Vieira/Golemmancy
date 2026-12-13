@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PGP",
+    "I I",
+    "P P"
+  ],
+  "key": {
+    "P": { "tag": "minecraft:planks" },
+    "G": { "item": "golemmancy:gearbox" },
+    "I": { "item": "minecraft:iron_ingot" }
+  },
+  "result": {
+    "id": "golemmancy:wheel_legs",
+    "count": 1
+  }
+}
