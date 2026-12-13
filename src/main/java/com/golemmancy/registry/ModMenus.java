@@ -10,20 +10,22 @@ import com.golemmancy.storage.StorageInterfaceMenu;
 import com.golemmancy.structure.aquatic.AquaticFarmMenu;
 import com.golemmancy.structure.assembler.GolemAssemblerMenu;
 import com.golemmancy.structure.brain.BrainCultivatorMenu;
+import com.golemmancy.structure.decanter.DecanterMenu;
 import com.golemmancy.structure.electrifier.ElectrifierMenu;
 import com.golemmancy.structure.energy.ChargingStationMenu;
 import com.golemmancy.structure.energy.PowerGeneratorMenu;
 import com.golemmancy.structure.fluid.FluidPumpMenu;
 import com.golemmancy.structure.fluid.FluidStockMenu;
 import com.golemmancy.structure.furnace.GreatFurnaceMenu;
+import com.golemmancy.structure.juicer.JuicerMenu;
 import com.golemmancy.structure.miner.MinerMenu;
 import com.golemmancy.structure.mobtrap.MobTrapMenu;
 import com.golemmancy.structure.mother.MotherAssemblerMenu;
 import com.golemmancy.structure.portal.DimensionalPortalMenu;
-import com.golemmancy.structure.station.GenericStationMenu;
 import com.golemmancy.structure.stock.EnergyStockMenu;
 import com.golemmancy.structure.stock.ItemStockMenu;
 import com.golemmancy.structure.table.AdvancedTableMenu;
+import com.golemmancy.structure.transport.DistantTransportMenu;
 import com.golemmancy.structure.upgrade.CrankUpgradeMenu;
 import com.golemmancy.structure.upgrade.StructureUpgradeMenu;
 import com.golemmancy.structure.wood.WoodProcessorMenu;
@@ -67,9 +69,6 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<GolemAssemblerMenu>> GOLEM_ASSEMBLER =
             MENUS.register("golem_assembler", () -> IMenuTypeExtension.create(GolemAssemblerMenu::new));
-
-    public static final DeferredHolder<MenuType<?>, MenuType<GenericStationMenu>> GENERIC_STATION =
-            MENUS.register("generic_station", () -> IMenuTypeExtension.create(GenericStationMenu::new));
 
     public static final DeferredHolder<MenuType<?>, MenuType<FluidPumpMenu>> FLUID_PUMP =
             MENUS.register("fluid_pump", () -> IMenuTypeExtension.create(FluidPumpMenu::new));
@@ -115,6 +114,15 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<ElectrifierMenu>> ELECTRIFIER =
             MENUS.register("electrifier", () -> IMenuTypeExtension.create(ElectrifierMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<JuicerMenu>> JUICER =
+            MENUS.register("juicer", () -> IMenuTypeExtension.create(JuicerMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<DecanterMenu>> DECANTER =
+            MENUS.register("decanter", () -> IMenuTypeExtension.create(DecanterMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<DistantTransportMenu>> DISTANT_TRANSPORT =
+            MENUS.register("distant_transport", () -> IMenuTypeExtension.create(DistantTransportMenu::new));
 
     private ModMenus() {}
 }

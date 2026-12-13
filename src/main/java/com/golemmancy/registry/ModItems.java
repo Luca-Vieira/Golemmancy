@@ -269,11 +269,13 @@ public final class ModItems {
     public static final DeferredItem<StationControllerItem> ELECTRIFIER = ITEMS.registerItem("electrifier",
             properties -> new StationControllerItem(ModBlocks.ELECTRIFIER.get(), properties));
 
-    // ---- estruturas restantes (§8.3, §8.7 e §9.1 — todas com silhueta e auto-build)
-    public static final List<DeferredItem<StationControllerItem>> GENERIC_STATIONS = ModBlocks.GENERIC_STATIONS.stream()
-            .map(block -> ITEMS.registerItem(block.getId().getPath(),
-                    properties -> new StationControllerItem(block.get(), properties)))
-            .toList();
+    // ---- estações finais (Etapa 16 — 100% das estruturas funcionais)
+    public static final DeferredItem<StationControllerItem> JUICER = ITEMS.registerItem("juicer",
+            properties -> new StationControllerItem(ModBlocks.JUICER.get(), properties));
+    public static final DeferredItem<StationControllerItem> DECANTER = ITEMS.registerItem("decanter",
+            properties -> new StationControllerItem(ModBlocks.DECANTER.get(), properties));
+    public static final DeferredItem<StationControllerItem> DISTANT_TRANSPORT = ITEMS.registerItem("distant_transport",
+            properties -> new StationControllerItem(ModBlocks.DISTANT_TRANSPORT.get(), properties));
 
     // ---- upgrades de estrutura (Manivela 2×2 + Nether 2×2 + 3 blocos únicos — D103)
     public static final DeferredItem<StationControllerItem> CRANK_UPGRADE = ITEMS.registerItem("crank_upgrade",

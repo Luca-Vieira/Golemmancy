@@ -137,11 +137,11 @@ public class GolemmancyJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.AQUATIC_FARM.get()), MultiblockCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.MOB_TRAP.get()), MultiblockCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.ELECTRIFIER.get()), MultiblockCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.JUICER.get()), MultiblockCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.DECANTER.get()), MultiblockCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.DISTANT_TRANSPORT.get()), MultiblockCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.CRANK_UPGRADE.get()), MultiblockCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.NETHER_UPGRADE.get()), MultiblockCategory.TYPE);
-        for (var station : ModBlocks.GENERIC_STATIONS) {
-            registration.addRecipeCatalyst(new ItemStack(station.get()), MultiblockCategory.TYPE);
-        }
 
         // Despertar no mundo.
         registration.addRecipeCatalyst(new ItemStack(ModItems.STRAW_HAT.get()), AwakeningCategory.TYPE);
@@ -167,6 +167,9 @@ public class GolemmancyJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.AQUATIC_FARM.get()), GolemProcessCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.MOB_TRAP.get()), GolemProcessCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.ELECTRIFIER.get()), GolemProcessCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.JUICER.get()), GolemProcessCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.DECANTER.get()), GolemProcessCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.DISTANT_TRANSPORT.get()), GolemProcessCategory.TYPE);
     }
 
     @Override

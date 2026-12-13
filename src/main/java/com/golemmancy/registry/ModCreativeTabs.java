@@ -110,9 +110,9 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.AQUATIC_FARM.get());
                         output.accept(ModItems.MOB_TRAP.get());
                         output.accept(ModItems.ELECTRIFIER.get());
-                        for (var station : ModItems.GENERIC_STATIONS) {
-                            output.accept(station.get());
-                        }
+                        output.accept(ModItems.JUICER.get());
+                        output.accept(ModItems.DECANTER.get());
+                        output.accept(ModItems.DISTANT_TRANSPORT.get());
                         output.accept(ModItems.CRANK_UPGRADE.get());
                         output.accept(ModItems.NETHER_UPGRADE.get());
                         output.accept(ModItems.COMBUSTION_UPGRADE.get());

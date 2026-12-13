@@ -15,8 +15,6 @@ import com.golemmancy.structure.StationControllerBlock;
 import com.golemmancy.structure.StationControllerBlockEntity;
 import com.golemmancy.structure.StationStatus;
 import com.golemmancy.structure.miner.MinerBlockEntity;
-import com.golemmancy.structure.station.GenericStationBlock;
-import com.golemmancy.structure.station.GenericStationBlockEntity;
 import com.golemmancy.structure.upgrade.CrankUpgradeBlockEntity;
 import com.golemmancy.structure.upgrade.NetherUpgradeBlockEntity;
 import com.golemmancy.structure.upgrade.StructureUpgradeBlock;
@@ -33,7 +31,6 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
-import net.neoforged.neoforge.registries.DeferredBlock;
 
 /**
  * Testes das 24 estruturas multibloco restantes (§8.3, §8.7 e §9.1) e dos 3 upgrades em bloco único (D103).
@@ -61,37 +58,40 @@ public class StructuresGameTests {
         return player;
     }
 
-    /** Todas as 24 estruturas genéricas possuem definição válida, constroem com autoBuild, montam e desmontam. */
+    /** Suqueira, Decantador e Transporte Distante possuem definição válida, constroem com autoBuild, montam e desmontam. */
     @GameTest(template = MEDIUM)
     public static void all24GenericMultiblocksAutoBuildAndForm(GameTestHelper helper) {
         Player creative = makeCreativePlayer(helper);
+        List<StationControllerBlock> controllers = List.of(
+                ModBlocks.JUICER.get(),
+                ModBlocks.DECANTER.get(),
+                ModBlocks.DISTANT_TRANSPORT.get()
+        );
         int tested = 0;
 
-        for (DeferredBlock<GenericStationBlock> holder : ModBlocks.GENERIC_STATIONS) {
+        for (StationControllerBlock block : controllers) {
             resetArena(helper);
-            GenericStationBlock block = holder.get();
             List<MultiblockDefinition.Entry> shape = ControllerPlacement.shapeFor(helper.getLevel(), block);
-            helper.assertTrue(shape != null && !shape.isEmpty(), "sem definição multibloco para " + holder.getId());
+            helper.assertTrue(shape != null && !shape.isEmpty(), "sem definição multibloco para " + block);
 
             BlockPos relCtrl = new BlockPos(5, 1 + ControllerPlacement.layersBelow(shape), 3);
 
             helper.setBlock(relCtrl, block.defaultBlockState().setValue(StationControllerBlock.FACING, Direction.NORTH));
-            GenericStationBlockEntity station = helper.getBlockEntity(relCtrl);
+            StationControllerBlockEntity station = helper.getBlockEntity(relCtrl);
             var buildMsg = station.autoBuild(creative);
             var formMsg = station.tryForm();
-            helper.assertTrue(station.isFormed(), "não montou via autoBuild: " + holder.getId()
+            helper.assertTrue(station.isFormed(), "não montou via autoBuild: " + block
                     + " (build=" + (buildMsg == null ? "null" : buildMsg.getString())
                     + ", form=" + formMsg.getString() + ", relCtrl=" + relCtrl + ")");
 
             // Desmonta e confirma que limpou sem erro.
             station.unform(null);
-            helper.assertFalse(station.isFormed(), "não desmontou: " + holder.getId());
+            helper.assertFalse(station.isFormed(), "não desmontou: " + block);
             tested++;
         }
 
-        helper.assertTrue(tested == ModBlocks.GENERIC_STATIONS.size() && tested == 3,
-                "esperava 3 estruturas genéricas, testou " + tested);
-        Golemmancy.LOGGER.info("[teste] todas as {} estruturas multibloco genéricas montaram e desmontaram OK", tested);
+        helper.assertTrue(tested == 3, "esperava 3 estruturas finais, testou " + tested);
+        Golemmancy.LOGGER.info("[teste] 100% das estruturas promovidas — Suqueira, Decantador e Transporte Distante montaram e desmontaram OK");
         helper.succeed();
     }
 

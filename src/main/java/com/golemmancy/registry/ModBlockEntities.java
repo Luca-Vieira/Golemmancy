@@ -10,6 +10,7 @@ import com.golemmancy.structure.StructurePartBlockEntity;
 import com.golemmancy.structure.aquatic.AquaticFarmBlockEntity;
 import com.golemmancy.structure.assembler.GolemAssemblerBlockEntity;
 import com.golemmancy.structure.brain.BrainCultivatorBlockEntity;
+import com.golemmancy.structure.decanter.DecanterBlockEntity;
 import com.golemmancy.structure.electrifier.ElectrifierBlockEntity;
 import com.golemmancy.structure.energy.ChargingStationBlockEntity;
 import com.golemmancy.structure.energy.PowerGeneratorBlockEntity;
@@ -17,21 +18,21 @@ import com.golemmancy.structure.energy.RotationPortBlockEntity;
 import com.golemmancy.structure.fluid.FluidPumpBlockEntity;
 import com.golemmancy.structure.fluid.FluidStockBlockEntity;
 import com.golemmancy.structure.furnace.GreatFurnaceBlockEntity;
+import com.golemmancy.structure.juicer.JuicerBlockEntity;
 import com.golemmancy.structure.miner.MinerBlockEntity;
 import com.golemmancy.structure.mobtrap.MobTrapBlockEntity;
 import com.golemmancy.structure.mother.MotherAssemblerBlockEntity;
 import com.golemmancy.structure.portal.DimensionalPortalBlockEntity;
-import com.golemmancy.structure.station.GenericStationBlockEntity;
 import com.golemmancy.structure.stock.EnergyStockBlockEntity;
 import com.golemmancy.structure.stock.ItemStockBlockEntity;
 import com.golemmancy.structure.table.AdvancedTableBlockEntity;
+import com.golemmancy.structure.transport.DistantTransportBlockEntity;
 import com.golemmancy.structure.upgrade.CrankUpgradeBlockEntity;
 import com.golemmancy.structure.upgrade.NetherUpgradeBlockEntity;
 import com.golemmancy.structure.upgrade.StructureUpgradeBlockEntity;
 import com.golemmancy.structure.wood.WoodProcessorBlockEntity;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
@@ -101,13 +102,6 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GolemAssemblerBlockEntity>> GOLEM_ASSEMBLER =
             BLOCK_ENTITIES.register("golem_assembler", () -> BlockEntityType.Builder
                     .of(GolemAssemblerBlockEntity::new, ModBlocks.GOLEM_ASSEMBLER.get()).build(null));
-
-    @SuppressWarnings("DataFlowIssue")
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GenericStationBlockEntity>> GENERIC_STATION =
-            BLOCK_ENTITIES.register("generic_station", () -> BlockEntityType.Builder
-                    .of(GenericStationBlockEntity::new,
-                            ModBlocks.GENERIC_STATIONS.stream().map(DeferredHolder::get).toArray(Block[]::new))
-                    .build(null));
 
     @SuppressWarnings("DataFlowIssue")
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FluidPumpBlockEntity>> FLUID_PUMP =
@@ -211,6 +205,24 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ElectrifierBlockEntity>> ELECTRIFIER =
             BLOCK_ENTITIES.register("electrifier", () -> BlockEntityType.Builder
                     .of(ElectrifierBlockEntity::new, ModBlocks.ELECTRIFIER.get())
+                    .build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<JuicerBlockEntity>> JUICER =
+            BLOCK_ENTITIES.register("juicer", () -> BlockEntityType.Builder
+                    .of(JuicerBlockEntity::new, ModBlocks.JUICER.get())
+                    .build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DecanterBlockEntity>> DECANTER =
+            BLOCK_ENTITIES.register("decanter", () -> BlockEntityType.Builder
+                    .of(DecanterBlockEntity::new, ModBlocks.DECANTER.get())
+                    .build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DistantTransportBlockEntity>> DISTANT_TRANSPORT =
+            BLOCK_ENTITIES.register("distant_transport", () -> BlockEntityType.Builder
+                    .of(DistantTransportBlockEntity::new, ModBlocks.DISTANT_TRANSPORT.get())
                     .build(null));
 
     /**

@@ -541,3 +541,40 @@
   - `2 Essências de Blob` (5.000 RF) → `1 Núcleo de Blob`.
 
 **Observação:**
+
+
+---
+
+## Etapa 16 — Estações Finais (Suqueira, Decantador e Transporte Distante — 100% Funcional)
+
+### 16.1 Suqueira (`3×3×3`)
+- Monte a **Suqueira** (`2 Portos de Golem + 2 Portos de Upgrade`) e atribua um operador (Golem de Cobre trabalha **+25% mais rápido!**).
+- Clique no botão superior da tela para alternar entre as **4 receitas líquidas** (confira os itens fantasma nos 2 slots de entrada e a barra do tanque de `16.000 mB`):
+  - `4 Trigos + 4 Canas-de-Açúcar` → **500 mB de Suco**;
+  - `2 Maçãs + 2 Açúcares + 500 mB Água` (via Upgrade de Líquidos) → **1.000 mB de Suco**;
+  - `4 Algas` → **1.000 mB de Água**;
+  - `2 Cremes de Magma + 4 Pedregulhos` → **1.000 mB de Lava**.
+- Teste drenar o tanque tanto clicando com um **Balde vazio** na Suqueira quanto mandando um **Golem com Tanque de Líquido** puxar pelo Porto de Golem (confira também os bônus de Upgrade de Energia `+50%` e Manivela `+50%` e a ficha no **JEI**).
+
+**Observação:**
+
+### 16.2 Decantador (`3×3×3`)
+- Monte o **Decantador** (`2 Portos de Golem + 2 Portos de Upgrade`), encoste um **Upgrade de Líquidos** num dos Portos de Upgrade e atribua um operador (Golem de Cobre ou Argila trabalha **+25% mais rápido!**).
+- Teste alternar as **4 receitas** na tela (confira que sem Upgrade de Líquidos ou sem fluido suficiente ela avisa `Falta upgrade` / `Sem líquido`):
+  - `4 Terras + 250 mB Água` → **8 Bolas de Argila**;
+  - `4 Areias + 500 mB Suco` → **4 Pós de Pedra Luminosa**;
+  - `4 Pedregulhos + 500 mB Lava` → **2 Obsidianas**;
+  - `2 Essências de Blob + 2 Quartzos + 500 mB Suco` → **1 Núcleo de Blob**.
+- Confira a coleta automática da saída pelos Portos de Golem, os bônus de Energia/Manivela e a ficha no **JEI**.
+
+**Observação:**
+
+### 16.3 Estação de Transporte Distante (`5×4×5`, Balões de Lã e Correio Global)
+- Monte **duas** Estações de Transporte Distante (`2 Portos + 2 Upgrades`) — uma na base e outra longe (ou até no **Nether**!).
+- Na estação receptora: abra a tela, digite um **Nome** (ex.: `Base`, testando também digitar a letra `E` — não deve fechar a tela!), clique **`OK`** (ou aperte **Enter**) e clique no botão para trocar para **`Modo: Recebimento`** (repare que o modo Recebimento funciona sem precisar de operador).
+- Na estação emissora: dê um **Nome** (ex.: `Mina`), clique em **`>`** ao lado de **Destino** para selecionar `Base` automaticamente, atribua um operador e coloque **1 a 4 Golems de Lã montados** no slot dourado (cada balão carrega **16 itens por viagem**, até 64 itens!).
+- Coloque itens nos 6 slots de carga (ou deixe golems entregarem pelo Porto de Golem):
+  - Confira a barra azul de viagem, as partículas de nuvem subindo no topo (zero entidades voando!) e os itens aparecendo nos 6 slots de carga da estação `Base` (inclusive com a chunk distante descarregada!).
+  - Se enviar **entre dimensões** (ex.: Nether → Overworld), confira o aviso roxo **`Outra dimensão: exige 500 RF`** e teste acoplando um **Upgrade de Energia** com RF.
+
+**Observação:**

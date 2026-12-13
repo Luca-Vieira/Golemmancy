@@ -1,9 +1,5 @@
 package com.golemmancy.registry;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-
 import com.golemmancy.Golemmancy;
 import com.golemmancy.research.ResearchBenchBlock;
 import com.golemmancy.structure.GolemPortBlock;
@@ -15,6 +11,7 @@ import com.golemmancy.storage.StorageInterfaceBlock;
 import com.golemmancy.structure.aquatic.AquaticFarmBlock;
 import com.golemmancy.structure.assembler.GolemAssemblerBlock;
 import com.golemmancy.structure.brain.BrainCultivatorBlock;
+import com.golemmancy.structure.decanter.DecanterBlock;
 import com.golemmancy.structure.electrifier.ElectrifierBlock;
 import com.golemmancy.structure.energy.ChargingStationBlock;
 import com.golemmancy.structure.energy.GearboxBlock;
@@ -23,15 +20,15 @@ import com.golemmancy.structure.energy.RotationPortBlock;
 import com.golemmancy.structure.fluid.FluidPumpBlock;
 import com.golemmancy.structure.fluid.FluidStockBlock;
 import com.golemmancy.structure.furnace.GreatFurnaceBlock;
+import com.golemmancy.structure.juicer.JuicerBlock;
 import com.golemmancy.structure.miner.MinerBlock;
 import com.golemmancy.structure.mobtrap.MobTrapBlock;
 import com.golemmancy.structure.mother.MotherAssemblerBlock;
 import com.golemmancy.structure.portal.DimensionalPortalBlock;
-import com.golemmancy.structure.station.GenericStationBlock;
-import com.golemmancy.structure.station.StationSpec;
 import com.golemmancy.structure.stock.EnergyStockBlock;
 import com.golemmancy.structure.stock.ItemStockBlock;
 import com.golemmancy.structure.table.AdvancedTableBlock;
+import com.golemmancy.structure.transport.DistantTransportBlock;
 import com.golemmancy.structure.upgrade.CrankUpgradeBlock;
 import com.golemmancy.structure.upgrade.NetherUpgradeBlock;
 import com.golemmancy.structure.upgrade.StructureUpgradeBlock;
@@ -171,25 +168,6 @@ public final class ModBlocks {
                     .requiresCorrectToolForDrops()
                     .strength(3.5F));
 
-    // ---- estruturas restantes (§8.3, §8.7 e §9.1)
-    private static final List<DeferredBlock<GenericStationBlock>> GENERIC_STATIONS_MUTABLE = new ArrayList<>();
-
-    private static DeferredBlock<GenericStationBlock> genericStone(StationSpec spec) {
-        DeferredBlock<GenericStationBlock> block = BLOCKS.registerBlock(spec.id(),
-                props -> new GenericStationBlock(props, spec),
-                BlockBehaviour.Properties.of().mapColor(MapColor.STONE).requiresCorrectToolForDrops().strength(3.5F));
-        GENERIC_STATIONS_MUTABLE.add(block);
-        return block;
-    }
-
-    private static DeferredBlock<GenericStationBlock> genericWood(StationSpec spec) {
-        DeferredBlock<GenericStationBlock> block = BLOCKS.registerBlock(spec.id(),
-                props -> new GenericStationBlock(props, spec),
-                BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD));
-        GENERIC_STATIONS_MUTABLE.add(block);
-        return block;
-    }
-
     // ---- líquidos (Etapa 9: Bombas e Estoques de Líquidos funcionais)
     public static final DeferredBlock<FluidPumpBlock> JUICE_PUMP = BLOCKS.registerBlock("juice_pump",
             props -> new FluidPumpBlock(props, FluidPumpBlock.Kind.JUICE),
@@ -219,12 +197,16 @@ public final class ModBlocks {
             props -> new MinerBlock(props, MinerBlock.Tier.ADVANCED),
             BlockBehaviour.Properties.of().mapColor(MapColor.STONE).requiresCorrectToolForDrops().strength(4.0F));
 
-    // Produção e processamento (Etapa 15: Processador de Madeira, Farm Aquática, Mobtrap e Eletrificador funcionais)
+    // Produção e processamento (Etapas 15 e 16: todas as estações funcionais)
     public static final DeferredBlock<AquaticFarmBlock> AQUATIC_FARM = BLOCKS.registerBlock("aquatic_farm",
             AquaticFarmBlock::new, BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_CYAN).requiresCorrectToolForDrops().strength(3.5F));
-    public static final DeferredBlock<GenericStationBlock> JUICER = genericStone(StationSpec.JUICER);
-    public static final DeferredBlock<GenericStationBlock> DECANTER = genericStone(StationSpec.DECANTER);
+    public static final DeferredBlock<JuicerBlock> JUICER = BLOCKS.registerBlock("juicer",
+            JuicerBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GREEN).requiresCorrectToolForDrops().strength(3.5F));
+    public static final DeferredBlock<DecanterBlock> DECANTER = BLOCKS.registerBlock("decanter",
+            DecanterBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE).requiresCorrectToolForDrops().strength(3.5F));
     public static final DeferredBlock<ElectrifierBlock> ELECTRIFIER = BLOCKS.registerBlock("electrifier",
             ElectrifierBlock::new, BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_ORANGE).requiresCorrectToolForDrops().strength(3.5F)
@@ -251,7 +233,9 @@ public final class ModBlocks {
                     .requiresCorrectToolForDrops()
                     .strength(4.0F)
                     .lightLevel(state -> state.getValue(StationControllerBlock.LIT) ? 11 : 0));
-    public static final DeferredBlock<GenericStationBlock> DISTANT_TRANSPORT = genericWood(StationSpec.DISTANT_TRANSPORT);
+    public static final DeferredBlock<DistantTransportBlock> DISTANT_TRANSPORT = BLOCKS.registerBlock("distant_transport",
+            DistantTransportBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD));
     public static final DeferredBlock<MotherAssemblerBlock> MOTHER_ASSEMBLER = BLOCKS.registerBlock("mother_assembler",
             MotherAssemblerBlock::new, BlockBehaviour.Properties.of()
                     .mapColor(MapColor.GOLD)
@@ -285,10 +269,6 @@ public final class ModBlocks {
                     .mapColor(MapColor.NETHER)
                     .requiresCorrectToolForDrops()
                     .strength(3.5F));
-
-    /** Todas as 10 estruturas multibloco genéricas restantes registradas acima. */
-    public static final List<DeferredBlock<GenericStationBlock>> GENERIC_STATIONS =
-            Collections.unmodifiableList(GENERIC_STATIONS_MUTABLE);
 
     // Upgrades de estrutura em bloco único (D103)
     public static final DeferredBlock<StructureUpgradeBlock> COMBUSTION_UPGRADE = BLOCKS.registerBlock("combustion_upgrade",

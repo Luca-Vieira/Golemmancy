@@ -17,15 +17,17 @@ import com.golemmancy.client.screen.BrainCultivatorScreen;
 import com.golemmancy.client.screen.ChargingStationScreen;
 import com.golemmancy.client.screen.ConnectorScreen;
 import com.golemmancy.client.screen.CrankUpgradeScreen;
+import com.golemmancy.client.screen.DecanterScreen;
 import com.golemmancy.client.screen.DimensionalPortalScreen;
+import com.golemmancy.client.screen.DistantTransportScreen;
 import com.golemmancy.client.screen.ElectrifierScreen;
 import com.golemmancy.client.screen.EnergyStockScreen;
 import com.golemmancy.client.screen.FluidPumpScreen;
 import com.golemmancy.client.screen.FluidStockScreen;
-import com.golemmancy.client.screen.GenericStationScreen;
 import com.golemmancy.client.screen.GolemAssemblerScreen;
 import com.golemmancy.client.screen.GolemPartsScreen;
 import com.golemmancy.client.screen.ItemStockScreen;
+import com.golemmancy.client.screen.JuicerScreen;
 import com.golemmancy.client.screen.MinerScreen;
 import com.golemmancy.client.screen.MobTrapScreen;
 import com.golemmancy.client.screen.MotherAssemblerScreen;
@@ -86,7 +88,6 @@ public class GolemmancyClient {
         event.register(ModMenus.CHARGING_STATION.get(), ChargingStationScreen::new);
         event.register(ModMenus.ADVANCED_TABLE.get(), AdvancedTableScreen::new);
         event.register(ModMenus.GOLEM_ASSEMBLER.get(), GolemAssemblerScreen::new);
-        event.register(ModMenus.GENERIC_STATION.get(), GenericStationScreen::new);
         event.register(ModMenus.FLUID_PUMP.get(), FluidPumpScreen::new);
         event.register(ModMenus.FLUID_STOCK.get(), FluidStockScreen::new);
         event.register(ModMenus.ITEM_STOCK.get(), ItemStockScreen::new);
@@ -102,6 +103,9 @@ public class GolemmancyClient {
         event.register(ModMenus.AQUATIC_FARM.get(), AquaticFarmScreen::new);
         event.register(ModMenus.MOB_TRAP.get(), MobTrapScreen::new);
         event.register(ModMenus.ELECTRIFIER.get(), ElectrifierScreen::new);
+        event.register(ModMenus.JUICER.get(), JuicerScreen::new);
+        event.register(ModMenus.DECANTER.get(), DecanterScreen::new);
+        event.register(ModMenus.DISTANT_TRANSPORT.get(), DistantTransportScreen::new);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {

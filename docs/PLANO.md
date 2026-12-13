@@ -466,8 +466,8 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
 | **Mineradora média** 🔨 | Upgrades opcionais (RF / Água / Suco) | Minérios médios | 3×4×3 (2 Portos + 2 Upgrades). Exige Picareta de Ferro+. RF +50% vel., Água +25% vel., Suco 2× drops |
 | **Mineradora avançada** 🔨 | Upgrades opcionais + Upgrade do Nether | Minérios avançados (ou Nether) | 5×4×5 (2 Portos + 3 Upgrades). Exige Picareta de Diamante. **Upgrade do Nether (`2×2×2`)** troca para recursos do Nether (Quartzo, Pedra Luminosa, Ouro, Magma, Detritos Ancestrais) |
 | **Farm aquática** 🔨 | Água / Suco (opcionais) | Recursos do mar (Alga, Peixes, Tinta, Prismarinho, Náutilo, Coração do Mar) | 5×3×5 (2 Portos + 2 Upgrades). Água +50% vel., Suco 2× drops, Cobre +25%, Manivela +50% |
-| **Suqueira** 🔨 *(forma)* | 2 líquidos, ou 1 a 4 itens diferentes | Sempre 1 líquido | Forma provisória 3×3×3 (2 Portos + 2 Upgrades) *(funcionalidade na próxima etapa)* |
-| **Decantador** 🔨 *(forma)* | **Líquido + itens** | Sempre 1 item | Forma provisória 3×3×3 (2 Portos + 2 Upgrades) *(funcionalidade na próxima etapa)* |
+| **Suqueira** 🔨 | 1 ou 2 itens (+ Água opcional) | Sempre 1 líquido (tanque 16.000 mB) | 3×3×3 (2 Portos + 2 Upgrades). 4 receitas (Suco de plantações, Suco concentrado, Água de algas, Lava de magma). Drenável por balde ou golem com Tanque; Cobre +25%, RF +50%, Manivela +50% |
+| **Decantador** 🔨 | **Líquido (Upgrade) + 1 ou 2 itens** | Sempre 1 item | 3×3×3 (2 Portos + 2 Upgrades). 4 receitas (Terra+Água→8 Argila, Areia+Suco→4 Glowstone, Pedregulho+Lava→2 Obsidiana, Essência+Quartzo+Suco→Núcleo Blob). Cobre/Argila +25%, RF +50%, Manivela +50% |
 | **Eletrificador** 🔨 | Itens + carga (RF, chuva ou raios) | Lingote Eletrificado, Diamante, Redstone, Núcleo de Blob | 3×4×3 com para-raios no topo (2 Portos + 2 Upgrades). Acumula RF do Upgrade, chuva (+25/t), tempestade (+120/t) e raios (+15.000 RF). Cobre +25% |
 | **Processador de madeira** 🔨 | Troncos | 6 Tábuas (+Papel), 12 Gravetos, Descascado (+Graveto) ou 12 Lajes | 3×2×3 (2 Portos + 1 Upgrade). 50% mais rendimento que bancada; Madeira +30% vel., RF +50%, Manivela +50% |
 | **Mobtrap** 🔨 | Operador lutador (+ RF/Suco nos modos avançados) | Drops de Overworld, Nether e End/Raro | 5×4×5 (2 Portos + 2 Upgrades). Zero entidades reais (sem lag); Ferro +25% vel., Manivela +50% |
@@ -478,7 +478,7 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
 | **Gerador de energia** 🔨 | Um golem terrestre **correndo na roda** | Rotação pelo **Porto de Rotação** (com reserva interna) | Forma provisória 3×3×3 (1 Porto de Rotação + 1 Porto de Upgrade). Golems leves/rápidos (palha) rendem mais (§9.2) |
 | **Estoques** 🔨 | Itens, líquidos ou energia (RF) | — | **6 multiblocos funcionais** (Pequeno e Grande para Itens, Líquidos e Energia/RF) — §8.7 |
 | **Portal dimensional** 🔨 | Catalisador (+ Suco / RF) | Blobs de carne (3 níveis) | 5×4×3 (2 Portos + 2 Upgrades). Exige golem lutador e arena limpa na frente — §8.4 |
-| **Transporte distante** 🔨 *(forma)* | Itens, energia, líquidos | Entrega na estação ligada | Forma provisória 5×4×5 (2 Portos + 2 Upgrades) — §8.5 |
+| **Transporte distante** 🔨 | Itens + 1–4 balões (Golems de Lã) | Entrega na estação de destino (correio global) | 5×4×5 (2 Portos + 2 Upgrades). Envia lotes (16–64 itens/viagem) até para chunks descarregados ou outras dimensões (500 RF) — §8.5 |
 | **Montador da Golem Mãe** 🔨 | 4 estágios contínuos (itens + Suco/RF) | A Golem Mãe (chefe final) | 5×5×5 (4 Portos + 3 Upgrades). Operado por Argila/Ferro com Mãos Hábeis — §10 |
 
 ### 8.4 Portal dimensional 🔨
@@ -499,14 +499,13 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
   4. o portal só invoca se houver um **golem lutador** atribuído (outros golems lutadores com Área marcada podem lutar juntos na mesma arena).
 - 🔨 **Desempenho:** 150 golems lutadores patrulhando áreas vazias custam **~3,5 µs por golem por tick** (~0,54 ms para todos).
 
-### 8.5 Estação de transporte distante
+### 8.5 Estação de transporte distante 🔨
 
-- ✅ Você define a **entrada ou saída** de itens, energia e líquidos, e ela entrega numa **estação ligada**.
-- ✅ **Ligação:** pela Batuta ou por **endereço**. (D109)
-- ✅ **Distribuição:** o modo simples liga um par de estações; o modo complexo, para várias, vem sempre liberado.
-- ✅ **Golems balão:** o jogador **coloca golems balão dentro da estação**. Mais balões fazem mais viagens ao mesmo tempo, até um **limite**. O voo é só animação: nenhuma criatura viaja de verdade.
-- ✅ **Entre dimensões:** funciona, com upgrades.
-- ✅ **Destino longe de jogadores:** a carga chega mesmo assim e fica guardada até a área carregar.
+- 🔨 **Modos Envio e Recebimento:** na tela você dá um **Nome** (endereço) à estação, escolhe o **Destino** (digitando ou ciclando estações registradas com `>`) e alterna entre **Envio** (exige operador) e **Recebimento** (puxa automaticamente para os 6 slots de carga sem exigir operador).
+- 🔨 **Balões de Golem de Lã:** coloque de **1 a 4 Golems de Lã montados** no slot dourado; cada balão leva **16 itens por viagem** (até 64 itens) e acelera o despacho. O voo é leve por partículas de nuvem (zero entidades voando).
+- 🔨 **Correio global persistido (`DistantTransportSavedData`):** entregas chegam mesmo em **chunks descarregados** (limite de 27 pilhas pendentes por endereço — cheio = parar e esperar).
+- 🔨 **Entre dimensões:** ao enviar para uma estação em outra dimensão, exige **Upgrade de Energia** e consome **500 RF** por viagem.
+- ✅ Futuro: suporte extra para envio de líquidos e energia, e ligação pela Batuta (D109).
 - ✅ **Não é fim de jogo.** É lento, mas leva muitos itens de uma vez. Custo, tempo e era serão balanceados depois. (D56)
 
 ### 8.6 Armazenamento 🔨

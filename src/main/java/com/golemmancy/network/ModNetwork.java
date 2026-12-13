@@ -94,6 +94,14 @@ public final class ModNetwork {
                         GolemSettingsPayload.handle(payload, player);
                     }
                 }));
+        registrar.playBidirectional(DistantTransportPayload.TYPE, DistantTransportPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        DistantTransportPayload.handleOnServer(payload, player);
+                    } else {
+                        DistantTransportPayload.handleOnClient(payload, context.player());
+                    }
+                }));
     }
 
     /** Ao entrar no mundo e a cada /reload: manda as formas dos multiblocos e o progresso de pesquisa. */
