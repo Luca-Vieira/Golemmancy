@@ -175,7 +175,8 @@ public class FluidPumpBlockEntity extends StationControllerBlockEntity implement
         progress++;
         if (progress >= CYCLE_TICKS) {
             progress = 0;
-            float mult = (op == null ? 1.0F : op.getFluidStationSpeedMultiplier()) * getUpgradeSpeedMultiplier();
+            float mult = (op == null ? 1.0F : op.getFluidStationSpeedMultiplier())
+                    * getUpgradeSpeedMultiplier() * getFluidResearchMultiplier();
             int amount = Math.round(baseRatePerSecond() * mult);
             tank.fill(new FluidStack(getOutputFluid(), amount), IFluidHandler.FluidAction.EXECUTE);
         }

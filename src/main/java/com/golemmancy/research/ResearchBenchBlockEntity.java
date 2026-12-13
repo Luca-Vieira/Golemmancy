@@ -44,7 +44,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
  * </ul>
  */
 public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvider {
-    public static final int SAMPLE_SLOTS = 3;
+    public static final int SAMPLE_SLOTS = 4;
     private static final int RESEARCHER_SCAN_INTERVAL = 20;
 
     public static final int DATA_NODE = 0;
@@ -135,7 +135,7 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
         selectNode(selectedIndex + delta);
     }
 
-    /** Pesquisa manual (botão na tela): avança +20% por clique se as amostras estiverem presentes. */
+    /** Pesquisa manual (botão na tela): avança +10% por clique se as amostras estiverem presentes. */
     public boolean manualResearchStep(Player player) {
         if (!(level instanceof ServerLevel serverLevel)) return false;
         ResearchNodes.Node node = getSelectedNode();
@@ -144,7 +144,7 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
         if (saved.isCompleted(node.id()) || !node.isUnlockedBy(saved.getCompleted())) return false;
         if (!hasAllSamples(node)) return false;
 
-        int step = Math.max(10, node.workTicks() / 5);
+        int step = Math.max(10, node.workTicks() / 10);
         progress += step;
         serverLevel.playSound(null, worldPosition, SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 0.7F, 1.1F);
         if (progress >= node.workTicks()) {

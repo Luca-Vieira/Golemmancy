@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import com.golemmancy.entity.BaseGolem;
 import com.golemmancy.registry.ModBlockEntities;
 import com.golemmancy.registry.ModFluids;
+import com.golemmancy.research.ResearchSavedData;
 import com.golemmancy.structure.StationControllerBlockEntity;
 import com.golemmancy.structure.StationStatus;
 import com.golemmancy.world.SpecialChunks;
@@ -165,7 +166,8 @@ public class MinerBlockEntity extends StationControllerBlockEntity implements Me
         boolean juiceDouble = hasUpgradeFluid(ModFluids.JUICE.get(), FLUID_BOOST_MB);
         boolean waterSpeed = !juiceDouble && hasUpgradeFluid(Fluids.WATER, FLUID_BOOST_MB);
 
-        float speed = (op == null ? 1.0F : op.getMinerSpeedMultiplier()) * getUpgradeSpeedMultiplier();
+        float speed = (op == null ? 1.0F : op.getMinerSpeedMultiplier()) * getUpgradeSpeedMultiplier()
+                * (1.0F + ResearchSavedData.getBonuses(level).miningSpeedBonus());
         if (energyBoost) speed *= 1.5F;
         if (waterSpeed) speed *= 1.25F;
         cycleTotal = Math.max(1, Math.round(getTier().baseTicks() / speed));

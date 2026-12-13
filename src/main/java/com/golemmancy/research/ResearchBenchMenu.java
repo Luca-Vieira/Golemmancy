@@ -23,7 +23,8 @@ public class ResearchBenchMenu extends AbstractContainerMenu {
     public static final int BUTTON_NEXT = 1;
     public static final int BUTTON_RESEARCH = 2;
 
-    public static final int SAMPLE_X = 20;
+    public static final int SAMPLE_X = 8;
+    public static final int SAMPLE_SPACING = 19;
     public static final int SAMPLE_Y = 58;
     public static final int INVENTORY_Y = 104;
 
@@ -58,7 +59,7 @@ public class ResearchBenchMenu extends AbstractContainerMenu {
         this.pos = pos;
 
         for (int i = 0; i < ResearchBenchBlockEntity.SAMPLE_SLOTS; i++) {
-            addSlot(new SlotItemHandler(samples, i, SAMPLE_X + i * 20, SAMPLE_Y));
+            addSlot(new SlotItemHandler(samples, i, SAMPLE_X + i * SAMPLE_SPACING, SAMPLE_Y));
         }
 
         for (int row = 0; row < 3; row++) {

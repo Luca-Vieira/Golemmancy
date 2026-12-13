@@ -25,13 +25,18 @@ import com.golemmancy.registry.ModRecipes;
 import com.golemmancy.structure.MultiblockDefinitions;
 import com.mojang.logging.LogUtils;
 
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 
 /**
@@ -67,6 +72,24 @@ public class Golemmancy {
         NeoForge.EVENT_BUS.addListener((BlockEvent.FarmlandTrampleEvent event) -> {
             if (event.getEntity() instanceof BaseGolem) event.setCanceled(true);
         });
+        // Entrega grátis o Livro Guia e de Pesquisa na primeira vez que o jogador entra no mundo.
+        NeoForge.EVENT_BUS.addListener(Golemmancy::giveStarterGuideBook);
+    }
+
+    private static final String STARTER_BOOK_TAG = "golemmancy_received_guide";
+
+    public static void giveStarterGuideBook(PlayerEvent.PlayerLoggedInEvent event) {
+        Player player = event.getEntity();
+        if (player.level().isClientSide) return;
+        if (player.getPersistentData().getBoolean(STARTER_BOOK_TAG)) return;
+        player.getPersistentData().putBoolean(STARTER_BOOK_TAG, true);
+
+        ItemStack book = new ItemStack(ModItems.RESEARCH_BOOK.get());
+        if (!player.getInventory().add(book)) {
+            player.drop(book, false);
+        }
+        player.sendSystemMessage(Component.translatable("golemmancy.message.welcome_guide")
+                .withStyle(ChatFormatting.GOLD));
     }
 
     /** Cria um identificador dentro do mod, ex.: id("straw_hat") = "golemmancy:straw_hat". */

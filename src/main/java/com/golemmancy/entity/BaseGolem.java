@@ -24,6 +24,7 @@ import com.golemmancy.logistics.PointFilter;
 import com.golemmancy.menu.GolemPartsMenu;
 import com.golemmancy.registry.ModDataComponents;
 import com.golemmancy.registry.ModItems;
+import com.golemmancy.research.ResearchSavedData;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -211,10 +212,11 @@ public abstract class BaseGolem extends PathfinderMob {
     /** Nível mais alto de cérebro que o corpo aguenta. */
     public abstract int getMaxBrainTier();
 
-    /** Quantos itens o golem leva por viagem (corpo + peças). */
+    /** Quantos itens o golem leva por viagem (corpo + peças + pesquisa do ramo Logística). */
     public int getCarryCapacity() {
         refreshPartsIfNeeded();
-        return getBaseCarryCapacity() + partCarryBonus;
+        int bonus = level() == null ? 0 : ResearchSavedData.getBonuses(level()).carryBonus();
+        return getBaseCarryCapacity() + partCarryBonus + bonus;
     }
 
     /** Corda máxima do corpo, sem contar baterias. */
@@ -319,6 +321,7 @@ public abstract class BaseGolem extends PathfinderMob {
     public float getEffectiveAttackDamage() {
         float dmg = getWeaponDamage() * getCombatDamageMultiplier();
         if (getBoostTier() >= 2) dmg *= 1.15F;
+        if (level() != null) dmg *= (1.0F + ResearchSavedData.getBonuses(level()).combatDamageBonus());
         return dmg;
     }
 

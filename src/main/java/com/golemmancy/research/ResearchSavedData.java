@@ -15,18 +15,58 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Progresso da Árvore de Pesquisa salvo no mundo (Overworld), compartilhado pela base e sincronizado
- * com os clientes para o Livro de Pesquisa e Bancadas de Pesquisa.
+ * com os clientes. Mantém um cache {@link Bonuses} recalculado somente quando uma pesquisa muda,
+ * permitindo aplicar bônus passivos reais na fábrica com custo zero por tick.
  */
 public class ResearchSavedData extends SavedData {
     private static final String FILE_NAME = "golemmancy_research";
 
-    /** Cache no lado cliente para exibir o Livro de Pesquisa instantaneamente. */
+    /** Bônus passivos acumulados pelas pesquisas concluídas na fábrica. */
+    public record Bonuses(float stationSpeedBonus, float fluidSpeedBonus, float miningSpeedBonus,
+                          int carryBonus, float combatDamageBonus) {
+        public static final Bonuses NONE = new Bonuses(0.0F, 0.0F, 0.0F, 0, 0.0F);
+
+        public static Bonuses compute(Set<String> completed) {
+            if (completed.isEmpty()) return NONE;
+            int farming = 0;
+            int production = 0;
+            int fluids = 0;
+            int mining = 0;
+            int logistics = 0;
+            int combat = 0;
+            for (String id : completed) {
+                ResearchNodes.Node node = ResearchNodes.byId(id);
+                if (node == null) continue;
+                switch (node.branch()) {
+                    case FARMING -> farming++;
+                    case PRODUCTION -> production++;
+                    case FLUIDS -> fluids++;
+                    case MINING -> mining++;
+                    case LOGISTICS -> logistics++;
+                    case COMBAT -> combat++;
+                }
+            }
+            return new Bonuses(
+                    farming * 0.05F + production * 0.06F,
+                    fluids * 0.08F,
+                    mining * 0.08F,
+                    logistics * 2,
+                    combat * 0.08F
+            );
+        }
+    }
+
+    /** Cache no lado cliente para o Livro de Pesquisa e telas. */
     private static Set<String> clientCompleted = Set.of();
+    private static Bonuses clientBonuses = Bonuses.NONE;
+    /** Cache ultra-leve no servidor, atualizado só em load/complete/uncomplete. */
+    private static volatile Bonuses serverBonuses = Bonuses.NONE;
 
     private final Set<String> completed = new LinkedHashSet<>();
 
@@ -35,9 +75,18 @@ public class ResearchSavedData extends SavedData {
 
     public static ResearchSavedData get(ServerLevel level) {
         ServerLevel overworld = level.getServer().overworld();
-        return overworld.getDataStorage().computeIfAbsent(
+        ResearchSavedData data = overworld.getDataStorage().computeIfAbsent(
                 new Factory<>(ResearchSavedData::new, ResearchSavedData::load, null),
                 FILE_NAME);
+        return data;
+    }
+
+    public static Bonuses getBonuses(Level level) {
+        return level.isClientSide ? clientBonuses : serverBonuses;
+    }
+
+    public static Bonuses getClientBonuses() {
+        return clientBonuses;
     }
 
     public Set<String> getCompleted() {
@@ -50,9 +99,19 @@ public class ResearchSavedData extends SavedData {
 
     public boolean complete(MinecraftServer server, String id) {
         if (!completed.add(id)) return false;
+        serverBonuses = Bonuses.compute(completed);
         setDirty();
         syncToAll(server);
         return true;
+    }
+
+    /** Remove um nó concluído (útil em testes para não vazar bônus para outros cenários). */
+    public void uncompleteForTest(MinecraftServer server, String id) {
+        if (completed.remove(id)) {
+            serverBonuses = Bonuses.compute(completed);
+            setDirty();
+            syncToAll(server);
+        }
     }
 
     public void syncToPlayer(ServerPlayer player) {
@@ -66,8 +125,9 @@ public class ResearchSavedData extends SavedData {
         }
     }
 
-    public static void setClientCompleted(java.util.List<String> ids) {
+    public static void setClientCompleted(List<String> ids) {
         clientCompleted = Set.copyOf(ids);
+        clientBonuses = Bonuses.compute(clientCompleted);
     }
 
     public static Set<String> getClientCompleted() {
@@ -88,6 +148,7 @@ public class ResearchSavedData extends SavedData {
         for (int i = 0; i < list.size(); i++) {
             data.completed.add(list.getString(i));
         }
+        serverBonuses = Bonuses.compute(data.completed);
         return data;
     }
 }

@@ -578,3 +578,31 @@
   - Se enviar **entre dimensões** (ex.: Nether → Overworld), confira o aviso roxo **`Outra dimensão: exige 500 RF`** e teste acoplando um **Upgrade de Energia** com RF.
 
 **Observação:**
+
+
+---
+
+## Polimento — Livro Guia, Pesquisa Expandida (24 projetos) e Blobs de Tamanhos Aleatórios
+
+### P.1 Livro de Golemancia (Guia em 10 Capítulos + Entrega Grátis)
+- Entre num **mundo novo** (ou com um jogador que ainda não recebeu o livro): confira que o **Livro de Golemancia** aparece automaticamente no inventário com uma mensagem dourada de boas-vindas no chat.
+- Clique direito no Livro:
+  - Confira a aba **`Guia do Mod`** com os **10 capítulos** no índice à esquerda (incluindo **`Primeiros Passos`** e **`Cérebros e Ordens`**), texto bem quebrado sem vazar, rolagem com a roda do mouse e botões **`▲`/`▼`**.
+  - Troque para a aba **`Pesquisa (X/24)`** e confira os **6 ramos** (`Plantações`, `Produção`, `Líquidos`, `Mineração`, `Logística`, `Combate`) × **4 projetos** = **24 nós**, com tooltips detalhados e a barra de **Bônus** no rodapé.
+
+**Observação:**
+
+### P.2 Bancada de Pesquisa Expandida (4 Amostras + Bônus Reais na Fábrica)
+- Abra a **Bancada de Pesquisa** e navegue pelos 24 projetos (`< >`):
+  - Confira os **4 slots de amostra**, os ícones fantasma acima de cada slot e o **tooltip** mostrando o nome e a quantidade exata ao passar o mouse sobre os ícones fantasma.
+  - Teste pesquisar manualmente (`+10%` por clique) e também colocando um golem especialista do ramo (Madeira, Argila, Cobre, **Pedra**, **Lã** ou Ferro) equipado com **Pena e Tinteiro** ao lado da Bancada.
+  - Conclua um projeto (ex.: `Rotas` no ramo **Logística** ou `Colheita` em **Plantações**) e confira o bônus aparecendo no rodapé da aba Pesquisa do Livro e funcionando de verdade (ex.: golems ganhando **`+2` de capacidade de carga** após `Rotas`!).
+
+**Observação:**
+
+### P.3 Blobs de Carne com Variação Aleatória de Tamanho
+- Invoque vários **Blobs de Carne** (pelo Ovo Gerador ou pelo Portal Dimensional):
+  - Confira visualmente que cada Blob nasce com um **tamanho diferente** (desde miudinhos `~0,72×` até grandões `~1,42×` do tamanho do nível), com **sombra** e **hitbox** proporcionais!
+  - Compare em combate: Blobs menores se movem mais rápido e têm menos vida; Blobs maiores aguentam bem mais dano, batem mais forte e dropam **`+1 Essência de Blob`** extra ao morrer.
+
+**Observação:**

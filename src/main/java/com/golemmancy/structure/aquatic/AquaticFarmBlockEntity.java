@@ -119,7 +119,8 @@ public class AquaticFarmBlockEntity extends StationControllerBlockEntity impleme
         boolean juiceBoost = hasFluid && hasUpgradeFluid(ModFluids.JUICE.get(), FLUID_PER_CYCLE);
         boolean waterBoost = !juiceBoost && hasFluid && hasUpgradeFluid(Fluids.WATER, FLUID_PER_CYCLE);
 
-        float speed = (op == null ? 1.0F : op.getFluidStationSpeedMultiplier()) * getUpgradeSpeedMultiplier();
+        float speed = (op == null ? 1.0F : op.getFluidStationSpeedMultiplier())
+                * getUpgradeSpeedMultiplier() * getFluidResearchMultiplier();
         if (waterBoost) speed *= 1.5F;
         workTotal = Math.max(20, Math.round(BASE_TICKS / speed));
         setLit(true);

@@ -179,7 +179,8 @@ public class JuicerBlockEntity extends StationControllerBlockEntity implements M
         var op = getOperatorGolem();
         if (op != null && (level.getGameTime() & 1L) == 0) op.drainWind(1);
 
-        float speed = (op == null ? 1.0F : op.getFluidStationSpeedMultiplier()) * getUpgradeSpeedMultiplier();
+        float speed = (op == null ? 1.0F : op.getFluidStationSpeedMultiplier())
+                * getUpgradeSpeedMultiplier() * getFluidResearchMultiplier();
         boolean rfBoost = hasUpgrade(StructureUpgradeBlock.Kind.ENERGY) && hasUpgradeEnergy(ENERGY_BOOST_RF);
         if (rfBoost) speed *= 1.5F;
 

@@ -17,12 +17,17 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -32,6 +37,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.AABB;
 
 /**
@@ -49,17 +55,26 @@ public class FleshBlob extends PathfinderMob {
     public static final int DEFAULT_LIFETIME_TICKS = 1200;
     public static final int DEFAULT_ARENA_RADIUS = 8;
 
+    public static final float MIN_SIZE_FACTOR = 0.72F;
+    public static final float MAX_SIZE_FACTOR = 1.42F;
+
     private static final EntityDataAccessor<Integer> DATA_TIER =
             SynchedEntityData.defineId(FleshBlob.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Float> DATA_SIZE_FACTOR =
+            SynchedEntityData.defineId(FleshBlob.class, EntityDataSerializers.FLOAT);
 
     @Nullable private BlockPos arenaCenter;
     private int arenaRadius = DEFAULT_ARENA_RADIUS;
     @Nullable private BlockPos portalPos;
     private int lifetimeRemaining = DEFAULT_LIFETIME_TICKS;
+    private boolean sizeRolled;
 
     public FleshBlob(EntityType<? extends FleshBlob> type, Level level) {
         super(type, level);
         this.xpReward = 0;
+        if (!level.isClientSide) {
+            rollRandomSize();
+        }
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -74,38 +89,94 @@ public class FleshBlob extends PathfinderMob {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_TIER, 1);
+        builder.define(DATA_SIZE_FACTOR, 1.0F);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (DATA_TIER.equals(key) || DATA_SIZE_FACTOR.equals(key)) {
+            refreshDimensions();
+        }
+    }
+
+    @Override
+    protected EntityDimensions getDefaultDimensions(Pose pose) {
+        return super.getDefaultDimensions(pose).scale(getVisualScale());
+    }
+
+    @Nullable
+    @Override
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
+                                        MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData) {
+        if (!sizeRolled) rollRandomSize();
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 
     public int getTier() {
         return this.entityData.get(DATA_TIER);
     }
 
-    /** Define o nível (1 = Menor, 2 = Voraz, 3 = Abissal) e ajusta vida, dano e escala. */
+    public float getSizeFactor() {
+        return this.entityData.get(DATA_SIZE_FACTOR);
+    }
+
+    /** Sorteia uma variação aleatória de tamanho (72% a 142%) e ajusta hitbox e atributos. */
+    public void rollRandomSize() {
+        float rolled = MIN_SIZE_FACTOR + this.random.nextFloat() * (MAX_SIZE_FACTOR - MIN_SIZE_FACTOR);
+        setSizeFactor(rolled);
+    }
+
+    /** Define o fator de tamanho aleatório (0,65 a 1,50) e recalcula vida, dano, velocidade e hitbox. */
+    public void setSizeFactor(float factor) {
+        float clamped = Math.clamp(factor, 0.65F, 1.50F);
+        this.sizeRolled = true;
+        this.entityData.set(DATA_SIZE_FACTOR, clamped);
+        refreshDimensions();
+        applyScaledStats(true);
+    }
+
+    /** Define o nível (1 = Menor, 2 = Voraz, 3 = Abissal) e ajusta vida, dano, velocidade e escala. */
     public void setTier(int tier) {
         int clamped = Math.clamp(tier, 1, 3);
         this.entityData.set(DATA_TIER, clamped);
-        if (!level().isClientSide) {
-            double maxHp = switch (clamped) {
-                case 3 -> 90.0;
-                case 2 -> 45.0;
-                default -> 20.0;
-            };
-            double dmg = switch (clamped) {
-                case 3 -> 8.0;
-                case 2 -> 5.0;
-                default -> 3.0;
-            };
-            double speed = switch (clamped) {
-                case 3 -> 0.22;
-                case 2 -> 0.24;
-                default -> 0.25;
-            };
-            AttributeInstance hpAttr = getAttribute(Attributes.MAX_HEALTH);
-            if (hpAttr != null) hpAttr.setBaseValue(maxHp);
-            AttributeInstance dmgAttr = getAttribute(Attributes.ATTACK_DAMAGE);
-            if (dmgAttr != null) dmgAttr.setBaseValue(dmg);
-            AttributeInstance spdAttr = getAttribute(Attributes.MOVEMENT_SPEED);
-            if (spdAttr != null) spdAttr.setBaseValue(speed);
+        refreshDimensions();
+        applyScaledStats(true);
+    }
+
+    private void applyScaledStats(boolean healToFull) {
+        if (level().isClientSide) return;
+        int tier = getTier();
+        float factor = getSizeFactor();
+        double baseHp = switch (tier) {
+            case 3 -> 90.0;
+            case 2 -> 45.0;
+            default -> 20.0;
+        };
+        double baseDmg = switch (tier) {
+            case 3 -> 8.0;
+            case 2 -> 5.0;
+            default -> 3.0;
+        };
+        double baseSpeed = switch (tier) {
+            case 3 -> 0.22;
+            case 2 -> 0.24;
+            default -> 0.25;
+        };
+        // Menores são mais frágeis porém mais ágeis; maiores são mais resistentes, batem mais forte e pesam mais.
+        double maxHp = Math.max(8.0, Math.round(baseHp * factor));
+        double dmg = baseDmg * (0.65 + 0.35 * factor);
+        double speed = baseSpeed * (1.28 - 0.28 * factor);
+
+        AttributeInstance hpAttr = getAttribute(Attributes.MAX_HEALTH);
+        if (hpAttr != null) hpAttr.setBaseValue(maxHp);
+        AttributeInstance dmgAttr = getAttribute(Attributes.ATTACK_DAMAGE);
+        if (dmgAttr != null) dmgAttr.setBaseValue(dmg);
+        AttributeInstance spdAttr = getAttribute(Attributes.MOVEMENT_SPEED);
+        if (spdAttr != null) spdAttr.setBaseValue(speed);
+        if (healToFull) {
+            setHealth((float) maxHp);
+        } else if (getHealth() > maxHp) {
             setHealth((float) maxHp);
         }
     }
@@ -138,13 +209,14 @@ public class FleshBlob extends PathfinderMob {
         this.lifetimeRemaining = Math.max(1, ticks);
     }
 
-    /** Escala visual conforme o nível do blob. */
+    /** Escala visual combinando o nível do blob com sua variação aleatória de tamanho. */
     public float getVisualScale() {
-        return switch (getTier()) {
+        float tierScale = switch (getTier()) {
             case 3 -> 1.45F;
             case 2 -> 1.12F;
             default -> 0.85F;
         };
+        return Math.clamp(tierScale * getSizeFactor(), 0.62F, 2.00F);
     }
 
     @Override
@@ -210,6 +282,7 @@ public class FleshBlob extends PathfinderMob {
             case 2 -> 2 + random.nextInt(2);
             default -> 1 + random.nextInt(2);
         };
+        if (getSizeFactor() >= 1.20F) essenceCount++;
         spawnAtLocation(new ItemStack(ModItems.BLOB_ESSENCE.get(), essenceCount));
 
         if (tier >= 3) {
@@ -243,6 +316,7 @@ public class FleshBlob extends PathfinderMob {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("Tier", getTier());
+        tag.putFloat("SizeFactor", getSizeFactor());
         tag.putInt("Lifetime", lifetimeRemaining);
         tag.putInt("ArenaRadius", arenaRadius);
         if (arenaCenter != null) tag.putLong("ArenaCenter", arenaCenter.asLong());
@@ -252,7 +326,14 @@ public class FleshBlob extends PathfinderMob {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        setTier(tag.contains("Tier") ? tag.getInt("Tier") : 1);
+        int tier = tag.contains("Tier") ? Math.clamp(tag.getInt("Tier"), 1, 3) : 1;
+        this.entityData.set(DATA_TIER, tier);
+        if (tag.contains("SizeFactor")) {
+            this.entityData.set(DATA_SIZE_FACTOR, Math.clamp(tag.getFloat("SizeFactor"), 0.65F, 1.50F));
+            this.sizeRolled = true;
+        }
+        refreshDimensions();
+        applyScaledStats(false);
         lifetimeRemaining = tag.contains("Lifetime") ? tag.getInt("Lifetime") : DEFAULT_LIFETIME_TICKS;
         arenaRadius = tag.contains("ArenaRadius") ? tag.getInt("ArenaRadius") : DEFAULT_ARENA_RADIUS;
         arenaCenter = tag.contains("ArenaCenter") ? BlockPos.of(tag.getLong("ArenaCenter")) : null;

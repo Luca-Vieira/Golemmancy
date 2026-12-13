@@ -191,7 +191,7 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 | **Cartão de configuração** | Salva as ordens de um golem (`Shift + clique`) para arquivar em baús e aplicar em outros (`clique`) | 🔨 |
 | **Cadeira de controle** (bloco) | O jogador senta e **controla um golem** em qualquer situação. Alcance razoável. Era avançada | ✅ |
 | **Detector de chunks** | Escaneia **3×3 chunks** de uma vez (mapa no chat + resumo) mostrando Suco, Lava e Rica em Minérios | 🔨 |
-| **Livro de pesquisa** | Abre a árvore visual de 12 tecnologias em 4 ramos | 🔨 |
+| **Livro de Golemancia** | Entregue grátis ao entrar no mundo: **Guia em 10 capítulos** + **Árvore de Pesquisa (24 projetos em 6 ramos)** com bônus passivos | 🔨 |
 
 ---
 
@@ -484,7 +484,7 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
 ### 8.4 Portal dimensional 🔨
 
 - 🔨 Precisa de uma **arena limpa à frente** (`9×5×9`); se bloqueada, avisa `Arena obstruída`.
-- 🔨 Recebe **catalisador** (Carne Podre, Osso, Olho de Aranha, Pedra do Nether ou Creme de Magma) + upgrades opcionais e invoca **Blobs de Carne** de **3 níveis** escolhidos na tela:
+- 🔨 Recebe **catalisador** (Carne Podre, Osso, Olho de Aranha, Pedra do Nether ou Creme de Magma) + upgrades opcionais e invoca **Blobs de Carne** de **3 níveis** escolhidos na tela — além do nível, cada Blob nasce com **tamanho aleatório (`0,72×` a `1,42×`)** que escala visual, sombra, hitbox e atributos (menores são mais ágeis; maiores são mais resistentes, batem mais forte e dropam `+1` Essência extra):
   - **Nível 1 (Menor, 20 HP):** 1 catalisador → dropa 1–2 **Essências de Blob**;
   - **Nível 2 (Voraz, 45 HP):** 1 catalisador + 250 mB Suco ou 1.000 RF → dropa 2–3 Essências + 35% **Núcleo de Blob**;
   - **Nível 3 (Abissal, 90 HP):** 1 catalisador + 500 mB Suco + 2.000 RF → dropa 3–5 Essências + 1–2 **Núcleos de Blob** garantidos.
@@ -624,17 +624,19 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
 
 ### 11.1 Como a pesquisa funciona
 
-1. 🔨 **Cada tecnologia é um projeto** que pede **amostras** de itens, entregues à mão ou por golems na **Bancada de Pesquisa**.
-2. 🔨 **Pesquisa em árvore:** 12 tecnologias em 4 ramos com pré-requisitos, exibidas no **Livro de Pesquisa** (progresso salvo no mundo).
-3. 🔨 **Começo de jogo:** a **Bancada de Pesquisa** permite pesquisar manualmente (+20% por clique); o minigame entra quando a D102 for decidida.
-4. 🔨 **Cada ramo de pesquisa pede um golem específico**, sempre com **cérebro** e **Pena e Tinteiro** para pesquisar sozinho:
+1. 🔨 **Cada tecnologia é um projeto** que pede até **4 amostras** de itens (inclusive peças, Suco, Lingotes Eletrificados, Cérebros e Essências), entregues à mão ou por golems na **Bancada de Pesquisa**.
+2. 🔨 **Pesquisa em árvore:** **24 tecnologias em 6 ramos** com pré-requisitos, exibidas no **Livro de Golemancia** (entregue grátis ao entrar no mundo junto com o **Guia em 10 capítulos**; progresso salvo no mundo).
+3. 🔨 **Começo de jogo:** a **Bancada de Pesquisa** permite pesquisar manualmente (+10% por clique), incentivando golems pesquisadores com Pena e Tinteiro; o minigame entra quando a D102 for decidida.
+4. 🔨 **Cada ramo de pesquisa pede um golem específico** (com cérebro e **Pena e Tinteiro**) e concede **bônus passivos reais na fábrica** a cada projeto concluído:
 
-| Ramo | Golem |
-|---|---|
-| Plantações | Madeira |
-| Geral / produção | Argila |
-| Líquidos | Cobre |
-| Combate | Ferro |
+| Ramo | Golem | Bônus passivo por projeto |
+|---|---|---|
+| Plantações | Madeira | `+5%` velocidade em estações (até `+20%`) |
+| Geral / produção | Argila | `+6%` velocidade em estações (até `+24%`) |
+| Líquidos | Cobre | `+8%` velocidade em estações de líquidos (até `+32%`) |
+| Mineração | Pedra | `+8%` velocidade em Mineradoras (até `+32%`) |
+| Logística | Lã | `+2` capacidade de carga em todos os golems (até `+8`) |
+| Combate | Ferro | `+8%` dano de combate dos golems (até `+32%`) |
 
 5. ✅ **A Golem Mãe é a última etapa.**
 

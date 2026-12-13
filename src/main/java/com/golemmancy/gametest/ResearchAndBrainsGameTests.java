@@ -10,6 +10,7 @@ import com.golemmancy.registry.ModEntities;
 import com.golemmancy.registry.ModFluids;
 import com.golemmancy.registry.ModItems;
 import com.golemmancy.research.ResearchBenchBlockEntity;
+import com.golemmancy.research.ResearchNodes;
 import com.golemmancy.research.ResearchSavedData;
 import com.golemmancy.structure.StationControllerBlock;
 import com.golemmancy.structure.brain.BrainCultivatorBlockEntity;
@@ -151,8 +152,8 @@ public class ResearchAndBrainsGameTests {
         });
     }
 
-    /** Bancada de Pesquisa: Golem de Madeira com Pena e Tinteiro pesquisa automaticamente e salva no mundo. */
-    @GameTest(template = MEDIUM, timeoutTicks = 200)
+    /** Bancada de Pesquisa: Golem de Madeira com Pena e Tinteiro pesquisa automaticamente e aplica bônus na fábrica. */
+    @GameTest(template = MEDIUM, timeoutTicks = 240)
     public static void researchBenchAutoResearchByWoodGolem(GameTestHelper helper) {
         resetArena(helper);
 
@@ -160,8 +161,13 @@ public class ResearchAndBrainsGameTests {
         helper.setBlock(benchPos, ModBlocks.RESEARCH_BENCH.get());
         ResearchBenchBlockEntity bench = helper.getBlockEntity(benchPos);
         bench.selectNodeById("harvest_basics");
-        bench.getSamples().setStackInSlot(0, new ItemStack(Items.WHEAT, 16));
-        bench.getSamples().setStackInSlot(1, new ItemStack(Items.OAK_LOG, 16));
+        bench.getSamples().setStackInSlot(0, new ItemStack(Items.WHEAT, 32));
+        bench.getSamples().setStackInSlot(1, new ItemStack(Items.OAK_LOG, 32));
+        bench.getSamples().setStackInSlot(2, new ItemStack(Items.WHEAT_SEEDS, 16));
+
+        // Confirma árvore expandida: 24 tecnologias em 6 ramos.
+        helper.assertTrue(ResearchNodes.all().size() == 24 && ResearchNodes.Branch.values().length == 6,
+                "esperava 24 pesquisas em 6 ramos, achou " + ResearchNodes.all().size());
 
         // Golem de Madeira (ramo Plantações) com Pena e Tinteiro ao lado da Bancada.
         WoodGolem researcher = helper.spawn(ModEntities.WOOD_GOLEM.get(), new BlockPos(5, 1, 4));
@@ -171,7 +177,16 @@ public class ResearchAndBrainsGameTests {
             ResearchSavedData saved = ResearchSavedData.get(helper.getLevel());
             helper.assertTrue(saved.isCompleted("harvest_basics"),
                     "Golem de Madeira com Pena e Tinteiro ainda não concluiu harvest_basics");
-            Golemmancy.LOGGER.info("[teste] Bancada de Pesquisa concluída automaticamente por Golem de Madeira OK");
+            // Confirma bônus passivos reais (Plantações dá +5% estação; Logística daria +2 carga).
+            helper.assertTrue(ResearchSavedData.getBonuses(helper.getLevel()).stationSpeedBonus() >= 0.05F,
+                    "Bônus passivo de velocidade de estação não foi ativado");
+            var simBonuses = ResearchSavedData.Bonuses.compute(java.util.Set.of("route_basics", "iron_forge", "quarry_basics", "fluid_dynamics"));
+            helper.assertTrue(simBonuses.carryBonus() == 2 && simBonuses.combatDamageBonus() > 0.07F
+                    && simBonuses.miningSpeedBonus() > 0.07F && simBonuses.fluidSpeedBonus() > 0.07F,
+                    "Cálculo de bônus por ramo incorreto: " + simBonuses);
+            // Restaura o estado global de pesquisa para não afetar outros testes no mesmo servidor.
+            saved.uncompleteForTest(helper.getLevel().getServer(), "harvest_basics");
+            Golemmancy.LOGGER.info("[teste] Bancada de Pesquisa (24 projetos / 6 ramos + bônus passivos) concluída por Golem de Madeira OK");
         });
     }
 

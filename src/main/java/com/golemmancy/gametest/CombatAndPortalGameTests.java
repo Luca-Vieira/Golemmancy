@@ -109,6 +109,46 @@ public class CombatAndPortalGameTests {
         helper.succeed();
     }
 
+    /** Blobs de Carne nascem com variação aleatória de tamanho, hitbox e stats proporcionais (pequeno ágil, grande forte). */
+    @GameTest(template = ARENA, timeoutTicks = 40)
+    public static void fleshBlobRandomSizeScalesStatsAndHitbox(GameTestHelper helper) {
+        floor(helper, 7);
+        FleshBlob small = helper.spawn(ModEntities.FLESH_BLOB.get(), new BlockPos(2, 1, 3));
+        FleshBlob large = helper.spawn(ModEntities.FLESH_BLOB.get(), new BlockPos(4, 1, 3));
+
+        // Confirma que o fator sorteado ao nascer está dentro da faixa aleatória configurada.
+        helper.assertTrue(small.getSizeFactor() >= FleshBlob.MIN_SIZE_FACTOR && small.getSizeFactor() <= FleshBlob.MAX_SIZE_FACTOR,
+                "sizeFactor inicial fora da faixa: " + small.getSizeFactor());
+
+        // Compara extremos: pequeno (0.75×) vs grande (1.40×) no mesmo nível 1.
+        small.setTier(1);
+        small.setSizeFactor(0.75F);
+        large.setTier(1);
+        large.setSizeFactor(1.40F);
+
+        helper.assertTrue(large.getBbHeight() > small.getBbHeight() && large.getBbWidth() > small.getBbWidth(),
+                "Hitbox do Blob grande devia ser maior que a do pequeno");
+        helper.assertTrue(large.getMaxHealth() > small.getMaxHealth(),
+                "Vida do Blob grande devia ser maior: " + large.getMaxHealth() + " vs " + small.getMaxHealth());
+        helper.assertTrue(large.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)
+                > small.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE),
+                "Dano do Blob grande devia ser maior");
+        helper.assertTrue(small.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED)
+                > large.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED),
+                "Blob pequeno devia ser mais rápido que o grande");
+
+        // Verifica persistência no NBT.
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+        large.addAdditionalSaveData(tag);
+        FleshBlob reloaded = helper.spawn(ModEntities.FLESH_BLOB.get(), new BlockPos(3, 1, 5));
+        reloaded.readAdditionalSaveData(tag);
+        helper.assertTrue(Math.abs(reloaded.getSizeFactor() - 1.40F) < 0.01F,
+                "sizeFactor não foi preservado no NBT: " + reloaded.getSizeFactor());
+
+        Golemmancy.LOGGER.info("[teste] Blobs de Carne com tamanho aleatório (hitbox + vida/dano/velocidade + NBT) OK");
+        helper.succeed();
+    }
+
     /** Portal Dimensional montado recusa não-lutador, invoca Blobs N1 e o Golem Lutador abate. */
     @GameTest(template = LARGE, timeoutTicks = 300)
     public static void dimensionalPortalSummonsAndFighterSlays(GameTestHelper helper) {

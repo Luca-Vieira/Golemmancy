@@ -35,8 +35,9 @@ public class FleshBlobRenderer extends EntityRenderer<FleshBlob> {
     @Override
     public void render(FleshBlob blob, float entityYaw, float partialTick, PoseStack poseStack,
                        MultiBufferSource buffers, int packedLight) {
-        super.render(blob, entityYaw, partialTick, poseStack, buffers, packedLight);
         float baseScale = blob.getVisualScale();
+        this.shadowRadius = 0.45F * baseScale;
+        super.render(blob, entityYaw, partialTick, poseStack, buffers, packedLight);
         float pulse = 1.0F + 0.05F * Mth.sin((blob.tickCount + partialTick) * 0.25F);
         float rotY = Mth.lerp(partialTick, blob.yBodyRotO, blob.yBodyRot);
 

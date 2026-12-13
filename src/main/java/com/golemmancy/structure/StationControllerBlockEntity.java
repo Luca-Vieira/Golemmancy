@@ -10,6 +10,7 @@ import javax.annotation.Nullable;
 
 import com.golemmancy.entity.BaseGolem;
 import com.golemmancy.entity.part.PartSlot;
+import com.golemmancy.research.ResearchSavedData;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -144,9 +145,16 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
         return java.util.Collections.unmodifiableList(upgradePorts);
     }
 
-    /** Multiplicador de velocidade vindo de uma Manivela 2×2 ativa encostada (1,5× ou 1,0×). */
+    /** Multiplicador de velocidade da Manivela 2×2 + bônus passivo de pesquisa (Plantações e Produção). */
     public float getUpgradeSpeedMultiplier() {
-        return upgrades.getSpeedMultiplier(this);
+        float base = upgrades.getSpeedMultiplier(this);
+        if (level == null) return base;
+        return base * (1.0F + ResearchSavedData.getBonuses(level).stationSpeedBonus());
+    }
+
+    /** Multiplicador extra de pesquisa para estações de líquidos (ramo Líquidos: +8% por pesquisa). */
+    public float getFluidResearchMultiplier() {
+        return level == null ? 1.0F : 1.0F + ResearchSavedData.getBonuses(level).fluidSpeedBonus();
     }
 
     /** Há algum upgrade deste tipo acoplado a um Porto de Upgrade desta estrutura? */

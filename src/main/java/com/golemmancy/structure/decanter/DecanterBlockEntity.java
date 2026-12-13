@@ -156,7 +156,7 @@ public class DecanterBlockEntity extends StationControllerBlockEntity implements
         if (op != null && (level.getGameTime() & 1L) == 0) op.drainWind(1);
 
         float speed = op == null ? 1.0F : Math.max(op.getStationSpeedMultiplier(), op.getFluidStationSpeedMultiplier());
-        speed *= getUpgradeSpeedMultiplier();
+        speed *= getUpgradeSpeedMultiplier() * getFluidResearchMultiplier();
         boolean rfBoost = hasUpgrade(StructureUpgradeBlock.Kind.ENERGY) && hasUpgradeEnergy(ENERGY_BOOST_RF);
         if (rfBoost) speed *= 1.5F;
 

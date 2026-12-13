@@ -78,13 +78,13 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
             graphics.blitSprite(SLOT_SPRITE, x + slot.x - 1, y + slot.y - 1, 18, 18);
         }
 
-        // Ícones fantasmas das amostras exigidas logo acima dos 3 espaços de entrada.
+        // Ícones fantasmas das até 4 amostras exigidas logo acima dos espaços de entrada.
         ResearchNodes.Node node = ResearchNodes.byIndex(menu.getData(ResearchBenchBlockEntity.DATA_NODE));
         if (node != null) {
             List<ResearchNodes.Sample> samples = node.samples();
             for (int i = 0; i < samples.size() && i < ResearchBenchBlockEntity.SAMPLE_SLOTS; i++) {
                 ItemStack stack = samples.get(i).asStack();
-                int sx = x + ResearchBenchMenu.SAMPLE_X + i * 20;
+                int sx = x + ResearchBenchMenu.SAMPLE_X + i * ResearchBenchMenu.SAMPLE_SPACING;
                 int sy = y + ResearchBenchMenu.SAMPLE_Y - 19;
                 graphics.renderFakeItem(stack, sx, sy);
                 graphics.renderItemDecorations(font, stack, sx, sy);
@@ -106,6 +106,26 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
             int color = state == ResearchBenchBlockEntity.STATE_DONE ? 0xFF2E9E44 : 0xFF3E84D4;
             graphics.fill(bx, by, bx + fill, by + bh, color);
         }
+    }
+
+    @Override
+    protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+        ResearchNodes.Node node = ResearchNodes.byIndex(menu.getData(ResearchBenchBlockEntity.DATA_NODE));
+        if (node != null) {
+            List<ResearchNodes.Sample> samples = node.samples();
+            for (int i = 0; i < samples.size() && i < ResearchBenchBlockEntity.SAMPLE_SLOTS; i++) {
+                int sx = leftPos + ResearchBenchMenu.SAMPLE_X + i * ResearchBenchMenu.SAMPLE_SPACING;
+                int sy = topPos + ResearchBenchMenu.SAMPLE_Y - 19;
+                if (mouseX >= sx && mouseX < sx + 16 && mouseY >= sy && mouseY < sy + 16) {
+                    ResearchNodes.Sample s = samples.get(i);
+                    graphics.renderTooltip(font,
+                            Component.literal(s.count() + "× ").append(s.asStack().getHoverName()),
+                            mouseX, mouseY);
+                    return;
+                }
+            }
+        }
+        super.renderTooltip(graphics, mouseX, mouseY);
     }
 
     @Override
