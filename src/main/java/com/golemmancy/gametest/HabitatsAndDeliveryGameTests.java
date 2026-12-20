@@ -56,14 +56,14 @@ public class HabitatsAndDeliveryGameTests {
         helper.setBlock(sugar.offset(0, 0, 1), Blocks.DANDELION);
         helper.setBlock(sugar.offset(0, 0, -1), Blocks.DANDELION);
 
-        // Valida limite de 1 Bloco de Açúcar por chunk.
+        // Valida limite de 1 Bloco de Açúcar por chunk (acima garante a mesma coluna/chunk sempre).
         BlockPos absSugar = helper.absolutePos(sugar);
         helper.assertTrue(ButterflyHabitatGoal.countSugarBlocksInChunk(helper.getLevel(), absSugar) == 1,
                 "Devia contar exatamente 1 Bloco de Açúcar na chunk");
-        helper.setBlock(sugar.offset(2, 0, 2), ModBlocks.SUGAR_BLOCK.get());
+        helper.setBlock(sugar.above(), ModBlocks.SUGAR_BLOCK.get());
         helper.assertTrue(ButterflyHabitatGoal.countSugarBlocksInChunk(helper.getLevel(), absSugar) > 1,
                 "2 Blocos de Açúcar na mesma chunk deviam exceder o limite");
-        helper.setBlock(sugar.offset(2, 0, 2), Blocks.AIR);
+        helper.setBlock(sugar.above(), Blocks.AIR);
 
         StrawGolem catcher = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(4, 1, 5));
         catcher.setPart(PartSlot.ARMS_INDEX, new ItemStack(ModItems.BUG_NET.get()));

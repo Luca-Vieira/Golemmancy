@@ -2,7 +2,7 @@
 
 Legenda: ✅ decidido · 💡 sugestão minha, ainda não aprovada · 🔨 já existe no jogo
 
-> Situação: **só o plano.** A biblioteca GeckoLib ainda **não** foi adicionada ao projeto. Ela é um download, então preciso da sua autorização antes de adicionar.
+> Situação: **🔨 integrado para todas as estruturas multibloco e upgrades!** A biblioteca **GeckoLib 4.9.3** (Minecraft 1.21.1 + NeoForge) já está no projeto, o campo `animated_model` funciona em qualquer estrutura, e o **Fornão** (`great_furnace`) e a **Manivela** (`crank_upgrade`) já vêm com modelos, texturas e animações funcionais prontos para testar e editar no Blockbench.
 
 ---
 
@@ -20,7 +20,7 @@ Legenda: ✅ decidido · 💡 sugestão minha, ainda não aprovada · 🔨 já e
 - Diferença para os modelos de hoje: os modelos atuais usam as texturas dos blocos do Minecraft. Os modelos da GeckoLib têm **textura própria**, pintada no Blockbench.
 - Para o jogador, a GeckoLib vira mais um mod para instalar junto com o Golemmancy. Modpacks costumam ter ela.
 
-## 2. Estações e upgrades 💡
+## 2. Estações e upgrades 🔨
 
 ### 2.1 O modelo se divide em duas partes
 
@@ -92,16 +92,15 @@ O jogo escolhe a animação pelo **estado da estrutura**. Basta dar estes nomes 
 4. Na aba **Animate**, crie as animações com os nomes da seção 2.3.
 5. Exporte os 3 arquivos para as pastas da seção 1 e me avise o nome. Eu ligo no arquivo da forma.
 
-## 6. O que eu faço no código (quando liberar)
+## 6. O que foi feito no código 🔨
 
-1. Adicionar a GeckoLib (versão para Minecraft 1.21.1 + NeoForge) como dependência.
-2. Ler o campo `animated_model` junto com a forma.
-3. Um desenhista único para todos os controladores: escolhe a animação pelo estado e respeita a distância.
-4. Testes: a estrutura monta e desmonta normal, e nada quebra sem a parte animada.
-5. Primeira estrutura animada: a que você escolher (sugestão: o Fornão, com a porta e o fogo).
+1. ✅ GeckoLib 4.9.3 (Minecraft 1.21.1 + NeoForge) adicionada ao `build.gradle` e `neoforge.mods.toml`.
+2. ✅ Campo `animated_model` lido em `MultiblockDefinitions` (aceita `true`, string ou objeto com `model`, `scale`, `max_distance` e `center`) e sincronizado ao cliente em `StationControllerBlockEntity`.
+3. ✅ Desenhista único (`AnimatedStructureRenderer` + `AnimatedStructureModel`) registrado em todos os 23 tipos de controladores de estruturas/upgrades: escolhe `idle`/`working` pelo estado `LIT`, dispara `form`/`done`, descarta estruturas sem animação no `shouldRender` e respeita `max_distance`.
+4. ✅ Testes automáticos (`AnimatedStructureGameTests`: Fornão, Manivela e estrutura sem animação) + todos os 146 testes passando sem piora de desempenho.
+5. ✅ Duas estruturas animadas prontas para teste e como molde no Blockbench: **Fornão** (`great_furnace`: portinha frontal, chamas pulsantes e aba da chaminé com `idle`/`working`/`form`/`done`) e **Manivela** (`crank_upgrade`: roda/alavanca girando em `working`).
 
-## Perguntas para você
+## Perguntas em aberto (próximos passos)
 
-- **A1.** Posso adicionar a GeckoLib ao projeto (é um download)?
-- **A2.** Qual estrutura animamos primeiro?
-- **A3.** Golems: concorda em manter o jeito atual e usar a GeckoLib só na Golem Mãe e em casos especiais?
+- **A2.** Qual estrutura/máquina você quer animar em seguida (ou prefere remodelar o Fornão/Manivela no Blockbench primeiro)?
+- **A3.** Golems: concorda em manter os golems comuns no sistema leve atual e usar GeckoLib apenas na **Golem Mãe** (chefe)?

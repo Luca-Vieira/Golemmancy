@@ -53,6 +53,14 @@ import com.golemmancy.structure.energy.RotationPortBlockEntity;
 import com.golemmancy.structure.upgrade.StructureUpgradeBlock;
 import com.golemmancy.structure.upgrade.StructureUpgrades;
 import net.minecraft.world.level.material.Fluid;
+import software.bernie.geckolib.animatable.GeoBlockEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
 /**
  * O "cérebro" de uma estrutura de vários blocos. Cuida do que toda estrutura tem em comum:
@@ -66,11 +74,17 @@ import net.minecraft.world.level.material.Fluid;
  * <p><b>Desempenho:</b> desmontada, a estrutura não faz nada a cada tick. Montada, ela só confere o
  * operador a cada {@link #OPERATOR_CHECK_INTERVAL} ticks.
  */
-public abstract class StationControllerBlockEntity extends BlockEntity {
+public abstract class StationControllerBlockEntity extends BlockEntity implements GeoBlockEntity {
     /** De quantos em quantos ticks a estrutura confere se o operador está no posto. */
     private static final int OPERATOR_CHECK_INTERVAL = 20;
     /** Distância máxima (em blocos) entre o operador e o controlador. */
     private static final double OPERATOR_RANGE = 3.0;
+
+    private static final String ANIM_CONTROLLER = "main";
+    private static final RawAnimation ANIM_IDLE = RawAnimation.begin().thenLoop("idle");
+    private static final RawAnimation ANIM_WORKING = RawAnimation.begin().thenLoop("working");
+    private static final RawAnimation ANIM_FORM = RawAnimation.begin().thenPlay("form");
+    private static final RawAnimation ANIM_DONE = RawAnimation.begin().thenPlay("done");
 
     private boolean formed;
     private final List<BlockPos> members = new ArrayList<>();
@@ -84,6 +98,10 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
     private int tickOffset;
     /** O modelo montado (vai para o cliente, que o desenha no lugar da estrutura). */
     @Nullable private FormedModel formedModel;
+    /** A parte animada pela GeckoLib (opcional; vai para o cliente junto com o modelo montado). */
+    @Nullable private AnimatedModel animatedModel;
+    /** Criado só sob demanda para não gastar memória em estruturas sem animação. */
+    @Nullable private AnimatableInstanceCache animCache;
 
     public static final ModelProperty<FormedModel> FORMED_MODEL = new ModelProperty<>();
 
@@ -250,6 +268,46 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
         return formed;
     }
 
+    /** A parte animada pela GeckoLib desta estrutura (nulo se a estrutura não tiver animação). */
+    @Nullable
+    public AnimatedModel getAnimatedModel() {
+        return animatedModel;
+    }
+
+    /** Dispara a animação pontual {@code done} (só envia pacote se a estrutura tiver modelo animado). */
+    protected void notifyWorkDone() {
+        triggerStationAnim("done");
+    }
+
+    protected void triggerStationAnim(String animName) {
+        if (animatedModel != null && level instanceof ServerLevel) {
+            triggerAnim(ANIM_CONTROLLER, animName);
+        }
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, ANIM_CONTROLLER, 2, this::animateStation)
+                .triggerableAnim("form", ANIM_FORM)
+                .triggerableAnim("done", ANIM_DONE));
+    }
+
+    private PlayState animateStation(AnimationState<StationControllerBlockEntity> state) {
+        if (animatedModel == null || !getBlockState().getValue(StationControllerBlock.FORMED)) {
+            return PlayState.STOP;
+        }
+        boolean working = getBlockState().getValue(StationControllerBlock.LIT);
+        return state.setAndContinue(working ? ANIM_WORKING : ANIM_IDLE);
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        if (animCache == null) {
+            animCache = GeckoLibUtil.createInstanceCache(this);
+        }
+        return animCache;
+    }
+
     public StationStatus getStatus() {
         return status;
     }
@@ -396,6 +454,7 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
         }
         formed = true;
         formedModel = definition.formedModel();
+        animatedModel = definition.animatedModel();
         Direction facing = rotation.rotate(Direction.NORTH);
         level.setBlock(worldPosition, getBlockState()
                 .setValue(StationControllerBlock.FACING, facing)
@@ -408,6 +467,7 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
         for (BlockPos member : members) level.invalidateCapabilities(member);
         upgrades.markDirty();
         onFormed();
+        triggerStationAnim("form");
         setChanged();
     }
 
@@ -431,6 +491,7 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
         upgrades.clear();
         formed = false;
         formedModel = null;
+        animatedModel = null;
         unforming = false;
         status = StationStatus.NOT_FORMED;
         operatorReady = false;
@@ -579,6 +640,7 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
         }
         if (operatorId != null) tag.putUUID("Operator", operatorId);
         if (formedModel != null) tag.put("FormedModel", formedModel.save());
+        if (animatedModel != null) tag.put("AnimatedModel", animatedModel.save());
     }
 
     @Override
@@ -594,16 +656,26 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
         for (Tag entry : tag.getList("UpgradePorts", Tag.TAG_LONG)) upgradePorts.add(BlockPos.of(((LongTag) entry).getAsLong()));
         operatorId = tag.hasUUID("Operator") ? tag.getUUID("Operator") : null;
         status = formed ? StationStatus.NO_OPERATOR : StationStatus.NOT_FORMED;
-        formedModel = formed && tag.contains("FormedModel") ? FormedModel.load(tag.getCompound("FormedModel")) : null;
+        if (formed) {
+            MultiblockDefinition def = getDefinition();
+            formedModel = tag.contains("FormedModel") ? FormedModel.load(tag.getCompound("FormedModel"))
+                    : (def != null ? def.formedModel() : null);
+            animatedModel = tag.contains("AnimatedModel") ? AnimatedModel.load(tag.getCompound("AnimatedModel"))
+                    : (def != null ? def.animatedModel() : null);
+        } else {
+            formedModel = null;
+            animatedModel = null;
+        }
     }
 
     // ---------------------------------------------------------------- o que vai para o cliente
 
-    /** O cliente só precisa saber qual modelo montado desenhar (o inventário vai pela tela). */
+    /** O cliente só precisa saber qual modelo montado e qual parte animada desenhar (o inventário vai pela tela). */
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         if (formedModel != null) tag.put("FormedModel", formedModel.save());
+        if (animatedModel != null) tag.put("AnimatedModel", animatedModel.save());
         return tag;
     }
 
@@ -624,9 +696,13 @@ public abstract class StationControllerBlockEntity extends BlockEntity {
 
     private void readClientData(CompoundTag tag) {
         FormedModel model = tag.contains("FormedModel") ? FormedModel.load(tag.getCompound("FormedModel")) : null;
-        if (java.util.Objects.equals(model, formedModel)) return;
+        AnimatedModel anim = tag.contains("AnimatedModel") ? AnimatedModel.load(tag.getCompound("AnimatedModel")) : null;
+        boolean formedChanged = !java.util.Objects.equals(model, formedModel);
+        boolean animChanged = !java.util.Objects.equals(anim, animatedModel);
+        if (!formedChanged && !animChanged) return;
         formedModel = model;
-        if (level != null && level.isClientSide) {
+        animatedModel = anim;
+        if (formedChanged && level != null && level.isClientSide) {
             requestModelDataUpdate();
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_IMMEDIATE);
         }

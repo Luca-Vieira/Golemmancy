@@ -46,14 +46,16 @@ public final class MultiblockDefinition {
     private final Block controller;
     private final List<Entry> entries;
     @Nullable private final FormedModel formedModel;
+    @Nullable private final AnimatedModel animatedModel;
     @Nullable private final Item operatorPart;
 
     MultiblockDefinition(ResourceLocation id, Block controller, List<Entry> entries, @Nullable FormedModel formedModel,
-                         @Nullable Item operatorPart) {
+                         @Nullable AnimatedModel animatedModel, @Nullable Item operatorPart) {
         this.id = id;
         this.controller = controller;
         this.entries = List.copyOf(entries);
         this.formedModel = formedModel;
+        this.animatedModel = animatedModel;
         this.operatorPart = operatorPart;
     }
 
@@ -78,6 +80,12 @@ public final class MultiblockDefinition {
     @Nullable
     public FormedModel formedModel() {
         return formedModel;
+    }
+
+    /** A parte animada pela GeckoLib (nulo = estrutura sem peças animadas). */
+    @Nullable
+    public AnimatedModel animatedModel() {
+        return animatedModel;
     }
 
     /** Peça de braço que o golem operador precisa ter (nulo = qualquer golem com cérebro serve). */

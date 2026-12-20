@@ -1,0 +1,65 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.great_furnace",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 4,
+        "visible_bounds_height": 4,
+        "visible_bounds_offset": [0, 1, 0]
+      },
+      "bones": [
+        {
+          "name": "portinha",
+          "pivot": [0, 11, -24],
+          "cubes": [
+            {
+              "origin": [-9, 1, -25],
+              "size": [18, 10, 1],
+              "uv": [0, 0]
+            },
+            {
+              "origin": [-3, 2, -26],
+              "size": [6, 2, 1],
+              "uv": [0, 14]
+            }
+          ]
+        },
+        {
+          "name": "chamas",
+          "pivot": [0, -10, -24],
+          "cubes": [
+            {
+              "origin": [-7, -10, -25],
+              "size": [14, 10, 1],
+              "uv": [0, 20]
+            },
+            {
+              "origin": [-4, -9, -26],
+              "size": [8, 12, 1],
+              "uv": [32, 20]
+            }
+          ]
+        },
+        {
+          "name": "aba_chamine",
+          "pivot": [0, 32, 18],
+          "cubes": [
+            {
+              "origin": [-5, 32, 7],
+              "size": [10, 2, 10],
+              "uv": [0, 36]
+            },
+            {
+              "origin": [-2, 34, 10],
+              "size": [4, 2, 4],
+              "uv": [42, 36]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

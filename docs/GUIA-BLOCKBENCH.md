@@ -124,7 +124,7 @@ Você pode ajustar um cubo no Blockbench e ver no Minecraft em 2 segundos:
 
 Para partes que **se mexem com animação suave** (engrenagens girando, pistões batendo, chamas dançando, portas abrindo, braços da Golem Mãe atacando), o plano do mod (detalhado em [`ANIMACOES.md`](ANIMACOES.md)) usa a biblioteca **GeckoLib** no Blockbench.
 
-> **Importante:** a GeckoLib ainda **não** foi adicionada às dependências do projeto porque precisa ser baixada (regra do projeto: nunca baixar nada sem sua autorização). Assim que você disser **"pode adicionar a GeckoLib"** e escolher qual máquina/chefe quer animar primeiro, eu configuro toda a parte de código!
+> **Pronto para usar:** a **GeckoLib 4.9.3** já está integrada no projeto! Todas as estruturas multibloco e upgrades já aceitam `"animated_model"` no JSON, e o **Fornão** (`geo/block/great_furnace.geo.json`) e a **Manivela** (`geo/block/crank_upgrade.geo.json`) já têm modelos e animações de referência que você pode abrir direto no Blockbench para editar ou usar como molde!
 
 ### 5.1 Preparando o Blockbench (1 vez só)
 1. Abra o Blockbench.

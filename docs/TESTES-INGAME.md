@@ -698,3 +698,27 @@
 - Confira também as 2 novas fichas (**Farm de Borboletas** e **Interface de Entrega**) na aba Processos do **JEI**.
 
 **Observação:**
+
+
+---
+
+## Etapa 20 — Animações Customizadas com GeckoLib (Fornão e Manivela)
+
+### 20.1 Fornão Animado (`great_furnace` — parte parada + parte GeckoLib)
+- Monte o **Fornão (`3×3×3`)** em qualquer direção (Norte, Sul, Leste ou Oeste) e observe:
+  - No instante em que monta, a **portinha metálica** e a **aba da chaminé** fazem a animação rápida **`form`**.
+  - Parado (`idle`), a portinha fica fechada e sem chamas.
+  - Coloque um golem operador (com Luvas de Forno), combustível e itens para fundir (`working`): a portinha abre suavemente, as **chamas pulsam** na boca do forno e a **aba da chaminé** balança com o calor!
+  - Cada vez que um item termina de assar (`done`), a aba da chaminé e a portinha dão um pulo rápido de "baforada"!
+- Afaste-se mais de **48 blocos** e confira que a parte parada do Fornão continua visível enquanto a animação pausa longe para economizar FPS.
+
+**Observação:**
+
+### 20.2 Manivela Animada (`crank_upgrade` — blocos normais + peça giratória GeckoLib)
+- Monte a **Manivela (`2×2×2`)** encostada no **Porto de Upgrade** do Fornão (ou de outra estação):
+  - Confira o conjunto da **roda/alavanca** surgindo no topo da Manivela com a animação **`form`**.
+  - Parada (`idle`), a roda fica imóvel.
+  - Coloque um golem terrestre operando a Manivela (`working`): veja a **roda com alavanca girar continuamente** enquanto acelera a máquina em `+50%`!
+- **Para editar no Blockbench:** abra os arquivos `src/main/resources/assets/golemmancy/geo/block/great_furnace.geo.json` (ou `crank_upgrade.geo.json`) junto com seus `.animation.json` e `.png` para testar customizações ao vivo com **`F3 + T`**.
+
+**Observação:**

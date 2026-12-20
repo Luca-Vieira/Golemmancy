@@ -1,0 +1,42 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "eixo_roda": {
+          "rotation": [0, 0, 0]
+        }
+      }
+    },
+    "working": {
+      "loop": true,
+      "animation_length": 1.2,
+      "bones": {
+        "eixo_roda": {
+          "rotation": {
+            "0.0": [0, 0, 0],
+            "1.2": [0, 360, 0]
+          }
+        }
+      }
+    },
+    "form": {
+      "animation_length": 0.4,
+      "bones": {
+        "eixo_roda": {
+          "rotation": {
+            "0.0": [0, -90, 0],
+            "0.4": [0, 0, 0]
+          },
+          "scale": {
+            "0.0": [0.3, 0.3, 0.3],
+            "0.25": [1.1, 1.1, 1.1],
+            "0.4": [1.0, 1.0, 1.0]
+          }
+        }
+      }
+    }
+  }
+}

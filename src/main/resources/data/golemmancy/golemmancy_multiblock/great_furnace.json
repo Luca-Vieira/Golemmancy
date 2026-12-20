@@ -3,6 +3,11 @@
   "controller": "golemmancy:great_furnace",
   "operator_part": "golemmancy:oven_gloves",
   "formed_model": true,
+  "animated_model": {
+    "model": "golemmancy:great_furnace",
+    "scale": 1,
+    "max_distance": 48
+  },
   "pattern": [
     [
       "BBB",

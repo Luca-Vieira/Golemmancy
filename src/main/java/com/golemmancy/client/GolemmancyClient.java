@@ -1,6 +1,7 @@
 package com.golemmancy.client;
 
 import com.golemmancy.Golemmancy;
+import com.golemmancy.client.render.AnimatedStructureRenderer;
 import com.golemmancy.client.render.ClayGolemRenderer;
 import com.golemmancy.client.render.CopperGolemRenderer;
 import com.golemmancy.client.render.FleshBlobRenderer;
@@ -42,6 +43,7 @@ import com.golemmancy.client.screen.StorageScreen;
 import com.golemmancy.client.screen.StructureUpgradeScreen;
 import com.golemmancy.client.render.WoodGolemRenderer;
 import com.golemmancy.client.render.WoolGolemRenderer;
+import com.golemmancy.registry.ModBlockEntities;
 import com.golemmancy.registry.ModEntities;
 import com.golemmancy.registry.ModFluids;
 import com.golemmancy.registry.ModMenus;
@@ -120,6 +122,31 @@ public class GolemmancyClient {
         event.registerEntityRenderer(ModEntities.IRON_GOLEM.get(), IronGolemRenderer::new);
         event.registerEntityRenderer(ModEntities.FLESH_BLOB.get(), FleshBlobRenderer::new);
         event.registerEntityRenderer(ModEntities.MOTHER_GOLEM.get(), MotherGolemRenderer::new);
+
+        // Desenhista GeckoLib único para qualquer estrutura multibloco com "animated_model" no JSON.
+        event.registerBlockEntityRenderer(ModBlockEntities.GREAT_FURNACE.get(), AnimatedStructureRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.SHELF.get(), AnimatedStructureRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.POWER_GENERATOR.get(), AnimatedStructureRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.CHARGING_STATION.get(), AnimatedStructureRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.ADVANCED_TABLE.get(), AnimatedStructureRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.GOLEM_ASSEMBLER.get(), AnimatedStructureRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.FLUID_PUMP.get(), AnimatedStructureRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.FLUID_STOCK.get(), AnimatedStructureRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.ITEM_STOCK.get(), AnimatedStructureRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.ENERGY_STOCK.get(), AnimatedStructureRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.CRANK_UPGRADE.get(), AnimatedStructureRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.NETHER_UPGRADE.get(), AnimatedStructureRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.MINER.get(), AnimatedStructureRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.BRAIN_CULTIVATOR.get(), AnimatedStructureRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.DIMENSIONAL_PORTAL.get(), AnimatedStructureRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.MOTHER_ASSEMBLER.get(), AnimatedStructureRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.WOOD_PROCESSOR.get(), AnimatedStructureRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.AQUATIC_FARM.get(), AnimatedStructureRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.MOB_TRAP.get(), AnimatedStructureRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.ELECTRIFIER.get(), AnimatedStructureRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.JUICER.get(), AnimatedStructureRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.DECANTER.get(), AnimatedStructureRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.DISTANT_TRANSPORT.get(), AnimatedStructureRenderer::new);
     }
 
     /** Os modelos das partes dos golems não pertencem a nenhum bloco, então pedimos para o jogo carregá-los. */

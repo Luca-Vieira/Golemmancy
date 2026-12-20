@@ -128,7 +128,9 @@ public final class MultiblockDefinitions extends SimpleJsonResourceReloadListene
             else role = MultiblockDefinition.Role.CASING;
             entries.add(new MultiblockDefinition.Entry(offset, block, role));
         });
-        return new MultiblockDefinition(id, controller, entries, readFormedModel(id, json, blocks.keySet()), operatorPart);
+        FormedModel formedModel = readFormedModel(id, json, blocks.keySet());
+        AnimatedModel animatedModel = readAnimatedModel(id, json, blocks.keySet(), formedModel);
+        return new MultiblockDefinition(id, controller, entries, formedModel, animatedModel, operatorPart);
     }
 
     /**
@@ -162,16 +164,59 @@ public final class MultiblockDefinitions extends SimpleJsonResourceReloadListene
             }
         }
         if (center == null) {
-            // Centro da caixa que envolve a forma (o controlador está no 0,0,0).
-            int minX = 0, minY = 0, minZ = 0, maxX = 0, maxY = 0, maxZ = 0;
-            for (BlockPos pos : shape) {
-                minX = Math.min(minX, pos.getX()); maxX = Math.max(maxX, pos.getX());
-                minY = Math.min(minY, pos.getY()); maxY = Math.max(maxY, pos.getY());
-                minZ = Math.min(minZ, pos.getZ()); maxZ = Math.max(maxZ, pos.getZ());
-            }
-            center = new Vec3((minX + maxX + 1) / 2.0, (minY + maxY + 1) / 2.0, (minZ + maxZ + 1) / 2.0);
+            center = boundingCenter(shape);
         }
         return new FormedModel(model, center, scale);
+    }
+
+    /**
+     * {@code "animated_model"} (opcional, desenhado pela GeckoLib) pode ser:
+     * <ul>
+     *   <li>{@code false} ou ausente: sem parte animada;</li>
+     *   <li>{@code true}: usa o próprio id da estrutura (ex.: {@code golemmancy:great_furnace});</li>
+     *   <li>um texto: o identificador base, ex.: {@code "golemmancy:great_furnace"};</li>
+     *   <li>um objeto: {@code {"model": "...", "scale": 1, "max_distance": 48, "center": [0.5, 0.5, 1.5]}}.</li>
+     * </ul>
+     */
+    @Nullable
+    private static AnimatedModel readAnimatedModel(ResourceLocation id, JsonObject json, Iterable<BlockPos> shape,
+                                                   @Nullable FormedModel formedModel) {
+        if (!json.has("animated_model")) return null;
+        JsonElement element = json.get("animated_model");
+        ResourceLocation model;
+        float scale = 1.0F;
+        int maxDistance = AnimatedModel.DEFAULT_MAX_DISTANCE;
+        Vec3 center = null;
+        if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isBoolean()) {
+            if (!element.getAsBoolean()) return null;
+            model = id;
+        } else if (element.isJsonPrimitive()) {
+            model = ResourceLocation.parse(element.getAsString());
+        } else {
+            JsonObject object = GsonHelper.convertToJsonObject(element, "animated_model");
+            model = object.has("model") ? ResourceLocation.parse(GsonHelper.getAsString(object, "model")) : id;
+            scale = GsonHelper.getAsFloat(object, "scale", 1.0F);
+            maxDistance = Math.max(4, GsonHelper.getAsInt(object, "max_distance", AnimatedModel.DEFAULT_MAX_DISTANCE));
+            if (object.has("center")) {
+                JsonArray c = GsonHelper.getAsJsonArray(object, "center");
+                center = new Vec3(c.get(0).getAsDouble(), c.get(1).getAsDouble(), c.get(2).getAsDouble());
+            }
+        }
+        if (center == null) {
+            center = formedModel != null ? formedModel.center() : boundingCenter(shape);
+        }
+        return new AnimatedModel(model, center, scale, maxDistance);
+    }
+
+    /** Centro da caixa que envolve a forma (o controlador está no 0,0,0). */
+    private static Vec3 boundingCenter(Iterable<BlockPos> shape) {
+        int minX = 0, minY = 0, minZ = 0, maxX = 0, maxY = 0, maxZ = 0;
+        for (BlockPos pos : shape) {
+            minX = Math.min(minX, pos.getX()); maxX = Math.max(maxX, pos.getX());
+            minY = Math.min(minY, pos.getY()); maxY = Math.max(maxY, pos.getY());
+            minZ = Math.min(minZ, pos.getZ()); maxZ = Math.max(maxZ, pos.getZ());
+        }
+        return new Vec3((minX + maxX + 1) / 2.0, (minY + maxY + 1) / 2.0, (minZ + maxZ + 1) / 2.0);
     }
 
     /** Desenho em texto. Devolve os blocos já em relação ao controlador. */

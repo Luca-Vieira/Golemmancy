@@ -2,6 +2,12 @@
   "_comentario": "Forma PROVISÓRIA de Upgrade de Manivela. Troque por \"schematic\": \"golemmancy:crank_upgrade\" quando a esquemática do Create estiver pronta.",
   "controller": "golemmancy:crank_upgrade",
   "formed_model": false,
+  "animated_model": {
+    "model": "golemmancy:crank_upgrade",
+    "center": [1.0, 1.5, 1.0],
+    "scale": 1,
+    "max_distance": 48
+  },
   "pattern": [
     [
       "SS",

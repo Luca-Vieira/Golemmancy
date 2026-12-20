@@ -221,6 +221,7 @@ public class GreatFurnaceBlockEntity extends StationControllerBlockEntity implem
             progress = 0;
             items.extractItem(slot, 1, false);
             ItemHandlerHelper.insertItemStacked(outputs, result.copy(), false);
+            notifyWorkDone();
         }
         return StationStatus.WORKING;
     }
