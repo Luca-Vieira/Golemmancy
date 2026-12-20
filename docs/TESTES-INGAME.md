@@ -722,3 +722,10 @@
 - **Para editar no Blockbench:** abra os arquivos `src/main/resources/assets/golemmancy/geo/block/great_furnace.geo.json` (ou `crank_upgrade.geo.json`) junto com seus `.animation.json` e `.png` para testar customizações ao vivo com **`F3 + T`**.
 
 **Observação:**
+
+### 20.3 Correção de Textos no JEI (todas as 6 abas)
+- Abra o **JEI** e navegue pelas 6 abas do Golemmancy (**Energia, Conserto e Buffs**, **Despertar Golems**, **Estruturas Multibloco**, **Montadora de Golems**, **Mesa Avançada (Líquido e RF)** e **Mineradoras**):
+  - Confira que **nenhum texto vaza para fora da caixa** nem sobrepõe outro texto (linhas longas agora quebram automaticamente dentro do painel mais alto e largo `176 px`).
+  - Se alguma linha ainda precisar ser encurtada com `…` (ex.: título longo), passe o mouse sobre ela e confira que aparece um **tooltip com o texto completo**.
+
+**Observação:**

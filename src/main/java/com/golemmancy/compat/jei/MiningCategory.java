@@ -10,6 +10,7 @@ import com.golemmancy.structure.miner.MiningRecipe;
 import com.golemmancy.structure.miner.MiningRecipes;
 
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
@@ -35,8 +36,10 @@ public class MiningCategory implements IRecipeCategory<MiningCategory.Display> {
 
     public static final RecipeType<Display> TYPE = RecipeType.create(Golemmancy.MODID, "mining", Display.class);
     private static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");
-    private static final int WIDTH = 166;
-    private static final int HEIGHT = 72;
+    private static final int WIDTH = 176;
+    private static final int HEIGHT = 98;
+    private static final int TEXT_START_Y = 35;
+    private static final int TEXT_MAX_Y = HEIGHT - 3;
 
     private final IDrawable icon;
 
@@ -83,7 +86,7 @@ public class MiningCategory implements IRecipeCategory<MiningCategory.Display> {
             builder.addSlot(RecipeIngredientRole.CATALYST, 50, 12)
                     .addItemStack(new ItemStack(ModBlocks.NETHER_UPGRADE.get()));
         }
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 134, 12).addItemStack(display.recipe().result().copy());
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 144, 12).addItemStack(display.recipe().result().copy());
     }
 
     @Override
@@ -95,17 +98,29 @@ public class MiningCategory implements IRecipeCategory<MiningCategory.Display> {
             graphics.blitSprite(SLOT_SPRITE, 49, 11, 18, 18);
             graphics.renderOutline(48, 10, 20, 20, 0xFFA82010);
         }
-        graphics.blitSprite(SLOT_SPRITE, 133, 11, 18, 18);
+        graphics.blitSprite(SLOT_SPRITE, 143, 11, 18, 18);
 
         Font font = Minecraft.getInstance().font;
-        graphics.drawString(font, "→", 98, 16, 0x404040, false);
+        graphics.drawString(font, "→", 104, 16, 0x404040, false);
 
+        JeiText.drawParagraphs(graphics, font, paragraphsOf(display), 4, TEXT_START_Y, WIDTH - 8, TEXT_MAX_Y);
+    }
+
+    @Override
+    public void getTooltip(ITooltipBuilder tooltip, Display display, IRecipeSlotsView slotsView, double mouseX, double mouseY) {
+        JeiText.addParagraphTooltipIfTruncated(tooltip, Minecraft.getInstance().font, paragraphsOf(display),
+                4, TEXT_START_Y, WIDTH - 8, TEXT_MAX_Y, mouseX, mouseY);
+    }
+
+    private static List<JeiText.LineSpec> paragraphsOf(Display display) {
+        MiningRecipe.Tier tier = display.recipe().tier();
         String chanceStr = String.format("%.1f%%", display.chancePercent());
-        graphics.drawString(font, Component.translatable("golemmancy.jei.mining.chance", chanceStr),
-                4, 36, tier == MiningRecipe.Tier.NETHER ? 0xA82010 : 0x2E7D32, false);
-        graphics.drawString(font, Component.translatable(tier == MiningRecipe.Tier.NETHER
-                ? "golemmancy.jei.mining.req_nether" : "golemmancy.jei.mining.req_chunk"), 4, 48, 0x404040, false);
-        graphics.drawString(font, Component.translatable("golemmancy.jei.mining.boosts"), 4, 60, 0x606060, false);
+        return List.of(
+                new JeiText.LineSpec(Component.translatable("golemmancy.jei.mining.chance", chanceStr),
+                        tier == MiningRecipe.Tier.NETHER ? 0xA82010 : 0x2E7D32, 2),
+                new JeiText.LineSpec(Component.translatable(tier == MiningRecipe.Tier.NETHER
+                        ? "golemmancy.jei.mining.req_nether" : "golemmancy.jei.mining.req_chunk"), 0x404040, 2),
+                new JeiText.LineSpec(Component.translatable("golemmancy.jei.mining.boosts"), 0x606060, 2));
     }
 
     public static List<Display> collectAll(Level level) {

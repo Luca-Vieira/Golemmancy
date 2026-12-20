@@ -9,6 +9,7 @@ import com.golemmancy.structure.assembler.GolemAssemblerBlockEntity;
 import com.golemmancy.structure.assembler.GolemAssemblyRecipe;
 
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
@@ -34,8 +35,10 @@ public class GolemAssemblyCategory implements IRecipeCategory<GolemAssemblyCateg
 
     public static final RecipeType<Display> TYPE = RecipeType.create(Golemmancy.MODID, "golem_assembly", Display.class);
     private static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");
-    private static final int WIDTH = 166;
-    private static final int HEIGHT = 78;
+    private static final int WIDTH = 176;
+    private static final int HEIGHT = 100;
+    private static final int TEXT_START_Y = 40;
+    private static final int TEXT_MAX_Y = HEIGHT - 3;
 
     private final IDrawable icon;
 
@@ -85,9 +88,9 @@ public class GolemAssemblyCategory implements IRecipeCategory<GolemAssemblyCateg
         List<ItemStack> catalysts = recipe.allowVigor()
                 ? List.of(new ItemStack(Items.REDSTONE), new ItemStack(Items.GLOWSTONE_DUST))
                 : List.of(new ItemStack(Items.REDSTONE));
-        builder.addSlot(RecipeIngredientRole.CATALYST, 98, 4).addItemStacks(catalysts);
+        builder.addSlot(RecipeIngredientRole.CATALYST, 102, 4).addItemStacks(catalysts);
 
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 142, 18).addItemStack(recipe.result().copy());
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 150, 18).addItemStack(recipe.result().copy());
     }
 
     @Override
@@ -95,29 +98,36 @@ public class GolemAssemblyCategory implements IRecipeCategory<GolemAssemblyCateg
         for (int i = 0; i < GolemAssemblerBlockEntity.INPUT_COUNT; i++) {
             graphics.blitSprite(SLOT_SPRITE, 5 + i * 20, 17, 18, 18);
         }
-        graphics.blitSprite(SLOT_SPRITE, 97, 3, 18, 18);
-        graphics.renderOutline(96, 2, 20, 20, 0xFFC8A040);
-        graphics.blitSprite(SLOT_SPRITE, 141, 17, 18, 18);
+        graphics.blitSprite(SLOT_SPRITE, 101, 3, 18, 18);
+        graphics.renderOutline(100, 2, 20, 20, 0xFFC8A040);
+        graphics.blitSprite(SLOT_SPRITE, 149, 17, 18, 18);
 
         // Seta simples entre entradas e saída.
-        graphics.fill(90, 25, 132, 27, 0xFF555555);
-        graphics.fill(128, 23, 134, 29, 0xFF555555);
-        graphics.fill(134, 25, 136, 27, 0xFF555555);
+        graphics.fill(92, 25, 140, 27, 0xFF555555);
+        graphics.fill(136, 23, 142, 29, 0xFF555555);
+        graphics.fill(142, 25, 144, 27, 0xFF555555);
 
         Font font = Minecraft.getInstance().font;
-        GolemAssemblyRecipe recipe = display.recipe();
+        JeiText.drawParagraphs(graphics, font, paragraphsOf(display.recipe()), 4, TEXT_START_Y, WIDTH - 8, TEXT_MAX_Y);
+    }
+
+    @Override
+    public void getTooltip(ITooltipBuilder tooltip, Display display, IRecipeSlotsView slotsView, double mouseX, double mouseY) {
+        JeiText.addParagraphTooltipIfTruncated(tooltip, Minecraft.getInstance().font, paragraphsOf(display.recipe()),
+                4, TEXT_START_Y, WIDTH - 8, TEXT_MAX_Y, mouseX, mouseY);
+    }
+
+    private static List<JeiText.LineSpec> paragraphsOf(GolemAssemblyRecipe recipe) {
         float claySec = Math.round(recipe.ticks() / 1.25F) / 20.0F;
         float fastSec = Math.round(recipe.ticks() / (1.25F * 1.5F)) / 20.0F;
         Component timeLine = Component.translatable("golemmancy.jei.assembler.time",
                 String.format("%.1f", claySec), String.format("%.1f", fastSec));
-        graphics.drawString(font, timeLine, 4, 41, 0x404040, false);
-
-        graphics.drawString(font, Component.translatable("golemmancy.jei.assembler.operator"), 4, 52, 0x404040, false);
-
-        if (recipe.allowVigor()) {
-            graphics.drawString(font, Component.translatable("golemmancy.jei.assembler.vigor"), 4, 63, 0x9E6B00, false);
-        } else {
-            graphics.drawString(font, Component.translatable("golemmancy.jei.assembler.redstone"), 4, 63, 0x7A2020, false);
-        }
+        Component bonus = Component.translatable(recipe.allowVigor()
+                ? "golemmancy.jei.assembler.vigor" : "golemmancy.jei.assembler.redstone");
+        int bonusColor = recipe.allowVigor() ? 0x9E6B00 : 0x7A2020;
+        return List.of(
+                new JeiText.LineSpec(timeLine, 0x404040, 2),
+                new JeiText.LineSpec(Component.translatable("golemmancy.jei.assembler.operator"), 0x404040, 2),
+                new JeiText.LineSpec(bonus, bonusColor, 2));
     }
 }

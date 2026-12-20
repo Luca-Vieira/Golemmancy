@@ -9,6 +9,7 @@ import com.golemmancy.registry.ModFluids;
 import com.golemmancy.structure.table.AdvancedCraftingRecipe;
 
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
@@ -37,8 +38,8 @@ public class AdvancedCraftingCategory implements IRecipeCategory<AdvancedCraftin
     public static final RecipeType<Display> TYPE =
             RecipeType.create(Golemmancy.MODID, "advanced_crafting", Display.class);
     private static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");
-    private static final int WIDTH = 166;
-    private static final int HEIGHT = 82;
+    private static final int WIDTH = 176;
+    private static final int HEIGHT = 102;
 
     private final IDrawable icon;
 
@@ -96,7 +97,7 @@ public class AdvancedCraftingCategory implements IRecipeCategory<AdvancedCraftin
                     .addItemStack(new ItemStack(ModBlocks.ENERGY_UPGRADE.get()));
         }
 
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 142, 18).addItemStack(recipe.result().copy());
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 150, 18).addItemStack(recipe.result().copy());
     }
 
     @Override
@@ -115,12 +116,12 @@ public class AdvancedCraftingCategory implements IRecipeCategory<AdvancedCraftin
             graphics.blitSprite(SLOT_SPRITE, catX, 3, 18, 18);
             graphics.renderOutline(catX - 1, 2, 20, 20, 0xFFD43B2C);
         }
-        graphics.blitSprite(SLOT_SPRITE, 141, 17, 18, 18);
+        graphics.blitSprite(SLOT_SPRITE, 149, 17, 18, 18);
 
         // Seta entre entradas e saída.
-        graphics.fill(90, 25, 132, 27, 0xFF555555);
-        graphics.fill(128, 23, 134, 29, 0xFF555555);
-        graphics.fill(134, 25, 136, 27, 0xFF555555);
+        graphics.fill(92, 25, 140, 27, 0xFF555555);
+        graphics.fill(136, 23, 142, 29, 0xFF555555);
+        graphics.fill(142, 25, 144, 27, 0xFF555555);
 
         Font font = Minecraft.getInstance().font;
         int y = 40;
@@ -128,21 +129,49 @@ public class AdvancedCraftingCategory implements IRecipeCategory<AdvancedCraftin
             FluidStack fluid = recipe.fluid();
             int color = fluidColor(fluid);
             graphics.fill(4, y + 1, 10, y + 8, color);
-            graphics.drawString(font, Component.translatable("golemmancy.jei.adv.fluid",
-                    fluid.getAmount(), fluid.getHoverName()), 14, y, 0x204870, false);
+            JeiText.drawFitted(graphics, font, Component.translatable("golemmancy.jei.adv.fluid",
+                    fluid.getAmount(), fluid.getHoverName()), 14, y, WIDTH - 18, 0x204870);
             y += 11;
         }
         if (recipe.requiresEnergy()) {
             graphics.fill(4, y + 1, 10, y + 8, 0xFFD43B2C);
-            graphics.drawString(font, Component.translatable("golemmancy.jei.adv.energy",
-                    recipe.energy()), 14, y, 0x9E261B, false);
+            JeiText.drawFitted(graphics, font, Component.translatable("golemmancy.jei.adv.energy",
+                    recipe.energy()), 14, y, WIDTH - 18, 0x9E261B);
             y += 11;
         }
         float sec = recipe.ticks() / 20.0F;
-        graphics.drawString(font, Component.translatable("golemmancy.jei.adv.time", String.format("%.1f", sec)),
-                4, y, 0x404040, false);
-        graphics.drawString(font, Component.translatable("golemmancy.jei.adv.hint"),
-                4, HEIGHT - 10, 0x606060, false);
+        JeiText.drawFitted(graphics, font, Component.translatable("golemmancy.jei.adv.time",
+                String.format("%.1f", sec)), 4, y, WIDTH - 8, 0x404040);
+        y += 11;
+        JeiText.drawWrapped(graphics, font, Component.translatable("golemmancy.jei.adv.hint"),
+                4, y, WIDTH - 8, Math.max(1, (HEIGHT - 3 - y) / JeiText.LINE_HEIGHT), 0, 0x606060);
+    }
+
+    @Override
+    public void getTooltip(ITooltipBuilder tooltip, Display display, IRecipeSlotsView slotsView, double mouseX, double mouseY) {
+        if (mouseY < 39) return;
+        Font font = Minecraft.getInstance().font;
+        AdvancedCraftingRecipe recipe = display.recipe();
+        int y = 40;
+        if (recipe.requiresFluid()) {
+            FluidStack fluid = recipe.fluid();
+            JeiText.addLineTooltipIfTruncated(tooltip, font, Component.translatable("golemmancy.jei.adv.fluid",
+                    fluid.getAmount(), fluid.getHoverName()), 14, y, WIDTH - 18, mouseX, mouseY);
+            y += 11;
+        }
+        if (recipe.requiresEnergy()) {
+            JeiText.addLineTooltipIfTruncated(tooltip, font, Component.translatable("golemmancy.jei.adv.energy",
+                    recipe.energy()), 14, y, WIDTH - 18, mouseX, mouseY);
+            y += 11;
+        }
+        float sec = recipe.ticks() / 20.0F;
+        JeiText.addLineTooltipIfTruncated(tooltip, font, Component.translatable("golemmancy.jei.adv.time",
+                String.format("%.1f", sec)), 4, y, WIDTH - 8, mouseX, mouseY);
+        y += 11;
+        JeiText.addParagraphTooltipIfTruncated(tooltip, font,
+                List.of(new JeiText.LineSpec(Component.translatable("golemmancy.jei.adv.hint"), 0x606060,
+                        Math.max(1, (HEIGHT - 3 - y) / JeiText.LINE_HEIGHT))),
+                4, y, WIDTH - 8, HEIGHT - 3, mouseX, mouseY);
     }
 
     private static int fluidColor(FluidStack fluid) {

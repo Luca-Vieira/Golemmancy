@@ -8,6 +8,7 @@ import com.golemmancy.registry.ModDataComponents;
 import com.golemmancy.registry.ModItems;
 
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
@@ -35,8 +36,10 @@ public class GolemProcessCategory implements IRecipeCategory<GolemProcessCategor
 
     public static final RecipeType<Info> TYPE = RecipeType.create(Golemmancy.MODID, "golem_processes", Info.class);
     private static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");
-    private static final int WIDTH = 166;
-    private static final int HEIGHT = 78;
+    private static final int WIDTH = 176;
+    private static final int HEIGHT = 116;
+    private static final int TEXT_START_Y = 38;
+    private static final int TEXT_MAX_Y = HEIGHT - 3;
 
     private final IDrawable icon;
 
@@ -79,28 +82,41 @@ public class GolemProcessCategory implements IRecipeCategory<GolemProcessCategor
         }
         List<ItemStack> outs = info.outputs();
         for (int i = 0; i < outs.size() && i < 2; i++) {
-            builder.addSlot(RecipeIngredientRole.OUTPUT, 118 + i * 20, 16).addItemStack(outs.get(i));
+            builder.addSlot(RecipeIngredientRole.OUTPUT, 128 + i * 20, 16).addItemStack(outs.get(i));
         }
     }
 
     @Override
     public void draw(Info info, IRecipeSlotsView slotsView, GuiGraphics graphics, double mouseX, double mouseY) {
         Font font = Minecraft.getInstance().font;
-        graphics.drawString(font, info.title(), 4, 3, 0x202020, false);
+        JeiText.drawFitted(graphics, font, info.title(), 4, 3, WIDTH - 8, 0x202020);
 
         graphics.blitSprite(SLOT_SPRITE, 3, 15, 18, 18);
         graphics.renderOutline(2, 14, 20, 20, 0xFFC8A040);
         for (int i = 0; i < Math.min(info.inputs().size(), 3); i++) {
             graphics.blitSprite(SLOT_SPRITE, 29 + i * 20, 15, 18, 18);
         }
-        graphics.drawString(font, "→", 98, 20, 0x404040, false);
+        graphics.drawString(font, "→", 104, 20, 0x404040, false);
         for (int i = 0; i < Math.min(info.outputs().size(), 2); i++) {
-            graphics.blitSprite(SLOT_SPRITE, 117 + i * 20, 15, 18, 18);
+            graphics.blitSprite(SLOT_SPRITE, 127 + i * 20, 15, 18, 18);
         }
 
-        graphics.drawString(font, info.line1(), 4, 39, 0x404040, false);
-        graphics.drawString(font, info.line2(), 4, 51, 0x404040, false);
-        graphics.drawString(font, font.plainSubstrByWidth(info.line3().getString(), WIDTH - 8), 4, 63, 0x606060, false);
+        JeiText.drawParagraphs(graphics, font, paragraphsOf(info), 4, TEXT_START_Y, WIDTH - 8, TEXT_MAX_Y);
+    }
+
+    @Override
+    public void getTooltip(ITooltipBuilder tooltip, Info info, IRecipeSlotsView slotsView, double mouseX, double mouseY) {
+        Font font = Minecraft.getInstance().font;
+        JeiText.addLineTooltipIfTruncated(tooltip, font, info.title(), 4, 3, WIDTH - 8, mouseX, mouseY);
+        JeiText.addParagraphTooltipIfTruncated(tooltip, font, paragraphsOf(info), 4, TEXT_START_Y, WIDTH - 8, TEXT_MAX_Y,
+                mouseX, mouseY);
+    }
+
+    private static List<JeiText.LineSpec> paragraphsOf(Info info) {
+        return List.of(
+                new JeiText.LineSpec(info.line1(), 0x353535, 3),
+                new JeiText.LineSpec(info.line2(), 0x404040, 3),
+                new JeiText.LineSpec(info.line3(), 0x606060, 3));
     }
 
     public static List<Info> all() {

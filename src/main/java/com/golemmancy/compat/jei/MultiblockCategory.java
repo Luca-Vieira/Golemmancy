@@ -22,6 +22,7 @@ import com.golemmancy.structure.stock.EnergyStockBlock;
 import com.golemmancy.structure.stock.ItemStockBlock;
 
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
@@ -51,9 +52,11 @@ public class MultiblockCategory implements IRecipeCategory<MultiblockCategory.In
 
     public static final RecipeType<Info> TYPE = RecipeType.create(Golemmancy.MODID, "multiblock", Info.class);
     private static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");
-    private static final int WIDTH = 166;
-    private static final int HEIGHT = 104;
+    private static final int WIDTH = 176;
+    private static final int HEIGHT = 122;
     private static final int COLS = 8;
+    private static final int TIP_Y = 91;
+    private static final int TIP_MAX_Y = HEIGHT - 3;
 
     private final IDrawable icon;
 
@@ -113,23 +116,48 @@ public class MultiblockCategory implements IRecipeCategory<MultiblockCategory.In
         }
 
         Font font = Minecraft.getInstance().font;
-        graphics.drawString(font, info.controller().getName(), 26, 4, 0x202020, false);
+        int headerW = WIDTH - 30;
+        JeiText.drawFitted(graphics, font, info.controller().getName(), 26, 4, headerW, 0x202020);
         Component dims = Component.translatable("golemmancy.jei.multiblock.dims",
                 info.width(), info.height(), info.depth(), info.totalBlocks());
-        graphics.drawString(font, dims, 26, 14, 0x606060, false);
+        JeiText.drawFitted(graphics, font, dims, 26, 14, headerW, 0x606060);
 
-        int opX = info.operatorPart() != null ? 26 : 4;
         if (info.operatorPart() != null) {
+            int opW = WIDTH - 30;
             graphics.blitSprite(SLOT_SPRITE, 3, 66, 18, 18);
             graphics.renderOutline(2, 65, 20, 20, 0xFFC8A040);
-            graphics.drawString(font, info.operatorText(), opX, 67, 0x404040, false);
-            graphics.drawString(font, Component.translatable("golemmancy.jei.multiblock.part",
-                    info.operatorPart().getDescription()), opX, 77, 0x404040, false);
+            JeiText.drawFitted(graphics, font, info.operatorText(), 26, 66, opW, 0x404040);
+            JeiText.drawFitted(graphics, font, Component.translatable("golemmancy.jei.multiblock.part",
+                    info.operatorPart().getDescription()), 26, 77, opW, 0x404040);
         } else {
-            graphics.drawString(font, info.operatorText(), opX, 71, 0x404040, false);
+            JeiText.drawWrapped(graphics, font, info.operatorText(), 4, 67, WIDTH - 8, 2, 0, 0x404040);
         }
 
-        graphics.drawString(font, font.plainSubstrByWidth(info.tipText().getString(), WIDTH - 8), 4, 92, 0x555555, false);
+        JeiText.drawWrapped(graphics, font, info.tipText(), 4, TIP_Y, WIDTH - 8, 3, 0, 0x555555);
+    }
+
+    @Override
+    public void getTooltip(ITooltipBuilder tooltip, Info info, IRecipeSlotsView slotsView, double mouseX, double mouseY) {
+        Font font = Minecraft.getInstance().font;
+        int headerW = WIDTH - 30;
+        JeiText.addLineTooltipIfTruncated(tooltip, font, info.controller().getName(), 26, 4, headerW, mouseX, mouseY);
+        Component dims = Component.translatable("golemmancy.jei.multiblock.dims",
+                info.width(), info.height(), info.depth(), info.totalBlocks());
+        JeiText.addLineTooltipIfTruncated(tooltip, font, dims, 26, 14, headerW, mouseX, mouseY);
+        if (info.operatorPart() != null) {
+            int opW = WIDTH - 30;
+            JeiText.addLineTooltipIfTruncated(tooltip, font, info.operatorText(), 26, 66, opW, mouseX, mouseY);
+            Component part = Component.translatable("golemmancy.jei.multiblock.part",
+                    info.operatorPart().getDescription());
+            JeiText.addLineTooltipIfTruncated(tooltip, font, part, 26, 77, opW, mouseX, mouseY);
+        } else {
+            JeiText.addParagraphTooltipIfTruncated(tooltip, font,
+                    List.of(new JeiText.LineSpec(info.operatorText(), 0x404040, 2)),
+                    4, 67, WIDTH - 8, 86, mouseX, mouseY);
+        }
+        JeiText.addParagraphTooltipIfTruncated(tooltip, font,
+                List.of(new JeiText.LineSpec(info.tipText(), 0x555555, 3)),
+                4, TIP_Y, WIDTH - 8, TIP_MAX_Y, mouseX, mouseY);
     }
 
     /** Constrói a lista dinâmica a partir das formas recebidas do servidor (ou carregadas localmente). */

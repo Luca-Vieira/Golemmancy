@@ -6,6 +6,7 @@ import com.golemmancy.Golemmancy;
 import com.golemmancy.registry.ModItems;
 
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
@@ -33,8 +34,10 @@ public class AwakeningCategory implements IRecipeCategory<AwakeningCategory.Info
 
     public static final RecipeType<Info> TYPE = RecipeType.create(Golemmancy.MODID, "awakening", Info.class);
     private static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");
-    private static final int WIDTH = 166;
-    private static final int HEIGHT = 80;
+    private static final int WIDTH = 176;
+    private static final int HEIGHT = 108;
+    private static final int TEXT_START_Y = 30;
+    private static final int TEXT_MAX_Y = HEIGHT - 3;
 
     private final IDrawable icon;
 
@@ -69,27 +72,38 @@ public class AwakeningCategory implements IRecipeCategory<AwakeningCategory.Info
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, Info info, IFocusGroup focuses) {
-        builder.addSlot(RecipeIngredientRole.INPUT, 10, 8).addItemStacks(info.stackedBlocks());
-        builder.addSlot(RecipeIngredientRole.INPUT, 44, 8).addItemStack(info.activator());
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 104, 8).addItemStack(info.assembledItem());
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 128, 8).addItemStack(info.spawnEgg());
+        builder.addSlot(RecipeIngredientRole.INPUT, 12, 8).addItemStacks(info.stackedBlocks());
+        builder.addSlot(RecipeIngredientRole.INPUT, 46, 8).addItemStack(info.activator());
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 112, 8).addItemStack(info.assembledItem());
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 136, 8).addItemStack(info.spawnEgg());
     }
 
     @Override
     public void draw(Info info, IRecipeSlotsView slotsView, GuiGraphics graphics, double mouseX, double mouseY) {
-        graphics.blitSprite(SLOT_SPRITE, 9, 7, 18, 18);
-        graphics.blitSprite(SLOT_SPRITE, 43, 7, 18, 18);
-        graphics.blitSprite(SLOT_SPRITE, 103, 7, 18, 18);
-        graphics.blitSprite(SLOT_SPRITE, 127, 7, 18, 18);
+        graphics.blitSprite(SLOT_SPRITE, 11, 7, 18, 18);
+        graphics.blitSprite(SLOT_SPRITE, 45, 7, 18, 18);
+        graphics.blitSprite(SLOT_SPRITE, 111, 7, 18, 18);
+        graphics.blitSprite(SLOT_SPRITE, 135, 7, 18, 18);
 
         Font font = Minecraft.getInstance().font;
-        graphics.drawString(font, "+", 32, 12, 0x404040, false);
-        graphics.drawString(font, "→", 76, 12, 0x404040, false);
+        graphics.drawString(font, "+", 34, 12, 0x404040, false);
+        graphics.drawString(font, "→", 82, 12, 0x404040, false);
 
-        graphics.drawString(font, info.statsLine(), 4, 32, 0x202020, false);
-        graphics.drawString(font, info.slotsLine(), 4, 43, 0x404040, false);
-        graphics.drawString(font, info.specialtyLine(), 4, 54, 0x2E6B32, false);
-        graphics.drawString(font, font.plainSubstrByWidth(info.costTip().getString(), WIDTH - 8), 4, 66, 0x705020, false);
+        JeiText.drawParagraphs(graphics, font, paragraphsOf(info), 4, TEXT_START_Y, WIDTH - 8, TEXT_MAX_Y);
+    }
+
+    @Override
+    public void getTooltip(ITooltipBuilder tooltip, Info info, IRecipeSlotsView slotsView, double mouseX, double mouseY) {
+        JeiText.addParagraphTooltipIfTruncated(tooltip, Minecraft.getInstance().font, paragraphsOf(info),
+                4, TEXT_START_Y, WIDTH - 8, TEXT_MAX_Y, mouseX, mouseY);
+    }
+
+    private static List<JeiText.LineSpec> paragraphsOf(Info info) {
+        return List.of(
+                new JeiText.LineSpec(info.statsLine(), 0x202020, 2),
+                new JeiText.LineSpec(info.slotsLine(), 0x404040, 2),
+                new JeiText.LineSpec(info.specialtyLine(), 0x2E6B32, 2),
+                new JeiText.LineSpec(info.costTip(), 0x705020, 2));
     }
 
     private static List<ItemStack> stacked(Ingredient ingredient) {
