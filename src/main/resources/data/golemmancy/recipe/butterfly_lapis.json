@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "golemmancy:azure_butterfly" },
+    { "item": "golemmancy:azure_butterfly" },
+    { "item": "minecraft:clay_ball" },
+    { "item": "minecraft:clay_ball" }
+  ],
+  "result": {
+    "id": "minecraft:lapis_lazuli",
+    "count": 4
+  }
+}

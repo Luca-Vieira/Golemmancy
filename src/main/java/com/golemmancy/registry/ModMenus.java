@@ -5,6 +5,7 @@ import com.golemmancy.menu.GolemPartsMenu;
 import com.golemmancy.menu.PointFilterMenu;
 import com.golemmancy.research.ResearchBenchMenu;
 import com.golemmancy.storage.ConnectorMenu;
+import com.golemmancy.storage.DeliveryInterfaceMenu;
 import com.golemmancy.storage.ShelfMenu;
 import com.golemmancy.storage.StorageInterfaceMenu;
 import com.golemmancy.structure.aquatic.AquaticFarmMenu;
@@ -57,6 +58,9 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<ConnectorMenu>> CONNECTOR =
             MENUS.register("connector", () -> IMenuTypeExtension.create(ConnectorMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<DeliveryInterfaceMenu>> DELIVERY_INTERFACE =
+            MENUS.register("delivery_interface", () -> IMenuTypeExtension.create(DeliveryInterfaceMenu::new));
 
     public static final DeferredHolder<MenuType<?>, MenuType<PowerGeneratorMenu>> POWER_GENERATOR =
             MENUS.register("power_generator", () -> IMenuTypeExtension.create(PowerGeneratorMenu::new));

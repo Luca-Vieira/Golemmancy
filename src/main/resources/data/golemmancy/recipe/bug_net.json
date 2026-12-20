@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " WW",
+    " SW",
+    "S  "
+  ],
+  "key": {
+    "W": { "item": "minecraft:string" },
+    "S": { "item": "minecraft:stick" }
+  },
+  "result": {
+    "id": "golemmancy:bug_net",
+    "count": 1
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "golemmancy:emerald_butterfly" },
+    { "item": "golemmancy:emerald_butterfly" },
+    { "item": "minecraft:wheat_seeds" },
+    { "item": "minecraft:wheat_seeds" }
+  ],
+  "result": {
+    "id": "minecraft:bone_meal",
+    "count": 8
+  }
+}

@@ -666,3 +666,35 @@
   - Confira que o Cutelo abate **apenas adultos excedentes** acima do mínimo de matrizes (padrão **4 adultos**, ajustável via **`Manter X`** no filtro de entrega), **nunca** fere filhotes nem animais nomeados, e recolhe a carne/couro direto para o baú! Confira também as 2 novas fichas de Pecuária no **JEI**.
 
 **Observação:**
+
+
+---
+
+## Etapa 19 — Farm de Borboletas (Habitat + Craftings no JEI) e Interface de Entrega
+
+### 19.1 Farm de Borboletas (`Bloco de Açúcar`, `Cata-Insetos` e 4 Borboletas)
+- Receitas no **JEI**:
+  - **Bloco de Açúcar** (`9 açúcares`, reversível);
+  - **Cata-Insetos** (`3 fios + 3 gravetos`).
+- Coloque **1 Bloco de Açúcar** num terreno plano cercado por pelo menos **4 flores** (teste trocar as cores!):
+  - Flores amarelas (Dente-de-Leão / Girassol / Tulipa Laranja) → **Borboleta Dourada**;
+  - Flores azuis/roxas (Orquídea Azul / Flor de Milho / Allium / Lilás) → **Borboleta Celeste**;
+  - Flores vermelhas/rosas (Papoula / Roseira / Tulipa Vermelha / Peônia) → **Borboleta Rubi**;
+  - Outras flores (Lírio-do-Vale, Margarida, etc.) → **Borboleta Esmeralda**.
+- Equipe o **Cata-Insetos** num golem, marque a **Área** sobre o Bloco de Açúcar + um **baú de entrega**:
+  - Veja o golem passear e dar pulinhos no jardim enquanto solta partículas coloridas de borboleta (zero entidades!) e deposita borboletas no baú!
+  - Teste quebrar as flores (ou colocar um 2º Bloco de Açúcar na mesma chunk): o golem deve **parar e esperar** até o habitat voltar a ficar válido.
+  - Confira no **JEI** os **7 novos craftings com Borboletas**: Pó de Pedra Luminosa, Balde de Suco, Lápis-Lazúli, Redstone, Pó de Blaze, Farinha de Osso e Esmeralda!
+
+**Observação:**
+
+### 19.2 Interface de Entrega (Ponto Remoto da Rede de Lã)
+- Receita no **JEI**: **Interface de Entrega** (`4 tábuas + 2 lãs + 3 Conectores`).
+- Coloque a **Interface de Entrega** a até **32 blocos** de uma **Interface de Armazenamento** (com Conectores e Golems de Lã ativos):
+  - Confira o topo ficando **azul** (`Ligada à rede` no canto superior direito da tela).
+- Teste os dois sentidos:
+  - **Entrada:** coloque itens na linha de Entrada (ou mande um golem terrestre entregar nela pela Batuta!) e veja os **Golems de Lã** voando até ela para guardar tudo nas Prateleiras/Baús da rede;
+  - **Pedidos Contínuos:** clique nos **6 slots dourados** do topo com itens que existem no seu armazenamento e ajuste o botão **`Manter: 16 / 32 / 64`** → veja os **Golems de Lã** trazendo automaticamente os itens para a Saída (de onde você ou golems terrestres podem retirar!).
+- Confira também as 2 novas fichas (**Farm de Borboletas** e **Interface de Entrega**) na aba Processos do **JEI**.
+
+**Observação:**

@@ -110,6 +110,7 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
     private final ItemStackHandler patternResult = new ItemStackHandler(1);
 
     private final Set<BlockPos> connectors = new LinkedHashSet<>();
+    private final Set<BlockPos> deliveryInterfaces = new LinkedHashSet<>();
     private final List<Request> requests = new ArrayList<>();
     @Nullable private CraftOrder craftOrder;
     @Nullable private Integer cruiseY;
@@ -163,7 +164,12 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
      * @param craft     buscar: é ingrediente do crafting (vai para a reserva do crafting, não para a saída)
      */
     public record Job(Kind kind, ItemStack item, @Nullable BlockPos connector, @Nullable BlockPos inventory,
-                      int slot, boolean craft) {}
+                      int slot, boolean craft, @Nullable BlockPos deliveryPos) {
+        public Job(Kind kind, ItemStack item, @Nullable BlockPos connector, @Nullable BlockPos inventory,
+                   int slot, boolean craft) {
+            this(kind, item, connector, inventory, slot, craft, null);
+        }
+    }
 
     /**
      * Um inventário da rede.
@@ -224,7 +230,23 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
         }
     }
 
-    /** Recém-colocada: adota os conectores soltos (ou de interfaces que sumiram) no alcance. */
+    public Set<BlockPos> getDeliveryInterfaces() {
+        return Collections.unmodifiableSet(deliveryInterfaces);
+    }
+
+    public void addDeliveryInterface(BlockPos pos) {
+        if (deliveryInterfaces.add(pos.immutable())) {
+            setChanged();
+        }
+    }
+
+    public void removeDeliveryInterface(BlockPos pos) {
+        if (deliveryInterfaces.remove(pos)) {
+            setChanged();
+        }
+    }
+
+    /** Recém-colocada: adota os conectores e interfaces de entrega soltos no alcance. */
     public void adoptConnectors() {
         if (level == null || level.isClientSide) return;
         for (ConnectorBlockEntity connector : StorageNetworks.findInRange(level, worldPosition, ConnectorBlockEntity.class)) {
@@ -233,9 +255,15 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
                 connector.setInterfacePos(worldPosition);
             }
         }
+        for (DeliveryInterfaceBlockEntity delivery : StorageNetworks.findInRange(level, worldPosition, DeliveryInterfaceBlockEntity.class)) {
+            if (delivery.getInterface() == null) {
+                addDeliveryInterface(delivery.getBlockPos());
+                delivery.setInterfacePos(worldPosition);
+            }
+        }
     }
 
-    /** Quebrada: os conectores procuram outra interface no alcance (ou ficam soltos). */
+    /** Quebrada: os conectores e interfaces de entrega procuram outra interface no alcance (ou ficam soltos). */
     public void releaseConnectors() {
         if (level == null || level.isClientSide) return;
         for (BlockPos pos : List.copyOf(connectors)) {
@@ -246,6 +274,14 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
             }
         }
         connectors.clear();
+        for (BlockPos pos : List.copyOf(deliveryInterfaces)) {
+            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof DeliveryInterfaceBlockEntity delivery
+                    && worldPosition.equals(delivery.getInterfacePos())) {
+                delivery.setInterfacePos(null);
+                delivery.linkToNearest(worldPosition);
+            }
+        }
+        deliveryInterfaces.clear();
         neighbors = null;
     }
 
@@ -504,6 +540,57 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
             assignments.put(golem, job);
             return job;
         }
+        // Interfaces de Entrega remotas ligadas a esta rede (§8.6, D96):
+        // 1) Abastece pedidos contínuos na Saída da Interface de Entrega;
+        // 2) Recolhe itens da Entrada da Interface de Entrega para o armazenamento.
+        if (level != null && !deliveryInterfaces.isEmpty()) {
+            for (BlockPos dPos : deliveryInterfaces) {
+                if (!level.isLoaded(dPos) || !(level.getBlockEntity(dPos) instanceof DeliveryInterfaceBlockEntity delivery)) {
+                    continue;
+                }
+                int targetAmt = delivery.getTargetAmount();
+                for (int rSlot = 0; rSlot < DeliveryInterfaceBlockEntity.REQUEST_SLOTS; rSlot++) {
+                    ItemStack ghost = delivery.getRequests().getStackInSlot(rSlot);
+                    if (ghost.isEmpty()) continue;
+                    ItemKey key = ItemKey.of(ghost);
+                    int have = StorageUtil.count(delivery.getOutput(), key) + inFlightToDelivery(dPos, key);
+                    int need = targetAmt - have;
+                    if (need <= 0) continue;
+                    int outRoom = room(delivery.getOutput(), key);
+                    if (outRoom <= 0) continue;
+                    int amount = Math.min(Math.min(need, capacity), Math.min(outRoom, ghost.getMaxStackSize()));
+                    StoragePoint best = null;
+                    int bestAvailable = 0;
+                    double bestDistance = Double.MAX_VALUE;
+                    for (StoragePoint point : points()) {
+                        int there = StorageUtil.count(point.handler(), key) - reservedFrom(point.inventory(), key);
+                        if (there <= 0) continue;
+                        double distance = from.distanceToSqr(Vec3.atCenterOf(point.connector()));
+                        if (distance < bestDistance) {
+                            best = point;
+                            bestAvailable = there;
+                            bestDistance = distance;
+                        }
+                    }
+                    if (best == null) continue;
+                    amount = Math.min(amount, bestAvailable);
+                    Job job = new Job(Kind.FETCH, key.toStack(amount), best.connector(), best.inventory(), -1, false, dPos);
+                    assignments.put(golem, job);
+                    return job;
+                }
+                for (int slot = 0; slot < DeliveryInterfaceBlockEntity.BUFFER_SLOTS; slot++) {
+                    ItemStack stack = delivery.getInput().getStackInSlot(slot);
+                    int free = stack.getCount() - reservedDeliverySlot(dPos, slot);
+                    if (stack.isEmpty() || free <= 0) continue;
+                    int amount = Math.min(free, capacity);
+                    StoragePoint target = findDepositTarget(stack.copyWithCount(amount), Set.of());
+                    if (target == null) continue;
+                    Job job = new Job(Kind.DEPOSIT, stack.copyWithCount(amount), null, null, slot, false, dPos);
+                    assignments.put(golem, job);
+                    return job;
+                }
+            }
+        }
         return null;
     }
 
@@ -539,11 +626,24 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
                 && worldPosition.equals(golem.getNetworkPos())));
     }
 
-    /** Quanto já está a caminho da saída (ou da reserva do crafting). */
+    /** Quanto já está a caminho da saída (ou da reserva do crafting) desta interface principal. */
     private int inFlight(boolean craft) {
         int total = 0;
         for (Job job : assignments.values()) {
-            if (job.kind() == Kind.FETCH && job.craft() == craft) total += job.item().getCount();
+            if (job.kind() == Kind.FETCH && job.craft() == craft && job.deliveryPos() == null) {
+                total += job.item().getCount();
+            }
+        }
+        return total;
+    }
+
+    /** Quanto deste item já está a caminho de uma Interface de Entrega específica. */
+    private int inFlightToDelivery(BlockPos deliveryPos, ItemKey key) {
+        int total = 0;
+        for (Job job : assignments.values()) {
+            if (job.kind() == Kind.FETCH && deliveryPos.equals(job.deliveryPos()) && key.matches(job.item())) {
+                total += job.item().getCount();
+            }
         }
         return total;
     }
@@ -563,7 +663,20 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
     private int reservedSlot(int slot) {
         int total = 0;
         for (Job job : assignments.values()) {
-            if (job.kind() == Kind.DEPOSIT && job.slot() == slot) total += job.item().getCount();
+            if (job.kind() == Kind.DEPOSIT && job.deliveryPos() == null && job.slot() == slot) {
+                total += job.item().getCount();
+            }
+        }
+        return total;
+    }
+
+    /** Quanto deste espaço da entrada de uma Interface de Entrega já tem golem para levar. */
+    private int reservedDeliverySlot(BlockPos deliveryPos, int slot) {
+        int total = 0;
+        for (Job job : assignments.values()) {
+            if (job.kind() == Kind.DEPOSIT && deliveryPos.equals(job.deliveryPos()) && job.slot() == slot) {
+                total += job.item().getCount();
+            }
         }
         return total;
     }
@@ -939,6 +1052,9 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
         ListTag list = new ListTag();
         for (BlockPos pos : connectors) list.add(LongTag.valueOf(pos.asLong()));
         tag.put("Connectors", list);
+        ListTag delList = new ListTag();
+        for (BlockPos pos : deliveryInterfaces) delList.add(LongTag.valueOf(pos.asLong()));
+        tag.put("DeliveryInterfaces", delList);
         ListTag requestList = new ListTag();
         for (Request request : requests) {
             CompoundTag entry = new CompoundTag();
@@ -969,6 +1085,8 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
         if (tag.contains("Pattern")) pattern.deserializeNBT(registries, tag.getCompound("Pattern"));
         connectors.clear();
         for (Tag entry : tag.getList("Connectors", Tag.TAG_LONG)) connectors.add(BlockPos.of(((LongTag) entry).getAsLong()));
+        deliveryInterfaces.clear();
+        for (Tag entry : tag.getList("DeliveryInterfaces", Tag.TAG_LONG)) deliveryInterfaces.add(BlockPos.of(((LongTag) entry).getAsLong()));
         requests.clear();
         ListTag requestList = tag.getList("Requests", Tag.TAG_COMPOUND);
         for (int i = 0; i < requestList.size(); i++) {

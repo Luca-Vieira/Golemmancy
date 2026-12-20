@@ -1384,9 +1384,14 @@ public abstract class BaseGolem extends PathfinderMob {
         return stationPos == null && (isShearer() || isMilker() || isBreeder() || isButcher());
     }
 
+    /** Caçador de borboletas (§5.1): área marcada + Cata-Insetos nos braços. */
+    public boolean isBugCatcher() {
+        return stationPos == null && hasArea() && getPart(PartSlot.ARMS).is(ModItems.BUG_NET.get());
+    }
+
     /**
      * Coletor de itens do chão (§4.5): tem área marcada + ponto de entrega, sem outra função de área
-     * (plantador, machado, carregador de campo, tanque, operador, trabalhador de blocos ou pecuarista) e sem ponto de coleta (ou com Aspirador).
+     * (plantador, machado, carregador de campo, tanque, operador, trabalhador de blocos, pecuarista ou habitat) e sem ponto de coleta (ou com Aspirador).
      */
     public boolean isGroundCollector() {
         return hasArea()
@@ -1399,6 +1404,7 @@ public abstract class BaseGolem extends PathfinderMob {
                 && !isFighter()
                 && !isWorldBlockWorker()
                 && !isRancher()
+                && !isBugCatcher()
                 && (getPickupPos() == null || hasVacuumCore());
     }
 

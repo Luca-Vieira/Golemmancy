@@ -179,6 +179,9 @@ public class GolemmancyJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(ModItems.WOODEN_BUCKET_PART.get()), GolemProcessCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModItems.FEED_BASKET.get()), GolemProcessCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModItems.GOLEM_CLEAVER.get()), GolemProcessCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModItems.BUG_NET.get()), GolemProcessCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.SUGAR_BLOCK.get()), GolemProcessCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.DELIVERY_INTERFACE.get()), GolemProcessCategory.TYPE);
     }
 
     @Override

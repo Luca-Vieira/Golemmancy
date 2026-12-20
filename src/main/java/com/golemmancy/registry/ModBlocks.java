@@ -6,6 +6,7 @@ import com.golemmancy.structure.GolemPortBlock;
 import com.golemmancy.structure.StationControllerBlock;
 import com.golemmancy.structure.StructurePartBlock;
 import com.golemmancy.storage.ConnectorBlock;
+import com.golemmancy.storage.DeliveryInterfaceBlock;
 import com.golemmancy.storage.ShelfBlock;
 import com.golemmancy.storage.StorageInterfaceBlock;
 import com.golemmancy.structure.aquatic.AquaticFarmBlock;
@@ -33,6 +34,7 @@ import com.golemmancy.structure.upgrade.CrankUpgradeBlock;
 import com.golemmancy.structure.upgrade.NetherUpgradeBlock;
 import com.golemmancy.structure.upgrade.StructureUpgradeBlock;
 import com.golemmancy.structure.wood.WoodProcessorBlock;
+import com.golemmancy.world.SugarBlock;
 
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -104,6 +106,20 @@ public final class ModBlocks {
                     .strength(0.8F)
                     .sound(SoundType.WOOL)
                     .noOcclusion());
+
+    /** Interface de Entrega: ponto remoto ligado à rede da Interface principal (D96). */
+    public static final DeferredBlock<DeliveryInterfaceBlock> DELIVERY_INTERFACE = BLOCKS.registerBlock("delivery_interface",
+            DeliveryInterfaceBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.5F)
+                    .sound(SoundType.WOOD));
+
+    /** Bloco de Açúcar: núcleo do Habitat de Borboletas (§5.1 — 9 açúcares). */
+    public static final DeferredBlock<SugarBlock> SUGAR_BLOCK = BLOCKS.registerBlock("sugar_block",
+            SugarBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.QUARTZ)
+                    .strength(0.6F)
+                    .sound(SoundType.SAND));
 
     // ---- energia
 

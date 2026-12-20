@@ -226,6 +226,17 @@ public final class ModItems {
             ITEMS.registerItem("golem_cleaver", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
                     new Item.Properties().stacksTo(16));
 
+    // ---- habitats (Farm de Borboletas — §5.1)
+    /** Braços: cata-insetos (captura borboletas em habitats de Bloco de Açúcar + flores). */
+    public static final DeferredItem<GolemPartItem> BUG_NET =
+            ITEMS.registerItem("bug_net", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
+    public static final DeferredItem<Item> GOLDEN_BUTTERFLY = ITEMS.registerSimpleItem("golden_butterfly");
+    public static final DeferredItem<Item> AZURE_BUTTERFLY = ITEMS.registerSimpleItem("azure_butterfly");
+    public static final DeferredItem<Item> CRIMSON_BUTTERFLY = ITEMS.registerSimpleItem("crimson_butterfly");
+    public static final DeferredItem<Item> EMERALD_BUTTERFLY = ITEMS.registerSimpleItem("emerald_butterfly");
+
     // ---- espólios dos Blobs de Carne (§8.4) e itens processados (§8.3)
     public static final DeferredItem<Item> BLOB_ESSENCE = ITEMS.registerSimpleItem("blob_essence");
     public static final DeferredItem<Item> BLOB_CORE = ITEMS.registerSimpleItem("blob_core");
@@ -242,6 +253,8 @@ public final class ModItems {
             properties -> new StationControllerItem(ModBlocks.SHELF.get(), properties));
     public static final DeferredItem<BlockItem> STORAGE_INTERFACE = ITEMS.registerSimpleBlockItem(ModBlocks.STORAGE_INTERFACE);
     public static final DeferredItem<BlockItem> CONNECTOR = ITEMS.registerSimpleBlockItem(ModBlocks.CONNECTOR);
+    public static final DeferredItem<BlockItem> DELIVERY_INTERFACE = ITEMS.registerSimpleBlockItem(ModBlocks.DELIVERY_INTERFACE);
+    public static final DeferredItem<BlockItem> SUGAR_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.SUGAR_BLOCK);
 
     // ---- energia
     public static final DeferredItem<StationControllerItem> POWER_GENERATOR = ITEMS.registerItem("power_generator",

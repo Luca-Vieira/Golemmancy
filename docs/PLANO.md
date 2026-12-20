@@ -127,7 +127,7 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 | **Balde de madeira** | Busca baldes vazios, ordenha vacas/coguvacas (ou coleta água) e entrega baldes cheios | 🔨 |
 | **Cesto de ração** | Reproduz animais na Área com comida do ponto de coleta, respeitando teto populacional | 🔨 |
 | **Cutelo** | Abate excedente de adultos (`golemmancy:farm_animals`); exige Cérebro Simples, poupa filhotes, nomeados e matrizes | 🔨 |
-| **Cata-insetos** | Trabalha no habitat de borboletas | ✅ |
+| **Cata-insetos** | Captura borboletas em habitats (Bloco de Açúcar + 4 flores, máx. 1/chunk) | 🔨 |
 | **Peneira** | Peneira Cascalho, Areia, Terra, Areia das Almas e Argila em itens sorteados | 🔨 |
 | **Martelo** | Tritura blocos no lugar (Pedra → Pedregulho → Cascalho → Areia → Argila...; filtro define parada) | 🔨 |
 | **Chave inglesa** | Opera a **bomba de suco** | 🔨 |
@@ -281,24 +281,24 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 
 ✅ **Dois tipos separados**, os dois definidos por dados. Novos casos podem ser adicionados com facilidade. O mais trabalhoso é a **animação** de cada caso. (D104)
 
-### 5.1 Habitat (estrutura + condições)
+### 5.1 Habitat (estrutura + condições) 🔨
 
-**Farm de borboletas:**
+**Farm de borboletas** 🔨:
 
 | Campo | Valor |
 |---|---|
-| Bloco central | **Bloco de açúcar** (bloco novo; receita: 9 açúcares) |
+| Bloco central | **Bloco de açúcar** (receita: 9 açúcares; reversível) |
 | Terreno | Plano |
-| Blocos auxiliares | Flores, com um mínimo em volta |
+| Blocos auxiliares | Flores (`minecraft:flowers`), mínimo **4** em raio 3 |
 | Limite | **1 por chunk** |
-| Área | Grande: o golem anda aleatoriamente e pula |
+| Área | Golem com **Cata-Insetos** passeia e pula ao redor do bloco |
 | Peça exigida | **Cata-insetos** |
-| Gasto | O açúcar **some depois de X borboletas** (quantidade generosa); outro golem repõe |
-| Resultado | **Borboletas**, ingrediente de vários craftings (D29) |
-| Visual | Só partículas; não são criaturas |
+| Gasto | 8 cargas × 3 capturas = **24 borboletas** por Bloco de Açúcar, depois some para um Colocador repor |
+| Resultado | **4 tipos de borboleta** (Dourada, Celeste, Rubi, Esmeralda) conforme a cor predominante das flores, com **7 receitas de crafting no JEI** (Pedra Luminosa, Balde de Suco, Lápis, Redstone, Pó de Blaze, Farinha de Osso, Esmeralda) |
+| Visual | Apenas partículas coloridas (zero entidades de borboleta) |
 
-- ✅ **Tipos de borboleta diferentes** conforme as flores em volta, para receitas que pedem borboletas específicas.
-- ✅ Se uma condição deixa de valer (alguém quebra as flores), o golem **para e espera**, e a Batuta mostra o motivo.
+- 🔨 Se uma condição deixa de valer (flores quebradas ou mais de 1 Bloco de Açúcar na chunk), o golem **para e espera**.
+- 🔨 **Desempenho:** 150 caçadores de borboletas ociosos custam **~2,26 µs por golem por tick** (~0,34 ms para todos).
 - ✅ **Haverá outros habitats** além das borboletas.
 
 ### 5.2 Processamento de bloco (um bloco + peça) 🔨
@@ -536,7 +536,7 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
     - Os golems buscam os ingredientes, e a interface crafta e põe na saída. Pede só o que os ingredientes da rede permitem. Um crafting por vez (pedir de novo a mesma receita soma).
   - **Fila:** cada pedido, ingrediente, crafting e item sendo guardado, com quanto espera, quanto está a caminho e quantos golems estão nele. O × de uma linha cancela aquele pedido (o que já está com um golem chega mesmo assim).
 - **Vários golems na mesma rede dividem o serviço** 🔨: quem pega um serviço fica com uma **reserva** (a parte do pedido, os itens do baú de origem, os itens da entrada). Outro golem só pega o que sobrou; um pedido grande é dividido entre vários. Entre os baús que têm o item, o golem vai no mais perto.
-- ✅ **Interface de entrega:** uma interface de itens manual; os golems de lã levam itens dela para o sistema e trazem itens do sistema para ela. (D96)
+- 🔨 **Interface de entrega (D96):** ponto remoto ligado automaticamente à Interface principal até 32 blocos (`LINKED` azul no topo). Possui **9 slots de Entrada** (golems de lã levam para o sistema), **6 slots fantasma de Pedidos Contínuos** (meta de 16 / 32 / 64) e **9 slots de Saída** (abastecidos pelos golems de lã). Tanto jogadores quanto golems terrestres comuns podem depositar na Entrada e retirar da Saída!
 - 💡 **Ideia a elaborar — crafting automático por demanda:** com um golem delegado à interface, ela crafta sozinha o que for pedido e faltar. As receitas "ensinadas" ficam num bloco novo, encostado na interface. Detalhes (o que o golem faz, como ensinar, limites) ainda serão combinados; não implementar sem conversar.
 
 ### 8.7 Estoques 🔨

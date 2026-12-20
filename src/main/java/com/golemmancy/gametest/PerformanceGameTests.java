@@ -315,6 +315,27 @@ public class PerformanceGameTests {
         helper.runAtTickTime(MEASURE_AT, () -> report(helper, GOLEMS + " pecuaristas ociosos", new Scene(), GOLEMS));
     }
 
+    /** 150 golems com Cata-Insetos vigiando áreas sem Bloco de Açúcar. */
+    @GameTest(template = AREA, batch = "perf_14_habitats", timeoutTicks = MEASURE_AT + 40)
+    public static void perfWith150IdleButterflyCatchers(GameTestHelper helper) {
+        for (int x = 0; x < 32; x++) {
+            for (int z = 0; z < 32; z++) helper.setBlock(new BlockPos(x, 0, z), Blocks.GRASS_BLOCK);
+        }
+        BlockPos dropoff = new BlockPos(1, 1, 1);
+        helper.setBlock(dropoff, Blocks.CHEST);
+        BlockPos absDrop = helper.absolutePos(dropoff);
+        for (int i = 0; i < GOLEMS; i++) {
+            StrawGolem golem = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(2 + (i % 28), 1, 2 + (i / 28) * 5));
+            golem.setPart(PartSlot.ARMS_INDEX, new ItemStack(ModItems.BUG_NET.get()));
+            int ax = (i % 3) * 10;
+            int az = ((i / 3) % 3) * 10;
+            golem.setArea(helper.absolutePos(new BlockPos(ax + 4, 1, az + 4)), 4);
+            golem.setDropoffPos(absDrop);
+        }
+        helper.runAtTickTime(WARMUP, GolemTickTimer::start);
+        helper.runAtTickTime(MEASURE_AT, () -> report(helper, GOLEMS + " caçadores de borboletas ociosos", new Scene(), GOLEMS));
+    }
+
     /** Interface no meio do chão, com um conector encostado em cada baú de entrega. */
     private static StorageInterfaceBlockEntity buildNetwork(GameTestHelper helper, Scene scene) {
         BlockPos center = new BlockPos(16, 1, 16);

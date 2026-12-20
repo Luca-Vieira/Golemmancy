@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "golemmancy:crimson_butterfly" },
+    { "item": "golemmancy:crimson_butterfly" },
+    { "item": "minecraft:cobblestone" },
+    { "item": "minecraft:cobblestone" }
+  ],
+  "result": {
+    "id": "minecraft:redstone",
+    "count": 4
+  }
+}

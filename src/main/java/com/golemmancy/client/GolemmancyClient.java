@@ -18,6 +18,7 @@ import com.golemmancy.client.screen.ChargingStationScreen;
 import com.golemmancy.client.screen.ConnectorScreen;
 import com.golemmancy.client.screen.CrankUpgradeScreen;
 import com.golemmancy.client.screen.DecanterScreen;
+import com.golemmancy.client.screen.DeliveryInterfaceScreen;
 import com.golemmancy.client.screen.DimensionalPortalScreen;
 import com.golemmancy.client.screen.DistantTransportScreen;
 import com.golemmancy.client.screen.ElectrifierScreen;
@@ -84,6 +85,7 @@ public class GolemmancyClient {
         event.register(ModMenus.SHELF.get(), StorageScreen::new);
         event.register(ModMenus.STORAGE_INTERFACE.get(), StorageScreen::new);
         event.register(ModMenus.CONNECTOR.get(), ConnectorScreen::new);
+        event.register(ModMenus.DELIVERY_INTERFACE.get(), DeliveryInterfaceScreen::new);
         event.register(ModMenus.POWER_GENERATOR.get(), PowerGeneratorScreen::new);
         event.register(ModMenus.CHARGING_STATION.get(), ChargingStationScreen::new);
         event.register(ModMenus.ADVANCED_TABLE.get(), AdvancedTableScreen::new);

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "golemmancy:golden_butterfly" },
+    { "item": "golemmancy:golden_butterfly" },
+    { "item": "golemmancy:golden_butterfly" },
+    { "item": "golemmancy:golden_butterfly" },
+    { "item": "minecraft:water_bucket" },
+    { "item": "minecraft:sugar" }
+  ],
+  "result": {
+    "id": "golemmancy:juice_bucket",
+    "count": 1
+  }
+}

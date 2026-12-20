@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PWP",
+    "CCC",
+    "PWP"
+  ],
+  "key": {
+    "P": { "tag": "minecraft:planks" },
+    "W": { "tag": "minecraft:wool" },
+    "C": { "item": "golemmancy:connector" }
+  },
+  "result": {
+    "id": "golemmancy:delivery_interface",
+    "count": 1
+  }
+}

@@ -99,6 +99,8 @@ public class WoolGolem extends BaseGolem {
     private int jobSlot = -1;
     /** Buscar: é ingrediente do crafting (vai para a reserva do crafting, não para a saída). */
     private boolean jobCraft;
+    /** Opcional: Interface de Entrega remota atendida por este serviço. */
+    @Nullable private BlockPos jobDelivery;
 
     // Voo (não é salvo).
     @Nullable private Vec3 flightTarget;
@@ -241,6 +243,7 @@ public class WoolGolem extends BaseGolem {
             jobInventory = null;
             jobSlot = -1;
             jobCraft = false;
+            jobDelivery = null;
         }
     }
 
@@ -253,9 +256,20 @@ public class WoolGolem extends BaseGolem {
 
     public void setJob(Phase phase, ItemStack item, @Nullable BlockPos connector, @Nullable BlockPos inventory,
                        int slot, boolean craft) {
+        setJob(phase, item, connector, inventory, slot, craft, null);
+    }
+
+    public void setJob(Phase phase, ItemStack item, @Nullable BlockPos connector, @Nullable BlockPos inventory,
+                       int slot, boolean craft, @Nullable BlockPos delivery) {
         setJob(phase, item, connector, inventory);
         this.jobSlot = slot;
         this.jobCraft = craft;
+        this.jobDelivery = delivery;
+    }
+
+    @Nullable
+    public BlockPos getJobDelivery() {
+        return jobDelivery;
     }
 
     public int getJobSlot() {
@@ -473,6 +487,7 @@ public class WoolGolem extends BaseGolem {
         if (jobInventory != null) tag.putLong("JobInventory", jobInventory.asLong());
         if (jobSlot >= 0) tag.putInt("JobSlot", jobSlot);
         if (jobCraft) tag.putBoolean("JobCraft", true);
+        if (jobDelivery != null) tag.putLong("JobDelivery", jobDelivery.asLong());
         if (getCarriedEnergy() > 0) tag.putInt("CarriedEnergy", getCarriedEnergy());
     }
 
@@ -490,6 +505,7 @@ public class WoolGolem extends BaseGolem {
         jobInventory = tag.contains("JobInventory") ? BlockPos.of(tag.getLong("JobInventory")) : null;
         jobSlot = tag.contains("JobSlot") ? tag.getInt("JobSlot") : -1;
         jobCraft = tag.getBoolean("JobCraft");
+        jobDelivery = tag.contains("JobDelivery") ? BlockPos.of(tag.getLong("JobDelivery")) : null;
         setCarriedEnergy(tag.getInt("CarriedEnergy"));
         setNoGravity(true);
     }

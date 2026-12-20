@@ -141,6 +141,7 @@ A ordem das eras ainda está sendo ajustada (D87). Tabela completa no `PLANO.md`
 | Lutador (com Espada) patrulhando área vazia | ~3,5–3,6 |
 | Trabalhador de blocos (Colocador/Quebrador/Regador/Martelo/Peneira) ocioso | ~2,85 |
 | Pecuarista (Tesoura/Balde/Cesto de Ração/Cutelo) ocioso | ~3,68 |
+| Caçador de borboletas (Cata-Insetos) ocioso | ~2,26 |
 
 O que sobra no golem trabalhando é a física de andar do próprio Minecraft, igual para qualquer mob. **Toda mudança em código de golem é medida antes e depois** (ver `AGENTS.md`).
 
@@ -225,6 +226,7 @@ Recursos em `src/main/resources/`:
 | Colocador / Quebrador de blocos | Braços | Colocar blocos do baú na Área / quebrar blocos da Área e entregar no destino | Distribuidor+tábuas+ferro / picareta+pá+pistão+ferro |
 | Regador / Martelo / Peneira | Braços | Acelerar plantações (Farinha de Osso ou Suco 3×3) / triturar blocos no lugar / peneirar blocos em recursos | Cobre+balde+farinha / pedregulho+ferro+graveto / tábuas+fios+gravetos |
 | Tesoura / Balde de Madeira / Cesto de Ração / Cutelo | Braços | Pecuária: tosquiar lã, ordenhar vacas/água, reproduzir com teto e abater excedentes (Cérebro Simples, poupa nomeados/matrizes) | Tesouras+ferro+couro / tábuas+balde / trigos+tábuas / ferro+redstone+graveto |
+| Cata-Insetos | Braços | Captura 4 tipos de borboletas (Dourada, Celeste, Rubi, Esmeralda) no Habitat de Bloco de Açúcar + flores (7 receitas no JEI) | 3 fios + 3 gravetos |
 
 **Blocos e estruturas:**
 
@@ -250,6 +252,8 @@ Recursos em `src/main/resources/`:
 | Prateleiras | Estantes, tábuas e baú | Estrutura: 216 montes com busca |
 | Interface | Tábuas, lã, baús e mesa de trabalho | Pedidos, crafting e fila da rede |
 | Conector | Lã, graveto e laje de madeira | Liga um inventário à rede |
+| Interface de Entrega | Tábuas, lã e 3 Conectores | Ponto remoto ligado à rede (até 32 blocos): Entrada, 6 Pedidos Contínuos (16/32/64) e Saída usados por jogadores e golems comuns |
+| Bloco de Açúcar | 9 açúcares (reversível) | Núcleo do Habitat de Borboletas (máx. 1/chunk, 24 capturas por bloco) |
 | Bombas (Suco, Água, Lava) 🔨 | Cobre/pedra/obsidiana + balde + engrenagem | 3 estruturas 3×3×3 funcionais (16.000 mB, baldes, limites por chunk, Cobre +25% rápido) |
 | Estoques de Itens (Pequeno / Grande) 🔨 | Barris, tábuas e baús | Funcionais: 1 tipo (4.096 itens) ou até 4 tipos (4 × 4.096); só golems inserem/retiram (jogador configura trava fantasma) |
 | Estoques de Líquidos (Pequeno / Grande) 🔨 | Pedra lisa/cobre + vidro + balde/caldeirão | Funcionais: 1 tipo (64 baldes) ou até 4 tipos (4 × 64 baldes); só golems inserem/retiram (jogador configura trava fantasma) |
@@ -267,7 +271,7 @@ Recursos em `src/main/resources/`:
 | Transporte Distante 🔨 | Itens + 1–4 Golems de Lã (balões) | Envia 16–64 itens/viagem por endereço via correio global persistido (funciona em chunks descarregados e entre dimensões com 500 RF); modo Recebimento puxa para golems retirarem |
 | Upgrades de estrutura (5) 🔨 | Materiais temáticos | **Manivela** (`2×2×2`, +50% vel., só 1 estrutura), **Combustão**, **Líquidos** (8.000 mB), **Energia** (32.000 RF) (100% em 1 estrutura · 50% divididos) e **Upgrade do Nether** (`2×2×2`, converte Mineradora Avançada para recursos do Nether) — todos funcionais |
 
-**Etapas concluídas:** projeto base → primeiro golem → peças → armazenamento → base das estruturas + Fornão → plantação → golem de madeira + machado → energia (corda), gerador, engrenagens, Porto de Rotação e Carregadores (1, 2 e 4 vagas) → argila + Mesa Avançada + Montadora + Carregador de campo + Portos de Upgrade + todas as 27 estruturas/upgrades restantes → Etapa 9 (Cobre, Suco, Chunks Especiais, Bombas, 6 Estoques, Upgrades ativos, Manivela, Supervigoroso, Receitas Líquido/RF, Bateria de Cobre, Lã levando RF) → Etapa 10 (Golems de Pedra e Ferro, 3 Picaretas, Mineradoras Inicial/Média/Avançada + Upgrade do Nether) → Etapa 11 (Cérebros Simples/Avançados, Cultivador de Cérebros, Pena e Tinteiro, Bancada de Pesquisa e Livro da Árvore + UX/UI) → Etapa 12 (Varinha de Recolher, Copiar/Colar, Múltiplos Pontos + 5 Modos de Distribuição, Coleta do Chão, Aspirador, Barril, Bloco de Caminho e renomear na interface) → Etapa 13 (Combate, 6 peças, Blobs de Carne e Portal Dimensional) → Etapa 14 (Golem Mãe, Montador por 4 estágios e troféu Amor pelos Filhos) → Etapa 15 (Peças de Pernas: Rodas, Pistões, Boia; Processador de Madeira, Farm Aquática, Mobtrap, Eletrificador com chuva/raios e Lingote Eletrificado) → Etapa 16 (Suqueira, Decantador e Estação de Transporte Distante com correio global — 100% das estruturas do mod funcionais) → Polimento pós-teste (Livro de Golemancia com Guia em 10 capítulos entregue ao nascer, Pesquisa expandida com 24 projetos em 6 ramos + bônus passivos, e Blobs de tamanhos aleatórios) → Etapa 17 (5 Peças de Interação com Blocos no Mundo: Colocador, Quebrador, Regador com Suco 3×3, Martelo e Peneira) → **Etapa 18 (Pecuária Automatizada: Tesoura, Balde de Madeira, Cesto de Ração com teto populacional e Cutelo com Cérebro Simples, proteção a nomeados e matrizes)**. Há **140 testes automáticos**, todos passando.
+**Etapas concluídas:** projeto base → primeiro golem → peças → armazenamento → base das estruturas + Fornão → plantação → golem de madeira + machado → energia (corda), gerador, engrenagens, Porto de Rotação e Carregadores (1, 2 e 4 vagas) → argila + Mesa Avançada + Montadora + Carregador de campo + Portos de Upgrade + todas as 27 estruturas/upgrades restantes → Etapa 9 (Cobre, Suco, Chunks Especiais, Bombas, 6 Estoques, Upgrades ativos, Manivela, Supervigoroso, Receitas Líquido/RF, Bateria de Cobre, Lã levando RF) → Etapa 10 (Golems de Pedra e Ferro, 3 Picaretas, Mineradoras Inicial/Média/Avançada + Upgrade do Nether) → Etapa 11 (Cérebros Simples/Avançados, Cultivador de Cérebros, Pena e Tinteiro, Bancada de Pesquisa e Livro da Árvore + UX/UI) → Etapa 12 (Varinha de Recolher, Copiar/Colar, Múltiplos Pontos + 5 Modos de Distribuição, Coleta do Chão, Aspirador, Barril, Bloco de Caminho e renomear na interface) → Etapa 13 (Combate, 6 peças, Blobs de Carne e Portal Dimensional) → Etapa 14 (Golem Mãe, Montador por 4 estágios e troféu Amor pelos Filhos) → Etapa 15 (Peças de Pernas: Rodas, Pistões, Boia; Processador de Madeira, Farm Aquática, Mobtrap, Eletrificador com chuva/raios e Lingote Eletrificado) → Etapa 16 (Suqueira, Decantador e Estação de Transporte Distante com correio global — 100% das estruturas do mod funcionais) → Polimento pós-teste (Livro de Golemancia com Guia em 10 capítulos entregue ao nascer, Pesquisa expandida com 24 projetos em 6 ramos + bônus passivos, e Blobs de tamanhos aleatórios) → Etapa 17 (5 Peças de Interação com Blocos no Mundo) → Etapa 18 (Pecuária Automatizada) → **Etapa 19 (Farm de Borboletas com Bloco de Açúcar, Cata-Insetos e 4 Borboletas com craftings no JEI + Interface de Entrega ligada à rede de lã)**. Há **143 testes automáticos**, todos passando.
 
 ## 14. Roteiro
 
@@ -294,7 +298,7 @@ Cada etapa termina com algo **testável no jogo**. A ordem das próximas é uma 
 | 16 | Estações finais | ✅ | Suqueira, Decantador e Estação de Transporte Distante (balões + correio global) — **100% das estruturas funcionais** |
 | 17 | Interação com blocos no mundo | ✅ | Colocador, Quebrador, Regador (Farinha de Osso / Suco 3×3), Martelo (trituração no mundo) e Peneira (extração de recursos) + JEI |
 | 18 | Pecuária automatizada | ✅ | Tesoura, Balde de Madeira (leite/água), Cesto de Ração (reprodução com teto) e Cutelo (Cérebro Simples, poupa nomeados/matrizes) + JEI |
-| 19 | Habitats e Interface de Entrega | — | Farm de Borboletas (Bloco de Açúcar + Cata-Insetos) e Interface de Entrega ligada à rede de lã |
+| 19 | Habitats e Interface de Entrega | ✅ | Farm de Borboletas (Bloco de Açúcar, Cata-Insetos, 4 Borboletas com 7 craftings no JEI) e Interface de Entrega ligada à rede de lã |
 
 ## 15. Mapa dos documentos
 

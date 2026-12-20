@@ -3,6 +3,7 @@ package com.golemmancy.registry;
 import com.golemmancy.Golemmancy;
 import com.golemmancy.research.ResearchBenchBlockEntity;
 import com.golemmancy.storage.ConnectorBlockEntity;
+import com.golemmancy.storage.DeliveryInterfaceBlockEntity;
 import com.golemmancy.storage.ShelfBlockEntity;
 import com.golemmancy.storage.StorageInterfaceBlockEntity;
 import com.golemmancy.structure.GolemPortBlockEntity;
@@ -73,6 +74,11 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConnectorBlockEntity>> CONNECTOR =
             BLOCK_ENTITIES.register("connector", () -> BlockEntityType.Builder
                     .of(ConnectorBlockEntity::new, ModBlocks.CONNECTOR.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DeliveryInterfaceBlockEntity>> DELIVERY_INTERFACE =
+            BLOCK_ENTITIES.register("delivery_interface", () -> BlockEntityType.Builder
+                    .of(DeliveryInterfaceBlockEntity::new, ModBlocks.DELIVERY_INTERFACE.get()).build(null));
 
     @SuppressWarnings("DataFlowIssue")
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PowerGeneratorBlockEntity>> POWER_GENERATOR =
@@ -256,6 +262,9 @@ public final class ModBlockEntities {
         // Bancada de Pesquisa: golems podem entregar amostras diretamente sem lado.
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, RESEARCH_BENCH.get(),
                 (bench, side) -> side == null ? bench.getPortItemHandler() : null);
+        // Interface de Entrega: golems terrestres inserem na Entrada e retiram da Saída (sem lado).
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, DELIVERY_INTERFACE.get(),
+                (delivery, side) -> side == null ? delivery.getGolemItemHandler() : null);
     }
 
     private ModBlockEntities() {}

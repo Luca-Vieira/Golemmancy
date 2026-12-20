@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "golemmancy:golden_butterfly" },
+    { "item": "golemmancy:golden_butterfly" },
+    { "item": "minecraft:sugar" },
+    { "item": "minecraft:sand" }
+  ],
+  "result": {
+    "id": "minecraft:glowstone_dust",
+    "count": 3
+  }
+}

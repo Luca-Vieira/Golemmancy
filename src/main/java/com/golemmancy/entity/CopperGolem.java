@@ -9,6 +9,7 @@ import com.golemmancy.entity.ai.RechargeAndRepairGoal;
 import com.golemmancy.entity.ai.TransportFluidsGoal;
 import com.golemmancy.entity.ai.TransportItemsGoal;
 import com.golemmancy.entity.ai.AnimalHusbandryGoal;
+import com.golemmancy.entity.ai.ButterflyHabitatGoal;
 import com.golemmancy.entity.ai.WorldBlockWorkGoal;
 import com.golemmancy.entity.part.PartSlot;
 import com.golemmancy.registry.ModItems;
@@ -115,6 +116,7 @@ public class CopperGolem extends BaseGolem {
         this.goalSelector.addGoal(2, new CollectGroundItemsGoal(this, 1.0));
         this.goalSelector.addGoal(2, new WorldBlockWorkGoal(this, 1.0));
         this.goalSelector.addGoal(2, new AnimalHusbandryGoal(this, 1.0));
+        this.goalSelector.addGoal(2, new ButterflyHabitatGoal(this, 1.0));
         this.goalSelector.addGoal(2, new FieldChargeGoal(this, 1.0));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6.0F));
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));

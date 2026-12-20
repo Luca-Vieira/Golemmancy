@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "linked=false": { "model": "golemmancy:block/delivery_interface" },
+    "linked=true": { "model": "golemmancy:block/delivery_interface_linked" }
+  }
+}

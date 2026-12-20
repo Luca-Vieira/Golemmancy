@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "golemmancy:emerald_butterfly" },
+    { "item": "golemmancy:emerald_butterfly" },
+    { "item": "golemmancy:emerald_butterfly" },
+    { "item": "golemmancy:emerald_butterfly" },
+    { "item": "minecraft:iron_ingot" }
+  ],
+  "result": {
+    "id": "minecraft:emerald",
+    "count": 1
+  }
+}

@@ -10,6 +10,7 @@ import com.golemmancy.entity.WoolGolem;
 import com.golemmancy.entity.WoolGolem.Flight;
 import com.golemmancy.entity.WoolGolem.Phase;
 import com.golemmancy.storage.ConnectorBlock;
+import com.golemmancy.storage.DeliveryInterfaceBlockEntity;
 import com.golemmancy.storage.ItemKey;
 import com.golemmancy.storage.StorageInterfaceBlockEntity;
 import com.golemmancy.storage.StorageInterfaceBlockEntity.Job;
@@ -109,9 +110,9 @@ public class WoolGolemWorkGoal extends Goal {
         if (job == null) return;
         parked = false;
         if (job.kind() == Kind.FETCH) {
-            golem.setJob(Phase.FETCH, job.item(), job.connector(), job.inventory(), -1, job.craft());
+            golem.setJob(Phase.FETCH, job.item(), job.connector(), job.inventory(), -1, job.craft(), job.deliveryPos());
         } else {
-            golem.setJob(Phase.PICK_UP, job.item(), null, null, job.slot(), false);
+            golem.setJob(Phase.PICK_UP, job.item(), null, null, job.slot(), false, job.deliveryPos());
         }
     }
 
@@ -134,7 +135,10 @@ public class WoolGolemWorkGoal extends Goal {
                 : StorageUtil.extract(handler, ItemKey.of(wanted), wanted.getCount(), false);
         // O que faltou volta para a fila de pedidos (outro inventário pode ter).
         boolean craft = golem.isJobCraft();
-        network.returnToRequests(wanted, wanted.getCount() - taken.getCount(), craft);
+        BlockPos deliveryPos = golem.getJobDelivery();
+        if (deliveryPos == null) {
+            network.returnToRequests(wanted, wanted.getCount() - taken.getCount(), craft);
+        }
         if (taken.isEmpty()) {
             network.finishJob(golem.getUUID());
             golem.setPhase(Phase.IDLE);
@@ -142,21 +146,30 @@ public class WoolGolemWorkGoal extends Goal {
         }
         golem.setCarried(taken);
         golem.swing(InteractionHand.MAIN_HAND);
-        golem.setJob(Phase.DELIVER, ItemStack.EMPTY, null, null, -1, craft);
+        golem.setJob(Phase.DELIVER, ItemStack.EMPTY, null, null, -1, craft, deliveryPos);
         network.restoreJob(golem.getUUID(), currentJob()); // a reserva no baú de origem acabou
     }
 
-    /** Leva a carga para a interface: pedidos na saída; sobras (RETURN) na entrada. */
+    /** Leva a carga para a interface (ou Interface de Entrega): pedidos na saída; sobras (RETURN) na entrada. */
     private void deliver(StorageInterfaceBlockEntity network, boolean toInput) {
         if (!golem.isCarrying()) {
             network.finishJob(golem.getUUID());
             golem.setPhase(Phase.IDLE);
             return;
         }
-        Flight flight = golem.flyTo(golem.approachPoint(network.getBlockPos()), network.getCruiseY());
-        if (!reached(flight, network.getBlockPos()) || waitTicks > 0) return;
+        BlockPos deliveryPos = golem.getJobDelivery();
+        DeliveryInterfaceBlockEntity delivery = deliveryPos != null && golem.level().getBlockEntity(deliveryPos) instanceof DeliveryInterfaceBlockEntity d
+                ? d : null;
+        BlockPos destPos = delivery != null ? deliveryPos : network.getBlockPos();
+        Flight flight = golem.flyTo(golem.approachPoint(destPos), network.getCruiseY());
+        if (!reached(flight, destPos) || waitTicks > 0) return;
         ItemStack carried = golem.getCarried();
-        ItemStack rest = toInput ? network.returnToInput(carried) : network.deliver(carried, golem.isJobCraft());
+        ItemStack rest;
+        if (delivery != null) {
+            rest = toInput ? delivery.returnToInput(carried) : delivery.deliver(carried);
+        } else {
+            rest = toInput ? network.returnToInput(carried) : network.deliver(carried, golem.isJobCraft());
+        }
         if (rest.getCount() != carried.getCount()) golem.swing(InteractionHand.MAIN_HAND);
         golem.setCarried(rest);
         if (rest.isEmpty()) {
@@ -168,11 +181,15 @@ public class WoolGolemWorkGoal extends Goal {
     }
 
     private void pickUp(StorageInterfaceBlockEntity network) {
-        Flight flight = golem.flyTo(golem.approachPoint(network.getBlockPos()), network.getCruiseY());
-        if (!reached(flight, network.getBlockPos())) return;
+        BlockPos deliveryPos = golem.getJobDelivery();
+        DeliveryInterfaceBlockEntity delivery = deliveryPos != null && golem.level().getBlockEntity(deliveryPos) instanceof DeliveryInterfaceBlockEntity d
+                ? d : null;
+        BlockPos srcPos = delivery != null ? deliveryPos : network.getBlockPos();
+        Flight flight = golem.flyTo(golem.approachPoint(srcPos), network.getCruiseY());
+        if (!reached(flight, srcPos)) return;
         int slot = golem.getJobSlot();
         int amount = slot < 0 ? 0 : Math.min(golem.getJobItem().getCount(), golem.getCarryCapacity());
-        ItemStack taken = network.takeFromInput(slot, amount);
+        ItemStack taken = delivery != null ? delivery.takeFromInput(slot, amount) : network.takeFromInput(slot, amount);
         if (taken.isEmpty()) {
             network.finishJob(golem.getUUID());
             golem.setPhase(Phase.IDLE);
@@ -233,7 +250,7 @@ public class WoolGolemWorkGoal extends Goal {
 
     private void giveUp(StorageInterfaceBlockEntity network) {
         ItemStack wanted = golem.getJobItem();
-        if (golem.getPhase() == Phase.FETCH && !wanted.isEmpty()) {
+        if (golem.getPhase() == Phase.FETCH && !wanted.isEmpty() && golem.getJobDelivery() == null) {
             network.returnToRequests(wanted, wanted.getCount(), golem.isJobCraft());
         }
         network.finishJob(golem.getUUID());
@@ -246,11 +263,13 @@ public class WoolGolemWorkGoal extends Goal {
     private Job currentJob() {
         return switch (golem.getPhase()) {
             case FETCH -> new Job(Kind.FETCH, golem.getJobItem(), golem.getJobConnector(), golem.getJobInventory(), -1,
-                    golem.isJobCraft());
-            case DELIVER -> new Job(Kind.FETCH, golem.getCarried(), null, null, -1, golem.isJobCraft());
-            case PICK_UP -> new Job(Kind.DEPOSIT, golem.getJobItem(), null, null, golem.getJobSlot(), false);
+                    golem.isJobCraft(), golem.getJobDelivery());
+            case DELIVER -> new Job(Kind.FETCH, golem.getCarried(), null, null, -1,
+                    golem.isJobCraft(), golem.getJobDelivery());
+            case PICK_UP -> new Job(Kind.DEPOSIT, golem.getJobItem(), null, null,
+                    golem.getJobSlot(), false, golem.getJobDelivery());
             // Já tirou da entrada: só aparece na fila (espaço -1 não reserva nada).
-            default -> new Job(Kind.DEPOSIT, golem.getCarried(), null, null, -1, false);
+            default -> new Job(Kind.DEPOSIT, golem.getCarried(), null, null, -1, false, golem.getJobDelivery());
         };
     }
 
