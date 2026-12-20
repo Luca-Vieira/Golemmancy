@@ -310,6 +310,7 @@ Cada etapa termina com algo **testável no jogo**. A ordem das próximas é uma 
 | [`docs/DUVIDAS-respondidas.md`](DUVIDAS-respondidas.md) | Histórico das respostas, já aplicadas no plano |
 | [`docs/TESTES-INGAME.md`](TESTES-INGAME.md) | Lista por tópicos do que testar no jogo, com espaço para observações do autor |
 | [`docs/ANIMACOES.md`](ANIMACOES.md) | Plano das animações com GeckoLib |
+| [`docs/GUIA-BLOCKBENCH.md`](GUIA-BLOCKBENCH.md) | Guia prático de modelagem no Blockbench (peças, golems, multiblocos e animações customizadas) |
 | [`docs/arquivo/DESIGN-v1.md`](arquivo/DESIGN-v1.md) | Primeiro rascunho de design (histórico; superado por este e pelo plano) |
 | [`AGENTS.md`](../AGENTS.md) | Fluxo de trabalho do agente e boas práticas |
 | [`README.md`](../README.md) | Como rodar, testar e gerar o mod |
