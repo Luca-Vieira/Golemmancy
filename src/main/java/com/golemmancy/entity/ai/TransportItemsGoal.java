@@ -80,7 +80,8 @@ public class TransportItemsGoal extends Goal {
                 && !golem.isFieldCharger()
                 && !golem.isFluidCarrier()
                 && !golem.isGroundCollector()
-                && !golem.isWorldBlockWorker();
+                && !golem.isWorldBlockWorker()
+                && !golem.isRancher();
     }
 
     @Override

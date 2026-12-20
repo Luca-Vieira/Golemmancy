@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "S S",
+    "PBP",
+    "P P"
+  ],
+  "key": {
+    "S": { "item": "minecraft:stick" },
+    "P": { "tag": "minecraft:planks" },
+    "B": { "item": "minecraft:bucket" }
+  },
+  "result": {
+    "id": "golemmancy:wooden_bucket_part",
+    "count": 1
+  }
+}

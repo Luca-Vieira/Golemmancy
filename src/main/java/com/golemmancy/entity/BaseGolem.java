@@ -1359,9 +1359,34 @@ public abstract class BaseGolem extends PathfinderMob {
                 && (isBlockPlacer() || isBlockBreaker() || isWateringCan() || isHammerWorker() || isSieveWorker());
     }
 
+    /** Tosquiador (§6): área marcada + Tesoura de Golem nos braços. */
+    public boolean isShearer() {
+        return hasArea() && getPart(PartSlot.ARMS).is(ModItems.GOLEM_SHEARS.get());
+    }
+
+    /** Ordenhador (§6): área marcada + Balde de Madeira nos braços. */
+    public boolean isMilker() {
+        return hasArea() && getPart(PartSlot.ARMS).is(ModItems.WOODEN_BUCKET_PART.get());
+    }
+
+    /** Reprodutor (§6): área marcada + Cesto de Ração nos braços. */
+    public boolean isBreeder() {
+        return hasArea() && getPart(PartSlot.ARMS).is(ModItems.FEED_BASKET.get());
+    }
+
+    /** Açougueiro controlado (§6): área marcada + Cutelo nos braços + Cérebro Simples (nível 1+). */
+    public boolean isButcher() {
+        return hasArea() && getBrainTier() >= 1 && getPart(PartSlot.ARMS).is(ModItems.GOLEM_CLEAVER.get());
+    }
+
+    /** Trabalha com pecuária na área (Tesoura, Balde de Madeira, Cesto de Ração ou Cutelo). */
+    public boolean isRancher() {
+        return stationPos == null && (isShearer() || isMilker() || isBreeder() || isButcher());
+    }
+
     /**
      * Coletor de itens do chão (§4.5): tem área marcada + ponto de entrega, sem outra função de área
-     * (plantador, machado, carregador de campo, tanque, operador ou trabalhador de blocos) e sem ponto de coleta (ou com Aspirador).
+     * (plantador, machado, carregador de campo, tanque, operador, trabalhador de blocos ou pecuarista) e sem ponto de coleta (ou com Aspirador).
      */
     public boolean isGroundCollector() {
         return hasArea()
@@ -1373,6 +1398,7 @@ public abstract class BaseGolem extends PathfinderMob {
                 && !isFluidCarrier()
                 && !isFighter()
                 && !isWorldBlockWorker()
+                && !isRancher()
                 && (getPickupPos() == null || hasVacuumCore());
     }
 

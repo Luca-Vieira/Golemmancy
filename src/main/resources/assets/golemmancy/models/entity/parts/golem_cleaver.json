@@ -1,0 +1,14 @@
+{
+  "textures": {
+    "handle": "minecraft:block/dark_oak_planks",
+    "blade": "minecraft:block/iron_block",
+    "edge": "minecraft:block/smooth_stone",
+    "particle": "minecraft:block/iron_block"
+  },
+  "elements": [
+    { "from": [2.4, 1.0, 6.8], "to": [3.6, 5.0, 8.2], "faces": { "north": {"texture": "#handle"}, "south": {"texture": "#handle"}, "east": {"texture": "#handle"}, "west": {"texture": "#handle"}, "up": {"texture": "#handle"}, "down": {"texture": "#handle"} } },
+    { "from": [2.5, 5.0, 3.2], "to": [3.5, 10.5, 8.2], "faces": { "north": {"texture": "#edge"}, "south": {"texture": "#blade"}, "east": {"texture": "#blade"}, "west": {"texture": "#blade"}, "up": {"texture": "#blade"}, "down": {"texture": "#edge"} } },
+    { "from": [12.4, 1.0, 6.8], "to": [13.6, 5.0, 8.2], "faces": { "north": {"texture": "#handle"}, "south": {"texture": "#handle"}, "east": {"texture": "#handle"}, "west": {"texture": "#handle"}, "up": {"texture": "#handle"}, "down": {"texture": "#handle"} } },
+    { "from": [12.5, 5.0, 3.2], "to": [13.5, 10.5, 8.2], "faces": { "north": {"texture": "#edge"}, "south": {"texture": "#blade"}, "east": {"texture": "#blade"}, "west": {"texture": "#blade"}, "up": {"texture": "#blade"}, "down": {"texture": "#edge"} } }
+  ]
+}

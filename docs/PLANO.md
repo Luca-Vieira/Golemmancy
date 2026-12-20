@@ -123,10 +123,10 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 | **Colocador avançado** | Vários blocos designados (ex.: mudas em posições escolhidas) | ✅ |
 | **Quebrador de blocos** | Quebra blocos na área (protege estruturas/chão; respeita filtro) e leva ao destino | 🔨 |
 | **Regador** | Acelera crescimento com Farinha de Osso (1 bloco) ou Suco (50 mB → área 3×3!) | 🔨 |
-| **Tesoura** | Tosquia lã | ✅ |
-| **Balde de madeira** | Água e leite. Sem o upgrade de tanque, o leite sai em **baldes** e o golem deposita num tanque | ✅ |
-| **Cesto de ração** | Reproduz animais | ✅ |
-| **Cutelo** | Abate animais, com condições | ✅ |
+| **Tesoura** | Tosquia ovelhas na Área marcada e entrega lã no ponto de entrega | 🔨 |
+| **Balde de madeira** | Busca baldes vazios, ordenha vacas/coguvacas (ou coleta água) e entrega baldes cheios | 🔨 |
+| **Cesto de ração** | Reproduz animais na Área com comida do ponto de coleta, respeitando teto populacional | 🔨 |
+| **Cutelo** | Abate excedente de adultos (`golemmancy:farm_animals`); exige Cérebro Simples, poupa filhotes, nomeados e matrizes | 🔨 |
 | **Cata-insetos** | Trabalha no habitat de borboletas | ✅ |
 | **Peneira** | Peneira Cascalho, Areia, Terra, Areia das Almas e Argila em itens sorteados | 🔨 |
 | **Martelo** | Tritura blocos no lugar (Pedra → Pedregulho → Cascalho → Areia → Argila...; filtro define parada) | 🔨 |
@@ -313,19 +313,17 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 
 ---
 
-## 6. Animais
+## 6. Animais 🔨
 
-- ✅ Peças: **cesto de ração** (reproduzir), **balde** (leite), **tesoura** (lã) e **cutelo** (abater).
-- ✅ Cada tarefa precisa de uma **área atribuída**, um **baú de entrada** (ex.: a comida para reproduzir) e um **baú de depósito**.
-- ✅ **Condições de área:**
-  - manter pelo menos N animais (ou uma porcentagem, como "metade");
-  - só adultos;
-  - só uma espécie;
-  - animais com etiqueta de nome nunca são abatidos.
-- ✅ **Reprodução sempre com teto:** o reprodutor para quando a área chega a N animais.
-- ✅ **Cérebro:** leite, lã e reproduzir funcionam com chapéu + peça. O **abate com condições** precisa do cérebro simples.
-- ✅ **Abate só de animais de fazenda.** A lista fica por dados, para modpacks mudarem.
-- ✅ **Leite:** com o upgrade de tanque, vira líquido; sem ele, sai em baldes, e o golem deposita num tanque.
+- 🔨 Peças de braço: **Tesoura de Golem** (lã), **Balde de Madeira** (leite/água com baldes vazios), **Cesto de Ração** (reproduzir) e **Cutelo de Golem** (abate controlado).
+- 🔨 Cada tarefa usa uma **área atribuída** + baú de entrada (baldes vazios / comida) e/ou baú de entrega (lã, leite, carne e couro).
+- 🔨 **Condições de área:**
+  - **Reprodução sempre com teto:** o Cesto de Ração para quando a espécie chega a **12 animais** na área (ou o número `X` configurado em `Manter X` no filtro);
+  - **Abate controlado (Cutelo):** só abate **adultos** excedentes acima do mínimo de matrizes (padrão **4 adultos**, ou `Manter X` no filtro de entrega, mínimo 2), **nunca** mata filhotes nem **animais com etiqueta de nome**;
+  - **Cérebro:** Tesoura, Balde de Madeira e Cesto de Ração funcionam já com Chapéu de Palha; o **Cutelo exige Cérebro Simples (nível 1+)**;
+  - **Lista por dados:** abate apenas entidades na etiqueta `data/golemmancy/tags/entity_type/farm_animals.json` (vaca, coguvaca, ovelha, porco, galinha, coelho, cabra, lhama).
+- 🔨 **Desempenho:** 150 golems pecuaristas vigiando currais vazios custam **~3,68 µs por golem por tick** (~0,55 ms para todos).
+- ✅ Futuro: despejar leite direto em tanques via upgrade de tanque.
 
 ---
 

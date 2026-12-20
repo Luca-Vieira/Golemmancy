@@ -639,3 +639,30 @@
 - Dica divertida: combine **Colocador + Martelo + Peneira** na mesma área para criar uma fábrica de minérios totalmente no mundo, e confira as 4 novas fichas no **JEI**!
 
 **Observação:**
+
+
+---
+
+## Etapa 18 — Pecuária Automatizada (Tesoura, Balde de Madeira, Cesto de Ração e Cutelo)
+
+### 18.1 Tesoura de Golem e Balde de Madeira
+- **Tesoura de Golem** (`2 tesouras + 2 ferros + 1 couro`): equipe nos braços, marque a **Área** sobre um cercado de ovelhas coloridas e um **baú de entrega**:
+  - Confira o modelo 3D, o som de tosquia e a lã da cor certa chegando automaticamente no baú!
+- **Balde de Madeira** (`4 tábuas + 1 balde + 2 gravetos`): equipe nos braços, marque um **baú de coleta** com Baldes vazios, a **Área** sobre vacas (ou água) e um **baú de entrega**:
+  - Confira o golem pegando baldes vazios, ordenhando as vacas (com cooldown de 30 s por vaca) e entregando **Baldes de Leite** no baú de destino (ou **Baldes d'Água** se não houver vacas e houver fonte de água na área).
+
+**Observação:**
+
+### 18.2 Cesto de Ração (Reprodução com Teto)
+- **Cesto de Ração** (`4 trigos + 3 tábuas + 2 gravetos`): equipe nos braços, marque um **baú de coleta** com comida (ex.: Trigo para vacas/ovelhas, Cenoura para porcos, Sementes para galinhas) e a **Área** do curral:
+  - Veja o golem alimentar os animais adultos com partículas de coração e parar sozinho quando a espécie atingir o **teto de 12 animais** (dica: configure **`Manter X`** no Filtro do ponto para mudar o teto, ex.: `Manter 6`!).
+
+**Observação:**
+
+### 18.3 Cutelo de Golem (Abate Controlado com Cérebro Simples)
+- **Cutelo de Golem** (`3 ferros + 1 redstone + 1 graveto`):
+  - Teste primeiro com **Chapéu de Palha (Nível 0)**: o golem **não** deve abater ninguém (exige Cérebro Simples!).
+  - Equipe um **Cérebro Simples** na cabeça, marque a **Área** do curral e um **baú de entrega** (dê etiqueta de nome a 1 ou 2 vacas!):
+  - Confira que o Cutelo abate **apenas adultos excedentes** acima do mínimo de matrizes (padrão **4 adultos**, ajustável via **`Manter X`** no filtro de entrega), **nunca** fere filhotes nem animais nomeados, e recolhe a carne/couro direto para o baú! Confira também as 2 novas fichas de Pecuária no **JEI**.
+
+**Observação:**

@@ -824,5 +824,21 @@
   "golemmancy.jei.proc.placer_breaker.title": "Block Placer & Breaker",
   "golemmancy.jei.proc.placer_breaker.1": "Placer: Area + pickup (returns blocks if area is full)",
   "golemmancy.jei.proc.placer_breaker.2": "Breaker: Area + dropoff (respects filter & protects stations)",
-  "golemmancy.jei.proc.placer_breaker.3": "Great for cobble generators and Hammer/Sieve lines"
+  "golemmancy.jei.proc.placer_breaker.3": "Great for cobble generators and Hammer/Sieve lines",
+  "item.golemmancy.golem_shears": "Golem Shears",
+  "item.golemmancy.golem_shears.desc": "Shears sheep inside its Area and delivers wool",
+  "item.golemmancy.wooden_bucket_part": "Wooden Bucket",
+  "item.golemmancy.wooden_bucket_part.desc": "Milks cows and scoops water using empty buckets",
+  "item.golemmancy.feed_basket": "Feed Basket",
+  "item.golemmancy.feed_basket.desc": "Breeds animals in its Area up to a population cap",
+  "item.golemmancy.golem_cleaver": "Golem Cleaver",
+  "item.golemmancy.golem_cleaver.desc": "Culls surplus adult farm animals (needs Simple Brain; spares named)",
+  "golemmancy.jei.proc.ranch_harvest.title": "Husbandry: Shearing & Milking",
+  "golemmancy.jei.proc.ranch_harvest.1": "Shears: shears sheep in Area and delivers wool to dropoff",
+  "golemmancy.jei.proc.ranch_harvest.2": "Wooden Bucket: pulls empty buckets to milk cows or scoop water",
+  "golemmancy.jei.proc.ranch_harvest.3": "Works starting at Tier 0 (Straw Hat)",
+  "golemmancy.jei.proc.ranch_breed.title": "Husbandry: Breeding & Culling",
+  "golemmancy.jei.proc.ranch_breed.1": "Feed Basket: breeds up to cap (default 12 or 'Keep X' filter)",
+  "golemmancy.jei.proc.ranch_breed.2": "Cleaver (Simple Brain): culls adults above min (4 or 'Keep X')",
+  "golemmancy.jei.proc.ranch_breed.3": "Named animals & babies are always spared (farm_animals tag)"
 }

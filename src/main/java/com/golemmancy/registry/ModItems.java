@@ -205,6 +205,27 @@ public final class ModItems {
             ITEMS.registerItem("golem_sieve", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
                     new Item.Properties().stacksTo(16));
 
+    // ---- peças de pecuária automatizada (§3.2 e §6)
+    /** Braços: tesoura de golem (tosquia ovelhas na Área marcada e entrega lã). */
+    public static final DeferredItem<GolemPartItem> GOLEM_SHEARS =
+            ITEMS.registerItem("golem_shears", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
+    /** Braços: balde de madeira (ordenha vacas e coleta água na Área marcada). */
+    public static final DeferredItem<GolemPartItem> WOODEN_BUCKET_PART =
+            ITEMS.registerItem("wooden_bucket_part", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
+    /** Braços: cesto de ração (reproduz animais na Área marcada respeitando teto populacional). */
+    public static final DeferredItem<GolemPartItem> FEED_BASKET =
+            ITEMS.registerItem("feed_basket", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
+    /** Braços: cutelo de golem (abate excedente de animais adultos na Área; exige Cérebro Simples). */
+    public static final DeferredItem<GolemPartItem> GOLEM_CLEAVER =
+            ITEMS.registerItem("golem_cleaver", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
     // ---- espólios dos Blobs de Carne (§8.4) e itens processados (§8.3)
     public static final DeferredItem<Item> BLOB_ESSENCE = ITEMS.registerSimpleItem("blob_essence");
     public static final DeferredItem<Item> BLOB_CORE = ITEMS.registerSimpleItem("blob_core");

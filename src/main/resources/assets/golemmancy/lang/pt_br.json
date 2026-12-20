@@ -824,5 +824,21 @@
   "golemmancy.jei.proc.placer_breaker.title": "Colocador e Quebrador de Blocos",
   "golemmancy.jei.proc.placer_breaker.1": "Colocador: Área + coleta (devolve se tudo estiver ocupado)",
   "golemmancy.jei.proc.placer_breaker.2": "Quebrador: Área + entrega (respeita filtro e protege estruturas)",
-  "golemmancy.jei.proc.placer_breaker.3": "Ideal para geradores de pedra, granjas e linhas de Martelo/Peneira"
+  "golemmancy.jei.proc.placer_breaker.3": "Ideal para geradores de pedra, granjas e linhas de Martelo/Peneira",
+  "item.golemmancy.golem_shears": "Tesoura de Golem",
+  "item.golemmancy.golem_shears.desc": "Tosquia ovelhas na Área marcada e entrega lã no baú",
+  "item.golemmancy.wooden_bucket_part": "Balde de Madeira",
+  "item.golemmancy.wooden_bucket_part.desc": "Ordenha vacas e coleta água usando baldes vazios",
+  "item.golemmancy.feed_basket": "Cesto de Ração",
+  "item.golemmancy.feed_basket.desc": "Reproduz animais na Área respeitando teto populacional",
+  "item.golemmancy.golem_cleaver": "Cutelo de Golem",
+  "item.golemmancy.golem_cleaver.desc": "Abate excedente de adultos (exige Cérebro Simples; poupa nomeados)",
+  "golemmancy.jei.proc.ranch_harvest.title": "Pecuária: Tosquia e Ordenha",
+  "golemmancy.jei.proc.ranch_harvest.1": "Tesoura: tosquia ovelhas na Área e entrega lã no baú",
+  "golemmancy.jei.proc.ranch_harvest.2": "Balde de Madeira: pega baldes vazios e ordenha vacas/água",
+  "golemmancy.jei.proc.ranch_harvest.3": "Funciona já com Chapéu de Palha (Nível 0)",
+  "golemmancy.jei.proc.ranch_breed.title": "Pecuária: Reprodução e Abate",
+  "golemmancy.jei.proc.ranch_breed.1": "Cesto de Ração: reproduz até o teto (padrão 12 ou 'Manter X')",
+  "golemmancy.jei.proc.ranch_breed.2": "Cutelo (Cérebro Simples): abate adultos acima do mínimo (4 ou 'Manter X')",
+  "golemmancy.jei.proc.ranch_breed.3": "Animais nomeados e filhotes nunca são abatidos (tag farm_animals)"
 }

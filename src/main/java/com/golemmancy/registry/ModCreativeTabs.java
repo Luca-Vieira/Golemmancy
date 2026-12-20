@@ -56,6 +56,10 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.WATERING_CAN.get());
                         output.accept(ModItems.GOLEM_HAMMER.get());
                         output.accept(ModItems.GOLEM_SIEVE.get());
+                        output.accept(ModItems.GOLEM_SHEARS.get());
+                        output.accept(ModItems.WOODEN_BUCKET_PART.get());
+                        output.accept(ModItems.FEED_BASKET.get());
+                        output.accept(ModItems.GOLEM_CLEAVER.get());
                         output.accept(ModItems.BLOB_ESSENCE.get());
                         output.accept(ModItems.BLOB_CORE.get());
                         output.accept(ModItems.ELECTRIFIED_INGOT.get());

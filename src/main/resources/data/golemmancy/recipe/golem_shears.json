@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "S S",
+    "ILI",
+    "   "
+  ],
+  "key": {
+    "S": { "item": "minecraft:shears" },
+    "I": { "item": "minecraft:iron_ingot" },
+    "L": { "item": "minecraft:leather" }
+  },
+  "result": {
+    "id": "golemmancy:golem_shears",
+    "count": 1
+  }
+}

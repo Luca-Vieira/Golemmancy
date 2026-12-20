@@ -1,0 +1,15 @@
+{
+  "textures": {
+    "blade": "minecraft:block/iron_block",
+    "grip": "minecraft:block/red_wool",
+    "particle": "minecraft:block/iron_block"
+  },
+  "elements": [
+    { "from": [1.5, 2.5, 5.5], "to": [4.5, 4.8, 8.5], "faces": { "north": {"texture": "#grip"}, "south": {"texture": "#grip"}, "east": {"texture": "#grip"}, "west": {"texture": "#grip"}, "up": {"texture": "#grip"}, "down": {"texture": "#grip"} } },
+    { "from": [1.6, 3.0, 1.5], "to": [2.7, 4.2, 5.5], "faces": { "north": {"texture": "#blade"}, "south": {"texture": "#blade"}, "east": {"texture": "#blade"}, "west": {"texture": "#blade"}, "up": {"texture": "#blade"}, "down": {"texture": "#blade"} } },
+    { "from": [3.3, 3.0, 1.5], "to": [4.4, 4.2, 5.5], "faces": { "north": {"texture": "#blade"}, "south": {"texture": "#blade"}, "east": {"texture": "#blade"}, "west": {"texture": "#blade"}, "up": {"texture": "#blade"}, "down": {"texture": "#blade"} } },
+    { "from": [11.5, 2.5, 5.5], "to": [14.5, 4.8, 8.5], "faces": { "north": {"texture": "#grip"}, "south": {"texture": "#grip"}, "east": {"texture": "#grip"}, "west": {"texture": "#grip"}, "up": {"texture": "#grip"}, "down": {"texture": "#grip"} } },
+    { "from": [11.6, 3.0, 1.5], "to": [12.7, 4.2, 5.5], "faces": { "north": {"texture": "#blade"}, "south": {"texture": "#blade"}, "east": {"texture": "#blade"}, "west": {"texture": "#blade"}, "up": {"texture": "#blade"}, "down": {"texture": "#blade"} } },
+    { "from": [13.3, 3.0, 1.5], "to": [14.4, 4.2, 5.5], "faces": { "north": {"texture": "#blade"}, "south": {"texture": "#blade"}, "east": {"texture": "#blade"}, "west": {"texture": "#blade"}, "up": {"texture": "#blade"}, "down": {"texture": "#blade"} } }
+  ]
+}

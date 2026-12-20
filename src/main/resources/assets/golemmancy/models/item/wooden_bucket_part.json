@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "wood": "minecraft:block/oak_planks",
+    "band": "minecraft:block/iron_block",
+    "milk": "minecraft:block/white_concrete",
+    "particle": "minecraft:block/oak_planks"
+  },
+  "elements": [
+    { "from": [4, 3, 4], "to": [12, 13, 12], "faces": { "north": {"texture": "#wood"}, "south": {"texture": "#wood"}, "east": {"texture": "#wood"}, "west": {"texture": "#wood"}, "up": {"texture": "#milk"}, "down": {"texture": "#wood"} } },
+    { "from": [3.8, 6.5, 3.8], "to": [12.2, 8.2, 12.2], "faces": { "north": {"texture": "#band"}, "south": {"texture": "#band"}, "east": {"texture": "#band"}, "west": {"texture": "#band"}, "up": {"texture": "#band"}, "down": {"texture": "#band"} } }
+  ]
+}

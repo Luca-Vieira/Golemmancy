@@ -1,0 +1,13 @@
+{
+  "textures": {
+    "wood": "minecraft:block/birch_planks",
+    "hay": "minecraft:block/hay_block_top",
+    "particle": "minecraft:block/hay_block_top"
+  },
+  "elements": [
+    { "from": [0.8, 1.5, 3.5], "to": [5.2, 5.0, 8.0], "faces": { "north": {"texture": "#wood"}, "south": {"texture": "#wood"}, "east": {"texture": "#wood"}, "west": {"texture": "#wood"}, "up": {"texture": "#hay"}, "down": {"texture": "#wood"} } },
+    { "from": [1.4, 4.8, 4.1], "to": [4.6, 5.8, 7.4], "faces": { "north": {"texture": "#hay"}, "south": {"texture": "#hay"}, "east": {"texture": "#hay"}, "west": {"texture": "#hay"}, "up": {"texture": "#hay"}, "down": {"texture": "#hay"} } },
+    { "from": [10.8, 1.5, 3.5], "to": [15.2, 5.0, 8.0], "faces": { "north": {"texture": "#wood"}, "south": {"texture": "#wood"}, "east": {"texture": "#wood"}, "west": {"texture": "#wood"}, "up": {"texture": "#hay"}, "down": {"texture": "#wood"} } },
+    { "from": [11.4, 4.8, 4.1], "to": [14.6, 5.8, 7.4], "faces": { "north": {"texture": "#hay"}, "south": {"texture": "#hay"}, "east": {"texture": "#hay"}, "west": {"texture": "#hay"}, "up": {"texture": "#hay"}, "down": {"texture": "#hay"} } }
+  ]
+}

@@ -291,6 +291,30 @@ public class PerformanceGameTests {
         helper.runAtTickTime(MEASURE_AT, () -> report(helper, GOLEMS + " trabalhadores de blocos ociosos", new Scene(), GOLEMS));
     }
 
+    /** 150 golems pecuaristas (Tesoura/Balde/Ração/Cutelo) vigiando currais vazios. */
+    @GameTest(template = AREA, batch = "perf_13_ranchers", timeoutTicks = MEASURE_AT + 40)
+    public static void perfWith150IdleRanchers(GameTestHelper helper) {
+        for (int x = 0; x < 32; x++) {
+            for (int z = 0; z < 32; z++) helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+        }
+        var parts = java.util.List.of(
+                ModItems.GOLEM_SHEARS.get(),
+                ModItems.WOODEN_BUCKET_PART.get(),
+                ModItems.FEED_BASKET.get(),
+                ModItems.GOLEM_CLEAVER.get()
+        );
+        for (int i = 0; i < GOLEMS; i++) {
+            StrawGolem golem = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(2 + (i % 28), 1, 2 + (i / 28) * 5));
+            golem.setPart(PartSlot.HEAD_INDEX, new ItemStack(ModItems.SIMPLE_BRAIN.get()));
+            golem.setPart(PartSlot.ARMS_INDEX, new ItemStack(parts.get(i % parts.size())));
+            int ax = (i % 3) * 10;
+            int az = ((i / 3) % 3) * 10;
+            golem.setArea(helper.absolutePos(new BlockPos(ax + 4, 1, az + 4)), 4);
+        }
+        helper.runAtTickTime(WARMUP, GolemTickTimer::start);
+        helper.runAtTickTime(MEASURE_AT, () -> report(helper, GOLEMS + " pecuaristas ociosos", new Scene(), GOLEMS));
+    }
+
     /** Interface no meio do chão, com um conector encostado em cada baú de entrega. */
     private static StorageInterfaceBlockEntity buildNetwork(GameTestHelper helper, Scene scene) {
         BlockPos center = new BlockPos(16, 1, 16);
