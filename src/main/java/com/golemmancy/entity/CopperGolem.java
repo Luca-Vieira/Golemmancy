@@ -68,12 +68,12 @@ public class CopperGolem extends BaseGolem {
 
     /** Especialista em líquidos: leva o dobro (8 baldes) e opera bombas/estações de líquidos 25% mais rápido. */
     @Override
-    public int getFluidCapacity() {
+    protected int getBaseFluidCapacity() {
         return 8000;
     }
 
     @Override
-    public float getFluidStationSpeedMultiplier() {
+    protected float getBaseFluidStationSpeedMultiplier() {
         return 1.25F;
     }
 

@@ -67,6 +67,26 @@ public final class ModItems {
             ITEMS.registerItem("copper_battery", props -> new GolemPartItem(props, PartSlot.CORE, GolemPartItem.Stats.wind(6000)),
                     new Item.Properties().stacksTo(16));
 
+    /** Coração: bateria avançada. Aumenta a corda máxima (+18.000) e a carga de RF do Golem de Lã (+24.000 RF — §3.5). */
+    public static final DeferredItem<GolemPartItem> ADVANCED_BATTERY =
+            ITEMS.registerItem("advanced_battery", props -> new GolemPartItem(props, PartSlot.CORE, GolemPartItem.Stats.wind(18000)),
+                    new Item.Properties().stacksTo(16));
+
+    /** Coração: tanque interno (+4.000 mB de fluido e Suco 2× mais eficiente no Regador — §3.5 / §7.3). */
+    public static final DeferredItem<GolemPartItem> INTERNAL_TANK =
+            ITEMS.registerItem("internal_tank", props -> new GolemPartItem(props, PartSlot.CORE, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
+    /** Coração: núcleo de eficiência (-40% gasto de corda e +20% velocidade em estruturas — §3.5). */
+    public static final DeferredItem<GolemPartItem> EFFICIENCY_CORE =
+            ITEMS.registerItem("efficiency_core", props -> new GolemPartItem(props, PartSlot.CORE, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
+    /** Coração: motor a combustão (+15% velocidade e queima combustível sólido para recarregar a própria corda — §3.5). */
+    public static final DeferredItem<GolemPartItem> COMBUSTION_ENGINE =
+            ITEMS.registerItem("combustion_engine", props -> new GolemPartItem(props, PartSlot.CORE, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
     /** Coração: aspirador de pó. Aumenta o raio da área (+2) e puxa itens do chão de longe (4,5 blocos — §4.5). */
     public static final DeferredItem<GolemPartItem> VACUUM_CORE =
             ITEMS.registerItem("vacuum_core", props -> new GolemPartItem(props, PartSlot.CORE, GolemPartItem.Stats.NONE),
@@ -205,6 +225,16 @@ public final class ModItems {
             ITEMS.registerItem("golem_sieve", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
                     new Item.Properties().stacksTo(16));
 
+    /** Braços: pá de golem (escava terra, areia, cascalho, argila e neve na Área marcada — §3.4 / §12). */
+    public static final DeferredItem<GolemPartItem> GOLEM_SHOVEL =
+            ITEMS.registerItem("golem_shovel", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
+    /** Braços: vara de pesca (pesca peixes e tesouros na beira da água na Área marcada — §3.4). */
+    public static final DeferredItem<GolemPartItem> FISHING_ROD_PART =
+            ITEMS.registerItem("fishing_rod_part", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
     // ---- peças de pecuária automatizada (§3.2 e §6)
     /** Braços: tesoura de golem (tosquia ovelhas na Área marcada e entrega lã). */
     public static final DeferredItem<GolemPartItem> GOLEM_SHEARS =
@@ -214,6 +244,11 @@ public final class ModItems {
     /** Braços: balde de madeira (ordenha vacas e coleta água na Área marcada). */
     public static final DeferredItem<GolemPartItem> WOODEN_BUCKET_PART =
             ITEMS.registerItem("wooden_bucket_part", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
+    /** Braços: balde de ferro (coleta lava, água e ordenha vacas na Área marcada — §3.4). */
+    public static final DeferredItem<GolemPartItem> IRON_BUCKET_PART =
+            ITEMS.registerItem("iron_bucket_part", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
                     new Item.Properties().stacksTo(16));
 
     /** Braços: cesto de ração (reproduz animais na Área marcada respeitando teto populacional). */

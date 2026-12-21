@@ -67,12 +67,12 @@ public class IronGolem extends BaseGolem {
 
     /** Versão avançada da argila: opera estruturas 50% mais rápido. */
     @Override
-    public float getStationSpeedMultiplier() {
+    protected float getBaseStationSpeedMultiplier() {
         return 1.5F;
     }
 
     @Override
-    public float getMinerSpeedMultiplier() {
+    protected float getBaseMinerSpeedMultiplier() {
         return 1.25F;
     }
 

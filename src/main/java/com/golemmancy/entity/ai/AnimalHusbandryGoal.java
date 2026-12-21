@@ -84,6 +84,7 @@ public class AnimalHusbandryGoal extends Goal {
 
     @Nullable private Animal targetAnimal;
     @Nullable private BlockPos targetWater;
+    @Nullable private BlockPos targetLava;
     @Nullable private BlockPos pathTarget;
     private final Map<UUID, Long> unreachableAnimals = new HashMap<>();
 
@@ -134,6 +135,7 @@ public class AnimalHusbandryGoal extends Goal {
         if (targetAnimal != null) release(targetAnimal.getUUID());
         targetAnimal = null;
         targetWater = null;
+        targetLava = null;
         pathTarget = null;
         fetchingSupplies = false;
     }
@@ -163,6 +165,7 @@ public class AnimalHusbandryGoal extends Goal {
         fetchingSupplies = false;
         targetAnimal = null;
         targetWater = null;
+        targetLava = null;
 
         if (golem.isShearer()) {
             if (golem.getDropoffPos() == null) return false;
@@ -177,11 +180,16 @@ public class AnimalHusbandryGoal extends Goal {
             if (!hasEmptyBucket() && (golem.getPickupPos() == null || !sourceHasItem(golem.getPickupPos(), Items.BUCKET))) {
                 return false;
             }
-            targetAnimal = findMilkableCow();
-            if (targetAnimal == null) {
+            if (golem.isIronBucketWorker()) {
+                targetLava = findLavaSourceInArea();
+            }
+            if (targetLava == null) {
+                targetAnimal = findMilkableCow();
+            }
+            if (targetLava == null && targetAnimal == null) {
                 targetWater = findWaterSourceInArea();
             }
-            if (targetAnimal == null && targetWater == null) return false;
+            if (targetLava == null && targetAnimal == null && targetWater == null) return false;
             if (!hasEmptyBucket()) fetchingSupplies = true;
             return true;
         }
@@ -217,7 +225,7 @@ public class AnimalHusbandryGoal extends Goal {
         }
         if (golem.isMilker()) {
             for (ItemStack s : golem.getLoad()) {
-                if (s.is(Items.MILK_BUCKET) || s.is(Items.WATER_BUCKET)) return true;
+                if (s.is(Items.MILK_BUCKET) || s.is(Items.WATER_BUCKET) || s.is(Items.LAVA_BUCKET)) return true;
             }
         }
         return false;
@@ -318,7 +326,9 @@ public class AnimalHusbandryGoal extends Goal {
         }
 
         if (hasDeliverableProduct() && (golem.getLoadRoom() <= 0 || !hasEmptyBucket()
-                || (targetAnimal == null && targetWater == null && findMilkableCow() == null && findWaterSourceInArea() == null))) {
+                || (targetLava == null && targetAnimal == null && targetWater == null
+                && (!golem.isIronBucketWorker() || findLavaSourceInArea() == null)
+                && findMilkableCow() == null && findWaterSourceInArea() == null))) {
             if (moveNearBlock(dropoff)) {
                 int moved = depositAllTo(dropoff, true);
                 if (moved == 0 && hasDeliverableProduct()) nothingToDo = true;
@@ -340,6 +350,27 @@ public class AnimalHusbandryGoal extends Goal {
                 else pauseSteps = 4;
             }
             return;
+        }
+
+        // Prioridade 0 (apenas Balde de Ferro): coletar fontes de Lava na área.
+        if (golem.isIronBucketWorker()) {
+            if (targetLava == null || !isLavaSource(targetLava)) {
+                targetLava = findLavaSourceInArea();
+            }
+            if (targetLava != null) {
+                if (moveNearBlock(targetLava)) {
+                    if (!golem.takeFromLoad(s -> s.is(Items.BUCKET), 1).isEmpty()) {
+                        golem.level().setBlockAndUpdate(targetLava, Blocks.AIR.defaultBlockState());
+                        golem.addToLoad(new ItemStack(Items.LAVA_BUCKET));
+                        golem.level().playSound(null, targetLava, SoundEvents.BUCKET_FILL_LAVA, SoundSource.BLOCKS, 0.8F, 1.0F);
+                        golem.swing(InteractionHand.MAIN_HAND);
+                        golem.drainWind(2);
+                    }
+                    targetLava = null;
+                    pauseSteps = 12;
+                }
+                return;
+            }
         }
 
         // Prioridade 1: ordenhar vacas/coguvacas.
@@ -444,6 +475,33 @@ public class AnimalHusbandryGoal extends Goal {
     private boolean isWaterSource(BlockPos pos) {
         var fs = golem.level().getFluidState(pos);
         return fs.is(Fluids.WATER) && fs.isSource() && golem.level().getBlockState(pos).is(Blocks.WATER);
+    }
+
+    @Nullable
+    private BlockPos findLavaSourceInArea() {
+        BoundingBox area = golem.getWorkArea();
+        if (area == null) return null;
+        BlockPos best = null;
+        double bestDist = Double.MAX_VALUE;
+        for (int y = area.minY(); y <= area.maxY(); y++) {
+            for (int x = area.minX(); x <= area.maxX(); x++) {
+                for (int z = area.minZ(); z <= area.maxZ(); z++) {
+                    BlockPos p = new BlockPos(x, y, z);
+                    if (!isLavaSource(p)) continue;
+                    double d = golem.distanceToSqr(x + 0.5, y + 0.5, z + 0.5);
+                    if (d < bestDist) {
+                        bestDist = d;
+                        best = p;
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
+    private boolean isLavaSource(BlockPos pos) {
+        var fs = golem.level().getFluidState(pos);
+        return fs.is(Fluids.LAVA) && fs.isSource() && golem.level().getBlockState(pos).is(Blocks.LAVA);
     }
 
     // ---------------------------------------------------------------- 3. Cesto de Ração (Reprodução com teto)
@@ -747,7 +805,7 @@ public class AnimalHusbandryGoal extends Goal {
         int totalMoved = 0;
         for (ItemStack s : List.copyOf(golem.getLoad())) {
             if (s.isEmpty()) continue;
-            if (filledBucketsOnly && !s.is(Items.MILK_BUCKET) && !s.is(Items.WATER_BUCKET)) continue;
+            if (filledBucketsOnly && !s.is(Items.MILK_BUCKET) && !s.is(Items.WATER_BUCKET) && !s.is(Items.LAVA_BUCKET)) continue;
             int before = s.getCount();
             ItemStack rem = ItemHandlerHelper.insertItemStacked(handler, s.copy(), false);
             int inserted = before - rem.getCount();

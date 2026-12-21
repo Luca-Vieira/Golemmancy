@@ -25,6 +25,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.item.BlockItem;
@@ -32,10 +33,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -62,6 +65,8 @@ public class WorldBlockWorkGoal extends Goal {
     private static final long RESERVE_TICKS = 160L;
     private static final long UNREACHABLE_TICKS = 600L;
     private static final int JUICE_WATERING_MB = 50;
+    private static final int FISHING_DURATION_TICKS = 60;
+    private static final int FISHING_BATCH_DELIVER = 4;
 
     private record Reservation(UUID golemId, long untilTick) {}
     private static final Map<BlockPos, Reservation> RESERVATIONS = new HashMap<>();
@@ -74,6 +79,7 @@ public class WorldBlockWorkGoal extends Goal {
     private int repathCooldown;
     private int travelSteps;
     private int pauseSteps;
+    private int fishingTicks;
     private boolean nothingToDo;
     private boolean returningItems;
     private boolean fetchingSupplies;
@@ -96,8 +102,9 @@ public class WorldBlockWorkGoal extends Goal {
             scanCooldown = 0;
             unreachable.clear();
         }
-        // Se já carrega resultados para entregar (Quebrador ou Peneira), age imediatamente.
-        if ((golem.isBlockBreaker() || golem.isSieveWorker()) && golem.getLoadCount() > 0 && golem.getDropoffPos() != null) {
+        // Se já carrega resultados para entregar (Quebrador, Peneira, Pá ou Vara de Pesca), age imediatamente.
+        if ((golem.isBlockBreaker() || golem.isSieveWorker() || golem.isShovelWorker() || golem.isFisher())
+                && golem.getLoadCount() > 0 && golem.getDropoffPos() != null) {
             return true;
         }
         if (--scanCooldown > 0) return false;
@@ -115,6 +122,7 @@ public class WorldBlockWorkGoal extends Goal {
         travelSteps = 0;
         repathCooldown = 0;
         pauseSteps = 0;
+        fishingTicks = 0;
         nothingToDo = false;
         pathTarget = null;
         if (targetBlock != null) reserve(targetBlock);
@@ -151,6 +159,10 @@ public class WorldBlockWorkGoal extends Goal {
             tickHammer();
         } else if (golem.isSieveWorker()) {
             tickSieve();
+        } else if (golem.isShovelWorker()) {
+            tickShovel();
+        } else if (golem.isFisher()) {
+            tickFisher();
         } else {
             nothingToDo = true;
         }
@@ -210,6 +222,20 @@ public class WorldBlockWorkGoal extends Goal {
             if (golem.getLoadCount() > 0) return true;
             targetBlock = findSieveBlock();
             return targetBlock != null;
+        }
+
+        if (golem.isShovelWorker()) {
+            if (golem.getDropoffPos() == null) return false;
+            if (golem.getLoadCount() > 0) return true;
+            targetBlock = findShovelBlock();
+            return targetBlock != null;
+        }
+
+        if (golem.isFisher()) {
+            if (golem.getDropoffPos() == null) return false;
+            if (golem.getLoadCount() >= FISHING_BATCH_DELIVER || golem.getLoadRoom() <= 0) return true;
+            targetBlock = findWaterForFishing();
+            return targetBlock != null || golem.getLoadCount() > 0;
         }
         return false;
     }
@@ -501,9 +527,14 @@ public class WorldBlockWorkGoal extends Goal {
         }
     }
 
+    private int juiceWateringCost() {
+        return golem.hasInternalTank() ? JUICE_WATERING_MB / 2 : JUICE_WATERING_MB;
+    }
+
     private boolean hasWateringSupply() {
+        int cost = juiceWateringCost();
         FluidStack fluid = golem.getCarriedFluid();
-        if (!fluid.isEmpty() && fluid.getFluid().isSame(ModFluids.JUICE.get()) && fluid.getAmount() >= JUICE_WATERING_MB) {
+        if (!fluid.isEmpty() && fluid.getFluid().isSame(ModFluids.JUICE.get()) && fluid.getAmount() >= cost) {
             return true;
         }
         for (ItemStack s : golem.getLoad()) {
@@ -570,10 +601,11 @@ public class WorldBlockWorkGoal extends Goal {
     private void applyWateringAt(BlockPos center) {
         if (!(golem.level() instanceof ServerLevel serverLevel)) return;
         FluidStack fluid = golem.getCarriedFluid();
-        if (!fluid.isEmpty() && fluid.getFluid().isSame(ModFluids.JUICE.get()) && fluid.getAmount() >= JUICE_WATERING_MB) {
-            // Suco: acelera uma área 3×3 inteira com apenas 50 mB!
-            golem.setCarriedFluid(fluid.getAmount() > JUICE_WATERING_MB
-                    ? new FluidStack(ModFluids.JUICE.get(), fluid.getAmount() - JUICE_WATERING_MB)
+        int cost = juiceWateringCost();
+        if (!fluid.isEmpty() && fluid.getFluid().isSame(ModFluids.JUICE.get()) && fluid.getAmount() >= cost) {
+            // Suco: acelera uma área 3×3 inteira com apenas 50 mB (ou 25 mB com Tanque Interno no coração!).
+            golem.setCarriedFluid(fluid.getAmount() > cost
+                    ? new FluidStack(ModFluids.JUICE.get(), fluid.getAmount() - cost)
                     : FluidStack.EMPTY);
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dz = -1; dz <= 1; dz++) {
@@ -795,6 +827,197 @@ public class WorldBlockWorkGoal extends Goal {
 
     private boolean isValidSieveBlock(BlockPos pos) {
         return BlockProcessingRecipes.canSieve(golem.level().getBlockState(pos).getBlock());
+    }
+
+    // ---------------------------------------------------------------- 6. Pá de Golem (Terra, Areia, Cascalho, Argila...)
+
+    private void tickShovel() {
+        BlockPos dropoff = golem.getDropoffPos();
+        if (dropoff == null) {
+            nothingToDo = true;
+            return;
+        }
+        if (golem.getLoadRoom() <= 0 || (golem.getLoadCount() > 0 && targetBlock == null && findShovelBlock() == null)) {
+            if (moveNear(dropoff)) {
+                int moved = depositAllTo(dropoff);
+                if (moved == 0 && golem.getLoadCount() > 0) nothingToDo = true;
+                else pauseSteps = 4;
+            }
+            return;
+        }
+
+        if (targetBlock == null || !isShovelableBlock(targetBlock)) {
+            release(targetBlock);
+            targetBlock = findShovelBlock();
+            if (targetBlock == null) {
+                if (golem.getLoadCount() == 0) nothingToDo = true;
+                return;
+            }
+            reserve(targetBlock);
+        }
+
+        if (moveNear(targetBlock)) {
+            digBlockAt(targetBlock);
+            release(targetBlock);
+            targetBlock = null;
+            pauseSteps = 8;
+        }
+    }
+
+    private void digBlockAt(BlockPos pos) {
+        if (!(golem.level() instanceof ServerLevel serverLevel)) return;
+        BlockState state = serverLevel.getBlockState(pos);
+        if (!isShovelableBlock(pos)) return;
+        List<ItemStack> drops = Block.getDrops(state, serverLevel, pos, serverLevel.getBlockEntity(pos),
+                golem, new ItemStack(Items.IRON_SHOVEL));
+        serverLevel.destroyBlock(pos, false, golem);
+        for (ItemStack drop : drops) {
+            if (!drop.isEmpty()) golem.addToLoad(drop);
+        }
+        golem.swing(InteractionHand.MAIN_HAND);
+        golem.drainWind(2);
+    }
+
+    @Nullable
+    private BlockPos findShovelBlock() {
+        BoundingBox area = golem.getWorkArea();
+        if (area == null) return null;
+        BlockPos best = null;
+        double bestDist = Double.MAX_VALUE;
+        for (int y = area.maxY(); y >= area.minY(); y--) {
+            for (int x = area.minX(); x <= area.maxX(); x++) {
+                for (int z = area.minZ(); z <= area.maxZ(); z++) {
+                    BlockPos p = new BlockPos(x, y, z);
+                    if (isUnreachable(p) || isReservedByOther(p) || !isShovelableBlock(p)) continue;
+                    double d = golem.distanceToSqr(x + 0.5, y + 0.5, z + 0.5);
+                    if (d < bestDist) {
+                        bestDist = d;
+                        best = p;
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
+    private boolean isShovelableBlock(BlockPos pos) {
+        Level level = golem.level();
+        BlockState state = level.getBlockState(pos);
+        if (state.isAir() || !state.is(BlockTags.MINEABLE_WITH_SHOVEL)) return false;
+        if (state.getDestroySpeed(level, pos) < 0.0F) return false;
+        Block b = state.getBlock();
+        if (b instanceof StationControllerBlock || b instanceof StructurePartBlock
+                || b instanceof GolemPortBlock || b instanceof RotationPortBlock
+                || b == ModBlocks.UPGRADE_PORT.get()) {
+            return false;
+        }
+        if (golem.hasPickupPos(pos) || golem.hasDropoffPos(pos)) return false;
+        // Não cava o bloco diretamente sob os próprios pés para não se prender num buraco.
+        if (pos.equals(golem.blockPosition().below())) return false;
+
+        PointFilter filter = golem.getFilter(true);
+        if (hasFilterList(filter)) {
+            if (filterMatches(filter, new ItemStack(b))) return true;
+            if (b == Blocks.CLAY && filterMatches(filter, new ItemStack(Items.CLAY_BALL))) return true;
+            if (b == Blocks.SNOW_BLOCK && filterMatches(filter, new ItemStack(Items.SNOWBALL))) return true;
+            return false;
+        }
+        return true;
+    }
+
+    // ---------------------------------------------------------------- 7. Vara de Pesca (Pesca na Área com Água)
+
+    private void tickFisher() {
+        BlockPos dropoff = golem.getDropoffPos();
+        if (dropoff == null) {
+            nothingToDo = true;
+            return;
+        }
+        if (golem.getLoadRoom() <= 0 || golem.getLoadCount() >= FISHING_BATCH_DELIVER
+                || (golem.getLoadCount() > 0 && targetBlock == null && findWaterForFishing() == null)) {
+            if (moveNear(dropoff)) {
+                int moved = depositAllTo(dropoff);
+                if (moved == 0 && golem.getLoadCount() > 0) nothingToDo = true;
+                else pauseSteps = 4;
+            }
+            return;
+        }
+
+        if (targetBlock == null || !isFishingWater(targetBlock)) {
+            targetBlock = findWaterForFishing();
+            fishingTicks = 0;
+            if (targetBlock == null) {
+                if (golem.getLoadCount() == 0) nothingToDo = true;
+                return;
+            }
+        }
+
+        if (moveNear(targetBlock)) {
+            fishingTicks++;
+            if (golem.level() instanceof ServerLevel server) {
+                if (fishingTicks % 15 == 0) {
+                    server.sendParticles(ParticleTypes.SPLASH,
+                            targetBlock.getX() + 0.5, targetBlock.getY() + 1.0, targetBlock.getZ() + 0.5,
+                            4, 0.25, 0.1, 0.25, 0.04);
+                }
+                if (fishingTicks >= FISHING_DURATION_TICKS) {
+                    fishingTicks = 0;
+                    ItemStack catchItem = rollFishingCatch();
+                    PointFilter filter = golem.getFilter(true);
+                    if (!catchItem.isEmpty() && (!hasFilterList(filter) || filterMatches(filter, catchItem))) {
+                        golem.addToLoad(catchItem);
+                    }
+                    server.sendParticles(ParticleTypes.BUBBLE_POP,
+                            targetBlock.getX() + 0.5, targetBlock.getY() + 1.0, targetBlock.getZ() + 0.5,
+                            6, 0.2, 0.15, 0.2, 0.03);
+                    server.playSound(null, targetBlock, SoundEvents.FISHING_BOBBER_SPLASH, SoundSource.NEUTRAL, 0.6F, 1.1F);
+                    golem.swing(InteractionHand.MAIN_HAND);
+                    golem.drainWind(4);
+                    pauseSteps = 6;
+                }
+            }
+        }
+    }
+
+    @Nullable
+    private BlockPos findWaterForFishing() {
+        BoundingBox area = golem.getWorkArea();
+        if (area == null) return null;
+        BlockPos best = null;
+        double bestDist = Double.MAX_VALUE;
+        for (int y = area.minY(); y <= area.maxY(); y++) {
+            for (int x = area.minX(); x <= area.maxX(); x++) {
+                for (int z = area.minZ(); z <= area.maxZ(); z++) {
+                    BlockPos p = new BlockPos(x, y, z);
+                    if (isUnreachable(p) || !isFishingWater(p)) continue;
+                    double d = golem.distanceToSqr(x + 0.5, y + 0.5, z + 0.5);
+                    if (d < bestDist) {
+                        bestDist = d;
+                        best = p;
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
+    private boolean isFishingWater(BlockPos pos) {
+        return golem.level().getFluidState(pos).is(Fluids.WATER)
+                && golem.level().getBlockState(pos.above()).isAir();
+    }
+
+    private ItemStack rollFishingCatch() {
+        int roll = golem.getRandom().nextInt(100);
+        if (roll < 42) return new ItemStack(Items.COD);
+        if (roll < 64) return new ItemStack(Items.SALMON);
+        if (roll < 74) return new ItemStack(Items.PUFFERFISH);
+        if (roll < 78) return new ItemStack(Items.TROPICAL_FISH);
+        if (roll < 84) return new ItemStack(Items.INK_SAC);
+        if (roll < 88) return new ItemStack(Items.LEATHER);
+        if (roll < 92) return new ItemStack(Items.STRING);
+        if (roll < 96) return new ItemStack(Items.NAUTILUS_SHELL);
+        if (roll < 98) return new ItemStack(Items.NAME_TAG);
+        return new ItemStack(Items.SADDLE);
     }
 
     // ---------------------------------------------------------------- navegação, depósito e reservas

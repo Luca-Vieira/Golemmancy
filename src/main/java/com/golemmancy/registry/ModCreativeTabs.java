@@ -29,6 +29,10 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.BASKET.get());
                         output.accept(ModItems.ARMOR_PLATE.get());
                         output.accept(ModItems.COPPER_BATTERY.get());
+                        output.accept(ModItems.ADVANCED_BATTERY.get());
+                        output.accept(ModItems.INTERNAL_TANK.get());
+                        output.accept(ModItems.EFFICIENCY_CORE.get());
+                        output.accept(ModItems.COMBUSTION_ENGINE.get());
                         output.accept(ModItems.VACUUM_CORE.get());
                         output.accept(ModItems.BARREL_CORE.get());
                         output.accept(ModItems.GOLEM_SHIELD.get());
@@ -56,8 +60,11 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.WATERING_CAN.get());
                         output.accept(ModItems.GOLEM_HAMMER.get());
                         output.accept(ModItems.GOLEM_SIEVE.get());
+                        output.accept(ModItems.GOLEM_SHOVEL.get());
+                        output.accept(ModItems.FISHING_ROD_PART.get());
                         output.accept(ModItems.GOLEM_SHEARS.get());
                         output.accept(ModItems.WOODEN_BUCKET_PART.get());
+                        output.accept(ModItems.IRON_BUCKET_PART.get());
                         output.accept(ModItems.FEED_BASKET.get());
                         output.accept(ModItems.GOLEM_CLEAVER.get());
                         output.accept(ModItems.BUG_NET.get());

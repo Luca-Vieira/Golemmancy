@@ -132,7 +132,9 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 | **Martelo** | Tritura blocos no lugar (Pedra → Pedregulho → Cascalho → Areia → Argila...; filtro define parada) | 🔨 |
 | **Chave inglesa** | Opera a **bomba de suco** | 🔨 |
 | **Picaretas em níveis** | Operam as mineradoras (Pedra = Inicial, Ferro = Média, Diamante = Avançada) | 🔨 |
-| **Pá, balde de ferro, vara de pesca** | Cavar, lava, pescar | ✅ |
+| **Pá de golem** | Escava terra, areia, cascalho, argila e neve na Área marcada (respeita filtro de entrega) | 🔨 |
+| **Balde de ferro** | Coleta **Lava**, Água e ordenha vacas na Área marcada com baldes vazios | 🔨 |
+| **Vara de pesca** | Pesca peixes, itens aquáticos e tesouros na beira da água na Área marcada | 🔨 |
 | **Luvas de couro** | Operar a Mesa Avançada | 🔨 |
 | **Mãos hábeis** | Operar a Montadora de Golems | 🔨 |
 | **Carregador de campo** | Recarrega outros golems numa área marcada (religa até desligados) | 🔨 |
@@ -144,8 +146,10 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 
 - **Coração:**
   - 🔨 **placa de armadura** (+4), **escudo de golem** (+6 armadura e −25% dano recebido);
-  - 🔨 **barril de carga** (+32 itens por viagem), **bateria de cobre** (+6.000 corda / +8.000 RF);
-  - ✅ **tanque**, **eficiência**, **baterias maiores**, **motor a combustão**;
+  - 🔨 **barril de carga** (+32 itens por viagem), **bateria de cobre** (+6.000 corda / +8.000 RF), **bateria avançada** (+18.000 corda / +24.000 RF no Golem de Lã; Mesa Avançada);
+  - 🔨 **tanque interno** (+4.000 mB de fluido; Suco 2× mais eficiente no Regador — 25 mB por área 3×3!);
+  - 🔨 **núcleo de eficiência** (−40% gasto de corda e +20% velocidade ao operar estruturas);
+  - 🔨 **motor a combustão** (+15% velocidade de movimento e queima combustível sólido na carga ou à mão para recarregar a própria corda);
   - 🔨 **aspirador de pó:** puxa itens até o golem (4,5 blocos) e **aumenta a área de coleta (+2 raio)**;
   - 🔨 **explosão de gelo:** abaixo de 35% de vida ou sob fogo/lava, apaga chamas, solidifica lava (obsidiana/pedregulho) e congela inimigos próximos (Lentidão III + 4 dano de gelo; recarga 15 s).
 - 🔨 **Pernas:**

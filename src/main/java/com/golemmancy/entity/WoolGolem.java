@@ -72,6 +72,8 @@ public class WoolGolem extends BaseGolem {
     public static final int BASE_ENERGY_CAPACITY = 4_000;
     /** Bônus de carga de RF quando equipado com uma Bateria de Cobre no encaixe de coração. */
     public static final int BATTERY_ENERGY_BONUS = 8_000;
+    /** Bônus de carga de RF quando equipado com uma Bateria Avançada no encaixe de coração. */
+    public static final int ADVANCED_BATTERY_ENERGY_BONUS = 24_000;
 
     private static final EntityDataAccessor<Integer> DATA_CARRIED_ENERGY =
             SynchedEntityData.defineId(WoolGolem.class, EntityDataSerializers.INT);
@@ -180,11 +182,14 @@ public class WoolGolem extends BaseGolem {
 
     // ---------------------------------------------------------------- energia (RF)
 
-    /** Quantos RF este Golem de Lã leva por viagem (aumentado pela Bateria de Cobre no coração). */
+    /** Quantos RF este Golem de Lã leva por viagem (aumentado por Baterias de Cobre ou Avançadas no coração). */
     public int getEnergyCapacity() {
         int cap = BASE_ENERGY_CAPACITY;
-        if (getPart(PartSlot.FIRST_CORE_INDEX).is(ModItems.COPPER_BATTERY.get())) {
+        ItemStack core = getPart(PartSlot.FIRST_CORE_INDEX);
+        if (core.is(ModItems.COPPER_BATTERY.get())) {
             cap += BATTERY_ENERGY_BONUS;
+        } else if (core.is(ModItems.ADVANCED_BATTERY.get())) {
+            cap += ADVANCED_BATTERY_ENERGY_BONUS;
         }
         return cap;
     }

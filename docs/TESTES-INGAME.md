@@ -729,3 +729,31 @@
   - Se alguma linha ainda precisar ser encurtada com `…` (ex.: título longo), passe o mouse sobre ela e confira que aparece um **tooltip com o texto completo**.
 
 **Observação:**
+
+
+---
+
+## Etapa 21 — Peças Utilitárias de Braço e Corações Avançados (7 peças)
+
+### 21.1 Pá de Golem, Balde de Ferro (Lava) e Vara de Pesca
+- **Pá de Golem** (`2 Pás de Ferro + 1 Lingote de Ferro`): equipe nos braços, marque uma **Área** sobre blocos de Argila, Areia, Terra ou Cascalho e um **baú de entrega**:
+  - Confira o golem escavando os blocos (sem cavar o bloco sob os próprios pés!) e entregando **Bolas de Argila / Areia / Terra** no baú. Teste colocar `Bola de Argila` no filtro de entrega para escavar só a argila!
+- **Balde de Ferro de Golem** (`4 Lingotes de Ferro + 1 Balde`): equipe num golem (ex.: **Golem de Pedra**, imune a lava!), marque um **baú de coleta** com Baldes vazios, uma **Área** sobre fontes de **Lava** e um **baú de entrega**:
+  - Confira o golem coletando a Lava e entregando **Baldes de Lava** no baú (também coleta Água e ordenha vacas se não houver Lava).
+- **Vara de Pesca de Golem** (`2 Varas de Pesca + 2 Fios + 1 Tábua`): equipe nos braços, marque uma **Área** na beira de um lago/poça de água e um **baú de entrega**:
+  - Veja o golem ir até a beira da água, fazer respingos e pescar Bacalhau, Salmão, Baiacu, Tinta e tesouros (Concha de Náutilo, Sela, Etiqueta) entregando no baú!
+
+**Observação:**
+
+### 21.2 Corações Avançados (Tanque Interno, Eficiência, Bateria Avançada e Motor a Combustão)
+- **Tanque Interno** (`4 Cobres + 4 Vidros + 1 Balde`): equipe no coração de um golem com **Regador** nos braços (ou com **Tanque de Líquido**):
+  - Confira a capacidade de fluido subindo `+4.000 mB` (até `12.000 mB` no Golem de Cobre!) e o **Regador** gastando só **25 mB de Suco** por regada `3×3` (2× mais econômico!).
+- **Núcleo de Eficiência** (`4 Redstones + 2 Ouros + 2 Cobres + 1 Caixa de Engrenagens`): equipe no coração de um golem operador (ex.: Argila no Fornão):
+  - Confira o gasto de corda cair **−40%** e a velocidade da estação subir **+20%**.
+- **Bateria Avançada** (receita na **Mesa Avançada** — confira no **JEI**): `1 Bateria de Cobre + 2 Lingotes Eletrificados + 2 Blocos de Redstone + 1.000 mB Suco + 8.000 RF`:
+  - Equipe num golem comum (`+18.000` de corda máxima!) ou num **Golem de Lã** (`28.000 RF` por viagem!).
+- **Motor a Combustão** (`4 Ferros + 2 Cobres + 1 Fornalha + 1 Pistão + 1 Caixa de Engrenagens`): equipe no coração de um golem:
+  - Confira o golem ficar **+15% mais rápido**; clique direito nele segurando **Carvão** (ou deixe Carvão na carga quando a corda baixar de 50%) e veja ele queimar o combustível soltando fumaça/chama para recarregar a própria corda!
+- Confira todas as 7 receitas e as 2 novas fichas explicativas no **JEI**.
+
+**Observação:**

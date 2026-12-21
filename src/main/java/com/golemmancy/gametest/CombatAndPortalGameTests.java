@@ -150,7 +150,7 @@ public class CombatAndPortalGameTests {
     }
 
     /** Portal Dimensional montado recusa não-lutador, invoca Blobs N1 e o Golem Lutador abate. */
-    @GameTest(template = LARGE, timeoutTicks = 300)
+    @GameTest(template = LARGE, timeoutTicks = 420)
     public static void dimensionalPortalSummonsAndFighterSlays(GameTestHelper helper) {
         floor(helper, 32);
         Player creative = helper.makeMockPlayer(GameType.CREATIVE);

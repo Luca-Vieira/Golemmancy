@@ -73,7 +73,7 @@ public class StoneGolem extends BaseGolem {
 
     /** Especialista em mineração: opera Mineradoras 30% mais rápido. */
     @Override
-    public float getMinerSpeedMultiplier() {
+    protected float getBaseMinerSpeedMultiplier() {
         return 1.3F;
     }
 

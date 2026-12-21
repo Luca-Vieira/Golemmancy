@@ -1,0 +1,106 @@
+{
+  "textures": {
+    "gold": "minecraft:block/gold_block",
+    "red": "minecraft:block/redstone_block",
+    "emerald": "minecraft:block/emerald_block",
+    "particle": "minecraft:block/gold_block"
+  },
+  "elements": [
+    {
+      "from": [
+        5.5,
+        0.8,
+        7.2
+      ],
+      "to": [
+        10.5,
+        5.2,
+        8.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gold"
+        },
+        "south": {
+          "texture": "#gold"
+        },
+        "east": {
+          "texture": "#gold"
+        },
+        "west": {
+          "texture": "#gold"
+        },
+        "up": {
+          "texture": "#gold"
+        },
+        "down": {
+          "texture": "#gold"
+        }
+      }
+    },
+    {
+      "from": [
+        6.6,
+        1.8,
+        6.9
+      ],
+      "to": [
+        9.4,
+        4.2,
+        9.1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#emerald"
+        },
+        "south": {
+          "texture": "#emerald"
+        },
+        "east": {
+          "texture": "#emerald"
+        },
+        "west": {
+          "texture": "#emerald"
+        },
+        "up": {
+          "texture": "#emerald"
+        },
+        "down": {
+          "texture": "#emerald"
+        }
+      }
+    },
+    {
+      "from": [
+        7.3,
+        2.4,
+        6.7
+      ],
+      "to": [
+        8.7,
+        3.6,
+        9.3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#red"
+        },
+        "south": {
+          "texture": "#red"
+        },
+        "east": {
+          "texture": "#red"
+        },
+        "west": {
+          "texture": "#red"
+        },
+        "up": {
+          "texture": "#red"
+        },
+        "down": {
+          "texture": "#red"
+        }
+      }
+    }
+  ]
+}

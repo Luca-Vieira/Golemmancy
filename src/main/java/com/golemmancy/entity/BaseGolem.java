@@ -149,6 +149,7 @@ public abstract class BaseGolem extends PathfinderMob {
     private static final ResourceLocation PATH_SPEED_ID = Golemmancy.id("path_speed");
     private static final ResourceLocation LEGS_SPEED_ID = Golemmancy.id("legs_speed");
     private static final ResourceLocation LEGS_STEP_ID = Golemmancy.id("legs_step");
+    private static final ResourceLocation ENGINE_SPEED_ID = Golemmancy.id("engine_speed");
 
     /** Distância (em blocos) do centro do baú em que o golem já consegue mexer nele. */
     private static final double REACH = 2.0;
@@ -167,6 +168,10 @@ public abstract class BaseGolem extends PathfinderMob {
     private boolean hasVacuumCore;
     private boolean hasShieldCore;
     private boolean hasFrostNovaCore;
+    private int internalTankBonusMb;
+    private int efficiencyCores;
+    private boolean hasCombustionEngine;
+    private float windDrainRemainder;
     private boolean hasWheelLegs;
     private boolean hasPistonLegs;
     private boolean hasFloatLegs;
@@ -287,19 +292,55 @@ public abstract class BaseGolem extends PathfinderMob {
         return 0.0F;
     }
 
-    /** Multiplicador de velocidade quando este golem opera uma estrutura (ex.: Argila = 1,25×). */
-    public float getStationSpeedMultiplier() {
+    /** Multiplicador base de velocidade em estruturas do material (ex.: Argila = 1,25×). */
+    protected float getBaseStationSpeedMultiplier() {
         return 1.0F;
     }
 
-    /** Multiplicador de velocidade em bombas e estruturas de líquidos (ex.: Cobre = 1,25×). */
-    public float getFluidStationSpeedMultiplier() {
+    /** Multiplicador efetivo de velocidade em estruturas (material + Núcleos de Eficiência no coração). */
+    public final float getStationSpeedMultiplier() {
+        return getBaseStationSpeedMultiplier() * getEfficiencySpeedBonus();
+    }
+
+    /** Multiplicador base de velocidade em bombas e estruturas de líquidos (ex.: Cobre = 1,25×). */
+    protected float getBaseFluidStationSpeedMultiplier() {
         return 1.0F;
     }
 
-    /** Multiplicador de velocidade em Mineradoras (ex.: Pedra = 1,3×; Ferro = 1,25×). */
-    public float getMinerSpeedMultiplier() {
+    /** Multiplicador efetivo de velocidade em estações de líquidos. */
+    public final float getFluidStationSpeedMultiplier() {
+        return getBaseFluidStationSpeedMultiplier() * getEfficiencySpeedBonus();
+    }
+
+    /** Multiplicador base de velocidade em Mineradoras (ex.: Pedra = 1,3×; Ferro = 1,25×). */
+    protected float getBaseMinerSpeedMultiplier() {
         return 1.0F;
+    }
+
+    /** Multiplicador efetivo de velocidade em Mineradoras. */
+    public final float getMinerSpeedMultiplier() {
+        return getBaseMinerSpeedMultiplier() * getEfficiencySpeedBonus();
+    }
+
+    /** Bônus de velocidade de trabalho dos Núcleos de Eficiência (+20% por núcleo). */
+    public float getEfficiencySpeedBonus() {
+        refreshPartsIfNeeded();
+        return 1.0F + 0.20F * efficiencyCores;
+    }
+
+    public int getEfficiencyCoreCount() {
+        refreshPartsIfNeeded();
+        return efficiencyCores;
+    }
+
+    public boolean hasCombustionEngine() {
+        refreshPartsIfNeeded();
+        return hasCombustionEngine;
+    }
+
+    public boolean hasInternalTank() {
+        refreshPartsIfNeeded();
+        return internalTankBonusMb > 0;
     }
 
     /** Multiplicador de dano em combate (ex.: Ferro = 1,25×). */
@@ -428,9 +469,15 @@ public abstract class BaseGolem extends PathfinderMob {
         return 0;
     }
 
-    /** Capacidade do tanque interno de líquidos em mB (4.000 mB padrão; Cobre = 8.000 mB). */
-    public int getFluidCapacity() {
+    /** Capacidade base de fluido do material (4.000 mB padrão; Cobre = 8.000 mB). */
+    protected int getBaseFluidCapacity() {
         return 4000;
+    }
+
+    /** Capacidade total do tanque interno de líquidos em mB (material + Tanques Internos no coração). */
+    public final int getFluidCapacity() {
+        refreshPartsIfNeeded();
+        return getBaseFluidCapacity() + internalTankBonusMb;
     }
 
     public boolean isFluidCarrier() {
@@ -529,10 +576,19 @@ public abstract class BaseGolem extends PathfinderMob {
         return getWind() - before;
     }
 
-    /** Gasta corda (só no servidor). */
+    /** Gasta corda (só no servidor), aplicando economia do Núcleo de Eficiência (−40% / −60%). */
     public void drainWind(int amount) {
         if (amount <= 0 || level().isClientSide || wind <= 0) return;
-        setWind(wind - amount);
+        refreshPartsIfNeeded();
+        int effective = amount;
+        if (efficiencyCores > 0) {
+            float factor = efficiencyCores >= 2 ? 0.40F : 0.60F;
+            float scaled = amount * factor + windDrainRemainder;
+            effective = (int) scaled;
+            windDrainRemainder = scaled - effective;
+            if (effective <= 0) return;
+        }
+        setWind(wind - effective);
     }
 
     /** Gasto por tick andando/voando: cresce com o nível do cérebro. */
@@ -644,6 +700,9 @@ public abstract class BaseGolem extends PathfinderMob {
         boolean vacuum = false;
         boolean shield = false;
         boolean frostNova = false;
+        int tankBonus = 0;
+        int effCores = 0;
+        boolean combustion = false;
         boolean wheels = false;
         boolean pistons = false;
         boolean floats = false;
@@ -662,6 +721,9 @@ public abstract class BaseGolem extends PathfinderMob {
             if (partStack.is(ModItems.VACUUM_CORE.get())) vacuum = true;
             if (partStack.is(ModItems.GOLEM_SHIELD.get())) shield = true;
             if (partStack.is(ModItems.FROST_NOVA_CORE.get())) frostNova = true;
+            if (partStack.is(ModItems.INTERNAL_TANK.get())) tankBonus += 4000;
+            if (partStack.is(ModItems.EFFICIENCY_CORE.get())) effCores++;
+            if (partStack.is(ModItems.COMBUSTION_ENGINE.get())) combustion = true;
             if (i == PartSlot.LEGS_INDEX) {
                 if (partStack.is(ModItems.WHEEL_LEGS.get())) wheels = true;
                 else if (partStack.is(ModItems.PISTON_LEGS.get())) pistons = true;
@@ -700,6 +762,9 @@ public abstract class BaseGolem extends PathfinderMob {
         this.hasVacuumCore = vacuum;
         this.hasShieldCore = shield;
         this.hasFrostNovaCore = frostNova;
+        this.internalTankBonusMb = tankBonus;
+        this.efficiencyCores = effCores;
+        this.hasCombustionEngine = combustion;
         this.hasWheelLegs = wheels;
         this.hasPistonLegs = pistons;
         this.hasFloatLegs = floats;
@@ -726,6 +791,11 @@ public abstract class BaseGolem extends PathfinderMob {
                             AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
                 } else if (pistons) {
                     moveSpeed.addTransientModifier(new AttributeModifier(LEGS_SPEED_ID, 0.10,
+                            AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+                }
+                moveSpeed.removeModifier(ENGINE_SPEED_ID);
+                if (combustion) {
+                    moveSpeed.addTransientModifier(new AttributeModifier(ENGINE_SPEED_ID, 0.15,
                             AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
                 }
             }
@@ -1353,10 +1423,21 @@ public abstract class BaseGolem extends PathfinderMob {
         return hasArea() && getPart(PartSlot.ARMS).is(ModItems.GOLEM_SIEVE.get());
     }
 
-    /** Trabalha em blocos na área (Colocador, Quebrador, Regador, Martelo ou Peneira). */
+    /** Pá de golem (§3.4 / §12): área marcada + Pá de Golem nos braços. */
+    public boolean isShovelWorker() {
+        return hasArea() && getPart(PartSlot.ARMS).is(ModItems.GOLEM_SHOVEL.get());
+    }
+
+    /** Pescador (§3.4): área marcada + Vara de Pesca nos braços. */
+    public boolean isFisher() {
+        return hasArea() && getPart(PartSlot.ARMS).is(ModItems.FISHING_ROD_PART.get());
+    }
+
+    /** Trabalha em blocos/água na área (Colocador, Quebrador, Regador, Martelo, Peneira, Pá ou Vara de Pesca). */
     public boolean isWorldBlockWorker() {
         return stationPos == null
-                && (isBlockPlacer() || isBlockBreaker() || isWateringCan() || isHammerWorker() || isSieveWorker());
+                && (isBlockPlacer() || isBlockBreaker() || isWateringCan() || isHammerWorker()
+                || isSieveWorker() || isShovelWorker() || isFisher());
     }
 
     /** Tosquiador (§6): área marcada + Tesoura de Golem nos braços. */
@@ -1364,9 +1445,15 @@ public abstract class BaseGolem extends PathfinderMob {
         return hasArea() && getPart(PartSlot.ARMS).is(ModItems.GOLEM_SHEARS.get());
     }
 
-    /** Ordenhador (§6): área marcada + Balde de Madeira nos braços. */
+    /** Balde de Ferro (§3.4): coleta lava, água e ordenha vacas na área marcada. */
+    public boolean isIronBucketWorker() {
+        return hasArea() && getPart(PartSlot.ARMS).is(ModItems.IRON_BUCKET_PART.get());
+    }
+
+    /** Ordenhador/Balde (§6 / §3.4): área marcada + Balde de Madeira ou Balde de Ferro nos braços. */
     public boolean isMilker() {
-        return hasArea() && getPart(PartSlot.ARMS).is(ModItems.WOODEN_BUCKET_PART.get());
+        return hasArea() && (getPart(PartSlot.ARMS).is(ModItems.WOODEN_BUCKET_PART.get())
+                || getPart(PartSlot.ARMS).is(ModItems.IRON_BUCKET_PART.get()));
     }
 
     /** Reprodutor (§6): área marcada + Cesto de Ração nos braços. */
@@ -1479,6 +1566,27 @@ public abstract class BaseGolem extends PathfinderMob {
         // Clique com uma peça: encaixa direto (e devolve a peça antiga).
         if (held.getItem() instanceof GolemPartItem) {
             return equipFromHand(player, held);
+        }
+
+        // Motor a Combustão no coração: alimentar diretamente com qualquer combustível sólido (ex.: Carvão).
+        if (!held.isEmpty() && hasCombustionEngine() && getWind() < getMaxWind()) {
+            int burn = held.getBurnTime(net.minecraft.world.item.crafting.RecipeType.SMELTING);
+            if (burn > 0) {
+                if (!level().isClientSide) {
+                    ItemStack remainder = held.getCraftingRemainingItem();
+                    held.consume(1, player);
+                    if (!remainder.isEmpty()) player.getInventory().placeItemBackInInventory(remainder);
+                    addWind(burn * 3);
+                    playSound(SoundEvents.FIRECHARGE_USE, 0.5F, 1.2F);
+                    if (level() instanceof ServerLevel server) {
+                        server.sendParticles(ParticleTypes.SMOKE, getX(), getY() + getBbHeight(), getZ(), 6, 0.2, 0.1, 0.2, 0.02);
+                        server.sendParticles(ParticleTypes.FLAME, getX(), getY() + getBbHeight() * 0.6, getZ(), 4, 0.2, 0.1, 0.2, 0.01);
+                    }
+                    player.displayClientMessage(Component.translatable("golemmancy.message.combustion_fueled",
+                            getDisplayName(), getWindPercent()), true);
+                }
+                return InteractionResult.sidedSuccess(level().isClientSide);
+            }
         }
 
         // Mão vazia (em pé): dá corda se precisar; se já estiver cheia, mostra o que o golem está fazendo.
@@ -1611,6 +1719,10 @@ public abstract class BaseGolem extends PathfinderMob {
         // Mobs comuns não atualizam a animação de "usar a mão"; os golems precisam dela.
         updateSwingTime();
         super.aiStep();
+        if (!level().isClientSide && hasCombustionEngine() && (tickCount + getId()) % 40 == 0
+                && wind < getMaxWind() / 2 && getLoadCount() > 0) {
+            tryBurnCombustionFuelFromLoad();
+        }
         if (!level().isClientSide && hasBrain() && !isWoundDown() && isMovingForWind()) {
             drainWind(getMovementWindDrain());
             // Boia nas pernas: sobe rapidamente para a superfície se entrar na água.
@@ -1629,6 +1741,23 @@ public abstract class BaseGolem extends PathfinderMob {
             }
         } else if (!level().isClientSide && onPreferredPath && (tickCount + getId()) % 20 == 0) {
             updatePathSpeedBonus(false);
+        }
+    }
+
+    /** Motor a Combustão (§3.5): queima 1 combustível sólido da carga para recarregar a própria corda. */
+    private void tryBurnCombustionFuelFromLoad() {
+        for (ItemStack stack : getLoad()) {
+            int burn = stack.getBurnTime(net.minecraft.world.item.crafting.RecipeType.SMELTING);
+            if (burn <= 0) continue;
+            ItemStack taken = takeFromLoad(s -> ItemStack.isSameItemSameComponents(s, stack), 1);
+            if (taken.isEmpty()) continue;
+            ItemStack remainder = taken.getCraftingRemainingItem();
+            if (!remainder.isEmpty()) addToLoad(remainder);
+            addWind(burn * 3);
+            if (level() instanceof ServerLevel server) {
+                server.sendParticles(ParticleTypes.SMOKE, getX(), getY() + getBbHeight(), getZ(), 4, 0.15, 0.1, 0.15, 0.02);
+            }
+            return;
         }
     }
 
