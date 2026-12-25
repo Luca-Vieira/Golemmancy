@@ -793,3 +793,31 @@
 - Confira a nova ficha **Cadeira de Controle, Caminho e Filtros** na aba Processos do **JEI**.
 
 **Observação:**
+
+
+---
+
+## Etapa 23 — Programação Avançada (Armário de Peças, Modo Simples e Modo Runas)
+
+### 23.1 Armário de Peças e Tela de Programação (`Prog` / Batuta modo `Programa`)
+- Equipe um **Cérebro Avançado** num golem compatível (Madeira, Argila, Cobre, Pedra ou Ferro) — teste também abrir com Chapéu de Palha / Cérebro Simples para confirmar que o botão **`Prog`** fica travado avisando que exige Cérebro Avançado.
+- Coloque um baú perto com 2 peças de braço dentro (ex.: **Machado de Golem** + **Plantador**, ou **Pá de Golem** + **Espada de Golem**).
+- Selecione o golem com a Batuta, troque para o modo **`Programa`** (`Shift + rodinha`) e clique no baú → confira a mensagem **`Armário de Peças marcado`** e o contorno **magenta** no baú!
+- Clique no golem com a Batuta no modo **`Programa`** (ou no botão **`Prog`** na tela de peças) para abrir a tela de Programação:
+  - **Modo Simples:** monte a sequência clássica clicando em **`+ Passo`**:
+    1. `Equipar Peça` → pegue a 1ª peça do inventário e clique no slot do passo;
+    2. `Trabalhar Área` → `10s`;
+    3. `Guardar Peça`;
+    4. `Equipar Peça` → 2ª peça;
+    5. `Trabalhar Área` → `10s`.
+  - Clique em **`Pausado`** para mudar para **`Ativo ✓`** e observe o golem ir ao Armário, trocar a própria ferramenta, trabalhar na área, devolver a ferramenta no Armário e pegar a segunda ferramenta!
+
+**Observação:**
+
+### 23.2 Modo Runas (Condição → Ação) e Copiar/Colar
+- Na tela de Programação, clique no botão **`Simples`** para alternar para **`Runas`**:
+  - Confira as runas conectadas por setas (`Condição → Ação`): teste montar por exemplo **`Se Dia` → `Equipar Plantador`**, **`Se Dia` → `Trabalhar Área`**, **`Se Noite` → `Equipar Espada`**, **`Se Noite` → `Trabalhar Área`** (ou `Coleta c/ Item` / `Corda <40%` / `Armário c/ Peça`)!
+- Teste **Copiar/Colar** (Batuta modo `Copiar` ou Cartão de Configuração) do golem programado para outro golem com Cérebro Avançado (copia o programa inteiro) e para um Golem de Palha (pula o programa com aviso).
+- Confira a nova ficha **Programação Avançada** na aba Processos do **JEI**.
+
+**Observação:**

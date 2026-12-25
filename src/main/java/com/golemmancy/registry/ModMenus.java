@@ -4,6 +4,7 @@ import com.golemmancy.Golemmancy;
 import com.golemmancy.control.ControlChairMenu;
 import com.golemmancy.menu.GolemPartsMenu;
 import com.golemmancy.menu.PointFilterMenu;
+import com.golemmancy.program.GolemProgramMenu;
 import com.golemmancy.research.ResearchBenchMenu;
 import com.golemmancy.storage.ConnectorMenu;
 import com.golemmancy.storage.DeliveryInterfaceMenu;
@@ -131,6 +132,9 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<ControlChairMenu>> CONTROL_CHAIR =
             MENUS.register("control_chair", () -> IMenuTypeExtension.create(ControlChairMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<GolemProgramMenu>> GOLEM_PROGRAM =
+            MENUS.register("golem_program", () -> IMenuTypeExtension.create(GolemProgramMenu::new));
 
     private ModMenus() {}
 }

@@ -22,6 +22,8 @@ import com.golemmancy.item.RecallWandItem;
 import com.golemmancy.logistics.DistributionMode;
 import com.golemmancy.logistics.PointFilter;
 import com.golemmancy.menu.GolemPartsMenu;
+import com.golemmancy.program.GolemProgram;
+import com.golemmancy.program.GolemProgramMenu;
 import com.golemmancy.registry.ModDataComponents;
 import com.golemmancy.registry.ModItems;
 import com.golemmancy.research.ResearchSavedData;
@@ -129,6 +131,9 @@ public abstract class BaseGolem extends PathfinderMob {
     /** Pontos de caminho intermediários (Waypoints — §4.4, sincronizados para a Batuta desenhar a trilha). */
     private static final EntityDataAccessor<String> DATA_WAYPOINTS_SYNC =
             SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.STRING);
+    /** Armário de Peças da Programação Avançada (§4.7, sincronizado para destaque em magenta). */
+    private static final EntityDataAccessor<Optional<BlockPos>> DATA_WARDROBE =
+            SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
 
     /** Número máximo de pontos de caminho (Waypoints) por golem. */
     public static final int MAX_WAYPOINTS = 8;
@@ -198,6 +203,10 @@ public abstract class BaseGolem extends PathfinderMob {
     private long fieldChargedUntil;
     /** Até qual tick este golem está sob comando direto de um jogador na Cadeira de Controle (§3.8). */
     private long remoteControlledUntil;
+    /** Programação avançada (§4.7 — exige Cérebro Avançado nível 2). */
+    private GolemProgram program = new GolemProgram();
+    private long programWorkUntil;
+    private boolean programWorkPendingAdvance;
     /** Fluido carregado no tanque interno (servidor). */
     private FluidStack carriedFluid = FluidStack.EMPTY;
 
@@ -862,6 +871,7 @@ public abstract class BaseGolem extends PathfinderMob {
         builder.define(DATA_DISTRIBUTION, DistributionMode.ROUND_ROBIN.ordinal());
         builder.define(DATA_PATH_BLOCK, "");
         builder.define(DATA_WAYPOINTS_SYNC, "");
+        builder.define(DATA_WARDROBE, Optional.empty());
         for (EntityDataAccessor<ItemStack> part : DATA_PARTS) {
             builder.define(part, ItemStack.EMPTY);
         }
@@ -1305,6 +1315,64 @@ public abstract class BaseGolem extends PathfinderMob {
         this.entityData.set(DATA_WAYPOINTS_SYNC, encodePosList(waypoints));
     }
 
+    // ---------------------------------------------------------------- programação avançada (§4.7)
+
+    public GolemProgram getProgram() {
+        return program;
+    }
+
+    public void setProgram(GolemProgram program) {
+        this.program = program;
+        this.programWorkUntil = 0L;
+        this.programWorkPendingAdvance = false;
+        this.entityData.set(DATA_WARDROBE, Optional.ofNullable(program.wardrobePos()));
+        this.ordersChanged = true;
+    }
+
+    /** O golem tem um programa ligado, com passos e equipado com Cérebro Avançado (nível 2)? */
+    public boolean hasActiveProgram() {
+        return getBrainTier() >= 2 && program.isEnabled() && !program.steps().isEmpty();
+    }
+
+    @Nullable
+    public BlockPos getWardrobePos() {
+        return level().isClientSide ? this.entityData.get(DATA_WARDROBE).orElse(null) : program.wardrobePos();
+    }
+
+    public void setWardrobePos(@Nullable BlockPos pos) {
+        program.setWardrobePos(pos);
+        this.entityData.set(DATA_WARDROBE, Optional.ofNullable(program.wardrobePos()));
+        this.ordersChanged = true;
+    }
+
+    public void startProgramWorkWindow(long untilTick) {
+        this.programWorkUntil = untilTick;
+        this.programWorkPendingAdvance = true;
+    }
+
+    public boolean isProgramWorkWindowActive(long now) {
+        return programWorkPendingAdvance && now < programWorkUntil;
+    }
+
+    public boolean consumeProgramWorkWindowExpired(long now) {
+        if (programWorkPendingAdvance && now >= programWorkUntil) {
+            programWorkPendingAdvance = false;
+            return true;
+        }
+        return false;
+    }
+
+    public void openProgramMenu(Player player) {
+        if (getBrainTier() < 2) {
+            player.displayClientMessage(Component.translatable("golemmancy.message.program_needs_advanced_brain"), true);
+            return;
+        }
+        Component title = Component.translatable("golemmancy.screen.program.title", getDisplayName());
+        player.openMenu(new SimpleMenuProvider(
+                (containerId, inventory, p) -> new GolemProgramMenu(containerId, inventory, this), title),
+                buf -> GolemProgramMenu.writeOpenData(buf, this));
+    }
+
     /** Bloco de caminho preferido deste golem (+25% velocidade sobre ele; nulo = nenhum — §4.4). */
     @Nullable
     public Block getPathBlock() {
@@ -1608,10 +1676,18 @@ public abstract class BaseGolem extends PathfinderMob {
             return InteractionResult.sidedSuccess(level().isClientSide);
         }
 
-        // Batuta de Comando: no modo Copiar, copia (Shift+clique) ou cola (clique); nos outros modos, seleciona.
+        // Batuta de Comando: no modo Copiar, copia/cola; no modo Programa, abre a tela; nos outros modos, seleciona.
         if (held.is(ModItems.COMMAND_BATON.get())) {
-            if (ModDataComponents.batonMode(held) == BatonMode.COPY) {
+            BatonMode batonMode = ModDataComponents.batonMode(held);
+            if (batonMode == BatonMode.COPY) {
                 if (!level().isClientSide) CommandBatonItem.handleCopyMode(player, held, this);
+                return InteractionResult.sidedSuccess(level().isClientSide);
+            }
+            if (batonMode == BatonMode.PROGRAM) {
+                if (!level().isClientSide) {
+                    held.set(ModDataComponents.SELECTED_GOLEM.get(), getUUID());
+                    openProgramMenu(player);
+                }
                 return InteractionResult.sidedSuccess(level().isClientSide);
             }
             if (!level().isClientSide) {
@@ -1969,6 +2045,7 @@ public abstract class BaseGolem extends PathfinderMob {
         }
         if (!pickupFilter.isDefault()) tag.put("PickupFilter", pickupFilter.save(registryAccess()));
         if (!dropoffFilter.isDefault()) tag.put("DropoffFilter", dropoffFilter.save(registryAccess()));
+        if (!program.isEmpty()) tag.put("Program", program.save(registryAccess()));
         // Sempre grava a lista (mesmo vazia): assim, ao carregar, sabemos que o golem já usa peças.
         ListTag parts = new ListTag();
         for (int i = 0; i < PartSlot.TOTAL; i++) {
@@ -2028,6 +2105,7 @@ public abstract class BaseGolem extends PathfinderMob {
         setWind(tag.contains("Wind") ? tag.getInt("Wind") : getMaxWind());
         pickupFilter = tag.contains("PickupFilter") ? PointFilter.load(tag.getCompound("PickupFilter"), registryAccess()) : new PointFilter();
         dropoffFilter = tag.contains("DropoffFilter") ? PointFilter.load(tag.getCompound("DropoffFilter"), registryAccess()) : new PointFilter();
+        setProgram(tag.contains("Program") ? GolemProgram.load(tag.getCompound("Program"), registryAccess()) : new GolemProgram());
         setCarried(tag.contains("Carried") ? ItemStack.parseOptional(registryAccess(), tag.getCompound("Carried")) : ItemStack.EMPTY);
         setCarriedFluid(tag.contains("CarriedFluid")
                 ? FluidStack.parseOptional(registryAccess(), tag.getCompound("CarriedFluid")) : FluidStack.EMPTY);

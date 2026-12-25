@@ -6,6 +6,7 @@ import com.golemmancy.entity.ai.FieldChargeGoal;
 import com.golemmancy.entity.ai.GolemCombatGoal;
 import com.golemmancy.entity.ai.LumberGoal;
 import com.golemmancy.entity.ai.OperateStationGoal;
+import com.golemmancy.entity.ai.ProgramExecutionGoal;
 import com.golemmancy.entity.ai.RechargeAndRepairGoal;
 import com.golemmancy.entity.ai.TransportFluidsGoal;
 import com.golemmancy.entity.ai.TransportItemsGoal;
@@ -91,6 +92,7 @@ public class WoodGolem extends BaseGolem {
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new RechargeAndRepairGoal(this, 1.0));
+        this.goalSelector.addGoal(1, new ProgramExecutionGoal(this, 1.0));
         this.goalSelector.addGoal(2, new GolemCombatGoal(this, 1.1));
         this.goalSelector.addGoal(2, new TransportItemsGoal(this, 1.0));
         this.goalSelector.addGoal(2, new TransportFluidsGoal(this, 1.0));

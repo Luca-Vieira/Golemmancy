@@ -100,6 +100,12 @@ public final class ModNetwork {
                         ControlChairPayload.handle(payload, player);
                     }
                 }));
+        registrar.playToServer(ProgramEditPayload.TYPE, ProgramEditPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        ProgramEditPayload.handle(payload, player);
+                    }
+                }));
         registrar.playBidirectional(DistantTransportPayload.TYPE, DistantTransportPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof ServerPlayer player) {

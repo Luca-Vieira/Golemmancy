@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 
 import com.golemmancy.entity.BaseGolem;
 import com.golemmancy.entity.WoolGolem;
+import com.golemmancy.program.GolemProgram;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -64,6 +65,9 @@ public final class GolemConfig {
         }
         if (golem instanceof WoolGolem wool && wool.getNetworkPos() != null) {
             tag.putLong("NetworkPos", wool.getNetworkPos().asLong());
+        }
+        if (!golem.getProgram().isEmpty()) {
+            tag.put("Program", golem.getProgram().save(registries));
         }
         return CustomData.of(tag);
     }
@@ -130,6 +134,17 @@ public final class GolemConfig {
             }
         } else if (target instanceof WoolGolem wool) {
             wool.setNetworkPos(null);
+        }
+
+        if (tag.contains("Program")) {
+            if (target.getBrainTier() >= 2) {
+                target.setProgram(GolemProgram.load(tag.getCompound("Program"), registries));
+            } else {
+                partial = true;
+                skipped.add("programa (Cérebro Avançado)");
+            }
+        } else {
+            target.setProgram(new GolemProgram());
         }
 
         Component warning = partial

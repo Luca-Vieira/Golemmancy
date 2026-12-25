@@ -19,6 +19,7 @@ public record GolemSettingsPayload(int containerId, int action, String value) im
     public static final int ACTION_CYCLE_DISTRIBUTION = 0;
     public static final int ACTION_SET_PATH_BLOCK = 1;
     public static final int ACTION_SET_NAME = 2;
+    public static final int ACTION_OPEN_PROGRAM = 3;
 
     public static final Type<GolemSettingsPayload> TYPE = new Type<>(Golemmancy.id("golem_settings"));
 
@@ -46,6 +47,8 @@ public record GolemSettingsPayload(int containerId, int action, String value) im
             golem.setPathBlockId(payload.value());
         } else if (payload.action() == ACTION_SET_NAME) {
             golem.applyCustomName(payload.value());
+        } else if (payload.action() == ACTION_OPEN_PROGRAM) {
+            golem.openProgramMenu(player);
         }
     }
 }

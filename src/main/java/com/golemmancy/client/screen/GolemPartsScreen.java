@@ -41,10 +41,13 @@ public class GolemPartsScreen extends AbstractContainerScreen<GolemPartsMenu> {
     private static final int NAME_BTN_W = 26;
     private static final int DIST_BTN_X = 8;
     private static final int DIST_BTN_Y = 105;
-    private static final int DIST_BTN_W = 104;
-    private static final int PATH_BTN_X = 116;
+    private static final int DIST_BTN_W = 76;
+    private static final int PATH_BTN_X = 86;
     private static final int PATH_BTN_Y = 105;
-    private static final int PATH_BTN_W = 52;
+    private static final int PATH_BTN_W = 46;
+    private static final int PROG_BTN_X = 134;
+    private static final int PROG_BTN_Y = 105;
+    private static final int PROG_BTN_W = 34;
     private static final int CTRL_BTN_H = 14;
 
     private float xMouse;
@@ -53,6 +56,7 @@ public class GolemPartsScreen extends AbstractContainerScreen<GolemPartsMenu> {
     private Button saveNameButton;
     private Button distButton;
     private Button pathButton;
+    private Button progButton;
 
     public GolemPartsScreen(GolemPartsMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -92,6 +96,16 @@ public class GolemPartsScreen extends AbstractContainerScreen<GolemPartsMenu> {
             PacketDistributor.sendToServer(new GolemSettingsPayload(
                     this.menu.containerId, GolemSettingsPayload.ACTION_SET_PATH_BLOCK, blockId));
         }).bounds(this.leftPos + PATH_BTN_X, this.topPos + PATH_BTN_Y, PATH_BTN_W, CTRL_BTN_H).build());
+
+        this.progButton = addRenderableWidget(Button.builder(
+                        Component.translatable("golemmancy.screen.parts.program"), btn -> {
+                            PacketDistributor.sendToServer(new GolemSettingsPayload(
+                                    this.menu.containerId, GolemSettingsPayload.ACTION_OPEN_PROGRAM, ""));
+                        })
+                .bounds(this.leftPos + PROG_BTN_X, this.topPos + PROG_BTN_Y, PROG_BTN_W, CTRL_BTN_H)
+                .tooltip(net.minecraft.client.gui.components.Tooltip.create(
+                        Component.translatable("golemmancy.screen.parts.program.tip")))
+                .build());
     }
 
     private void sendNameUpdate() {
@@ -173,6 +187,9 @@ public class GolemPartsScreen extends AbstractContainerScreen<GolemPartsMenu> {
                         Component.translatable("golemmancy.screen.parts.path_none").getString(), PATH_BTN_W - 8);
                 this.pathButton.setMessage(Component.literal(none));
             }
+        }
+        if (this.progButton != null) {
+            this.progButton.active = golem.getBrainTier() >= 2;
         }
     }
 

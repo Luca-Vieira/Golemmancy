@@ -31,7 +31,12 @@ public enum BatonMode {
      * Pontos de caminho (§4.4): clique num bloco adiciona/remove um ponto intermediário (até 8)
      * por onde o golem passa no trajeto; Shift + clique limpa os pontos de caminho.
      */
-    WAYPOINT(ChatFormatting.DARK_AQUA);
+    WAYPOINT(ChatFormatting.DARK_AQUA),
+    /**
+     * Programação avançada (§4.7 — Cérebro Avançado): clique num baú marca o Armário de Peças;
+     * clique no golem abre a tela de Programação (Modo Simples ou Runas).
+     */
+    PROGRAM(ChatFormatting.DARK_PURPLE);
 
     private final ChatFormatting color;
 

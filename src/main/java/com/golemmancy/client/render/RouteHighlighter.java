@@ -49,6 +49,8 @@ public final class RouteHighlighter {
     private static final float[] CHARGER_COLOR = {1.0F, 0.9F, 0.25F};
     /** Ciano: pontos de caminho intermediários (Waypoints — §4.4). */
     private static final float[] WAYPOINT_COLOR = {0.15F, 0.90F, 0.95F};
+    /** Magenta: Armário de Peças da Programação Avançada (§4.7). */
+    private static final float[] WARDROBE_COLOR = {0.85F, 0.25F, 0.95F};
     /** Contorno discreto em volta do próprio golem selecionado. */
     private static final float[] GOLEM_COLOR = {1.0F, 1.0F, 1.0F};
 
@@ -100,6 +102,8 @@ public final class RouteHighlighter {
         }
         BlockPos charger = golem.getChargerPos();
         if (charger != null) box(poseStack, lines, new AABB(charger).inflate(0.006), CHARGER_COLOR, 1.0F);
+        BlockPos wardrobe = golem.getWardrobePos();
+        if (wardrobe != null) box(poseStack, lines, new AABB(wardrobe).inflate(0.008), WARDROBE_COLOR, 1.0F);
         BoundingBox area = golem.getWorkArea();
         if (area != null) {
             box(poseStack, lines, new AABB(area.minX(), area.minY(), area.minZ(), area.maxX() + 1, area.maxY() + 1, area.maxZ() + 1)

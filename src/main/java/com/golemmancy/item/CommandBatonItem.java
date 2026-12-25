@@ -73,6 +73,12 @@ public class CommandBatonItem extends Item {
             if (!level.isClientSide) markWaypoint(stack, player, (ServerLevel) level, pos, context.getClickedFace());
             return InteractionResult.SUCCESS;
         }
+        if (mode == BatonMode.PROGRAM) {
+            boolean isChest = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, null) != null;
+            if (!isChest) return InteractionResult.PASS;
+            if (!level.isClientSide) markWardrobe(stack, player, (ServerLevel) level, pos);
+            return InteractionResult.SUCCESS;
+        }
         boolean chair = level.getBlockEntity(pos) instanceof ControlChairBlockEntity;
         boolean station = level.getBlockEntity(pos) instanceof StationControllerBlockEntity;
         boolean network = level.getBlockEntity(pos) instanceof StorageInterfaceBlockEntity;
@@ -325,6 +331,34 @@ public class CommandBatonItem extends Item {
                     .withStyle(ChatFormatting.RED), true);
             level.playSound(null, wp, SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.PLAYERS, 0.6F, 0.6F);
         }
+    }
+
+    /** Modo programa (§4.7): clique num baú marca como Armário de Peças; Shift + clique limpa. */
+    private static void markWardrobe(ItemStack stack, Player player, ServerLevel level, BlockPos pos) {
+        UUID selected = stack.get(ModDataComponents.SELECTED_GOLEM.get());
+        if (selected == null) {
+            player.displayClientMessage(Component.translatable("golemmancy.message.no_golem_selected"), true);
+            return;
+        }
+        if (!(level.getEntity(selected) instanceof BaseGolem golem)) {
+            player.displayClientMessage(Component.translatable("golemmancy.message.golem_not_found"), true);
+            return;
+        }
+        if (golem.getBrainTier() < 2) {
+            player.displayClientMessage(Component.translatable("golemmancy.message.program_needs_advanced_brain"), true);
+            return;
+        }
+        if (player.isShiftKeyDown()) {
+            golem.setWardrobePos(null);
+            player.displayClientMessage(Component.translatable("golemmancy.message.wardrobe_cleared",
+                    golem.getDisplayName()), true);
+            level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, 0.6F);
+            return;
+        }
+        golem.setWardrobePos(pos);
+        player.displayClientMessage(Component.translatable("golemmancy.message.wardrobe_set",
+                golem.getDisplayName(), pos.toShortString()), true);
+        level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, 1.5F);
     }
 
     /** Modo copiar (§4.6): Shift + clique num golem copia; clique normal cola no golem clicado. */

@@ -29,6 +29,7 @@ import com.golemmancy.client.screen.FluidPumpScreen;
 import com.golemmancy.client.screen.FluidStockScreen;
 import com.golemmancy.client.screen.GolemAssemblerScreen;
 import com.golemmancy.client.screen.GolemPartsScreen;
+import com.golemmancy.client.screen.GolemProgramScreen;
 import com.golemmancy.client.screen.ItemStockScreen;
 import com.golemmancy.client.screen.JuicerScreen;
 import com.golemmancy.client.screen.MinerScreen;
@@ -112,6 +113,7 @@ public class GolemmancyClient {
         event.register(ModMenus.DECANTER.get(), DecanterScreen::new);
         event.register(ModMenus.DISTANT_TRANSPORT.get(), DistantTransportScreen::new);
         event.register(ModMenus.CONTROL_CHAIR.get(), ControlChairScreen::new);
+        event.register(ModMenus.GOLEM_PROGRAM.get(), GolemProgramScreen::new);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {

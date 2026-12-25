@@ -220,6 +220,7 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
   | **Área** | O bloco vira o **centro** da área, com o maior raio que o cérebro aguenta. Clicar de novo no mesmo centro **diminui o raio** (do 1 volta ao máximo) | Tira a área |
   | **Copiar** | Cola a configuração copiada no golem clicado (respeitando limites do cérebro) | Copia a configuração do golem clicado para a Batuta |
   | **Caminho** | Adiciona ou remove um **ponto de caminho** (até 8, destaque ciano) por onde o golem passa no trajeto | Limpa todos os pontos de caminho do golem |
+  | **Programa** | Num baú: marca o **Armário de Peças** (destaque magenta). Num golem com Cérebro Avançado: abre a tela de **Programação Avançada** | Num baú: limpa o Armário de Peças do golem |
 
   - A área vai de um bloco abaixo a dois acima do centro e aparece contornada em verde.
   - Prateleiras não têm operador: no modo Rota, o controlador delas é um ponto como um baú.
@@ -263,21 +264,17 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 ### 4.6 Copiar e colar configurações 🔨
 
 - 🔨 **Modo Copiar na Batuta** (`Shift + clique` no golem copia; `clique` cola) e **Cartão de Configuração** (item para guardar em baús; `Shift + clique no ar` limpa).
-- 🔨 A configuração inclui: pontos de coleta e entrega, filtros, área, carregador, bloco de caminho, rede (golem de lã) e modo de distribuição. Ao colar num golem com limite menor (ex.: chapéu de palha), aplica o que cabe e avisa o que foi ajustado. (Programa avançado entra com §4.7.)
+- 🔨 A configuração inclui: pontos de coleta e entrega, filtros (inclusive avançados), área, carregador, bloco de caminho, pontos de caminho, rede (golem de lã), modo de distribuição e **programa avançado** (copiado quando o destino tem Cérebro Avançado). Ao colar num golem com limite menor (ex.: chapéu de palha), aplica o que cabe e avisa o que foi ajustado.
 
-### 4.7 Programação avançada
+### 4.7 Programação avançada 🔨
 
-- ✅ O golem segue uma **sequência de passos** que inclui **trocar as próprias peças**. Exemplo:
-  1. pegar um upgrade;
-  2. fazer uma tarefa;
-  3. guardar o upgrade atual;
-  4. pegar outro upgrade;
-  5. fazer outra tarefa.
-- ✅ **Como montar a sequência:**
-  - **modo simples:** uma **lista de passos** numa tela;
-  - **modo complexo:** **runas** de ordem (pegar item, ir até, quebrar...) e de condição (baú cheio, noite, energia baixa...) conectadas.
-- ✅ As peças reservas ficam num **baú marcado** como "armário de peças".
-- ✅ Precisa do **cérebro avançado**.
+- 🔨 **Exige Cérebro Avançado (nível 2)** (Madeira, Argila, Cobre, Pedra ou Ferro). Acessada pelo botão **`Prog`** na tela de peças do golem ou clicando no golem com a **Batuta no modo Programa**.
+- 🔨 **Armário de Peças:** marque qualquer baú/inventário com a Batuta (modo **Programa**, destaque **magenta**). O golem vai até ele para guardar e trocar suas peças de braço automaticamente (respeitando `cheio = parar e esperar`, nunca derruba peças).
+- 🔨 **Sequência de até 8 passos** com 8 ações (`Equipar Peça`, `Guardar Peça`, `Trabalhar Área`, `Transportar`, `Ir à Coleta`, `Ir à Entrega`, `Esperar`, `Voltar ao 1º`), integrando com todas as peças de braço do mod.
+- 🔨 **Dois modos na mesma tela:**
+  - **Modo Simples:** lista ordenada de passos com reordenação (`▲/▼`), duração (`5s–60s`) e slot clicável de peça;
+  - **Modo Runas:** runas conectadas visualmente (`Condição → Ação`) com 8 condições (`Sempre`, `Se Dia`, `Se Noite`, `Corda <40%`, `Coleta c/ Item`, `Entrega Cheia`, `Entrega Livre`, `Armário c/ Peça`) — se falsa, pula para a próxima runa.
+- 🔨 **Desempenho:** custo zero em golems sem programa ativo; 150 golems programados (Modo Runas) ociosos custam **~2,15 µs por golem por tick** (~0,32 ms para todos).
 
 ---
 

@@ -6,8 +6,10 @@ import java.util.List;
 import com.golemmancy.Golemmancy;
 import com.golemmancy.debug.GolemTickTimer;
 import com.golemmancy.entity.StrawGolem;
+import com.golemmancy.entity.WoodGolem;
 import com.golemmancy.entity.WoolGolem;
 import com.golemmancy.entity.part.PartSlot;
+import com.golemmancy.program.GolemProgram;
 import com.golemmancy.registry.ModBlocks;
 import com.golemmancy.registry.ModEntities;
 import com.golemmancy.registry.ModItems;
@@ -334,6 +336,30 @@ public class PerformanceGameTests {
         }
         helper.runAtTickTime(WARMUP, GolemTickTimer::start);
         helper.runAtTickTime(MEASURE_AT, () -> report(helper, GOLEMS + " caçadores de borboletas ociosos", new Scene(), GOLEMS));
+    }
+
+    /** 150 golems de madeira com Cérebro Avançado e Programa (Modo Runas) aguardando condição falsa. */
+    @GameTest(template = AREA, batch = "perf_15_programmed", timeoutTicks = MEASURE_AT + 40)
+    public static void perfWith150IdleProgrammedGolems(GameTestHelper helper) {
+        for (int x = 0; x < 32; x++) {
+            for (int z = 0; z < 32; z++) helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+        }
+        BlockPos wardrobe = new BlockPos(1, 1, 1);
+        helper.setBlock(wardrobe, Blocks.CHEST);
+        BlockPos absWardrobe = helper.absolutePos(wardrobe);
+        for (int i = 0; i < GOLEMS; i++) {
+            WoodGolem golem = helper.spawn(ModEntities.WOOD_GOLEM.get(), new BlockPos(2 + (i % 28), 1, 2 + (i / 28) * 5));
+            golem.setPart(PartSlot.HEAD_INDEX, new ItemStack(ModItems.ADVANCED_BRAIN.get()));
+            GolemProgram prog = new GolemProgram();
+            prog.setUiMode(GolemProgram.UiMode.RUNES);
+            prog.setWardrobePos(absWardrobe);
+            prog.steps().add(new GolemProgram.Step(GolemProgram.StepAction.WAIT, GolemProgram.RuneCondition.IF_LOW_WIND,
+                    ItemStack.EMPTY, 10));
+            prog.setEnabled(true);
+            golem.setProgram(prog);
+        }
+        helper.runAtTickTime(WARMUP, GolemTickTimer::start);
+        helper.runAtTickTime(MEASURE_AT, () -> report(helper, GOLEMS + " golems programados ociosos", new Scene(), GOLEMS));
     }
 
     /** Interface no meio do chão, com um conector encostado em cada baú de entrega. */
