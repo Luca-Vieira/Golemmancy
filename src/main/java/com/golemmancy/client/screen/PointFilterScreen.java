@@ -22,6 +22,10 @@ public class PointFilterScreen extends AbstractContainerScreen<PointFilterMenu> 
     private Button amountModeButton;
     private Button minusButton;
     private Button plusButton;
+    private Button enchantButton;
+    private Button durabilityButton;
+    private Button nameButton;
+    private Button tagButton;
 
     public PointFilterScreen(PointFilterMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -50,6 +54,25 @@ public class PointFilterScreen extends AbstractContainerScreen<PointFilterMenu> 
                         b -> press(Screen.hasShiftDown() ? PointFilterMenu.BUTTON_PLUS_10 : PointFilterMenu.BUTTON_PLUS))
                 .bounds(x + 153, y + 60, 16, 16)
                 .tooltip(Tooltip.create(Component.translatable("golemmancy.screen.filter.step.tooltip"))).build());
+
+        boolean adv = menu.hasAdvancedFilter();
+        Component lockTip = Component.translatable("golemmancy.screen.filter.advanced_locked");
+        enchantButton = addRenderableWidget(Button.builder(Component.empty(), b -> press(PointFilterMenu.BUTTON_FLAG_ENCHANT))
+                .bounds(x + 7, y + 80, 39, 14)
+                .tooltip(Tooltip.create(adv ? Component.translatable("golemmancy.screen.filter.flag.enchant.tip") : lockTip))
+                .build());
+        durabilityButton = addRenderableWidget(Button.builder(Component.empty(), b -> press(PointFilterMenu.BUTTON_FLAG_DURABILITY))
+                .bounds(x + 48, y + 80, 39, 14)
+                .tooltip(Tooltip.create(adv ? Component.translatable("golemmancy.screen.filter.flag.durability.tip") : lockTip))
+                .build());
+        nameButton = addRenderableWidget(Button.builder(Component.empty(), b -> press(PointFilterMenu.BUTTON_FLAG_NAME))
+                .bounds(x + 89, y + 80, 39, 14)
+                .tooltip(Tooltip.create(adv ? Component.translatable("golemmancy.screen.filter.flag.name.tip") : lockTip))
+                .build());
+        tagButton = addRenderableWidget(Button.builder(Component.empty(), b -> press(PointFilterMenu.BUTTON_FLAG_TAG))
+                .bounds(x + 130, y + 80, 39, 14)
+                .tooltip(Tooltip.create(adv ? Component.translatable("golemmancy.screen.filter.flag.tag.tip") : lockTip))
+                .build());
         refreshButtons();
     }
 
@@ -74,6 +97,21 @@ public class PointFilterScreen extends AbstractContainerScreen<PointFilterMenu> 
         amountModeButton.setMessage(Component.translatable(key));
         minusButton.active = mode != PointFilter.Amount.NONE;
         plusButton.active = mode != PointFilter.Amount.NONE;
+
+        boolean adv = menu.hasAdvancedFilter();
+        int flags = menu.getData(PointFilterMenu.DATA_FLAGS);
+        enchantButton.active = adv;
+        durabilityButton.active = adv;
+        nameButton.active = adv;
+        tagButton.active = adv;
+        enchantButton.setMessage(flagLabel("golemmancy.screen.filter.flag.enchant", (flags & PointFilter.FLAG_ENCHANT) != 0));
+        durabilityButton.setMessage(flagLabel("golemmancy.screen.filter.flag.durability", (flags & PointFilter.FLAG_DURABILITY) != 0));
+        nameButton.setMessage(flagLabel("golemmancy.screen.filter.flag.name", (flags & PointFilter.FLAG_NAME) != 0));
+        tagButton.setMessage(flagLabel("golemmancy.screen.filter.flag.tag", (flags & PointFilter.FLAG_TAG) != 0));
+    }
+
+    private static Component flagLabel(String key, boolean active) {
+        return Component.literal(active ? "✓" : "").append(Component.translatable(key));
     }
 
     @Override
@@ -139,6 +177,6 @@ public class PointFilterScreen extends AbstractContainerScreen<PointFilterMenu> 
                     : "golemmancy.screen.filter.hint.keep_source", amount);
         };
         List<net.minecraft.util.FormattedCharSequence> lines = font.split(hint, imageWidth - 16);
-        for (int i = 0; i < lines.size() && i < 1; i++) graphics.drawString(font, lines.get(i), 8, 81, 0x606060, false);
+        for (int i = 0; i < lines.size() && i < 1; i++) graphics.drawString(font, lines.get(i), 8, 98, 0x606060, false);
     }
 }

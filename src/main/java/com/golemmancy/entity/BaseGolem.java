@@ -126,6 +126,12 @@ public abstract class BaseGolem extends PathfinderMob {
     /** Bloco de caminho preferido do golem (ID do bloco; vazio = nenhum — §4.4). */
     private static final EntityDataAccessor<String> DATA_PATH_BLOCK =
             SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.STRING);
+    /** Pontos de caminho intermediários (Waypoints — §4.4, sincronizados para a Batuta desenhar a trilha). */
+    private static final EntityDataAccessor<String> DATA_WAYPOINTS_SYNC =
+            SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.STRING);
+
+    /** Número máximo de pontos de caminho (Waypoints) por golem. */
+    public static final int MAX_WAYPOINTS = 8;
 
     /** Corda padrão (5 minutos de movimento contínuo com chapéu de palha). */
     public static final int DEFAULT_MAX_WIND = 12000;
@@ -190,6 +196,8 @@ public abstract class BaseGolem extends PathfinderMob {
     private int lastSyncedWind = DEFAULT_MAX_WIND;
     /** Até qual tick este golem está recebendo corda de um Carregador de Campo (evita fugir no meio da recarga). */
     private long fieldChargedUntil;
+    /** Até qual tick este golem está sob comando direto de um jogador na Cadeira de Controle (§3.8). */
+    private long remoteControlledUntil;
     /** Fluido carregado no tanque interno (servidor). */
     private FluidStack carriedFluid = FluidStack.EMPTY;
 
@@ -633,6 +641,15 @@ public abstract class BaseGolem extends PathfinderMob {
         return level().getGameTime() < fieldChargedUntil;
     }
 
+    /** Mantém o golem sob controle remoto da Cadeira de Controle pelos próximos {@code ticks} ticks (§3.8). */
+    public void markRemoteControlled(int ticks) {
+        this.remoteControlledUntil = level().getGameTime() + Math.max(1, ticks);
+    }
+
+    public boolean isRemoteControlled() {
+        return level().getGameTime() < remoteControlledUntil;
+    }
+
     // ---------------------------------------------------------------- peças
 
     /** Esta posição da lista de peças existe neste golem? */
@@ -844,6 +861,7 @@ public abstract class BaseGolem extends PathfinderMob {
         builder.define(DATA_DROPOFFS_SYNC, "");
         builder.define(DATA_DISTRIBUTION, DistributionMode.ROUND_ROBIN.ordinal());
         builder.define(DATA_PATH_BLOCK, "");
+        builder.define(DATA_WAYPOINTS_SYNC, "");
         for (EntityDataAccessor<ItemStack> part : DATA_PARTS) {
             builder.define(part, ItemStack.EMPTY);
         }
@@ -1090,6 +1108,7 @@ public abstract class BaseGolem extends PathfinderMob {
 
     private final List<BlockPos> pickupPositions = new ArrayList<>();
     private final List<BlockPos> dropoffPositions = new ArrayList<>();
+    private final List<BlockPos> waypoints = new ArrayList<>();
     private PointFilter pickupFilter = new PointFilter();
     private PointFilter dropoffFilter = new PointFilter();
 
@@ -1233,6 +1252,57 @@ public abstract class BaseGolem extends PathfinderMob {
         DistributionMode next = getDistributionMode().next();
         setDistributionMode(next);
         return next;
+    }
+
+    /** Pontos de caminho intermediários (Waypoints — §4.4) percorridos entre coleta e entrega. */
+    public List<BlockPos> getWaypoints() {
+        if (!level().isClientSide) return List.copyOf(waypoints);
+        return parsePosList(this.entityData.get(DATA_WAYPOINTS_SYNC), null);
+    }
+
+    public boolean hasWaypoint(BlockPos pos) {
+        return getWaypoints().contains(pos);
+    }
+
+    public boolean addWaypoint(BlockPos pos) {
+        BlockPos imm = pos.immutable();
+        if (waypoints.contains(imm) || waypoints.size() >= MAX_WAYPOINTS) return false;
+        waypoints.add(imm);
+        syncWaypoints();
+        this.ordersChanged = true;
+        return true;
+    }
+
+    public boolean removeWaypoint(BlockPos pos) {
+        if (!waypoints.remove(pos)) return false;
+        syncWaypoints();
+        this.ordersChanged = true;
+        return true;
+    }
+
+    public void setWaypoints(List<BlockPos> list) {
+        waypoints.clear();
+        for (BlockPos pos : list) {
+            if (pos == null) continue;
+            BlockPos imm = pos.immutable();
+            if (!waypoints.contains(imm)) {
+                waypoints.add(imm);
+                if (waypoints.size() >= MAX_WAYPOINTS) break;
+            }
+        }
+        syncWaypoints();
+        this.ordersChanged = true;
+    }
+
+    public void clearWaypoints() {
+        if (waypoints.isEmpty()) return;
+        waypoints.clear();
+        syncWaypoints();
+        this.ordersChanged = true;
+    }
+
+    private void syncWaypoints() {
+        this.entityData.set(DATA_WAYPOINTS_SYNC, encodePosList(waypoints));
     }
 
     /** Bloco de caminho preferido deste golem (+25% velocidade sobre ele; nulo = nenhum — §4.4). */
@@ -1792,6 +1862,7 @@ public abstract class BaseGolem extends PathfinderMob {
 
     private boolean isResting() {
         return !level().isClientSide
+                && !isRemoteControlled()
                 && (tickCount + getId()) % 20 != 0
                 && onGround()
                 && getNavigation().isDone()
@@ -1860,6 +1931,11 @@ public abstract class BaseGolem extends PathfinderMob {
         }
         if (!getPathBlockId().isEmpty()) {
             tag.putString("PathBlock", getPathBlockId());
+        }
+        if (!waypoints.isEmpty()) {
+            long[] arr = new long[waypoints.size()];
+            for (int i = 0; i < waypoints.size(); i++) arr[i] = waypoints.get(i).asLong();
+            tag.put("Waypoints", new LongArrayTag(arr));
         }
         if (stationPos != null) tag.putLong("StationPos", stationPos.asLong());
         if (getChargerPos() != null) tag.putLong("ChargerPos", getChargerPos().asLong());
@@ -1936,6 +2012,14 @@ public abstract class BaseGolem extends PathfinderMob {
         setDistributionMode(tag.contains("DistributionMode")
                 ? DistributionMode.byName(tag.getString("DistributionMode")) : DistributionMode.ROUND_ROBIN);
         setPathBlockId(tag.getString("PathBlock"));
+        if (tag.contains("Waypoints", Tag.TAG_LONG_ARRAY)) {
+            long[] arr = tag.getLongArray("Waypoints");
+            List<BlockPos> wps = new ArrayList<>(arr.length);
+            for (long packed : arr) wps.add(BlockPos.of(packed));
+            setWaypoints(wps);
+        } else {
+            clearWaypoints();
+        }
         stationPos = tag.contains("StationPos") ? BlockPos.of(tag.getLong("StationPos")) : null;
         setChargerPos(tag.contains("ChargerPos") ? BlockPos.of(tag.getLong("ChargerPos")) : null);
         // Carrega o buff antes da corda, para o limite máximo de corda já estar atualizado.

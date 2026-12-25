@@ -30,14 +30,19 @@ public class PointFilterMenu extends AbstractContainerMenu {
     public static final int BUTTON_PLUS = 4;
     public static final int BUTTON_MINUS_10 = 5;
     public static final int BUTTON_PLUS_10 = 6;
+    public static final int BUTTON_FLAG_ENCHANT = 7;
+    public static final int BUTTON_FLAG_DURABILITY = 8;
+    public static final int BUTTON_FLAG_NAME = 9;
+    public static final int BUTTON_FLAG_TAG = 10;
 
     public static final int DATA_MODE = 0;
     public static final int DATA_AMOUNT_MODE = 1;
     public static final int DATA_AMOUNT = 2;
-    private static final int DATA_COUNT = 3;
+    public static final int DATA_FLAGS = 3;
+    private static final int DATA_COUNT = 4;
 
     public static final int FILTER_Y = 20;
-    public static final int INVENTORY_Y = 104;
+    public static final int INVENTORY_Y = 122;
 
     @Nullable private final BaseGolem golem;
     private final boolean dropoff;
@@ -101,6 +106,7 @@ public class PointFilterMenu extends AbstractContainerMenu {
                     case DATA_MODE -> filter.mode().ordinal();
                     case DATA_AMOUNT_MODE -> filter.amountMode().ordinal();
                     case DATA_AMOUNT -> filter.amount();
+                    case DATA_FLAGS -> filter.matchFlags();
                     default -> 0;
                 };
             }
@@ -122,6 +128,10 @@ public class PointFilterMenu extends AbstractContainerMenu {
 
     public int getUsableSlots() {
         return usableSlots;
+    }
+
+    public boolean hasAdvancedFilter() {
+        return usableSlots >= PointFilter.MAX_SLOTS;
     }
 
     public int getData(int index) {
@@ -174,6 +184,10 @@ public class PointFilterMenu extends AbstractContainerMenu {
             case BUTTON_PLUS -> filter.setAmount(filter.amount() + 1);
             case BUTTON_MINUS_10 -> filter.setAmount(filter.amount() - 10);
             case BUTTON_PLUS_10 -> filter.setAmount(filter.amount() + 10);
+            case BUTTON_FLAG_ENCHANT -> { if (hasAdvancedFilter()) filter.toggleFlag(PointFilter.FLAG_ENCHANT); }
+            case BUTTON_FLAG_DURABILITY -> { if (hasAdvancedFilter()) filter.toggleFlag(PointFilter.FLAG_DURABILITY); }
+            case BUTTON_FLAG_NAME -> { if (hasAdvancedFilter()) filter.toggleFlag(PointFilter.FLAG_NAME); }
+            case BUTTON_FLAG_TAG -> { if (hasAdvancedFilter()) filter.toggleFlag(PointFilter.FLAG_TAG); }
             default -> {
                 return false;
             }

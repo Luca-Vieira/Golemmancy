@@ -26,7 +26,12 @@ public enum BatonMode {
      * Copiar e colar configurações (§4.6): Shift + clique num golem copia as ordens dele;
      * clique normal em outro golem cola as ordens, respeitando o limite do cérebro do destino.
      */
-    COPY(ChatFormatting.GOLD);
+    COPY(ChatFormatting.GOLD),
+    /**
+     * Pontos de caminho (§4.4): clique num bloco adiciona/remove um ponto intermediário (até 8)
+     * por onde o golem passa no trajeto; Shift + clique limpa os pontos de caminho.
+     */
+    WAYPOINT(ChatFormatting.DARK_AQUA);
 
     private final ChatFormatting color;
 

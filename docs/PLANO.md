@@ -189,11 +189,10 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 
 | Ferramenta | Função | Estado |
 |---|---|---|
-| **Batuta** | Seleciona golems; marca coleta (azul), entrega (laranja), áreas, alturas de cruzeiro, filtros e **copia/cola configurações** (modos em §4.2) | 🔨 |
-| Batuta: mais funções | Pontos de caminho; ligar estações distantes | ✅ |
+| **Batuta** | Seleciona golems; marca coleta (azul), entrega (laranja), áreas, alturas de cruzeiro, filtros, **pontos de caminho (ciano)**, vincula **Cadeira de Controle** e **copia/cola configurações** (modos em §4.2) | 🔨 |
 | **Varinha de recolher** | Transforma o golem num **item que guarda tudo** (`Golem Recolhido`: peças, carga, buff, corda e ordens). Ao ser colocado, ele volta igual | 🔨 |
 | **Cartão de configuração** | Salva as ordens de um golem (`Shift + clique`) para arquivar em baús e aplicar em outros (`clique`) | 🔨 |
-| **Cadeira de controle** (bloco) | O jogador senta e **controla um golem** em qualquer situação. Alcance razoável. Era avançada | ✅ |
+| **Cadeira de controle** (bloco) | Vincule um golem pela Batuta (modo Rota) e controle-o remotamente em até **64 blocos** (mover com WASD/setas, atacar a Golem Mãe/Blobs, acionar alavancas/botões/portas, chamar até aqui) | 🔨 |
 | **Detector de chunks** | Escaneia **3×3 chunks** de uma vez (mapa no chat + resumo) mostrando Suco, Lava e Rica em Minérios | 🔨 |
 | **Livro de Golemancia** | Entregue grátis ao entrar no mundo: **Guia em 10 capítulos** + **Árvore de Pesquisa (24 projetos em 6 ramos)** com bônus passivos | 🔨 |
 
@@ -220,6 +219,7 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
   | **Altura** | Com um golem de lã: a rede dele passa a voar naquela altura | — |
   | **Área** | O bloco vira o **centro** da área, com o maior raio que o cérebro aguenta. Clicar de novo no mesmo centro **diminui o raio** (do 1 volta ao máximo) | Tira a área |
   | **Copiar** | Cola a configuração copiada no golem clicado (respeitando limites do cérebro) | Copia a configuração do golem clicado para a Batuta |
+  | **Caminho** | Adiciona ou remove um **ponto de caminho** (até 8, destaque ciano) por onde o golem passa no trajeto | Limpa todos os pontos de caminho do golem |
 
   - A área vai de um bloco abaixo a dois acima do centro e aparece contornada em verde.
   - Prateleiras não têm operador: no modo Rota, o controlador delas é um ponto como um baú.
@@ -240,7 +240,7 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 - 🔨 **Transporte inteligente:**
   - o golem só pega o que o destino aceita e só quanto cabe lá (ex.: um Fornão fazendo ferro só recebe minério de ferro e combustível);
   - se a ordem mudar e a carga não servir mais ao destino, ele devolve à origem.
-- ✅ **Informações do item:** encantamento, durabilidade, nome, grupo (tag). Vêm com os golems avançados.
+- 🔨 **Filtros avançados (Cérebro Simples ou Avançado):** 4 botões adicionais na tela do filtro (**Enc** = encantamentos exatos, **Dur** = durabilidade/dano, **Nome** = nome customizado, **Tag** = qualquer item do mesmo grupo/tag, como tábuas, troncos ou lãs). Com Chapéu de Palha (3 espaços), ficam travados mantendo o modo simples.
 - ✅ Filtros valem para itens e líquidos.
 - ✅ Os **golems iniciais têm filtros simples**, com poucos itens na lista.
 - 💡 Golem sem cérebro usa 3 espaços da lista; com cérebro, 9.
@@ -248,7 +248,7 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 ### 4.4 Caminhos
 
 - 🔨 **Bloco de caminho:** cada golem pode ter o seu, escolhido **na tela de peças do golem** (clique no botão `Caminho` segurando um bloco; clique vazio limpa). Ganha **+25% de velocidade** ao andar sobre esse bloco.
-- ✅ **Pontos de caminho:** marcados com um modo da Batuta.
+- 🔨 **Pontos de caminho (Waypoints):** marcados com o modo **Caminho** da Batuta (até 8 pontos em sequência, destacados em ciano com trilha ligada; também preservados ao copiar/colar). O golem segue a ordem indo à entrega e a ordem inversa voltando à coleta.
 - 🔨 Se o caminho estiver bloqueado/inalcançável, o golem desvia ou marca o alvo em espera por 30 s (D105).
 
 ### 4.5 Coleta de itens do chão 🔨

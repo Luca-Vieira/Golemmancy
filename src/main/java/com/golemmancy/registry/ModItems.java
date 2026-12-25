@@ -290,6 +290,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> CONNECTOR = ITEMS.registerSimpleBlockItem(ModBlocks.CONNECTOR);
     public static final DeferredItem<BlockItem> DELIVERY_INTERFACE = ITEMS.registerSimpleBlockItem(ModBlocks.DELIVERY_INTERFACE);
     public static final DeferredItem<BlockItem> SUGAR_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.SUGAR_BLOCK);
+    public static final DeferredItem<BlockItem> CONTROL_CHAIR = ITEMS.registerSimpleBlockItem(ModBlocks.CONTROL_CHAIR);
 
     // ---- energia
     public static final DeferredItem<StationControllerItem> POWER_GENERATOR = ITEMS.registerItem("power_generator",

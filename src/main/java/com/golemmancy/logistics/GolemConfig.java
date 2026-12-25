@@ -58,6 +58,10 @@ public final class GolemConfig {
         if (!golem.getPathBlockId().isEmpty()) {
             tag.putString("PathBlock", golem.getPathBlockId());
         }
+        List<BlockPos> waypoints = golem.getWaypoints();
+        if (!waypoints.isEmpty()) {
+            tag.put("Waypoints", packPosList(waypoints));
+        }
         if (golem instanceof WoolGolem wool && wool.getNetworkPos() != null) {
             tag.putLong("NetworkPos", wool.getNetworkPos().asLong());
         }
@@ -115,6 +119,7 @@ public final class GolemConfig {
 
         target.setChargerPos(tag.contains("ChargerPos") ? BlockPos.of(tag.getLong("ChargerPos")) : null);
         target.setPathBlockId(tag.getString("PathBlock"));
+        target.setWaypoints(unpackPosList(tag, "Waypoints"));
 
         if (tag.contains("NetworkPos")) {
             if (target instanceof WoolGolem wool) {

@@ -62,6 +62,9 @@ public class TransportItemsGoal extends Goal {
     @Nullable private BlockPos activeDropoff;
     private int pickupCursor;
     private int dropoffCursor;
+    /** Índice do waypoint atual no trajeto (-1 = indo direto ao destino final). */
+    private int waypointIndex = -1;
+    private boolean waypointForward;
     /** Pontos que falharam no caminho e ficam ignorados até o tick indicado (D105). */
     private final Map<BlockPos, Long> unreachableUntil = new HashMap<>();
 
@@ -74,7 +77,8 @@ public class TransportItemsGoal extends Goal {
     }
 
     private boolean canRunRole() {
-        return golem.hasRoute()
+        return !golem.isRemoteControlled()
+                && golem.hasRoute()
                 && !golem.isFarmer()
                 && !golem.isLumberjack()
                 && !golem.isFieldCharger()
@@ -111,6 +115,17 @@ public class TransportItemsGoal extends Goal {
         pauseSteps = 0;
         sourceEmpty = false;
         pathTarget = null;
+        resetWaypointsForLeg(golem.isCarrying());
+    }
+
+    private void resetWaypointsForLeg(boolean goingToDropoff) {
+        List<BlockPos> wps = golem.getWaypoints();
+        if (wps.isEmpty()) {
+            waypointIndex = -1;
+            return;
+        }
+        waypointForward = goingToDropoff;
+        waypointIndex = goingToDropoff ? 0 : wps.size() - 1;
     }
 
     @Override
@@ -156,6 +171,28 @@ public class TransportItemsGoal extends Goal {
             target = activePickup;
         }
         if (target == null) return;
+
+        // Pontos de caminho intermediários (Waypoints — §4.4): custo zero quando a lista está vazia.
+        List<BlockPos> waypoints = golem.getWaypoints();
+        if (!returning && !waypoints.isEmpty() && waypointIndex >= 0 && waypointIndex < waypoints.size()) {
+            BlockPos wp = waypoints.get(waypointIndex);
+            if (golem.position().closerThan(Vec3.atCenterOf(wp), 1.8) || isUnreachable(wp)) {
+                waypointIndex += waypointForward ? 1 : -1;
+                if (waypointIndex < 0 || waypointIndex >= waypoints.size()) waypointIndex = -1;
+                pathTarget = null;
+                travelSteps = 0;
+            } else {
+                travelSteps++;
+                if (repathCooldown > 0) repathCooldown--;
+                boolean needsPath = !wp.equals(pathTarget) || golem.getNavigation().isDone();
+                if (needsPath && repathCooldown == 0) {
+                    repathCooldown = MIN_REPATH_INTERVAL;
+                    pathTarget = wp;
+                    golem.getNavigation().moveTo(wp.getX() + 0.5, wp.getY(), wp.getZ() + 0.5, speed);
+                }
+                return;
+            }
+        }
 
         if (golem.isNear(target)) {
             golem.getNavigation().stop();
@@ -216,6 +253,7 @@ public class TransportItemsGoal extends Goal {
         activePickup = pickupPos;
         activeDropoff = dropPos;
         advanceCursor(golem.getPickupPositions(), pickupPos, true);
+        resetWaypointsForLeg(true);
         onHandled(pickupPos);
         return true;
     }
@@ -233,6 +271,7 @@ public class TransportItemsGoal extends Goal {
                 advanceCursor(golem.getDropoffPositions(), pos, false);
                 activeDropoff = null;
                 activePickup = null;
+                resetWaypointsForLeg(false);
                 onHandled(pos);
                 return;
             }

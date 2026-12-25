@@ -113,6 +113,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.CONNECTOR.get());
                         output.accept(ModItems.DELIVERY_INTERFACE.get());
                         output.accept(ModItems.SUGAR_BLOCK.get());
+                        output.accept(ModItems.CONTROL_CHAIR.get());
                         output.accept(ModItems.JUICE_PUMP.get());
                         output.accept(ModItems.WATER_PUMP.get());
                         output.accept(ModItems.LAVA_PUMP.get());

@@ -17,6 +17,7 @@ import com.golemmancy.client.screen.AquaticFarmScreen;
 import com.golemmancy.client.screen.BrainCultivatorScreen;
 import com.golemmancy.client.screen.ChargingStationScreen;
 import com.golemmancy.client.screen.ConnectorScreen;
+import com.golemmancy.client.screen.ControlChairScreen;
 import com.golemmancy.client.screen.CrankUpgradeScreen;
 import com.golemmancy.client.screen.DecanterScreen;
 import com.golemmancy.client.screen.DeliveryInterfaceScreen;
@@ -110,6 +111,7 @@ public class GolemmancyClient {
         event.register(ModMenus.JUICER.get(), JuicerScreen::new);
         event.register(ModMenus.DECANTER.get(), DecanterScreen::new);
         event.register(ModMenus.DISTANT_TRANSPORT.get(), DistantTransportScreen::new);
+        event.register(ModMenus.CONTROL_CHAIR.get(), ControlChairScreen::new);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {

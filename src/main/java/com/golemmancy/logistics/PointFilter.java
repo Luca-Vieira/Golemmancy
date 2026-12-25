@@ -1,11 +1,15 @@
 package com.golemmancy.logistics;
 
+import java.util.Objects;
+
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.neoforged.neoforge.items.IItemHandler;
 
 /**
@@ -34,10 +38,16 @@ public final class PointFilter {
 
     public enum Amount { NONE, PER_TRIP, KEEP }
 
+    public static final int FLAG_ENCHANT = 1;
+    public static final int FLAG_DURABILITY = 2;
+    public static final int FLAG_NAME = 4;
+    public static final int FLAG_TAG = 8;
+
     private final NonNullList<ItemStack> items = NonNullList.withSize(MAX_SLOTS, ItemStack.EMPTY);
     private Mode mode = Mode.ALLOW;
     private Amount amountMode = Amount.NONE;
     private int amount = 16;
+    private int matchFlags;
 
     public ItemStack getItem(int slot) {
         return items.get(slot);
@@ -71,19 +81,39 @@ public final class PointFilter {
         this.amount = Math.max(1, Math.min(MAX_AMOUNT, amount));
     }
 
+    /** Máscara de critérios avançados (§4.3 — exigem Cérebro Simples+): Encantamento, Durabilidade, Nome, Tag. */
+    public int matchFlags() {
+        return matchFlags;
+    }
+
+    public boolean hasFlag(int flag) {
+        return (matchFlags & flag) != 0;
+    }
+
+    public void setMatchFlags(int flags) {
+        this.matchFlags = flags & (FLAG_ENCHANT | FLAG_DURABILITY | FLAG_NAME | FLAG_TAG);
+    }
+
+    public void toggleFlag(int flag) {
+        this.matchFlags ^= (flag & (FLAG_ENCHANT | FLAG_DURABILITY | FLAG_NAME | FLAG_TAG));
+    }
+
     public void clear() {
         for (int i = 0; i < MAX_SLOTS; i++) items.set(i, ItemStack.EMPTY);
+        matchFlags = 0;
     }
 
     /** O item passa pela lista? Só olha os primeiros {@code usableSlots} espaços (os que o golem consegue usar). */
     public boolean matches(ItemStack stack, int usableSlots) {
         boolean anyListed = false;
         boolean listed = false;
+        boolean advanced = usableSlots >= MAX_SLOTS;
+        int activeFlags = advanced ? matchFlags : 0;
         for (int i = 0; i < Math.min(usableSlots, MAX_SLOTS); i++) {
             ItemStack entry = items.get(i);
             if (entry.isEmpty()) continue;
             anyListed = true;
-            if (ItemStack.isSameItem(entry, stack)) {
+            if (entryMatches(entry, stack, activeFlags)) {
                 listed = true;
                 break;
             }
@@ -92,13 +122,43 @@ public final class PointFilter {
         return mode == Mode.ALLOW ? listed : !listed;
     }
 
+    private static boolean entryMatches(ItemStack entry, ItemStack candidate, int flags) {
+        boolean baseMatch;
+        if ((flags & FLAG_TAG) != 0) {
+            baseMatch = ItemStack.isSameItem(entry, candidate) || sharesItemTag(entry, candidate);
+        } else {
+            baseMatch = ItemStack.isSameItem(entry, candidate);
+        }
+        if (!baseMatch) return false;
+        if ((flags & FLAG_ENCHANT) != 0) {
+            if (!EnchantmentHelper.getEnchantmentsForCrafting(entry)
+                    .equals(EnchantmentHelper.getEnchantmentsForCrafting(candidate))) {
+                return false;
+            }
+        }
+        if ((flags & FLAG_DURABILITY) != 0) {
+            if (entry.getDamageValue() != candidate.getDamageValue()) return false;
+        }
+        if ((flags & FLAG_NAME) != 0) {
+            if (!Objects.equals(entry.get(DataComponents.CUSTOM_NAME), candidate.get(DataComponents.CUSTOM_NAME))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Dois itens compartilham alguma etiqueta (tag) do jogo/modpacks (ex.: tábuas, troncos, lãs, minérios)? */
+    private static boolean sharesItemTag(ItemStack a, ItemStack b) {
+        return a.getTags().anyMatch(b::is);
+    }
+
     /** Limite "por viagem" (ou o máximo se não houver). */
     public int perTripLimit() {
         return amountMode == Amount.PER_TRIP ? amount : Integer.MAX_VALUE;
     }
 
     public boolean isDefault() {
-        if (mode != Mode.ALLOW || amountMode != Amount.NONE) return false;
+        if (mode != Mode.ALLOW || amountMode != Amount.NONE || matchFlags != 0) return false;
         for (ItemStack stack : items) if (!stack.isEmpty()) return false;
         return true;
     }
@@ -126,6 +186,7 @@ public final class PointFilter {
         tag.putString("Mode", mode.name());
         tag.putString("AmountMode", amountMode.name());
         tag.putInt("Amount", amount);
+        if (matchFlags != 0) tag.putInt("MatchFlags", matchFlags);
         return tag;
     }
 
@@ -144,6 +205,7 @@ public final class PointFilter {
             // Valor desconhecido: fica o padrão.
         }
         filter.setAmount(tag.contains("Amount") ? tag.getInt("Amount") : 16);
+        filter.setMatchFlags(tag.getInt("MatchFlags"));
         return filter;
     }
 }

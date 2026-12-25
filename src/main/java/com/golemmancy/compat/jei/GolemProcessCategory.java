@@ -424,6 +424,15 @@ public class GolemProcessCategory implements IRecipeCategory<GolemProcessCategor
                         Component.translatable("golemmancy.jei.proc.cores_extra.1"),
                         Component.translatable("golemmancy.jei.proc.cores_extra.2"),
                         Component.translatable("golemmancy.jei.proc.cores_extra.3")),
+                // Cadeira de Controle, Pontos de Caminho e Filtros Avançados (Etapa 22).
+                new Info(new ItemStack(ModBlocks.CONTROL_CHAIR.get()),
+                        List.of(List.of(new ItemStack(ModItems.COMMAND_BATON.get())),
+                                List.of(new ItemStack(ModItems.SIMPLE_BRAIN.get()))),
+                        List.of(new ItemStack(ModItems.ASSEMBLED_IRON_GOLEM.get())),
+                        Component.translatable("golemmancy.jei.proc.control_chair.title"),
+                        Component.translatable("golemmancy.jei.proc.control_chair.1"),
+                        Component.translatable("golemmancy.jei.proc.control_chair.2"),
+                        Component.translatable("golemmancy.jei.proc.control_chair.3")),
                 // Carregador de Campo e recarga manual.
                 new Info(new ItemStack(ModItems.FIELD_CHARGER.get()),
                         List.of(List.of(new ItemStack(ModItems.COMMAND_BATON.get()))),

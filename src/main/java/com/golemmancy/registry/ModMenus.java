@@ -1,6 +1,7 @@
 package com.golemmancy.registry;
 
 import com.golemmancy.Golemmancy;
+import com.golemmancy.control.ControlChairMenu;
 import com.golemmancy.menu.GolemPartsMenu;
 import com.golemmancy.menu.PointFilterMenu;
 import com.golemmancy.research.ResearchBenchMenu;
@@ -127,6 +128,9 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<DistantTransportMenu>> DISTANT_TRANSPORT =
             MENUS.register("distant_transport", () -> IMenuTypeExtension.create(DistantTransportMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ControlChairMenu>> CONTROL_CHAIR =
+            MENUS.register("control_chair", () -> IMenuTypeExtension.create(ControlChairMenu::new));
 
     private ModMenus() {}
 }

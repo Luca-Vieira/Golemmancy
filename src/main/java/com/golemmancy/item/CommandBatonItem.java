@@ -3,6 +3,7 @@ package com.golemmancy.item;
 import java.util.List;
 import java.util.UUID;
 
+import com.golemmancy.control.ControlChairBlockEntity;
 import com.golemmancy.entity.BaseGolem;
 import com.golemmancy.entity.WoolGolem;
 import com.golemmancy.logistics.GolemConfig;
@@ -68,14 +69,19 @@ public class CommandBatonItem extends Item {
             if (!level.isClientSide) markArea(stack, player, (ServerLevel) level, pos);
             return InteractionResult.SUCCESS;
         }
+        if (mode == BatonMode.WAYPOINT) {
+            if (!level.isClientSide) markWaypoint(stack, player, (ServerLevel) level, pos, context.getClickedFace());
+            return InteractionResult.SUCCESS;
+        }
+        boolean chair = level.getBlockEntity(pos) instanceof ControlChairBlockEntity;
         boolean station = level.getBlockEntity(pos) instanceof StationControllerBlockEntity;
         boolean network = level.getBlockEntity(pos) instanceof StorageInterfaceBlockEntity;
-        // Só reage a controladores de estrutura, interfaces e blocos com inventário, tanque ou energia (no modo altura, qualquer bloco).
+        // Só reage a controladores de estrutura, cadeira de controle, interfaces e blocos com inventário, tanque ou energia.
         boolean hasContainer = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, null) != null
                 || level.getCapability(Capabilities.FluidHandler.BLOCK, pos, null) != null
                 || level.getCapability(Capabilities.FluidHandler.BLOCK, pos, Direction.UP) != null
                 || level.getCapability(Capabilities.EnergyStorage.BLOCK, pos, null) != null;
-        if (mode != BatonMode.ALTITUDE && !station && !network && !hasContainer) return InteractionResult.PASS;
+        if (mode != BatonMode.ALTITUDE && !chair && !station && !network && !hasContainer) return InteractionResult.PASS;
         if (level.isClientSide) return InteractionResult.SUCCESS;
 
         UUID selected = stack.get(ModDataComponents.SELECTED_GOLEM.get());
@@ -87,6 +93,20 @@ public class CommandBatonItem extends Item {
         Entity entity = ((ServerLevel) level).getEntity(selected);
         if (!(entity instanceof BaseGolem golem)) {
             player.displayClientMessage(Component.translatable("golemmancy.message.golem_not_found"), true);
+            return InteractionResult.SUCCESS;
+        }
+
+        if (chair && level.getBlockEntity(pos) instanceof ControlChairBlockEntity controlChair) {
+            if (player.isShiftKeyDown()) {
+                controlChair.setLinkedGolem(null);
+                player.displayClientMessage(Component.translatable("golemmancy.message.chair_unlinked"), true);
+                level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, 0.6F);
+            } else {
+                controlChair.setLinkedGolem(golem);
+                player.displayClientMessage(Component.translatable("golemmancy.message.chair_linked",
+                        golem.getDisplayName()), true);
+                level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, 1.6F);
+            }
             return InteractionResult.SUCCESS;
         }
 
@@ -261,10 +281,50 @@ public class CommandBatonItem extends Item {
         golem.setArea(pos, radius);
         int side = radius * 2 + 1;
         boolean hasAreaTool = golem.isFarmer() || golem.isLumberjack() || golem.isFieldCharger()
-                || golem.isGroundCollector() || golem.isFighter();
+                || golem.isGroundCollector() || golem.isFighter()
+                || golem.isWorldBlockWorker() || golem.isRancher() || golem.isBugCatcher();
         player.displayClientMessage(Component.translatable(hasAreaTool ? "golemmancy.message.area_set"
                 : "golemmancy.message.area_set_no_tool", radius, side, side), true);
         level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, 1.0F + radius * 0.15F);
+    }
+
+    /** Modo caminho (§4.4): clique adiciona/remove um ponto de caminho (até 8); Shift + clique limpa todos. */
+    private static void markWaypoint(ItemStack stack, Player player, ServerLevel level, BlockPos clicked, Direction face) {
+        UUID selected = stack.get(ModDataComponents.SELECTED_GOLEM.get());
+        if (selected == null) {
+            player.displayClientMessage(Component.translatable("golemmancy.message.no_golem_selected"), true);
+            return;
+        }
+        if (!(level.getEntity(selected) instanceof BaseGolem golem)) {
+            player.displayClientMessage(Component.translatable("golemmancy.message.golem_not_found"), true);
+            return;
+        }
+        if (golem instanceof WoolGolem) {
+            player.displayClientMessage(Component.translatable("golemmancy.message.waypoint_not_wool"), true);
+            return;
+        }
+        if (player.isShiftKeyDown()) {
+            golem.clearWaypoints();
+            player.displayClientMessage(Component.translatable("golemmancy.message.waypoints_cleared", golem.getDisplayName()), true);
+            level.playSound(null, clicked, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, 0.6F);
+            return;
+        }
+        BlockPos wp = level.getBlockState(clicked).getCollisionShape(level, clicked).isEmpty()
+                ? clicked.immutable() : clicked.relative(face).immutable();
+        if (golem.hasWaypoint(wp)) {
+            golem.removeWaypoint(wp);
+            player.displayClientMessage(Component.translatable("golemmancy.message.waypoint_removed",
+                    golem.getWaypoints().size(), BaseGolem.MAX_WAYPOINTS), true);
+            level.playSound(null, wp, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, 0.7F);
+        } else if (golem.addWaypoint(wp)) {
+            player.displayClientMessage(Component.translatable("golemmancy.message.waypoint_added",
+                    wp.toShortString(), golem.getWaypoints().size(), BaseGolem.MAX_WAYPOINTS), true);
+            level.playSound(null, wp, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, 1.3F);
+        } else {
+            player.displayClientMessage(Component.translatable("golemmancy.message.waypoint_limit", BaseGolem.MAX_WAYPOINTS)
+                    .withStyle(ChatFormatting.RED), true);
+            level.playSound(null, wp, SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.PLAYERS, 0.6F, 0.6F);
+        }
     }
 
     /** Modo copiar (§4.6): Shift + clique num golem copia; clique normal cola no golem clicado. */

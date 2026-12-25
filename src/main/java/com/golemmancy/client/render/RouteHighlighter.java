@@ -47,6 +47,8 @@ public final class RouteHighlighter {
     private static final float[] AREA_COLOR = {0.35F, 0.95F, 0.35F};
     /** Amarelo: estação de carregamento atribuída ao golem. */
     private static final float[] CHARGER_COLOR = {1.0F, 0.9F, 0.25F};
+    /** Ciano: pontos de caminho intermediários (Waypoints — §4.4). */
+    private static final float[] WAYPOINT_COLOR = {0.15F, 0.90F, 0.95F};
     /** Contorno discreto em volta do próprio golem selecionado. */
     private static final float[] GOLEM_COLOR = {1.0F, 1.0F, 1.0F};
 
@@ -105,6 +107,22 @@ public final class RouteHighlighter {
         }
         BlockPos center = golem.getAreaCenter();
         if (center != null) box(poseStack, lines, new AABB(center).inflate(0.02), AREA_COLOR, 1.0F);
+        java.util.List<BlockPos> waypoints = golem.getWaypoints();
+        for (int i = 0; i < waypoints.size(); i++) {
+            BlockPos wp = waypoints.get(i);
+            box(poseStack, lines, new AABB(wp.getX() + 0.25, wp.getY() + 0.05, wp.getZ() + 0.25,
+                    wp.getX() + 0.75, wp.getY() + 0.55, wp.getZ() + 0.75), WAYPOINT_COLOR, 0.95F);
+            if (i > 0) {
+                BlockPos prev = waypoints.get(i - 1);
+                var pose = poseStack.last();
+                lines.addVertex(pose, prev.getX() + 0.5F, prev.getY() + 0.3F, prev.getZ() + 0.5F)
+                        .setColor(WAYPOINT_COLOR[0], WAYPOINT_COLOR[1], WAYPOINT_COLOR[2], 0.85F)
+                        .setNormal(pose, 0.0F, 1.0F, 0.0F);
+                lines.addVertex(pose, wp.getX() + 0.5F, wp.getY() + 0.3F, wp.getZ() + 0.5F)
+                        .setColor(WAYPOINT_COLOR[0], WAYPOINT_COLOR[1], WAYPOINT_COLOR[2], 0.85F)
+                        .setNormal(pose, 0.0F, 1.0F, 0.0F);
+            }
+        }
         float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         Vec3 offset = golem.getPosition(partialTick).subtract(golem.position());
         box(poseStack, lines, golem.getBoundingBox().move(offset).inflate(0.05), GOLEM_COLOR, 0.5F);

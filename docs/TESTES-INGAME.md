@@ -757,3 +757,39 @@
 - Confira todas as 7 receitas e as 2 novas fichas explicativas no **JEI**.
 
 **Observação:**
+
+
+---
+
+## Etapa 22 — Cadeira de Controle, Pontos de Caminho (Waypoints) e Filtros Avançados
+
+### 22.1 Cadeira de Controle (`control_chair`)
+- Receita no **JEI**: `2 Redstones + 1 Olho de Ender + 4 Lingotes de Ferro + 1 Lã + 1 Lingote de Ouro`.
+- Coloque a **Cadeira de Controle** no chão e confira o modelo 3D (encosto, assento azul, braços dourados e antena vermelha).
+- Selecione qualquer golem com a **Batuta (modo Rota)** e clique direito na Cadeira → **`<golem> vinculado à Cadeira de Controle!`**.
+- Clique direito com a mão vazia na Cadeira (até 64 blocos do golem) para abrir o painel tático:
+  - Confira as barras de **Vida** e **Corda %**, distância (`Online (Xm)`), carga e dano;
+  - Teste mover o golem usando **`W/A/S/D`**, **setas** ou os **botões direcionais**;
+  - Teste **`Atacar [Espaço]`** perto de um Blob ou da **Golem Mãe** (com arma equipada!);
+  - Teste **`Interagir [F]`** perto de uma **alavanca, botão ou porta** para ver o golem acionar o mecanismo remotamente;
+  - Teste **`Vir até aqui`** e **`■` (Parar)**.
+
+**Observação:**
+
+### 22.2 Pontos de Caminho (Batuta modo `Caminho`)
+- Troque a Batuta para o modo **`Caminho`** (`Shift + rodinha do mouse`) com um golem de transporte selecionado:
+  - Clique em 2 ou 3 blocos no chão entre o baú de coleta e o baú de entrega → confira as caixinhas **ciano** ligadas por linhas desenhando a trilha;
+  - Veja o golem seguir os pontos em ordem na ida e na ordem inversa na volta!
+  - Teste clicar de novo num ponto para removê-lo, ou **`Shift + clique`** para limpar todos; teste também **Copiar/Colar** (modo Copiar ou Cartão) preservando os pontos de caminho.
+
+**Observação:**
+
+### 22.3 Filtros Avançados (Encantamento, Durabilidade, Nome e Tag)
+- Abra o filtro de um ponto (Batuta modo **Filtro**) num golem com **Chapéu de Palha**: confira que os 4 novos botões (`Enc`, `Dur`, `Nome`, `Tag`) ficam travados com tooltip explicando que exigem Cérebro Simples+.
+- Equipe um **Cérebro Simples** ou **Avançado** e abra novamente o filtro:
+  - **`Tag`:** coloque `Tábua de Carvalho` no filtro, ligue `✓Tag` e confira que o golem passa a aceitar **qualquer tábua** (Pinheiro, Bétula, Selva...);
+  - **`Nome`:** coloque um item renomeado na bigorna e ligue `✓Nome` → só passa item com o mesmo nome;
+  - **`Enc` / `Dur`:** teste separar ferramentas encantadas ou danificadas das novas!
+- Confira a nova ficha **Cadeira de Controle, Caminho e Filtros** na aba Processos do **JEI**.
+
+**Observação:**

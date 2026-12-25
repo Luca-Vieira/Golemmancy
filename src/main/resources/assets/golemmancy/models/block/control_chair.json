@@ -1,0 +1,82 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "iron": "minecraft:block/iron_block",
+    "dark": "minecraft:block/deepslate_tiles",
+    "cushion": "minecraft:block/blue_wool",
+    "core": "minecraft:block/redstone_block",
+    "gold": "minecraft:block/gold_block",
+    "particle": "minecraft:block/iron_block"
+  },
+  "elements": [
+    {
+      "name": "base",
+      "from": [3, 0, 3],
+      "to": [13, 2, 13],
+      "faces": {
+        "north": {"texture": "#dark"}, "south": {"texture": "#dark"},
+        "east": {"texture": "#dark"}, "west": {"texture": "#dark"},
+        "up": {"texture": "#iron"}, "down": {"texture": "#dark"}
+      }
+    },
+    {
+      "name": "pedestal",
+      "from": [6, 2, 6],
+      "to": [10, 5, 10],
+      "faces": {
+        "north": {"texture": "#iron"}, "south": {"texture": "#iron"},
+        "east": {"texture": "#iron"}, "west": {"texture": "#iron"}
+      }
+    },
+    {
+      "name": "seat",
+      "from": [2, 5, 2],
+      "to": [14, 7, 14],
+      "faces": {
+        "north": {"texture": "#iron"}, "south": {"texture": "#iron"},
+        "east": {"texture": "#iron"}, "west": {"texture": "#iron"},
+        "up": {"texture": "#cushion"}, "down": {"texture": "#dark"}
+      }
+    },
+    {
+      "name": "backrest",
+      "from": [2, 7, 12],
+      "to": [14, 16, 14],
+      "faces": {
+        "north": {"texture": "#cushion"}, "south": {"texture": "#iron"},
+        "east": {"texture": "#iron"}, "west": {"texture": "#iron"},
+        "up": {"texture": "#gold"}
+      }
+    },
+    {
+      "name": "arm_left",
+      "from": [1, 7, 3],
+      "to": [3, 10, 13],
+      "faces": {
+        "north": {"texture": "#iron"}, "south": {"texture": "#iron"},
+        "east": {"texture": "#iron"}, "west": {"texture": "#dark"},
+        "up": {"texture": "#gold"}, "down": {"texture": "#dark"}
+      }
+    },
+    {
+      "name": "arm_right",
+      "from": [13, 7, 3],
+      "to": [15, 10, 13],
+      "faces": {
+        "north": {"texture": "#iron"}, "south": {"texture": "#iron"},
+        "east": {"texture": "#dark"}, "west": {"texture": "#iron"},
+        "up": {"texture": "#gold"}, "down": {"texture": "#dark"}
+      }
+    },
+    {
+      "name": "antenna",
+      "from": [7, 16, 12.2],
+      "to": [9, 19, 13.8],
+      "faces": {
+        "north": {"texture": "#core"}, "south": {"texture": "#core"},
+        "east": {"texture": "#core"}, "west": {"texture": "#core"},
+        "up": {"texture": "#gold"}
+      }
+    }
+  ]
+}

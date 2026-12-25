@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "golemmancy:block/control_chair" },
+    "facing=east":  { "model": "golemmancy:block/control_chair", "y": 90 },
+    "facing=south": { "model": "golemmancy:block/control_chair", "y": 180 },
+    "facing=west":  { "model": "golemmancy:block/control_chair", "y": 270 }
+  }
+}

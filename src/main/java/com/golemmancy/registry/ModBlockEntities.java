@@ -1,6 +1,7 @@
 package com.golemmancy.registry;
 
 import com.golemmancy.Golemmancy;
+import com.golemmancy.control.ControlChairBlockEntity;
 import com.golemmancy.research.ResearchBenchBlockEntity;
 import com.golemmancy.storage.ConnectorBlockEntity;
 import com.golemmancy.storage.DeliveryInterfaceBlockEntity;
@@ -229,6 +230,12 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DistantTransportBlockEntity>> DISTANT_TRANSPORT =
             BLOCK_ENTITIES.register("distant_transport", () -> BlockEntityType.Builder
                     .of(DistantTransportBlockEntity::new, ModBlocks.DISTANT_TRANSPORT.get())
+                    .build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ControlChairBlockEntity>> CONTROL_CHAIR =
+            BLOCK_ENTITIES.register("control_chair", () -> BlockEntityType.Builder
+                    .of(ControlChairBlockEntity::new, ModBlocks.CONTROL_CHAIR.get())
                     .build(null));
 
     /**

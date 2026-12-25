@@ -94,6 +94,12 @@ public final class ModNetwork {
                         GolemSettingsPayload.handle(payload, player);
                     }
                 }));
+        registrar.playToServer(ControlChairPayload.TYPE, ControlChairPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        ControlChairPayload.handle(payload, player);
+                    }
+                }));
         registrar.playBidirectional(DistantTransportPayload.TYPE, DistantTransportPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof ServerPlayer player) {

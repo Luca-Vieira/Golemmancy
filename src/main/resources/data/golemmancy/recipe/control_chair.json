@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RER",
+    "IWI",
+    "IGI"
+  ],
+  "key": {
+    "R": { "item": "minecraft:redstone" },
+    "E": { "item": "minecraft:ender_eye" },
+    "I": { "item": "minecraft:iron_ingot" },
+    "W": { "tag": "minecraft:wool" },
+    "G": { "item": "minecraft:gold_ingot" }
+  },
+  "result": {
+    "id": "golemmancy:control_chair",
+    "count": 1
+  }
+}

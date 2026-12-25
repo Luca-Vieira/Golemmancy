@@ -1,6 +1,7 @@
 package com.golemmancy.registry;
 
 import com.golemmancy.Golemmancy;
+import com.golemmancy.control.ControlChairBlock;
 import com.golemmancy.research.ResearchBenchBlock;
 import com.golemmancy.structure.GolemPortBlock;
 import com.golemmancy.structure.StationControllerBlock;
@@ -296,6 +297,14 @@ public final class ModBlocks {
     public static final DeferredBlock<StructureUpgradeBlock> FLUID_UPGRADE = BLOCKS.registerBlock("fluid_upgrade",
             props -> new StructureUpgradeBlock(props, StructureUpgradeBlock.Kind.FLUID),
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(3.0F));
+
+    /** Cadeira de Controle (§3.8 / §10): controla um golem vinculado remotamente até 64 blocos. */
+    public static final DeferredBlock<ControlChairBlock> CONTROL_CHAIR = BLOCKS.registerBlock("control_chair",
+            ControlChairBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion());
 
     /** Bloco líquido do Suco (sem item próprio; obtido via Balde de Suco ou Bomba de Suco). */
     public static final DeferredBlock<LiquidBlock> JUICE = BLOCKS.register("juice",
