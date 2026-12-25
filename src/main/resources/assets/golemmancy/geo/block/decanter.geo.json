@@ -4,8 +4,8 @@
     {
       "description": {
         "identifier": "geometry.decanter",
-        "texture_width": 64,
-        "texture_height": 64,
+        "texture_width": 128,
+        "texture_height": 128,
         "visible_bounds_width": 4,
         "visible_bounds_height": 4,
         "visible_bounds_offset": [
@@ -61,8 +61,8 @@
                 4
               ],
               "uv": [
-                0,
-                38
+                81,
+                0
               ]
             },
             {
@@ -77,8 +77,8 @@
                 4
               ],
               "uv": [
-                18,
-                38
+                0,
+                36
               ]
             },
             {
@@ -93,8 +93,8 @@
                 22
               ],
               "uv": [
-                18,
-                38
+                53,
+                36
               ]
             }
           ]
@@ -119,8 +119,8 @@
                 14
               ],
               "uv": [
-                38,
-                0
+                0,
+                62
               ]
             },
             {
@@ -135,8 +135,8 @@
                 4
               ],
               "uv": [
-                38,
-                18
+                57,
+                62
               ]
             }
           ]

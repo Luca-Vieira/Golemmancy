@@ -4,8 +4,8 @@
     {
       "description": {
         "identifier": "geometry.juice_pump",
-        "texture_width": 64,
-        "texture_height": 64,
+        "texture_width": 128,
+        "texture_height": 128,
         "visible_bounds_width": 4,
         "visible_bounds_height": 4,
         "visible_bounds_offset": [
@@ -61,8 +61,8 @@
                 8
               ],
               "uv": [
-                0,
-                38
+                73,
+                0
               ]
             },
             {
@@ -77,8 +77,8 @@
                 20
               ],
               "uv": [
-                24,
-                38
+                0,
+                39
               ]
             }
           ]
@@ -103,8 +103,8 @@
                 2
               ],
               "uv": [
-                38,
-                0
+                81,
+                39
               ]
             },
             {
@@ -119,8 +119,8 @@
                 2
               ],
               "uv": [
-                38,
-                14
+                0,
+                64
               ]
             },
             {
@@ -135,8 +135,8 @@
                 2
               ],
               "uv": [
-                38,
-                22
+                33,
+                64
               ]
             }
           ]

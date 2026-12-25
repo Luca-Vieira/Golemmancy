@@ -73,9 +73,9 @@
       "from": [7, 16, 12.2],
       "to": [9, 19, 13.8],
       "faces": {
-        "north": {"texture": "#core"}, "south": {"texture": "#core"},
-        "east": {"texture": "#core"}, "west": {"texture": "#core"},
-        "up": {"texture": "#gold"}
+        "north": {"uv": [0, 0, 2, 3], "texture": "#core"}, "south": {"uv": [0, 0, 2, 3], "texture": "#core"},
+        "east": {"uv": [0, 0, 2, 3], "texture": "#core"}, "west": {"uv": [0, 0, 2, 3], "texture": "#core"},
+        "up": {"uv": [0, 0, 2, 2], "texture": "#gold"}
       }
     }
   ]

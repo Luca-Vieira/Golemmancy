@@ -4,8 +4,8 @@
     {
       "description": {
         "identifier": "geometry.juicer",
-        "texture_width": 64,
-        "texture_height": 64,
+        "texture_width": 128,
+        "texture_height": 128,
         "visible_bounds_width": 4,
         "visible_bounds_height": 4,
         "visible_bounds_offset": [
@@ -36,7 +36,7 @@
               ],
               "uv": [
                 0,
-                38
+                0
               ]
             },
             {
@@ -51,8 +51,8 @@
                 22
               ],
               "uv": [
-                18,
-                38
+                25,
+                0
               ]
             }
           ]
@@ -78,7 +78,7 @@
               ],
               "uv": [
                 0,
-                0
+                27
               ]
             }
           ]
@@ -103,8 +103,8 @@
                 16
               ],
               "uv": [
-                36,
-                0
+                0,
+                58
               ]
             },
             {
@@ -119,8 +119,8 @@
                 4
               ],
               "uv": [
-                36,
-                18
+                65,
+                58
               ]
             },
             {
@@ -135,8 +135,8 @@
                 22
               ],
               "uv": [
-                36,
-                18
+                0,
+                77
               ]
             }
           ]

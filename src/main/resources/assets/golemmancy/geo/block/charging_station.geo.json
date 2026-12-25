@@ -4,8 +4,8 @@
     {
       "description": {
         "identifier": "geometry.charging_station",
-        "texture_width": 64,
-        "texture_height": 64,
+        "texture_width": 128,
+        "texture_height": 128,
         "visible_bounds_width": 4,
         "visible_bounds_height": 4,
         "visible_bounds_offset": [
@@ -19,14 +19,14 @@
           "name": "engrenagem_base",
           "pivot": [
             0,
-            2,
+            9,
             0
           ],
           "cubes": [
             {
               "origin": [
                 -8,
-                0,
+                8,
                 -8
               ],
               "size": [
@@ -42,7 +42,7 @@
             {
               "origin": [
                 -11,
-                0,
+                8,
                 -2
               ],
               "size": [
@@ -51,14 +51,14 @@
                 4
               ],
               "uv": [
-                0,
-                20
+                65,
+                0
               ]
             },
             {
               "origin": [
                 -2,
-                0,
+                8,
                 -11
               ],
               "size": [
@@ -68,7 +68,7 @@
               ],
               "uv": [
                 0,
-                20
+                19
               ]
             }
           ]
@@ -77,14 +77,14 @@
           "name": "bobina_esq",
           "pivot": [
             -17,
-            14,
+            17,
             -17
           ],
           "cubes": [
             {
               "origin": [
                 -20,
-                12,
+                15,
                 -20
               ],
               "size": [
@@ -93,14 +93,14 @@
                 6
               ],
               "uv": [
-                0,
-                34
+                53,
+                19
               ]
             },
             {
               "origin": [
                 -19,
-                18,
+                21,
                 -19
               ],
               "size": [
@@ -109,8 +109,8 @@
                 4
               ],
               "uv": [
-                32,
-                34
+                78,
+                19
               ]
             }
           ]
@@ -119,14 +119,14 @@
           "name": "bobina_dir",
           "pivot": [
             17,
-            14,
+            17,
             -17
           ],
           "cubes": [
             {
               "origin": [
                 14,
-                12,
+                15,
                 -20
               ],
               "size": [
@@ -135,14 +135,14 @@
                 6
               ],
               "uv": [
-                0,
-                34
+                95,
+                19
               ]
             },
             {
               "origin": [
                 15,
-                18,
+                21,
                 -19
               ],
               "size": [
@@ -151,8 +151,8 @@
                 4
               ],
               "uv": [
-                32,
-                34
+                0,
+                44
               ]
             }
           ]
