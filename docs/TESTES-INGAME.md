@@ -857,3 +857,34 @@
 - **Para editar no Blockbench:** os arquivos estão em `assets/golemmancy/geo/entity/mother_golem.geo.json`, `animations/entity/mother_golem.animation.json` e `textures/entity/mother_golem.png` (recarregáveis ao vivo com `F3 + T`).
 
 **Observação:**
+
+
+---
+
+## Etapa 25 — Reforma Visual (Leva 1: 70 Sprites Pixel-Art + 10 Estruturas Modeladas e Animadas + Oclusão)
+
+### 25.1 Sprites Pixel-Art 32×32 dos 70 Itens (Inventário, Mão e JEI)
+- Abra a **aba criativa do Golemmancy** e o **JEI** e confira os **70 novos sprites pixel-art** (ferramentas, Batuta, Livro de Golemancia, Cérebros, Núcleos, 4 Borboletas, todas as peças de braço/perna/coração, armas, ferramentas de pecuária e os 7 Golems Montados):
+  - Confira nitidez, contraste e ausência de bordas/artefatos indesejados;
+  - Segure ferramentas/armas na mão (ex.: Batuta, Chave Inglesa, Lança-Chamas, Machado, Espada, Varinha de Recolher) e confira a pose em 1ª e 3ª pessoa (`handheld`).
+
+**Observação:**
+
+### 25.2 10 Novas Estruturas com Modelo Montado + Animações (Rodas, Pistões, Engrenagens e Líquidos)
+- Monte e coloque para trabalhar (`LIT=true`) cada uma das **10 novas estruturas** (testando girar para diferentes direções e conferindo que todos os Portos de Golem/Rotação/Upgrade continuam acessíveis!):
+  - **Gerador de Energia (`power_generator`):** grande **roda de madeira/latão** girando + **engrenagem traseira** girando;
+  - **Carregador 1 vaga (`charging_station`):** **engrenagem central** girando na plataforma + **2 bobinas/pistões** de cobre subindo/descendo alternadamente;
+  - **Bomba de Suco (`juice_pump`), Bomba de Água (`water_pump`) e Bomba de Lava (`lava_pump`):** **pistão/êmbolo** bombeando + **coluna de líquido** (Suco verde-dourado, Água azul ou Lava laranja) **subindo e descendo** dentro do visor + **engrenagem frontal** girando;
+  - **Suqueira (`juicer`):** **prensa superior** esmagando + **nível de Suco** subindo e descendo na cuba + **engrenagem no topo**;
+  - **Decantador (`decanter`):** **agitador/hélice** girando dentro da cuba + **líquido alquímico** oscilando + **engrenagem na cúpula**;
+  - **Montadora de Golems (`golem_assembler`):** **2 braços/pistões articulados** descendo alternadamente sobre o pedestal + **núcleo** girando/pulsando + **engrenagem superior**;
+  - **Mineradora Inicial (`basic_miner`):** **broca giratória** descendo e subindo + **engrenagem do guincho** girando;
+  - **Processador de Madeira (`wood_processor`):** **lâmina de serra circular** girando rápido + **engrenagem frontal**.
+
+**Observação:**
+
+### 25.3 Otimização de Desempenho (Oclusão e Culling)
+- Coloque várias estruturas animadas trabalhando numa sala fechada e afaste-se para trás de uma parede (> 10 blocos) ou olhe para o lado oposto:
+  - Confira no **`F3`** que o FPS permanece alto e estável (sem pop-in quando você se aproxima < 10 blocos ou entra na sala!).
+
+**Observação:**

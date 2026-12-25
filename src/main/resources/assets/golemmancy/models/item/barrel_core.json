@@ -1,37 +1,6 @@
 {
-  "parent": "minecraft:block/block",
+  "parent": "minecraft:item/generated",
   "textures": {
-    "wood": "minecraft:block/barrel_side",
-    "top": "minecraft:block/barrel_top",
-    "band": "minecraft:block/iron_block",
-    "particle": "minecraft:block/barrel_side"
-  },
-  "elements": [
-    {
-      "name": "barrel",
-      "from": [3.5, 2.0, 3.5],
-      "to": [12.5, 14.0, 12.5],
-      "faces": {
-        "north": { "texture": "#wood" },
-        "south": { "texture": "#wood" },
-        "east": { "texture": "#wood" },
-        "west": { "texture": "#wood" },
-        "up": { "texture": "#top" },
-        "down": { "texture": "#top" }
-      }
-    },
-    {
-      "name": "band",
-      "from": [3.2, 7.0, 3.2],
-      "to": [12.8, 9.0, 12.8],
-      "faces": {
-        "north": { "texture": "#band" },
-        "south": { "texture": "#band" },
-        "east": { "texture": "#band" },
-        "west": { "texture": "#band" },
-        "up": { "texture": "#band" },
-        "down": { "texture": "#band" }
-      }
-    }
-  ]
+    "layer0": "golemmancy:item/barrel_core"
+  }
 }

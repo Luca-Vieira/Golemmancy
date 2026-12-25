@@ -137,4 +137,60 @@ public class AnimatedStructureGameTests {
         shelf.unform(null);
         helper.succeed();
     }
+
+    @GameTest(template = EMPTY)
+    public static void waveOneAnimatedStructuresLoadAndCacheBounds(GameTestHelper helper) {
+        net.minecraft.world.level.block.Block[] animatedControllers = {
+                ModBlocks.POWER_GENERATOR.get(),
+                ModBlocks.CHARGING_STATION.get(),
+                ModBlocks.JUICE_PUMP.get(),
+                ModBlocks.WATER_PUMP.get(),
+                ModBlocks.LAVA_PUMP.get(),
+                ModBlocks.JUICER.get(),
+                ModBlocks.DECANTER.get(),
+                ModBlocks.GOLEM_ASSEMBLER.get(),
+                ModBlocks.BASIC_MINER.get(),
+                ModBlocks.WOOD_PROCESSOR.get()
+        };
+        for (net.minecraft.world.level.block.Block block : animatedControllers) {
+            MultiblockDefinition def = MultiblockDefinitions.forController(block);
+            helper.assertTrue(def != null, "Definição ausente para " + block);
+            helper.assertTrue(def.hasFormedModel(), "Faltou formed_model em " + def.id());
+            helper.assertTrue(def.animatedModel() != null, "Faltou animated_model em " + def.id());
+        }
+
+        // Confere cache de AABB e cache temporal de oclusão no Fornão montado.
+        for (int x = 2; x <= 4; x++) {
+            for (int y = 1; y <= 3; y++) {
+                for (int z = 3; z <= 5; z++) {
+                    if (x == 3 && y == 2 && z == 4) continue;
+                    helper.setBlock(new BlockPos(x, y, z), Blocks.BRICKS);
+                }
+            }
+        }
+        helper.setBlock(new BlockPos(2, 2, 4), ModBlocks.GOLEM_PORT.get());
+        helper.setBlock(new BlockPos(4, 2, 4), ModBlocks.GOLEM_PORT.get());
+        helper.setBlock(new BlockPos(3, 2, 5), ModBlocks.UPGRADE_PORT.get());
+        BlockPos ctrlPos = new BlockPos(3, 2, 3);
+        helper.setBlock(ctrlPos, ModBlocks.GREAT_FURNACE.get().defaultBlockState()
+                .setValue(StationControllerBlock.FACING, Direction.NORTH));
+        GreatFurnaceBlockEntity furnace = helper.getBlockEntity(ctrlPos);
+        furnace.tryForm();
+        helper.assertTrue(furnace.isFormed(), "Fornão não montou");
+
+        net.minecraft.world.phys.AABB box1 = furnace.getCachedAnimatedRenderBox();
+        net.minecraft.world.phys.AABB box2 = furnace.getCachedAnimatedRenderBox();
+        helper.assertTrue(box1 == box2, "getCachedAnimatedRenderBox deve devolver a mesma instância em cache");
+        helper.assertTrue(box1.getXsize() >= 3.0 && box1.getZsize() >= 3.0, "Caixa de frustum culling pequena demais: " + box1);
+
+        int[] calls = {0};
+        boolean first = furnace.checkOrUpdateOccluded(100L, 20.0, 5.0, 20.0, () -> { calls[0]++; return true; });
+        boolean second = furnace.checkOrUpdateOccluded(101L, 20.1, 5.0, 20.0, () -> { calls[0]++; return false; });
+        boolean moved = furnace.checkOrUpdateOccluded(101L, 25.0, 5.0, 20.0, () -> { calls[0]++; return false; });
+        helper.assertTrue(first && second, "Resultado de oclusão deveria ficar em cache sem mover a câmera");
+        helper.assertTrue(!moved && calls[0] == 2, "Mover a câmera > 1,5 bloco deve recalcular a oclusão (calls=" + calls[0] + ")");
+
+        furnace.unform(null);
+        helper.succeed();
+    }
 }

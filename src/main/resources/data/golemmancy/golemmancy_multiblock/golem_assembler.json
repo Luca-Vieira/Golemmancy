@@ -2,7 +2,7 @@
   "_comentario": "Forma PROVISÓRIA da Montadora de Golems (3x3x3 de tijolos de pedra, terracota, tábuas e 2 portos). Troque por \"schematic\" quando a esquemática do Create estiver pronta.",
   "controller": "golemmancy:golem_assembler",
   "operator_part": "golemmancy:nimble_hands",
-  "formed_model": false,
+  "formed_model": true,
   "pattern": [
     [
       "BBB",
@@ -27,5 +27,10 @@
     "O": "golemmancy:golem_port",
     "U": "golemmancy:upgrade_port",
     "C": "golemmancy:golem_assembler"
+  },
+  "animated_model": {
+    "model": "golemmancy:golem_assembler",
+    "scale": 1,
+    "max_distance": 48
   }
 }

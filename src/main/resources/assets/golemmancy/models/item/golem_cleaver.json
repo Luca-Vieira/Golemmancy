@@ -1,13 +1,6 @@
 {
-  "parent": "minecraft:block/block",
+  "parent": "minecraft:item/handheld",
   "textures": {
-    "handle": "minecraft:block/dark_oak_planks",
-    "blade": "minecraft:block/iron_block",
-    "edge": "minecraft:block/smooth_stone",
-    "particle": "minecraft:block/iron_block"
-  },
-  "elements": [
-    { "from": [7, 1, 8.5], "to": [9, 6.5, 11], "faces": { "north": {"texture": "#handle"}, "south": {"texture": "#handle"}, "east": {"texture": "#handle"}, "west": {"texture": "#handle"}, "up": {"texture": "#handle"}, "down": {"texture": "#handle"} } },
-    { "from": [7.2, 6.5, 4], "to": [8.8, 15, 11], "faces": { "north": {"texture": "#edge"}, "south": {"texture": "#blade"}, "east": {"texture": "#blade"}, "west": {"texture": "#blade"}, "up": {"texture": "#blade"}, "down": {"texture": "#edge"} } }
-  ]
+    "layer0": "golemmancy:item/golem_cleaver"
+  }
 }

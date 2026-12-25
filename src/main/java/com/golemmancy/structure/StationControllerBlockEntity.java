@@ -38,6 +38,7 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.client.model.data.ModelProperty;
@@ -102,6 +103,14 @@ public abstract class StationControllerBlockEntity extends BlockEntity implement
     @Nullable private AnimatedModel animatedModel;
     /** Criado só sob demanda para não gastar memória em estruturas sem animação. */
     @Nullable private AnimatableInstanceCache animCache;
+
+    // Cache somente-cliente para Frustum Culling e Occlusion Culling (zero alocações por quadro).
+    @Nullable private AABB cachedRenderBox;
+    private long lastOcclusionTick = Long.MIN_VALUE;
+    private boolean cachedOccluded;
+    private double lastOccCamX = Double.NaN;
+    private double lastOccCamY = Double.NaN;
+    private double lastOccCamZ = Double.NaN;
 
     public static final ModelProperty<FormedModel> FORMED_MODEL = new ModelProperty<>();
 
@@ -702,10 +711,63 @@ public abstract class StationControllerBlockEntity extends BlockEntity implement
         if (!formedChanged && !animChanged) return;
         formedModel = model;
         animatedModel = anim;
+        cachedRenderBox = null;
+        lastOcclusionTick = Long.MIN_VALUE;
         if (formedChanged && level != null && level.isClientSide) {
             requestModelDataUpdate();
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_IMMEDIATE);
         }
+    }
+
+    /** Caixa de renderização em cache para Frustum Culling apertado sem alocar AABB por quadro. */
+    public AABB getCachedAnimatedRenderBox() {
+        if (cachedRenderBox != null) return cachedRenderBox;
+        AnimatedModel anim = this.animatedModel;
+        if (anim == null) {
+            cachedRenderBox = new AABB(worldPosition);
+            return cachedRenderBox;
+        }
+        Direction facing = getBlockState().hasProperty(StationControllerBlock.FACING)
+                ? getBlockState().getValue(StationControllerBlock.FACING) : Direction.NORTH;
+        Vec3 c = anim.center();
+        // Aplica a mesma rotação Y da estrutura para centrar a AABB exatamente sobre a máquina montada.
+        double lx = c.x - 0.5;
+        double lz = c.z - 0.5;
+        double wx;
+        double wz;
+        switch (facing) {
+            case SOUTH -> { wx = -lx; wz = -lz; }
+            case EAST -> { wx = -lz; wz = lx; }
+            case WEST -> { wx = lz; wz = -lx; }
+            default -> { wx = lx; wz = lz; }
+        }
+        double cx = worldPosition.getX() + 0.5 + wx;
+        double cy = worldPosition.getY() + c.y;
+        double cz = worldPosition.getZ() + 0.5 + wz;
+        double half = Math.max(1.75, 1.85 * anim.scale());
+        cachedRenderBox = new AABB(cx - half, cy - half, cz - half, cx + half, cy + half, cz + half);
+        return cachedRenderBox;
+    }
+
+    /**
+     * Occlusion Culling leve em cache (cliente): só recalcula a cada ~8 ticks ou se a câmera
+     * se deslocar mais de 1,5 bloco, evitando raycasts todo quadro.
+     */
+    public boolean checkOrUpdateOccluded(long gameTime, double camX, double camY, double camZ,
+                                         java.util.function.BooleanSupplier computeOccluded) {
+        double dx = camX - lastOccCamX;
+        double dy = camY - lastOccCamY;
+        double dz = camZ - lastOccCamZ;
+        boolean camMoved = Double.isNaN(lastOccCamX) || (dx * dx + dy * dy + dz * dz) > 2.25;
+        long elapsed = gameTime - lastOcclusionTick;
+        if (camMoved || elapsed < 0 || elapsed >= (8 + (tickOffset & 3))) {
+            cachedOccluded = computeOccluded.getAsBoolean();
+            lastOcclusionTick = gameTime;
+            lastOccCamX = camX;
+            lastOccCamY = camY;
+            lastOccCamZ = camZ;
+        }
+        return cachedOccluded;
     }
 
     @Override

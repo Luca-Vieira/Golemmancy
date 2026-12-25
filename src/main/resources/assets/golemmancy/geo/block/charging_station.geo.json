@@ -1,0 +1,163 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.charging_station",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 4,
+        "visible_bounds_height": 4,
+        "visible_bounds_offset": [
+          0,
+          1,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "engrenagem_base",
+          "pivot": [
+            0,
+            2,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                0,
+                -8
+              ],
+              "size": [
+                16,
+                2,
+                16
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -11,
+                0,
+                -2
+              ],
+              "size": [
+                22,
+                2,
+                4
+              ],
+              "uv": [
+                0,
+                20
+              ]
+            },
+            {
+              "origin": [
+                -2,
+                0,
+                -11
+              ],
+              "size": [
+                4,
+                2,
+                22
+              ],
+              "uv": [
+                0,
+                20
+              ]
+            }
+          ]
+        },
+        {
+          "name": "bobina_esq",
+          "pivot": [
+            -17,
+            14,
+            -17
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -20,
+                12,
+                -20
+              ],
+              "size": [
+                6,
+                6,
+                6
+              ],
+              "uv": [
+                0,
+                34
+              ]
+            },
+            {
+              "origin": [
+                -19,
+                18,
+                -19
+              ],
+              "size": [
+                4,
+                4,
+                4
+              ],
+              "uv": [
+                32,
+                34
+              ]
+            }
+          ]
+        },
+        {
+          "name": "bobina_dir",
+          "pivot": [
+            17,
+            14,
+            -17
+          ],
+          "cubes": [
+            {
+              "origin": [
+                14,
+                12,
+                -20
+              ],
+              "size": [
+                6,
+                6,
+                6
+              ],
+              "uv": [
+                0,
+                34
+              ]
+            },
+            {
+              "origin": [
+                15,
+                18,
+                -19
+              ],
+              "size": [
+                4,
+                4,
+                4
+              ],
+              "uv": [
+                32,
+                34
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "minecraft:block/terracotta",
+    "terra": "minecraft:block/terracotta",
+    "stone": "minecraft:block/stone_bricks",
+    "iron": "minecraft:block/iron_block",
+    "gold": "minecraft:block/gold_block",
+    "copper": "minecraft:block/cut_copper"
+  },
+  "elements": [
+    {
+      "name": "base",
+      "from": [
+        -16,
+        -16,
+        -16
+      ],
+      "to": [
+        32,
+        -2,
+        32
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stone"
+        },
+        "south": {
+          "texture": "#stone"
+        },
+        "east": {
+          "texture": "#stone"
+        },
+        "west": {
+          "texture": "#stone"
+        },
+        "up": {
+          "texture": "#terra"
+        },
+        "down": {
+          "texture": "#stone"
+        }
+      }
+    },
+    {
+      "name": "pedestal",
+      "from": [
+        -2,
+        -2,
+        -2
+      ],
+      "to": [
+        18,
+        4,
+        18
+      ],
+      "faces": {
+        "north": {
+          "texture": "#iron"
+        },
+        "south": {
+          "texture": "#iron"
+        },
+        "east": {
+          "texture": "#iron"
+        },
+        "west": {
+          "texture": "#iron"
+        },
+        "up": {
+          "texture": "#gold"
+        },
+        "down": {
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "col_fl",
+      "from": [
+        -16,
+        -2,
+        -16
+      ],
+      "to": [
+        -10,
+        24,
+        -10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#terra"
+        },
+        "south": {
+          "texture": "#terra"
+        },
+        "east": {
+          "texture": "#terra"
+        },
+        "west": {
+          "texture": "#terra"
+        },
+        "up": {
+          "texture": "#terra"
+        },
+        "down": {
+          "texture": "#terra"
+        }
+      }
+    },
+    {
+      "name": "col_fr",
+      "from": [
+        26,
+        -2,
+        -16
+      ],
+      "to": [
+        32,
+        24,
+        -10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#terra"
+        },
+        "south": {
+          "texture": "#terra"
+        },
+        "east": {
+          "texture": "#terra"
+        },
+        "west": {
+          "texture": "#terra"
+        },
+        "up": {
+          "texture": "#terra"
+        },
+        "down": {
+          "texture": "#terra"
+        }
+      }
+    },
+    {
+      "name": "col_bc",
+      "from": [
+        2,
+        -2,
+        22
+      ],
+      "to": [
+        14,
+        24,
+        32
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stone"
+        },
+        "south": {
+          "texture": "#stone"
+        },
+        "east": {
+          "texture": "#stone"
+        },
+        "west": {
+          "texture": "#stone"
+        },
+        "up": {
+          "texture": "#stone"
+        },
+        "down": {
+          "texture": "#stone"
+        }
+      }
+    },
+    {
+      "name": "gantry_top",
+      "from": [
+        -16,
+        24,
+        -16
+      ],
+      "to": [
+        32,
+        32,
+        32
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stone"
+        },
+        "south": {
+          "texture": "#stone"
+        },
+        "east": {
+          "texture": "#stone"
+        },
+        "west": {
+          "texture": "#stone"
+        },
+        "up": {
+          "texture": "#copper"
+        },
+        "down": {
+          "texture": "#stone"
+        }
+      }
+    },
+    {
+      "name": "gantry_beam",
+      "from": [
+        -10,
+        20,
+        -4
+      ],
+      "to": [
+        26,
+        24,
+        20
+      ],
+      "faces": {
+        "north": {
+          "texture": "#iron"
+        },
+        "south": {
+          "texture": "#iron"
+        },
+        "east": {
+          "texture": "#iron"
+        },
+        "west": {
+          "texture": "#iron"
+        },
+        "up": {
+          "texture": "#iron"
+        },
+        "down": {
+          "texture": "#iron"
+        }
+      }
+    }
+  ]
+}

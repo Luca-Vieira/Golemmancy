@@ -2,7 +2,7 @@
 
 Legenda: ✅ decidido · 💡 sugestão minha, ainda não aprovada · 🔨 já existe no jogo
 
-> Situação: **🔨 integrado para todas as estruturas multibloco, upgrades e para a chefe Golem Mãe!** A biblioteca **GeckoLib 4.9.3** (Minecraft 1.21.1 + NeoForge) já está no projeto, o campo `animated_model` funciona em qualquer estrutura, e o **Fornão** (`great_furnace`), a **Manivela** (`crank_upgrade`) e a **Golem Mãe** (`mother_golem`) já vêm com modelos, texturas e animações funcionais prontos para testar e editar no Blockbench.
+> Situação: **🔨 integrado com otimização de oclusão e frustum culling para todas as estruturas multibloco, upgrades e para a chefe Golem Mãe!** A biblioteca **GeckoLib 4.9.3** (Minecraft 1.21.1 + NeoForge) já está no projeto, com **12 estruturas animadas** (Fornão, Manivela, Gerador de Energia, Carregador, 3 Bombas, Suqueira, Decantador, Montadora, Mineradora Inicial e Processador de Madeira) + **Golem Mãe**, além de **70 sprites pixel-art 32×32** para os itens do mod.
 
 ---
 
@@ -83,13 +83,13 @@ O jogo escolhe a animação pelo **estado da estrutura**. Basta dar estes nomes 
     - `summon` (braços erguidos invocando reforços na Fase 2);
   - Textura: `assets/golemmancy/textures/entity/mother_golem.png` (`128×128`).
 
-## 4. Regras de desempenho
+## 4. Regras de desempenho 🔨
 
-1. Só a parte que se mexe é animada; o resto fica no desenho normal do mundo.
-2. A parte animada só é desenhada **perto do jogador** (`max_distance`) e só se estiver na tela.
-3. A animação roda **só no computador do jogador**. O servidor não gasta nada com ela.
-4. Poucos ossos por modelo: cada osso que se mexe custa um pouco a cada quadro.
-5. Medir antes e depois, como nos outros sistemas (teste com muitas estruturas trabalhando na tela).
+1. **Parte parada no Chunk Mesh (`formed_model`):** toda a carcaça de cada estrutura é desenhada pelo motor estático de chunks do Minecraft (**custo zero por quadro**).
+2. **Só as peças móveis na GeckoLib:** rodas, engrenagens, pistões, brocas, serras e colunas de líquido (6–14 cubos e texturas `64×64` compactas em `entityCutoutNoCull`, sem translucência cara).
+3. **Frustum Culling apertado em cache:** cada controlador guarda sua `AABB` exata em cache (`getCachedAnimatedRenderBox`), sem alocar objetos por quadro.
+4. **Occlusion Culling leve em cache:** acima de `10` blocos de distância, estruturas completamente atrás de paredes sólidas (até 5 raios visuais cacheados por ~8–11 ticks ou até a câmera se mover > 1,5 bloco) **pulam 100% da renderização GeckoLib**.
+5. **Distância máxima (`max_distance`)** com cálculo em primitivas (zero alocações por quadro) e animação rodando só no cliente (zero peso no servidor).
 
 ## 5. Passo a passo para você (quando liberarmos)
 
@@ -107,7 +107,8 @@ O jogo escolhe a animação pelo **estado da estrutura**. Basta dar estes nomes 
 4. ✅ Testes automáticos (`AnimatedStructureGameTests`: Fornão, Manivela e estrutura sem animação) + todos os 146 testes passando sem piora de desempenho.
 5. ✅ Duas estruturas animadas prontas para teste e como molde no Blockbench: **Fornão** (`great_furnace`: portinha frontal, chamas pulsantes e aba da chaminé com `idle`/`working`/`form`/`done`) e **Manivela** (`crank_upgrade`: roda/alavanca girando em `working`).
 6. ✅ **Golem Mãe animada com GeckoLib** (`MotherGolem` implementa `GeoEntity`, `MotherGolemGeoModel` + `MotherGolemRenderer` com 5 animações: `idle`, `walk`, `attack`, `slam`, `summon`).
+7. ✅ **Otimização do renderizador + Leva 1 de 10 estruturas animadas (Etapa 25):** Occlusion Culling temporal em cache + Frustum Culling por AABB em cache + `formed_model` estático e `animated_model` GeckoLib para **Gerador de Energia** (roda grande + engrenagem), **Carregador** (engrenagem + bobinas), **Bombas de Suco / Água / Lava** (pistão + coluna de líquido subindo/descendo + engrenagem), **Suqueira** (prensa + suco na cuba + engrenagem), **Decantador** (agitador + líquido oscilando), **Montadora de Golems** (2 braços articulados + engrenagem + núcleo), **Mineradora Inicial** (broca girando/descendo + engrenagem) e **Processador de Madeira** (serra circular + engrenagem).
 
 ## Perguntas em aberto (próximos passos)
 
-- **A2.** Qual estrutura/máquina você quer animar em seguida (ou prefere remodelar o Fornão, a Manivela ou a Golem Mãe no Blockbench primeiro)?
+- **A2.** Na próxima leva (Etapa 26) completaremos as **20 estruturas restantes** (Mesa Avançada, Carregadores 2/4, Mineradoras Média/Avançada, Cultivador de Cérebros, Portal Dimensional, Montador da Golem Mãe, Eletrificador, Farm Aquática, Mobtrap, Transporte Distante, Prateleiras, 6 Estoques e Upgrade do Nether) + modelos customizados de blocos/controladores.

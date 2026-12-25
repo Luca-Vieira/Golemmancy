@@ -1,7 +1,7 @@
 {
   "_comentario": "Forma PROVISÓRIA de Mineradora Inicial. Troque por \"schematic\": \"golemmancy:basic_miner\" quando a esquemática do Create estiver pronta.",
   "controller": "golemmancy:basic_miner",
-  "formed_model": false,
+  "formed_model": true,
   "pattern": [
     [
       "SSS",
@@ -25,5 +25,10 @@
     "O": "golemmancy:golem_port",
     "U": "golemmancy:upgrade_port",
     "C": "golemmancy:basic_miner"
+  },
+  "animated_model": {
+    "model": "golemmancy:basic_miner",
+    "scale": 1,
+    "max_distance": 48
   }
 }

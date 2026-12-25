@@ -1,0 +1,119 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "idle": {
+      "loop": true,
+      "animation_length": 3.0,
+      "bones": {
+        "broca": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "3.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "working": {
+      "loop": true,
+      "animation_length": 1.4,
+      "bones": {
+        "broca": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.4": [
+              0,
+              720,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              2.0,
+              0
+            ],
+            "0.7": [
+              0,
+              -6.5,
+              0
+            ],
+            "1.4": [
+              0,
+              2.0,
+              0
+            ]
+          }
+        },
+        "engrenagem_guincho": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.4": [
+              0,
+              0,
+              -360
+            ]
+          }
+        }
+      }
+    },
+    "form": {
+      "animation_length": 0.5,
+      "bones": {
+        "broca": {
+          "position": {
+            "0.0": [
+              0,
+              8,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "done": {
+      "animation_length": 0.3,
+      "bones": {
+        "engrenagem_guincho": {
+          "scale": {
+            "0.0": [
+              1,
+              1,
+              1
+            ],
+            "0.15": [
+              1.15,
+              1.15,
+              1.15
+            ],
+            "0.3": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      }
+    }
+  }
+}

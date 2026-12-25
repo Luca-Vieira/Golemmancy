@@ -1,14 +1,6 @@
 {
-  "parent": "minecraft:block/block",
+  "parent": "minecraft:item/handheld",
   "textures": {
-    "handle": "minecraft:block/oak_planks",
-    "ring": "minecraft:block/stripped_oak_log",
-    "net": "minecraft:block/white_wool",
-    "particle": "minecraft:block/white_wool"
-  },
-  "elements": [
-    { "from": [7, 1, 7], "to": [9, 10, 9], "faces": { "north": {"texture": "#handle"}, "south": {"texture": "#handle"}, "east": {"texture": "#handle"}, "west": {"texture": "#handle"}, "up": {"texture": "#handle"}, "down": {"texture": "#handle"} } },
-    { "from": [4, 9.5, 4], "to": [12, 11.2, 12], "faces": { "north": {"texture": "#ring"}, "south": {"texture": "#ring"}, "east": {"texture": "#ring"}, "west": {"texture": "#ring"}, "up": {"texture": "#ring"}, "down": {"texture": "#ring"} } },
-    { "from": [4.8, 11.2, 4.8], "to": [11.2, 15.2, 11.2], "faces": { "north": {"texture": "#net"}, "south": {"texture": "#net"}, "east": {"texture": "#net"}, "west": {"texture": "#net"}, "up": {"texture": "#net"}, "down": {"texture": "#net"} } }
-  ]
+    "layer0": "golemmancy:item/bug_net"
+  }
 }

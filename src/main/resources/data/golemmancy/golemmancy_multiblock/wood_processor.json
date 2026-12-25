@@ -1,7 +1,7 @@
 {
   "_comentario": "Forma PROVISÓRIA de Processador de Madeira. Troque por \"schematic\": \"golemmancy:wood_processor\" quando a esquemática do Create estiver pronta.",
   "controller": "golemmancy:wood_processor",
-  "formed_model": false,
+  "formed_model": true,
   "pattern": [
     [
       "LLL",
@@ -20,5 +20,10 @@
     "O": "golemmancy:golem_port",
     "U": "golemmancy:upgrade_port",
     "C": "golemmancy:wood_processor"
+  },
+  "animated_model": {
+    "model": "golemmancy:wood_processor",
+    "scale": 1,
+    "max_distance": 48
   }
 }

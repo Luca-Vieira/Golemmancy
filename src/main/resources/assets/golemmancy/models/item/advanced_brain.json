@@ -1,13 +1,6 @@
 {
-  "parent": "minecraft:block/block",
+  "parent": "minecraft:item/generated",
   "textures": {
-    "brain": "minecraft:block/diamond_block",
-    "crown": "minecraft:block/amethyst_block",
-    "base": "minecraft:block/gold_block",
-    "particle": "minecraft:block/diamond_block"
-  },
-  "elements": [
-    {"from": [3, 2, 3], "to": [13, 5, 13], "faces": {"north": {"texture": "#base"}, "south": {"texture": "#base"}, "east": {"texture": "#base"}, "west": {"texture": "#base"}, "up": {"texture": "#base"}, "down": {"texture": "#base"}}},
-    {"from": [4, 5, 4], "to": [12, 13.5, 12], "faces": {"north": {"texture": "#brain"}, "south": {"texture": "#brain"}, "east": {"texture": "#brain"}, "west": {"texture": "#brain"}, "up": {"texture": "#crown"}, "down": {"texture": "#brain"}}}
-  ]
+    "layer0": "golemmancy:item/advanced_brain"
+  }
 }

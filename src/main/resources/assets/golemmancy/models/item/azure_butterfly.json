@@ -1,16 +1,6 @@
 {
-  "parent": "minecraft:block/block",
+  "parent": "minecraft:item/generated",
   "textures": {
-    "body": "minecraft:block/black_concrete",
-    "wing": "minecraft:block/lapis_block",
-    "accent": "minecraft:block/light_blue_wool",
-    "particle": "minecraft:block/light_blue_wool"
-  },
-  "elements": [
-    { "from": [7.2, 5, 6], "to": [8.8, 11, 10], "faces": { "north": {"texture": "#body"}, "south": {"texture": "#body"}, "east": {"texture": "#body"}, "west": {"texture": "#body"}, "up": {"texture": "#body"}, "down": {"texture": "#body"} } },
-    { "from": [1.5, 7, 6.5], "to": [7.2, 13, 9.5], "faces": { "north": {"texture": "#wing"}, "south": {"texture": "#wing"}, "east": {"texture": "#wing"}, "west": {"texture": "#wing"}, "up": {"texture": "#accent"}, "down": {"texture": "#wing"} } },
-    { "from": [8.8, 7, 6.5], "to": [14.5, 13, 9.5], "faces": { "north": {"texture": "#wing"}, "south": {"texture": "#wing"}, "east": {"texture": "#wing"}, "west": {"texture": "#wing"}, "up": {"texture": "#accent"}, "down": {"texture": "#wing"} } },
-    { "from": [2.5, 3, 7], "to": [7.2, 7, 9], "faces": { "north": {"texture": "#accent"}, "south": {"texture": "#accent"}, "east": {"texture": "#accent"}, "west": {"texture": "#accent"}, "up": {"texture": "#accent"}, "down": {"texture": "#accent"} } },
-    { "from": [8.8, 3, 7], "to": [13.5, 7, 9], "faces": { "north": {"texture": "#accent"}, "south": {"texture": "#accent"}, "east": {"texture": "#accent"}, "west": {"texture": "#accent"}, "up": {"texture": "#accent"}, "down": {"texture": "#accent"} } }
-  ]
+    "layer0": "golemmancy:item/azure_butterfly"
+  }
 }

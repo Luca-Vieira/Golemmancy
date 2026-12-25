@@ -1,5 +1,6 @@
 {
-  "loader": "neoforge:fluid_container",
-  "parent": "neoforge:item/bucket_drip",
-  "fluid": "golemmancy:juice"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "golemmancy:item/juice_bucket"
+  }
 }

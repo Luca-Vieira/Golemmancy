@@ -1,58 +1,6 @@
 {
+  "parent": "minecraft:item/handheld",
   "textures": {
-    "wood": "minecraft:block/dark_oak_log",
-    "gem": "minecraft:block/amethyst_block",
-    "gold": "minecraft:block/gold_block",
-    "particle": "minecraft:block/amethyst_block"
-  },
-  "elements": [
-    {
-      "name": "handle",
-      "from": [7.5, 0, 7.5],
-      "to": [8.5, 12, 8.5],
-      "faces": {
-        "north": { "texture": "#wood" },
-        "south": { "texture": "#wood" },
-        "east": { "texture": "#wood" },
-        "west": { "texture": "#wood" },
-        "up": { "texture": "#wood" },
-        "down": { "texture": "#wood" }
-      }
-    },
-    {
-      "name": "collar",
-      "from": [7.0, 11.5, 7.0],
-      "to": [9.0, 12.5, 9.0],
-      "faces": {
-        "north": { "texture": "#gold" },
-        "south": { "texture": "#gold" },
-        "east": { "texture": "#gold" },
-        "west": { "texture": "#gold" },
-        "up": { "texture": "#gold" },
-        "down": { "texture": "#gold" }
-      }
-    },
-    {
-      "name": "orb",
-      "from": [6.5, 12.5, 6.5],
-      "to": [9.5, 15.5, 9.5],
-      "faces": {
-        "north": { "texture": "#gem" },
-        "south": { "texture": "#gem" },
-        "east": { "texture": "#gem" },
-        "west": { "texture": "#gem" },
-        "up": { "texture": "#gem" },
-        "down": { "texture": "#gem" }
-      }
-    }
-  ],
-  "display": {
-    "thirdperson_righthand": { "rotation": [0, 90, 0], "translation": [0, 2, 1], "scale": [0.8, 0.8, 0.8] },
-    "thirdperson_lefthand": { "rotation": [0, 90, 0], "translation": [0, 2, 1], "scale": [0.8, 0.8, 0.8] },
-    "firstperson_righthand": { "rotation": [0, 0, 15], "translation": [0, 3, 0], "scale": [0.7, 0.7, 0.7] },
-    "firstperson_lefthand": { "rotation": [0, 0, -15], "translation": [0, 3, 0], "scale": [0.7, 0.7, 0.7] },
-    "ground": { "translation": [0, 2, 0], "scale": [0.5, 0.5, 0.5] },
-    "gui": { "rotation": [0, 0, -45], "translation": [0, 0, 0], "scale": [1, 1, 1] },
-    "fixed": { "rotation": [0, 0, -45], "scale": [1, 1, 1] }
+    "layer0": "golemmancy:item/recall_wand"
   }
 }

@@ -1,37 +1,6 @@
 {
-  "parent": "minecraft:block/block",
+  "parent": "minecraft:item/generated",
   "textures": {
-    "iron": "minecraft:block/iron_block",
-    "copper": "minecraft:block/copper_block",
-    "core": "minecraft:block/cyan_concrete",
-    "particle": "minecraft:block/iron_block"
-  },
-  "elements": [
-    {
-      "name": "housing",
-      "from": [4.0, 3.0, 5.0],
-      "to": [12.0, 12.0, 11.0],
-      "faces": {
-        "north": { "texture": "#iron" },
-        "south": { "texture": "#iron" },
-        "east": { "texture": "#iron" },
-        "west": { "texture": "#iron" },
-        "up": { "texture": "#copper" },
-        "down": { "texture": "#copper" }
-      }
-    },
-    {
-      "name": "nozzle",
-      "from": [5.5, 4.5, 3.0],
-      "to": [10.5, 10.5, 5.0],
-      "faces": {
-        "north": { "texture": "#core" },
-        "south": { "texture": "#copper" },
-        "east": { "texture": "#copper" },
-        "west": { "texture": "#copper" },
-        "up": { "texture": "#copper" },
-        "down": { "texture": "#copper" }
-      }
-    }
-  ]
+    "layer0": "golemmancy:item/vacuum_core"
+  }
 }

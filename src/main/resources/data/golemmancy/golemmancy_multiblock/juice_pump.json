@@ -2,7 +2,7 @@
   "_comentario": "Forma PROVISÓRIA de Bomba de Suco. Troque por \"schematic\": \"golemmancy:juice_pump\" quando a esquemática do Create estiver pronta.",
   "controller": "golemmancy:juice_pump",
   "operator_part": "golemmancy:wrench",
-  "formed_model": false,
+  "formed_model": true,
   "pattern": [
     [
       "BBB",
@@ -27,5 +27,10 @@
     "O": "golemmancy:golem_port",
     "U": "golemmancy:upgrade_port",
     "C": "golemmancy:juice_pump"
+  },
+  "animated_model": {
+    "model": "golemmancy:juice_pump",
+    "scale": 1,
+    "max_distance": 48
   }
 }

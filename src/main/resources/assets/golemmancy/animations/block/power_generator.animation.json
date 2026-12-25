@@ -1,0 +1,121 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "idle": {
+      "loop": true,
+      "animation_length": 4.0,
+      "bones": {
+        "roda_principal": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "2.0": [
+              4,
+              0,
+              0
+            ],
+            "4.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "working": {
+      "loop": true,
+      "animation_length": 1.6,
+      "bones": {
+        "roda_principal": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.6": [
+              360,
+              0,
+              0
+            ]
+          }
+        },
+        "engrenagem_traseira": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.6": [
+              0,
+              0,
+              -360
+            ]
+          }
+        }
+      }
+    },
+    "form": {
+      "animation_length": 0.5,
+      "bones": {
+        "roda_principal": {
+          "scale": {
+            "0.0": [
+              0.7,
+              0.7,
+              0.7
+            ],
+            "0.5": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "engrenagem_traseira": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              -90
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "done": {
+      "animation_length": 0.35,
+      "bones": {
+        "engrenagem_traseira": {
+          "scale": {
+            "0.0": [
+              1,
+              1,
+              1
+            ],
+            "0.18": [
+              1.12,
+              1.12,
+              1.12
+            ],
+            "0.35": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      }
+    }
+  }
+}

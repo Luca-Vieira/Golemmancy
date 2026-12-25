@@ -1,7 +1,7 @@
 {
   "_comentario": "Forma PROVISÓRIA de Decantador. Troque por \"schematic\": \"golemmancy:decanter\" quando a esquemática do Create estiver pronta.",
   "controller": "golemmancy:decanter",
-  "formed_model": false,
+  "formed_model": true,
   "pattern": [
     [
       "BBB",
@@ -26,5 +26,10 @@
     "O": "golemmancy:golem_port",
     "U": "golemmancy:upgrade_port",
     "C": "golemmancy:decanter"
+  },
+  "animated_model": {
+    "model": "golemmancy:decanter",
+    "scale": 1,
+    "max_distance": 48
   }
 }

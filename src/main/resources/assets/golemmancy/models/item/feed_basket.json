@@ -1,12 +1,6 @@
 {
-  "parent": "minecraft:block/block",
+  "parent": "minecraft:item/generated",
   "textures": {
-    "wood": "minecraft:block/birch_planks",
-    "hay": "minecraft:block/hay_block_top",
-    "particle": "minecraft:block/hay_block_top"
-  },
-  "elements": [
-    { "from": [3, 3, 3], "to": [13, 10, 13], "faces": { "north": {"texture": "#wood"}, "south": {"texture": "#wood"}, "east": {"texture": "#wood"}, "west": {"texture": "#wood"}, "up": {"texture": "#hay"}, "down": {"texture": "#wood"} } },
-    { "from": [4, 10, 4], "to": [12, 12.5, 12], "faces": { "north": {"texture": "#hay"}, "south": {"texture": "#hay"}, "east": {"texture": "#hay"}, "west": {"texture": "#hay"}, "up": {"texture": "#hay"}, "down": {"texture": "#hay"} } }
-  ]
+    "layer0": "golemmancy:item/feed_basket"
+  }
 }
