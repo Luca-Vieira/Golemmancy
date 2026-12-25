@@ -41,6 +41,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
 /**
  * A Golem Mãe (§10): o chefe final do Golemmancy.
@@ -54,9 +62,19 @@ import net.minecraft.world.phys.Vec3;
  *   <li><b>Recompensa:</b> ao ser derrotada, deixa o troféu lendário <b>Amor pelos Filhos</b>.</li>
  * </ul>
  */
-public class MotherGolem extends PathfinderMob {
+public class MotherGolem extends PathfinderMob implements GeoEntity {
     /** Tempo sem golems lutadores por perto até a Golem Mãe recuar para o Montador (10 s = 200 ticks). */
     public static final int RETREAT_AFTER_TICKS = 200;
+
+    private static final String MOVE_CONTROLLER = "move";
+    private static final String ACTION_CONTROLLER = "action";
+    private static final RawAnimation ANIM_IDLE = RawAnimation.begin().thenLoop("idle");
+    private static final RawAnimation ANIM_WALK = RawAnimation.begin().thenLoop("walk");
+    private static final RawAnimation ANIM_ATTACK = RawAnimation.begin().thenPlay("attack");
+    private static final RawAnimation ANIM_SLAM = RawAnimation.begin().thenPlay("slam");
+    private static final RawAnimation ANIM_SUMMON = RawAnimation.begin().thenPlay("summon");
+
+    private final AnimatableInstanceCache animCache = GeckoLibUtil.createInstanceCache(this);
 
     private static final EntityDataAccessor<Boolean> DATA_AWAKENED =
             SynchedEntityData.defineId(MotherGolem.class, EntityDataSerializers.BOOLEAN);
@@ -112,6 +130,24 @@ public class MotherGolem extends PathfinderMob {
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new MotherCombatGoal(this));
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, MOVE_CONTROLLER, 4, this::animateMovement));
+        controllers.add(new AnimationController<>(this, ACTION_CONTROLLER, 2, state -> PlayState.STOP)
+                .triggerableAnim("attack", ANIM_ATTACK)
+                .triggerableAnim("slam", ANIM_SLAM)
+                .triggerableAnim("summon", ANIM_SUMMON));
+    }
+
+    private PlayState animateMovement(AnimationState<MotherGolem> state) {
+        return state.setAndContinue(state.isMoving() ? ANIM_WALK : ANIM_IDLE);
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return animCache;
     }
 
     @Override
@@ -205,6 +241,7 @@ public class MotherGolem extends PathfinderMob {
         }
         server.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 1.5, getZ(), 30, 1.2, 1.2, 1.2, 0.1);
         server.playSound(null, blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 0.8F, 1.2F);
+        triggerAnim(ACTION_CONTROLLER, "summon");
     }
 
     private void tryShockwave(ServerLevel server) {
@@ -220,6 +257,7 @@ public class MotherGolem extends PathfinderMob {
         }
         server.sendParticles(ParticleTypes.EXPLOSION, getX(), getY() + 0.6, getZ(), 6, 1.8, 0.3, 1.8, 0.05);
         server.playSound(null, blockPosition(), SoundEvents.IRON_GOLEM_ATTACK, SoundSource.HOSTILE, 1.2F, 0.6F);
+        triggerAnim(ACTION_CONTROLLER, "slam");
     }
 
     /** Se todos os golems lutadores perderem, a Golem Mãe recua ao Montador e desconta 25% do progresso (§10). */
@@ -342,6 +380,7 @@ public class MotherGolem extends PathfinderMob {
                     Vec3 knock = target.position().subtract(mother.position()).normalize().scale(0.5);
                     target.push(knock.x, 0.25, knock.z);
                     mother.playSound(SoundEvents.IRON_GOLEM_ATTACK, 1.0F, 0.7F);
+                    mother.triggerAnim(ACTION_CONTROLLER, "attack");
                 }
                 return;
             }

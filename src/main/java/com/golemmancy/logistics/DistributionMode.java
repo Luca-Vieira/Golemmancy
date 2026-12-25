@@ -15,7 +15,9 @@ public enum DistributionMode {
     /** Escolhe o ponto válido mais distante do golem. */
     FARTHEST,
     /** Sorteia entre os pontos válidos. */
-    RANDOM;
+    RANDOM,
+    /** Divide as entregas por porcentagem configurada (ex.: 70/30, 80/20, 50/30/20 — §4.2). */
+    PERCENTAGE;
 
     public Component label() {
         return Component.translatable("golemmancy.distribution." + name().toLowerCase());

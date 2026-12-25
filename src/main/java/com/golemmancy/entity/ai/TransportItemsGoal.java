@@ -62,6 +62,8 @@ public class TransportItemsGoal extends Goal {
     @Nullable private BlockPos activeDropoff;
     private int pickupCursor;
     private int dropoffCursor;
+    /** Créditos do algoritmo Weighted Round-Robin suave para {@link DistributionMode#PERCENTAGE}. */
+    private final int[] percentCredits = new int[8];
     /** Índice do waypoint atual no trajeto (-1 = indo direto ao destino final). */
     private int waypointIndex = -1;
     private boolean waypointForward;
@@ -379,12 +381,41 @@ public class TransportItemsGoal extends Goal {
                         .reversed());
                 yield sorted;
             }
+            case PERCENTAGE -> {
+                if (pickup) {
+                    int start = Math.floorMod(pickupCursor, n);
+                    List<BlockPos> rotated = new ArrayList<>(n);
+                    for (int i = 0; i < n; i++) rotated.add(raw.get((start + i) % n));
+                    yield rotated;
+                }
+                int limit = Math.min(n, percentCredits.length);
+                Integer[] order = new Integer[limit];
+                for (int i = 0; i < limit; i++) order[i] = i;
+                java.util.Arrays.sort(order, (a, b) -> Integer.compare(
+                        percentCredits[b] + golem.getDropoffWeight(b),
+                        percentCredits[a] + golem.getDropoffWeight(a)));
+                List<BlockPos> weighted = new ArrayList<>(n);
+                for (int idx : order) weighted.add(raw.get(idx));
+                for (int i = limit; i < n; i++) weighted.add(raw.get(i));
+                yield weighted;
+            }
         };
     }
 
     private void advanceCursor(List<BlockPos> raw, BlockPos used, boolean pickup) {
         if (raw.size() <= 1) return;
         int idx = raw.indexOf(used);
+        if (!pickup && golem.getDistributionMode() == DistributionMode.PERCENTAGE && idx >= 0 && idx < percentCredits.length) {
+            int limit = Math.min(raw.size(), percentCredits.length);
+            int total = 0;
+            for (int i = 0; i < limit; i++) {
+                int w = golem.getDropoffWeight(i);
+                percentCredits[i] += w;
+                total += w;
+            }
+            percentCredits[idx] -= total;
+            return;
+        }
         int next = idx < 0 ? 0 : (idx + 1) % raw.size();
         if (pickup) pickupCursor = next;
         else dropoffCursor = next;

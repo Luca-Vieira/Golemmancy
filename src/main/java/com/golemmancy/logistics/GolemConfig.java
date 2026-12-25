@@ -43,6 +43,7 @@ public final class GolemConfig {
         if (!dropoffs.isEmpty()) tag.put("Dropoffs", packPosList(dropoffs));
 
         tag.putString("Distribution", golem.getDistributionMode().name());
+        tag.putInt("PercentProfile", golem.getPercentProfile());
 
         PointFilter pickupFilter = golem.getFilter(false);
         if (!pickupFilter.isDefault()) tag.put("PickupFilter", pickupFilter.save(registries));
@@ -94,6 +95,7 @@ public final class GolemConfig {
         target.setDropoffPositions(dropoffs);
 
         target.setDistributionMode(DistributionMode.byName(tag.getString("Distribution")));
+        target.setPercentProfile(tag.getInt("PercentProfile"));
 
         PointFilter pickupFilter = tag.contains("PickupFilter")
                 ? PointFilter.load(tag.getCompound("PickupFilter"), registries) : new PointFilter();

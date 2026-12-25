@@ -956,5 +956,13 @@
   "golemmancy.jei.proc.program.title": "Programação Avançada (Cérebro Avançado)",
   "golemmancy.jei.proc.program.1": "Batuta modo Programa: clique num baú (Armário de Peças) e clique no golem",
   "golemmancy.jei.proc.program.2": "Modo Simples (lista de passos) ou Runas (Condição → Ação: Dia/Noite/Baú/Corda)",
-  "golemmancy.jei.proc.program.3": "Golem troca as próprias peças no Armário entre tarefas e funciona com Copiar/Colar!"
+  "golemmancy.jei.proc.program.3": "Golem troca as próprias peças no Armário entre tarefas e funciona com Copiar/Colar!",
+  "item.golemmancy.advanced_block_placer": "Colocador Avançado de Blocos",
+  "item.golemmancy.advanced_block_placer.desc": "Coloca blocos em posições escolhidas (Batuta modo Caminho) ou mudas em grade 3×3",
+  "golemmancy.distribution.percentage": "Porcentagem",
+  "golemmancy.screen.parts.dist.tip": "Clique: trocar modo · Shift+clique (em Porcentagem): trocar proporção (50/50, 70/30, 80/20...)",
+  "golemmancy.jei.proc.advanced_placer.title": "Colocador Avançado e Divisão %",
+  "golemmancy.jei.proc.advanced_placer.1": "Com Pontos de Caminho: coloca blocos exatos em cada posição (filtro da coleta mapeia por ordem)",
+  "golemmancy.jei.proc.advanced_placer.2": "Sem Pontos de Caminho: planta mudas em grade 3×3 espaçada (floresta organizada)",
+  "golemmancy.jei.proc.advanced_placer.3": "Logística: no inventário do golem, Dist. Porcentagem + Shift+clique alterna 50/50, 70/30, 80/20..."
 }

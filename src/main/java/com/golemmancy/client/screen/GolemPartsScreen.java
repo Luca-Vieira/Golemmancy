@@ -83,9 +83,16 @@ public class GolemPartsScreen extends AbstractContainerScreen<GolemPartsMenu> {
                 .bounds(this.leftPos + NAME_BTN_X, this.topPos + NAME_BOX_Y, NAME_BTN_W, CTRL_BTN_H).build());
 
         this.distButton = addRenderableWidget(Button.builder(Component.empty(), btn -> {
-            PacketDistributor.sendToServer(new GolemSettingsPayload(
-                    this.menu.containerId, GolemSettingsPayload.ACTION_CYCLE_DISTRIBUTION, ""));
-        }).bounds(this.leftPos + DIST_BTN_X, this.topPos + DIST_BTN_Y, DIST_BTN_W, CTRL_BTN_H).build());
+            BaseGolem g = this.menu.getGolem();
+            int action = (g != null && g.getDistributionMode() == com.golemmancy.logistics.DistributionMode.PERCENTAGE
+                    && net.minecraft.client.gui.screens.Screen.hasShiftDown())
+                    ? GolemSettingsPayload.ACTION_CYCLE_PERCENT_PROFILE
+                    : GolemSettingsPayload.ACTION_CYCLE_DISTRIBUTION;
+            PacketDistributor.sendToServer(new GolemSettingsPayload(this.menu.containerId, action, ""));
+        }).bounds(this.leftPos + DIST_BTN_X, this.topPos + DIST_BTN_Y, DIST_BTN_W, CTRL_BTN_H)
+                .tooltip(net.minecraft.client.gui.components.Tooltip.create(
+                        Component.translatable("golemmancy.screen.parts.dist.tip")))
+                .build());
 
         this.pathButton = addRenderableWidget(Button.builder(Component.empty(), btn -> {
             ItemStack carried = this.menu.getCarried();
@@ -173,8 +180,10 @@ public class GolemPartsScreen extends AbstractContainerScreen<GolemPartsMenu> {
         BaseGolem golem = this.menu.getGolem();
         if (golem == null) return;
         if (this.distButton != null) {
-            Component distText = Component.translatable("golemmancy.screen.parts.dist",
-                    golem.getDistributionMode().label());
+            Component distLabel = golem.getDistributionMode() == com.golemmancy.logistics.DistributionMode.PERCENTAGE
+                    ? Component.literal(golem.getPercentProfileLabel())
+                    : golem.getDistributionMode().label();
+            Component distText = Component.translatable("golemmancy.screen.parts.dist", distLabel);
             this.distButton.setMessage(Component.literal(ScreenText.fit(this.font, distText.getString(), DIST_BTN_W - 8)));
         }
         if (this.pathButton != null) {

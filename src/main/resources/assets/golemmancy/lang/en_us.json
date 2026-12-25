@@ -956,5 +956,13 @@
   "golemmancy.jei.proc.program.title": "Advanced Programming (Advanced Brain)",
   "golemmancy.jei.proc.program.1": "Baton Program mode: click a chest (Part Wardrobe) and click the golem",
   "golemmancy.jei.proc.program.2": "Simple Mode (step list) or Runes (Condition → Action: Day/Night/Chest/Wind)",
-  "golemmancy.jei.proc.program.3": "Golem swaps its own parts at the Wardrobe between tasks & supports Copy/Paste!"
+  "golemmancy.jei.proc.program.3": "Golem swaps its own parts at the Wardrobe between tasks & supports Copy/Paste!",
+  "item.golemmancy.advanced_block_placer": "Advanced Block Placer",
+  "item.golemmancy.advanced_block_placer.desc": "Places blocks at chosen Waypoints (Baton Path mode) or saplings in a 3×3 spaced grid",
+  "golemmancy.distribution.percentage": "Percentage",
+  "golemmancy.screen.parts.dist.tip": "Click: cycle mode · Shift+click (in Percentage): cycle split (50/50, 70/30, 80/20...)",
+  "golemmancy.jei.proc.advanced_placer.title": "Advanced Placer & Percentage Split",
+  "golemmancy.jei.proc.advanced_placer.1": "With Waypoints: places exact blocks at each spot (pickup filter maps slot→waypoint)",
+  "golemmancy.jei.proc.advanced_placer.2": "Without Waypoints: plants saplings on a spaced 3×3 grid (organized tree farms)",
+  "golemmancy.jei.proc.advanced_placer.3": "Logistics: in golem UI, Percentage mode + Shift+click cycles 50/50, 70/30, 80/20..."
 }

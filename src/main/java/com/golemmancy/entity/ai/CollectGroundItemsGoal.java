@@ -58,6 +58,7 @@ public class CollectGroundItemsGoal extends Goal {
 
     private int scanCooldown;
     private int repathCooldown;
+    private int[] percentCredits = new int[0];
     private int travelSteps;
     private int pauseSteps;
     private boolean nothingToDo;
@@ -390,14 +391,39 @@ public class CollectGroundItemsGoal extends Goal {
                         .reversed());
                 yield sorted;
             }
+            case PERCENTAGE -> orderByPercentage(raw);
         };
+    }
+
+    private List<BlockPos> orderByPercentage(List<BlockPos> raw) {
+        int n = raw.size();
+        if (percentCredits.length != n) percentCredits = new int[n];
+        Integer[] indices = new Integer[n];
+        for (int i = 0; i < n; i++) indices[i] = i;
+        java.util.Arrays.sort(indices, (a, b) -> Integer.compare(
+                percentCredits[b] + golem.getDropoffWeight(b),
+                percentCredits[a] + golem.getDropoffWeight(a)));
+        List<BlockPos> ordered = new ArrayList<>(n);
+        for (int idx : indices) ordered.add(raw.get(idx));
+        return ordered;
     }
 
     private void advanceDropoffCursor(BlockPos used) {
         List<BlockPos> raw = golem.getDropoffPositions();
-        if (raw.size() <= 1) return;
+        int n = raw.size();
+        if (n <= 1) return;
         int idx = raw.indexOf(used);
-        dropoffCursor = idx < 0 ? 0 : (idx + 1) % raw.size();
+        if (golem.getDistributionMode() == DistributionMode.PERCENTAGE && idx >= 0) {
+            if (percentCredits.length != n) percentCredits = new int[n];
+            int totalWeight = 0;
+            for (int i = 0; i < n; i++) {
+                int w = golem.getDropoffWeight(i);
+                percentCredits[i] += w;
+                totalWeight += w;
+            }
+            percentCredits[idx] -= totalWeight;
+        }
+        dropoffCursor = idx < 0 ? 0 : (idx + 1) % n;
     }
 
     @Nullable

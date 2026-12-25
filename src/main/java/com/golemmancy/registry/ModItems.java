@@ -205,6 +205,11 @@ public final class ModItems {
             ITEMS.registerItem("block_placer", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
                     new Item.Properties().stacksTo(16));
 
+    /** Braços: colocador avançado (vários blocos designados em posições escolhidas ou grade espaçada de mudas — §3.4 / §7.3). */
+    public static final DeferredItem<GolemPartItem> ADVANCED_BLOCK_PLACER =
+            ITEMS.registerItem("advanced_block_placer", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
+                    new Item.Properties().stacksTo(16));
+
     /** Braços: quebrador de blocos (quebra blocos na área marcada e entrega no baú). */
     public static final DeferredItem<GolemPartItem> BLOCK_BREAKER =
             ITEMS.registerItem("block_breaker", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),

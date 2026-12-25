@@ -120,7 +120,7 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 | **Plantador** (= a antiga enxada) | Ara, planta e colhe plantas, cana, cacto, mudas e outros cultiváveis (§7) | 🔨 |
 | **Machado** | Derruba a **árvore inteira** de uma vez. **Não replanta** (D106) | 🔨 |
 | **Colocador de blocos** | Coloca blocos do ponto de coleta na área marcada; se ocupado, devolve e espera | 🔨 |
-| **Colocador avançado** | Vários blocos designados (ex.: mudas em posições escolhidas) | ✅ |
+| **Colocador avançado** | Coloca blocos em posições escolhidas (Batuta modo **Caminho**, com filtro da coleta mapeado por índice) ou mudas em grade 3×3 espaçada | 🔨 |
 | **Quebrador de blocos** | Quebra blocos na área (protege estruturas/chão; respeita filtro) e leva ao destino | 🔨 |
 | **Regador** | Acelera crescimento com Farinha de Osso (1 bloco) ou Suco (50 mB → área 3×3!) | 🔨 |
 | **Tesoura** | Tosquia ovelhas na Área marcada e entrega lã no ponto de entrega | 🔨 |
@@ -228,8 +228,7 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 - 🔨 **Clique esquerdo com a Batuta limpa a seleção.** A Batuta não quebra blocos nem bate.
 - 🔨 **Vários pontos de coleta e entrega**, com cérebro: Chapéu = 1 por lado; Cérebro Simples = até **4**; Cérebro Avançado = até **8**. Clicar num ponto já marcado remove; todos aparecem destacados em azul/laranja.
 - 🔨 **Modos de distribuição** (trocados na tela de peças do golem):
-  - **rodízio** (padrão), **prioridade** (encher o 1º antes do próximo), **mais próximo**, **mais distante** e **aleatório**;
-  - ✅ **divisão por porcentagem** (a implementar);
+  - **rodízio** (padrão), **prioridade** (encher o 1º antes do próximo), **mais próximo**, **mais distante**, **aleatório** e **porcentagem** (`Shift + clique` no botão `Dist:` alterna os perfis `50/50`, `70/30`, `80/20`, `60/25/15` e `50/30/20`, salvo em Copiar/Colar);
   - 🔨 pontos vazios, cheios ou temporariamente inalcançáveis (cooldown de 30 s, D105) são pulados automaticamente.
 
 ### 4.3 Filtros
@@ -369,9 +368,9 @@ Golem de madeira com o Machado + área marcada no modo Área + ponto de **entreg
 
 ### 7.3 Decidido e sugestões
 
-- ✅ **Árvores, duas formas** que convivem:
+- 🔨 **Árvores, duas formas** que convivem:
   - **modo simples:** plantador, com o jogador deixando livres só os blocos espaçados;
-  - **modo complexo:** colocador avançado, com vários blocos designados.
+  - **modo complexo:** **Colocador Avançado**, que planta mudas automaticamente em **grade 3×3 espaçada** ou coloca blocos específicos em posições escolhidas com a Batuta (modo **Caminho** + filtro da coleta por índice).
 - ✅ **Farinha de osso:** só o **regador** usa. Com o **upgrade de tanque cheio de suco**, acelera mais e de forma mais eficiente.
 - 💡 A lista de cultiváveis toda por dados (hoje só as sementes extras têm etiqueta).
 

@@ -2,7 +2,7 @@
 
 Legenda: ✅ decidido · 💡 sugestão minha, ainda não aprovada · 🔨 já existe no jogo
 
-> Situação: **🔨 integrado para todas as estruturas multibloco e upgrades!** A biblioteca **GeckoLib 4.9.3** (Minecraft 1.21.1 + NeoForge) já está no projeto, o campo `animated_model` funciona em qualquer estrutura, e o **Fornão** (`great_furnace`) e a **Manivela** (`crank_upgrade`) já vêm com modelos, texturas e animações funcionais prontos para testar e editar no Blockbench.
+> Situação: **🔨 integrado para todas as estruturas multibloco, upgrades e para a chefe Golem Mãe!** A biblioteca **GeckoLib 4.9.3** (Minecraft 1.21.1 + NeoForge) já está no projeto, o campo `animated_model` funciona em qualquer estrutura, e o **Fornão** (`great_furnace`), a **Manivela** (`crank_upgrade`) e a **Golem Mãe** (`mother_golem`) já vêm com modelos, texturas e animações funcionais prontos para testar e editar no Blockbench.
 
 ---
 
@@ -68,13 +68,20 @@ O jogo escolhe a animação pelo **estado da estrutura**. Basta dar estes nomes 
 - Os upgrades também são estruturas (seção 9.1 do plano). Usam o **mesmo campo** `animated_model` e os mesmos nomes de animação.
 - Exemplo: a manivela gira (`working`) só enquanto um golem estiver girando.
 
-## 3. Golems 💡
+## 3. Golems e Golem Mãe 🔨
 
-- **Recomendo manter os golems como estão** (modelos de bloco com o movimento feito no código).
+- **Golems comuns:** mantidos no sistema leve atual (modelos de bloco com o movimento feito no código).
   - Numa base grande há centenas de golems. O jeito atual é o mais barato que existe.
   - Os golems já mexem pernas, braços e cabeça; o balão de lã balança.
-- A GeckoLib nos golems fica para **casos especiais**, como a **Golem Mãe**, que é única e grande.
-- Peças encaixadas (chapéus, cestos) continuam funcionando: a GeckoLib permite prender um item a um "osso" do modelo.
+- **Golem Mãe (`mother_golem`) 🔨:** já animada com **GeckoLib** (`GeoEntity` + `MotherGolemGeoModel` + `MotherGolemRenderer`) usando 3 arquivos próprios:
+  - Modelo: `assets/golemmancy/geo/entity/mother_golem.geo.json` (tronco, núcleo pulsante, cabeça com coroa, braços articulados e pernas);
+  - Animações: `assets/golemmancy/animations/entity/mother_golem.animation.json` com 5 animações nomeadas:
+    - `idle` (respiração suave e núcleo girando),
+    - `walk` (passada pesada e balanço de braços),
+    - `attack` (golpe com o braço direito),
+    - `slam` (onda de choque com os dois braços no chão),
+    - `summon` (braços erguidos invocando reforços na Fase 2);
+  - Textura: `assets/golemmancy/textures/entity/mother_golem.png` (`128×128`).
 
 ## 4. Regras de desempenho
 
@@ -99,8 +106,8 @@ O jogo escolhe a animação pelo **estado da estrutura**. Basta dar estes nomes 
 3. ✅ Desenhista único (`AnimatedStructureRenderer` + `AnimatedStructureModel`) registrado em todos os 23 tipos de controladores de estruturas/upgrades: escolhe `idle`/`working` pelo estado `LIT`, dispara `form`/`done`, descarta estruturas sem animação no `shouldRender` e respeita `max_distance`.
 4. ✅ Testes automáticos (`AnimatedStructureGameTests`: Fornão, Manivela e estrutura sem animação) + todos os 146 testes passando sem piora de desempenho.
 5. ✅ Duas estruturas animadas prontas para teste e como molde no Blockbench: **Fornão** (`great_furnace`: portinha frontal, chamas pulsantes e aba da chaminé com `idle`/`working`/`form`/`done`) e **Manivela** (`crank_upgrade`: roda/alavanca girando em `working`).
+6. ✅ **Golem Mãe animada com GeckoLib** (`MotherGolem` implementa `GeoEntity`, `MotherGolemGeoModel` + `MotherGolemRenderer` com 5 animações: `idle`, `walk`, `attack`, `slam`, `summon`).
 
 ## Perguntas em aberto (próximos passos)
 
-- **A2.** Qual estrutura/máquina você quer animar em seguida (ou prefere remodelar o Fornão/Manivela no Blockbench primeiro)?
-- **A3.** Golems: concorda em manter os golems comuns no sistema leve atual e usar GeckoLib apenas na **Golem Mãe** (chefe)?
+- **A2.** Qual estrutura/máquina você quer animar em seguida (ou prefere remodelar o Fornão, a Manivela ou a Golem Mãe no Blockbench primeiro)?

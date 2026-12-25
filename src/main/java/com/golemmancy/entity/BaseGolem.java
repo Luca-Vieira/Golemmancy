@@ -125,6 +125,16 @@ public abstract class BaseGolem extends PathfinderMob {
     /** Modo de distribuição entre vários pontos (§4.2). */
     private static final EntityDataAccessor<Integer> DATA_DISTRIBUTION =
             SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.INT);
+    /** Perfil de divisão por porcentagem (§4.2): 0=50/50, 1=70/30, 2=80/20, 3=60/25/15, 4=50/30/20. */
+    private static final EntityDataAccessor<Integer> DATA_PERCENT_PROFILE =
+            SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.INT);
+
+    public static final int[][] PERCENT_PROFILES = {
+            {50, 50}, {70, 30}, {80, 20}, {60, 25, 15}, {50, 30, 20}
+    };
+    public static final String[] PERCENT_LABELS = {
+            "50/50", "70/30", "80/20", "60/25/15", "50/30/20"
+    };
     /** Bloco de caminho preferido do golem (ID do bloco; vazio = nenhum — §4.4). */
     private static final EntityDataAccessor<String> DATA_PATH_BLOCK =
             SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.STRING);
@@ -869,6 +879,7 @@ public abstract class BaseGolem extends PathfinderMob {
         builder.define(DATA_PICKUPS_SYNC, "");
         builder.define(DATA_DROPOFFS_SYNC, "");
         builder.define(DATA_DISTRIBUTION, DistributionMode.ROUND_ROBIN.ordinal());
+        builder.define(DATA_PERCENT_PROFILE, 1); // padrão 70/30 ao escolher Porcentagem
         builder.define(DATA_PATH_BLOCK, "");
         builder.define(DATA_WAYPOINTS_SYNC, "");
         builder.define(DATA_WARDROBE, Optional.empty());
@@ -1264,6 +1275,29 @@ public abstract class BaseGolem extends PathfinderMob {
         return next;
     }
 
+    public int getPercentProfile() {
+        return Math.floorMod(this.entityData.get(DATA_PERCENT_PROFILE), PERCENT_PROFILES.length);
+    }
+
+    public void setPercentProfile(int profile) {
+        this.entityData.set(DATA_PERCENT_PROFILE, Math.floorMod(profile, PERCENT_PROFILES.length));
+        this.ordersChanged = true;
+    }
+
+    public void cyclePercentProfile() {
+        setPercentProfile(getPercentProfile() + 1);
+    }
+
+    public String getPercentProfileLabel() {
+        return PERCENT_LABELS[getPercentProfile()];
+    }
+
+    /** Peso percentual do ponto de entrega de índice {@code index} no perfil ativo (§4.2). */
+    public int getDropoffWeight(int index) {
+        int[] profile = PERCENT_PROFILES[getPercentProfile()];
+        return index >= 0 && index < profile.length ? profile[index] : 10;
+    }
+
     /** Pontos de caminho intermediários (Waypoints — §4.4) percorridos entre coleta e entrega. */
     public List<BlockPos> getWaypoints() {
         if (!level().isClientSide) return List.copyOf(waypoints);
@@ -1536,9 +1570,15 @@ public abstract class BaseGolem extends PathfinderMob {
         return hasArea() && getPart(PartSlot.ARMS).is(ModItems.FIELD_CHARGER.get());
     }
 
-    /** Colocador de blocos (§3.2): área marcada + peça Colocador nos braços. */
+    /** Colocador de blocos (§3.2 / §3.4): área marcada + Colocador (ou Colocador Avançado) nos braços. */
     public boolean isBlockPlacer() {
-        return hasArea() && getPart(PartSlot.ARMS).is(ModItems.BLOCK_PLACER.get());
+        ItemStack arms = getPart(PartSlot.ARMS);
+        return hasArea() && (arms.is(ModItems.BLOCK_PLACER.get()) || arms.is(ModItems.ADVANCED_BLOCK_PLACER.get()));
+    }
+
+    /** Colocador Avançado (§3.4 / §7.3): posições escolhidas por Waypoints ou grade espaçada de mudas. */
+    public boolean isAdvancedBlockPlacer() {
+        return hasArea() && getPart(PartSlot.ARMS).is(ModItems.ADVANCED_BLOCK_PLACER.get());
     }
 
     /** Quebrador de blocos (§3.2): área marcada + peça Quebrador nos braços. */
@@ -2005,6 +2045,9 @@ public abstract class BaseGolem extends PathfinderMob {
         if (getDistributionMode() != DistributionMode.ROUND_ROBIN) {
             tag.putString("DistributionMode", getDistributionMode().name());
         }
+        if (getPercentProfile() != 1) {
+            tag.putInt("PercentProfile", getPercentProfile());
+        }
         if (!getPathBlockId().isEmpty()) {
             tag.putString("PathBlock", getPathBlockId());
         }
@@ -2088,6 +2131,7 @@ public abstract class BaseGolem extends PathfinderMob {
         }
         setDistributionMode(tag.contains("DistributionMode")
                 ? DistributionMode.byName(tag.getString("DistributionMode")) : DistributionMode.ROUND_ROBIN);
+        setPercentProfile(tag.contains("PercentProfile") ? tag.getInt("PercentProfile") : 1);
         setPathBlockId(tag.getString("PathBlock"));
         if (tag.contains("Waypoints", Tag.TAG_LONG_ARRAY)) {
             long[] arr = tag.getLongArray("Waypoints");

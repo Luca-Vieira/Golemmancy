@@ -1,0 +1,271 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.mother_golem",
+        "texture_width": 128,
+        "texture_height": 128,
+        "visible_bounds_width": 4,
+        "visible_bounds_height": 4,
+        "visible_bounds_offset": [
+          0,
+          1.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "torso",
+          "pivot": [
+            0,
+            18,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -11,
+                18,
+                -7
+              ],
+              "size": [
+                22,
+                18,
+                14
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                14,
+                -5
+              ],
+              "size": [
+                16,
+                4,
+                10
+              ],
+              "uv": [
+                0,
+                34
+              ]
+            }
+          ]
+        },
+        {
+          "name": "nucleo_peito",
+          "parent": "torso",
+          "pivot": [
+            0,
+            27,
+            -7
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4,
+                23,
+                -8
+              ],
+              "size": [
+                8,
+                8,
+                2
+              ],
+              "uv": [
+                74,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "cabeca",
+          "parent": "torso",
+          "pivot": [
+            0,
+            36,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -6,
+                36,
+                -6
+              ],
+              "size": [
+                12,
+                10,
+                12
+              ],
+              "uv": [
+                0,
+                50
+              ]
+            },
+            {
+              "origin": [
+                -7,
+                45,
+                -7
+              ],
+              "size": [
+                14,
+                3,
+                14
+              ],
+              "uv": [
+                50,
+                50
+              ]
+            }
+          ]
+        },
+        {
+          "name": "braco_esq",
+          "parent": "torso",
+          "pivot": [
+            14,
+            33,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                11,
+                12,
+                -4
+              ],
+              "size": [
+                7,
+                24,
+                8
+              ],
+              "uv": [
+                0,
+                74
+              ]
+            },
+            {
+              "origin": [
+                10,
+                31,
+                -5
+              ],
+              "size": [
+                9,
+                6,
+                10
+              ],
+              "uv": [
+                64,
+                74
+              ]
+            }
+          ]
+        },
+        {
+          "name": "braco_dir",
+          "parent": "torso",
+          "pivot": [
+            -14,
+            33,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -18,
+                12,
+                -4
+              ],
+              "size": [
+                7,
+                24,
+                8
+              ],
+              "uv": [
+                32,
+                74
+              ]
+            },
+            {
+              "origin": [
+                -19,
+                31,
+                -5
+              ],
+              "size": [
+                9,
+                6,
+                10
+              ],
+              "uv": [
+                64,
+                74
+              ]
+            }
+          ]
+        },
+        {
+          "name": "perna_esq",
+          "pivot": [
+            5,
+            14,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                1,
+                0,
+                -4
+              ],
+              "size": [
+                8,
+                14,
+                8
+              ],
+              "uv": [
+                74,
+                16
+              ]
+            }
+          ]
+        },
+        {
+          "name": "perna_dir",
+          "pivot": [
+            -5,
+            14,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -9,
+                0,
+                -4
+              ],
+              "size": [
+                8,
+                14,
+                8
+              ],
+              "uv": [
+                74,
+                16
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

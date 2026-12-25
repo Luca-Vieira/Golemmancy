@@ -2,58 +2,44 @@ package com.golemmancy.client.render;
 
 import java.util.List;
 
-import com.golemmancy.Golemmancy;
 import com.golemmancy.entity.MotherGolem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
-import net.minecraft.world.inventory.InventoryMenu;
+import software.bernie.geckolib.cache.GeckoLibCache;
+import software.bernie.geckolib.cache.object.BakedGeoModel;
+import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 /**
- * Renderizador da {@link MotherGolem}: modelo 3D imponente em escala 2× com leve respiração/pulso.
+ * Renderizador GeckoLib da {@link MotherGolem} ({@code ANIMACOES.md} §3):
+ * toca {@code idle}, {@code walk}, {@code attack}, {@code slam} e {@code summon},
+ * e cresce levemente na Fase 2 (abaixo de 50% de vida).
  */
-public class MotherGolemRenderer extends EntityRenderer<MotherGolem> {
-    public static final ModelResourceLocation MODEL =
-            ModelResourceLocation.standalone(Golemmancy.id("entity/mother_golem"));
-    public static final List<ModelResourceLocation> MODELS = List.of(MODEL);
+public class MotherGolemRenderer extends GeoEntityRenderer<MotherGolem> {
+    public static final List<ModelResourceLocation> MODELS = List.of();
 
     public MotherGolemRenderer(EntityRendererProvider.Context context) {
-        super(context);
-        this.shadowRadius = 0.95F;
+        super(context, new MotherGolemGeoModel());
+        this.shadowRadius = 1.0F;
     }
 
     @Override
-    public void render(MotherGolem mother, float entityYaw, float partialTick, PoseStack poseStack,
-                       MultiBufferSource buffers, int packedLight) {
-        super.render(mother, entityYaw, partialTick, poseStack, buffers, packedLight);
-        float rotY = Mth.lerp(partialTick, mother.yBodyRotO, mother.yBodyRot);
-        float bob = 0.04F * Mth.sin((mother.tickCount + partialTick) * 0.15F);
-        float scale = mother.isAwakenedPhase() ? 2.15F : 2.0F;
-
-        poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - rotY));
-        poseStack.translate(0.0F, bob, 0.0F);
-        poseStack.scale(scale, scale, scale);
-        poseStack.translate(-0.5F, 0.0F, -0.5F);
-
-        int overlay = OverlayTexture.pack(OverlayTexture.u(0.0F),
-                OverlayTexture.v(mother.hurtTime > 0 || mother.deathTime > 0));
-        VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS));
-        GolemPartModels.render(poseStack, consumer, MODEL, packedLight, overlay);
-        poseStack.popPose();
+    public void render(MotherGolem entity, float entityYaw, float partialTick, PoseStack poseStack,
+                       MultiBufferSource bufferSource, int packedLight) {
+        if (!GeckoLibCache.getBakedModels().containsKey(getGeoModel().getModelResource(entity))) return;
+        super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
     }
 
     @Override
-    public ResourceLocation getTextureLocation(MotherGolem entity) {
-        return InventoryMenu.BLOCK_ATLAS;
+    public void preRender(PoseStack poseStack, MotherGolem animatable, BakedGeoModel model,
+                          MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender,
+                          float partialTick, int packedLight, int packedOverlay, int colour) {
+        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
+        if (!isReRender && animatable.isAwakenedPhase()) {
+            poseStack.scale(1.08F, 1.08F, 1.08F);
+        }
     }
 }

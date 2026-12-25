@@ -821,3 +821,39 @@
 - Confira a nova ficha **Programação Avançada** na aba Processos do **JEI**.
 
 **Observação:**
+
+
+---
+
+## Etapa 24 — Colocador Avançado, Divisão por Porcentagem e Golem Mãe Animada (GeckoLib)
+
+### 24.1 Colocador Avançado de Blocos (`advanced_block_placer`)
+- Receita no **JEI**: `1 Colocador de Blocos + 2 Redstones + 1 Lingote de Ouro + 1 Observador + 2 Lingotes de Ferro`.
+- **Modo Posições Escolhidas (com Pontos de Caminho):**
+  - Equipe o **Colocador Avançado** num golem, marque um **baú de coleta** (com 2 tipos de bloco, ex.: Pedregulho e Tijolos) e uma **Área**;
+  - Com a Batuta no modo **`Caminho`**, marque 2 ou 3 posições específicas (caixas ciano) onde deseja colocar blocos;
+  - *(Opcional)* No modo **`Filtro`** no baú de coleta, coloque o **1º bloco** no slot 1 (ex.: Pedregulho) e o **2º bloco** no slot 2 (ex.: Tijolos) → veja o golem colocar exatamente o bloco 1 no 1º ponto e o bloco 2 no 2º ponto!
+- **Modo Floresta Organizada (sem Pontos de Caminho):**
+  - Limpe os pontos de caminho (`Shift + clique` no modo Caminho), coloque **Mudas** no baú de coleta e marque uma **Área** sobre grama/terra → veja o golem plantar as mudas automaticamente em **grade espaçada 3×3**!
+
+**Observação:**
+
+### 24.2 Divisão por Porcentagem (`Dist: Porcentagem`)
+- Num golem de transporte com **Cérebro Simples ou Avançado**, marque **1 baú de coleta** (com itens, ex.: 1 pack de tábuas) e **2 ou 3 baús de entrega** (dica: coloque o filtro de coleta em **`Por viagem`** ou use itens em lotes pequenos para enxergar melhor a proporção!).
+- Abra a tela de peças do golem (`Shift + clique` com mão vazia):
+  - Clique no botão **`Dist:`** até aparecer **`Dist: Porcentagem (50/50)`**;
+  - Faça **`Shift + clique`** no mesmo botão **`Dist:`** para alternar entre os perfis **`50/50`**, **`70/30`**, **`80/20`**, **`60/25/15`** e **`50/30/20`** (passe o mouse por cima para ver a dica no tooltip!);
+  - Observe o golem entregando na proporção escolhida (ex.: em **`80/20`**, cerca de 4 entregas vão para o 1º baú a cada 1 entrega para o 2º baú);
+  - Teste **Copiar/Colar** (Batuta modo Copiar ou Cartão) e confira que tanto o modo `Porcentagem` quanto o perfil escolhido são preservados.
+- Confira também a nova ficha **Colocador Avançado e Divisão %** na aba Processos do **JEI**.
+
+**Observação:**
+
+### 24.3 Golem Mãe Animada com GeckoLib (`mother_golem`)
+- Invoque a **Golem Mãe** (pelo **Montador da Golem Mãe** ou pelo comando `/summon golemmancy:mother_golem`) perto de golems lutadores:
+  - Parada (`idle`): confira o novo modelo completo articulado (tronco metálico, **núcleo magenta pulsante girando no peito**, cabeça com coroa dourada, ombreiras e braços pesados) respirando suavemente;
+  - Andando (`walk`): confira o passo pesado com balanço de braços e pernas;
+  - Em combate: confira as animações de **golpe direto (`attack`)**, **onda de choque batendo os dois braços no chão (`slam`)** e **braços erguidos invocando Blobs na Fase 2 (`summon`)**!
+- **Para editar no Blockbench:** os arquivos estão em `assets/golemmancy/geo/entity/mother_golem.geo.json`, `animations/entity/mother_golem.animation.json` e `textures/entity/mother_golem.png` (recarregáveis ao vivo com `F3 + T`).
+
+**Observação:**

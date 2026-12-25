@@ -26,6 +26,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.item.BlockItem;
@@ -348,33 +349,81 @@ public class WorldBlockWorkGoal extends Goal {
 
     private void placeCarriedAt(BlockPos pos) {
         if (!isValidPlaceSpot(pos)) return;
-        for (ItemStack s : golem.getLoad()) {
-            if (s.isEmpty() || !(s.getItem() instanceof BlockItem bi)) continue;
-            BlockState state = bi.getBlock().defaultBlockState();
-            if (golem.level().setBlockAndUpdate(pos, state)) {
-                var item = s.getItem();
-                golem.takeFromLoad(st -> st.is(item), 1);
-                SoundType sound = state.getSoundType(golem.level(), pos, golem);
-                golem.level().playSound(null, pos, sound.getPlaceSound(), SoundSource.BLOCKS, 0.8F, 1.0F);
-                golem.swing(InteractionHand.MAIN_HAND);
-                golem.drainWind(2);
-            }
-            return;
+        ItemStack chosen = chooseCarriedBlockFor(pos);
+        if (chosen.isEmpty() || !(chosen.getItem() instanceof BlockItem bi)) return;
+        BlockState state = bi.getBlock().defaultBlockState();
+        if (golem.level().setBlockAndUpdate(pos, state)) {
+            var item = chosen.getItem();
+            golem.takeFromLoad(st -> st.is(item), 1);
+            SoundType sound = state.getSoundType(golem.level(), pos, golem);
+            golem.level().playSound(null, pos, sound.getPlaceSound(), SoundSource.BLOCKS, 0.8F, 1.0F);
+            golem.swing(InteractionHand.MAIN_HAND);
+            golem.drainWind(2);
         }
+    }
+
+    /**
+     * Escolhe qual bloco colocar em {@code pos}:
+     * no Colocador Avançado com posições marcadas (Waypoints), casa o índice da posição com o slot
+     * correspondente do filtro de coleta; com vários blocos carregados, alterna entre eles.
+     */
+    private ItemStack chooseCarriedBlockFor(BlockPos pos) {
+        if (golem.isAdvancedBlockPlacer()) {
+            List<BlockPos> waypoints = golem.getWaypoints();
+            int wpIdx = waypoints.indexOf(pos);
+            if (wpIdx >= 0) {
+                PointFilter filter = golem.getFilter(false);
+                ItemStack wanted = wpIdx < golem.getFilterSize() ? filter.getItem(wpIdx) : ItemStack.EMPTY;
+                if (!wanted.isEmpty()) {
+                    for (ItemStack s : golem.getLoad()) {
+                        if (!s.isEmpty() && s.getItem() instanceof BlockItem && ItemStack.isSameItem(s, wanted)) {
+                            return s;
+                        }
+                    }
+                    return ItemStack.EMPTY;
+                }
+            }
+            List<ItemStack> blockStacks = new java.util.ArrayList<>();
+            for (ItemStack s : golem.getLoad()) {
+                if (!s.isEmpty() && s.getItem() instanceof BlockItem) blockStacks.add(s);
+            }
+            if (blockStacks.size() > 1) {
+                return blockStacks.get(Math.floorMod(pos.getX() + pos.getZ(), blockStacks.size()));
+            }
+        }
+        for (ItemStack s : golem.getLoad()) {
+            if (!s.isEmpty() && s.getItem() instanceof BlockItem) return s;
+        }
+        return ItemStack.EMPTY;
     }
 
     @Nullable
     private BlockPos findPlaceSpot() {
+        // Colocador Avançado com posições escolhidas via Batuta modo Caminho (Waypoints — §3.4 / §7.3).
+        if (golem.isAdvancedBlockPlacer()) {
+            List<BlockPos> waypoints = golem.getWaypoints();
+            if (!waypoints.isEmpty()) {
+                for (BlockPos wp : waypoints) {
+                    if (isUnreachable(wp) || isReservedByOther(wp) || !isValidPlaceSpot(wp)) continue;
+                    return wp;
+                }
+                return null;
+            }
+        }
         BoundingBox area = golem.getWorkArea();
         BlockPos center = golem.getAreaCenter();
         if (area == null || center == null) return null;
+        boolean saplingGrid = golem.isAdvancedBlockPlacer() && carriesOrSourceHasSapling();
         int minY = center.getY();
-        int maxY = Math.min(area.maxY(), center.getY() + 1);
+        int maxY = saplingGrid ? center.getY() : Math.min(area.maxY(), center.getY() + 1);
         BlockPos best = null;
         double bestDist = Double.MAX_VALUE;
         for (int y = minY; y <= maxY; y++) {
             for (int x = area.minX(); x <= area.maxX(); x++) {
                 for (int z = area.minZ(); z <= area.maxZ(); z++) {
+                    if (saplingGrid && (Math.floorMod(x - center.getX(), 3) != 0 || Math.floorMod(z - center.getZ(), 3) != 0)) {
+                        continue;
+                    }
                     BlockPos p = new BlockPos(x, y, z);
                     if (isUnreachable(p) || isReservedByOther(p) || !isValidPlaceSpot(p)) continue;
                     double d = golem.distanceToSqr(x + 0.5, y + 0.5, z + 0.5);
@@ -386,6 +435,20 @@ public class WorldBlockWorkGoal extends Goal {
             }
         }
         return best;
+    }
+
+    private boolean carriesOrSourceHasSapling() {
+        for (ItemStack s : golem.getLoad()) {
+            if (s.is(ItemTags.SAPLINGS)) return true;
+        }
+        BlockPos pickup = golem.getPickupPos();
+        if (pickup == null) return false;
+        IItemHandler handler = golem.level().getCapability(Capabilities.ItemHandler.BLOCK, pickup, null);
+        if (handler == null) return false;
+        for (int i = 0; i < handler.getSlots(); i++) {
+            if (handler.getStackInSlot(i).is(ItemTags.SAPLINGS)) return true;
+        }
+        return false;
     }
 
     private boolean isValidPlaceSpot(BlockPos pos) {
