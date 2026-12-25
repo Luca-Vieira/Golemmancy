@@ -27,11 +27,11 @@ public class DecanterScreen extends AbstractContainerScreen<DecanterMenu> {
     @Override
     protected void init() {
         super.init();
-        recipeButton = addRenderableWidget(Button.builder(recipeLabel(), b -> {
+        recipeButton = addRenderableWidget(SteampunkButton.brass(leftPos + 8, topPos + 18, 160, 16, recipeLabel(), b -> {
             if (minecraft != null && minecraft.gameMode != null) {
                 minecraft.gameMode.handleInventoryButtonClick(menu.containerId, DecanterMenu.BUTTON_CYCLE_RECIPE);
             }
-        }).bounds(leftPos + 8, topPos + 18, 160, 16).build());
+        }));
     }
 
     private Component recipeLabel() {
@@ -55,14 +55,10 @@ public class DecanterScreen extends AbstractContainerScreen<DecanterMenu> {
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         int x = leftPos;
         int y = topPos;
-        graphics.fill(x, y, x + imageWidth, y + imageHeight, 0xFFC6C6C6);
-        graphics.fill(x, y, x + imageWidth, y + 1, 0xFFFFFFFF);
-        graphics.fill(x, y, x + 1, y + imageHeight, 0xFFFFFFFF);
-        graphics.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, 0xFF555555);
-        graphics.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, 0xFF555555);
+        SteampunkUi.drawPanel(graphics, x, y, imageWidth, imageHeight, 14);
 
         for (var slot : menu.slots) {
-            graphics.blitSprite(SLOT_SPRITE, x + slot.x - 1, y + slot.y - 1, 18, 18);
+            SteampunkUi.drawSlot(graphics, x + slot.x - 1, y + slot.y - 1);
         }
 
         var r = DecanterBlockEntity.recipeFor(menu.getData(DecanterBlockEntity.DATA_RECIPE));
@@ -75,7 +71,7 @@ public class DecanterScreen extends AbstractContainerScreen<DecanterMenu> {
         int by = y + DecanterMenu.SLOTS_Y + 4;
         int bw = 48;
         int bh = 8;
-        graphics.fill(bx - 1, by - 1, bx + bw + 1, by + bh + 1, 0xFF373737);
+        graphics.fill(bx - 1, by - 1, bx + bw + 1, by + bh + 1, 0xFF5A3720);
         graphics.fill(bx, by, bx + bw, by + bh, 0xFF555555);
         int progress = menu.getData(DecanterBlockEntity.DATA_PROGRESS);
         int total = Math.max(1, menu.getData(DecanterBlockEntity.DATA_TOTAL));
@@ -97,7 +93,7 @@ public class DecanterScreen extends AbstractContainerScreen<DecanterMenu> {
         ScreenText.drawStationHeader(graphics, font, title,
                 StationStatus.byId(menu.getData(DecanterBlockEntity.DATA_STATUS)),
                 imageWidth, titleLabelX, titleLabelY);
-        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
 
         int r = Math.floorMod(menu.getData(DecanterBlockEntity.DATA_RECIPE), DecanterBlockEntity.RECIPE_COUNT);
         Component req = Component.translatable("golemmancy.screen.decanter.req_" + r);
@@ -107,13 +103,13 @@ public class DecanterScreen extends AbstractContainerScreen<DecanterMenu> {
         if ((mask & StructureUpgrades.MASK_CRANK_ACTIVE) != 0) {
             String tag = "+50%";
             bx -= font.width(tag);
-            graphics.drawString(font, tag, bx, 72, 0x2E7D32, false);
+            graphics.drawString(font, tag, bx, 72, SteampunkUi.TEXT_OK, false);
             bx -= 4;
         }
         if ((mask & StructureUpgrades.MASK_ENERGY) != 0) {
             String tag = "RF";
             bx -= font.width(tag);
-            graphics.drawString(font, tag, bx, 72, 0xB82E22, false);
+            graphics.drawString(font, tag, bx, 72, SteampunkUi.TEXT_ERR, false);
             bx -= 4;
         }
         ScreenText.drawFitted(graphics, font, req, 8, 72, Math.max(30, bx - 8), 0x006064, false);

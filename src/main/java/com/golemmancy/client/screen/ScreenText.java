@@ -55,8 +55,22 @@ public final class ScreenText {
         int maxTitleW = Math.max(24, statusX - titleX - 6);
         String titleText = fit(font, title.getString(), maxTitleW);
 
-        graphics.drawString(font, titleText, titleX, titleY, 0x404040, false);
-        graphics.drawString(font, statusText, statusX, titleY, status.color(), false);
+        graphics.drawString(font, titleText, titleX, titleY, SteampunkUi.TEXT_TITLE, true);
+        graphics.drawString(font, statusText, statusX, titleY, brightenForDarkBg(status.color()), true);
+    }
+
+    /** Clareia cores de status originalmente pensadas para fundo cinza claro, garantindo contraste no Steampunk escuro. */
+    public static int brightenForDarkBg(int rgb) {
+        int r = (rgb >> 16) & 0xFF;
+        int g = (rgb >> 8) & 0xFF;
+        int b = rgb & 0xFF;
+        // Se a cor já é luminosa, mantém; senão, empurra em direção ao branco mantendo o matiz.
+        int lum = (r * 3 + g * 6 + b) / 10;
+        if (lum >= 145) return rgb;
+        r = Math.min(255, r + (255 - r) * 45 / 100 + 25);
+        g = Math.min(255, g + (255 - g) * 45 / 100 + 25);
+        b = Math.min(255, b + (255 - b) * 45 / 100 + 25);
+        return (r << 16) | (g << 8) | b;
     }
 
     /**

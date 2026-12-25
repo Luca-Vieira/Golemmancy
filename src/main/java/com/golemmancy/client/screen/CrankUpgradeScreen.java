@@ -29,11 +29,7 @@ public class CrankUpgradeScreen extends AbstractContainerScreen<CrankUpgradeMenu
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         int x = leftPos;
         int y = topPos;
-        graphics.fill(x, y, x + imageWidth, y + imageHeight, 0xFFC6C6C6);
-        graphics.fill(x, y, x + imageWidth, y + 1, 0xFFFFFFFF);
-        graphics.fill(x, y, x + 1, y + imageHeight, 0xFFFFFFFF);
-        graphics.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, 0xFF555555);
-        graphics.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, 0xFF555555);
+        SteampunkUi.drawPanel(graphics, x, y, imageWidth, imageHeight, 14);
     }
 
     @Override
@@ -54,13 +50,13 @@ public class CrankUpgradeScreen extends AbstractContainerScreen<CrankUpgradeMenu
             color = 0xAA2222;
         } else if (active) {
             line1 = Component.translatable("golemmancy.screen.crank.active");
-            color = 0x2E7D32;
+            color = SteampunkUi.TEXT_OK;
         } else {
             line1 = Component.translatable("golemmancy.screen.crank.waiting");
-            color = 0x404040;
+            color = SteampunkUi.TEXT_PRIMARY;
         }
         ScreenText.drawFitted(graphics, font, line1, 8, 28, imageWidth - 16, color, false);
         ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.crank.hint"),
-                8, 46, imageWidth - 16, 0x555555, false);
+                8, 46, imageWidth - 16, SteampunkUi.TEXT_MUTED, false);
     }
 }

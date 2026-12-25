@@ -24,11 +24,11 @@ public class DeliveryInterfaceScreen extends AbstractContainerScreen<DeliveryInt
     @Override
     protected void init() {
         super.init();
-        amountButton = addRenderableWidget(Button.builder(amountLabel(), b -> {
+        amountButton = addRenderableWidget(SteampunkButton.brass(leftPos + 120, topPos + DeliveryInterfaceMenu.GHOST_Y - 1, 48, 18, amountLabel(), b -> {
             if (minecraft != null && minecraft.gameMode != null) {
                 minecraft.gameMode.handleInventoryButtonClick(menu.containerId, DeliveryInterfaceMenu.BUTTON_CYCLE_AMOUNT);
             }
-        }).bounds(leftPos + 120, topPos + DeliveryInterfaceMenu.GHOST_Y - 1, 48, 18).build());
+        }));
     }
 
     private Component amountLabel() {
@@ -46,15 +46,11 @@ public class DeliveryInterfaceScreen extends AbstractContainerScreen<DeliveryInt
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         int x = leftPos;
         int y = topPos;
-        graphics.fill(x, y, x + imageWidth, y + imageHeight, 0xFFC6C6C6);
-        graphics.fill(x, y, x + imageWidth, y + 1, 0xFFFFFFFF);
-        graphics.fill(x, y, x + 1, y + imageHeight, 0xFFFFFFFF);
-        graphics.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, 0xFF555555);
-        graphics.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, 0xFF555555);
+        SteampunkUi.drawPanel(graphics, x, y, imageWidth, imageHeight, 14);
 
         for (int i = 0; i < menu.slots.size(); i++) {
             var slot = menu.slots.get(i);
-            graphics.blitSprite(SLOT_SPRITE, x + slot.x - 1, y + slot.y - 1, 18, 18);
+            SteampunkUi.drawSlot(graphics, x + slot.x - 1, y + slot.y - 1);
             if (i < DeliveryInterfaceMenu.INPUT_START) {
                 graphics.renderOutline(x + slot.x - 1, y + slot.y - 1, 18, 18, 0xFFC8A040);
             }
@@ -70,16 +66,16 @@ public class DeliveryInterfaceScreen extends AbstractContainerScreen<DeliveryInt
         String fittedStatus = ScreenText.fit(font, status.getString(), 68);
         int statusX = imageWidth - 8 - font.width(fittedStatus);
         ScreenText.drawFitted(graphics, font, title, titleLabelX, titleLabelY,
-                Math.max(40, statusX - titleLabelX - 4), 0x404040, false);
-        graphics.drawString(font, fittedStatus, statusX, titleLabelY, linked ? 0x2E7D32 : 0xAA2222, false);
+                Math.max(40, statusX - titleLabelX - 4), SteampunkUi.TEXT_PRIMARY, false);
+        graphics.drawString(font, fittedStatus, statusX, titleLabelY, linked ? SteampunkUi.TEXT_OK : 0xAA2222, false);
 
         ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.delivery.requests"),
-                8, 15, 110, 0x555555, false);
+                8, 15, 110, SteampunkUi.TEXT_MUTED, false);
         ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.delivery.input"),
-                8, 46, imageWidth - 16, 0x404040, false);
+                8, 46, imageWidth - 16, SteampunkUi.TEXT_PRIMARY, false);
         ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.delivery.output"),
-                8, 78, imageWidth - 16, 0x404040, false);
-        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
+                8, 78, imageWidth - 16, SteampunkUi.TEXT_PRIMARY, false);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
     }
 
     @Override

@@ -31,12 +31,9 @@ public class GolemAssemblerScreen extends AbstractContainerScreen<GolemAssembler
     @Override
     protected void init() {
         super.init();
-        addRenderableWidget(Button.builder(Component.literal("<"), b -> press(GolemAssemblerMenu.BUTTON_PREV))
-                .bounds(leftPos + 8, topPos + 18, 16, 16).build());
-        addRenderableWidget(Button.builder(Component.literal(">"), b -> press(GolemAssemblerMenu.BUTTON_NEXT))
-                .bounds(leftPos + 134, topPos + 18, 16, 16).build());
-        addRenderableWidget(Button.builder(Component.literal("×"), b -> press(GolemAssemblerMenu.BUTTON_CLEAR))
-                .bounds(leftPos + 152, topPos + 18, 16, 16).build());
+        addRenderableWidget(SteampunkButton.brass(leftPos + 8, topPos + 18, 16, 16, Component.literal("<"), b -> press(GolemAssemblerMenu.BUTTON_PREV)));
+        addRenderableWidget(SteampunkButton.brass(leftPos + 134, topPos + 18, 16, 16, Component.literal(">"), b -> press(GolemAssemblerMenu.BUTTON_NEXT)));
+        addRenderableWidget(SteampunkButton.brass(leftPos + 152, topPos + 18, 16, 16, Component.literal("×"), b -> press(GolemAssemblerMenu.BUTTON_CLEAR)));
     }
 
     private void press(int id) {
@@ -62,17 +59,13 @@ public class GolemAssemblerScreen extends AbstractContainerScreen<GolemAssembler
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         int x = leftPos;
         int y = topPos;
-        graphics.fill(x, y, x + imageWidth, y + imageHeight, 0xFFC6C6C6);
-        graphics.fill(x, y, x + imageWidth, y + 1, 0xFFFFFFFF);
-        graphics.fill(x, y, x + 1, y + imageHeight, 0xFFFFFFFF);
-        graphics.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, 0xFF555555);
-        graphics.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, 0xFF555555);
+        SteampunkUi.drawPanel(graphics, x, y, imageWidth, imageHeight, 14);
 
         // Caixa da receita selecionada.
-        graphics.fill(x + 26, y + 18, x + 132, y + 34, 0xFF8B8B8B);
+        graphics.fill(x + 26, y + 18, x + 132, y + 34, 0xFF1A1513);
 
         for (var slot : menu.slots) {
-            graphics.blitSprite(SLOT_SPRITE, x + slot.x - 1, y + slot.y - 1, 18, 18);
+            SteampunkUi.drawSlot(graphics, x + slot.x - 1, y + slot.y - 1);
         }
         // Borda dourada no espaço opcional de catalisador.
         graphics.renderOutline(x + GolemAssemblerMenu.CATALYST_X - 2, y + GolemAssemblerMenu.CATALYST_Y - 2, 20, 20, 0xFFC8A040);
@@ -100,8 +93,8 @@ public class GolemAssemblerScreen extends AbstractContainerScreen<GolemAssembler
         int by = y + GolemAssemblerMenu.INPUT_Y + 4;
         int bw = 28;
         int bh = 8;
-        graphics.fill(bx - 1, by - 1, bx + bw + 1, by + bh + 1, 0xFF373737);
-        graphics.fill(bx, by, bx + bw, by + bh, 0xFF8B8B8B);
+        graphics.fill(bx - 1, by - 1, bx + bw + 1, by + bh + 1, 0xFF5A3720);
+        graphics.fill(bx, by, bx + bw, by + bh, 0xFF1A1513);
         int progress = menu.getData(GolemAssemblerBlockEntity.DATA_PROGRESS);
         int total = Math.max(1, menu.getData(GolemAssemblerBlockEntity.DATA_TOTAL));
         int fill = Math.clamp((int) ((long) progress * bw / total), 0, bw);
@@ -115,7 +108,7 @@ public class GolemAssemblerScreen extends AbstractContainerScreen<GolemAssembler
         ScreenText.drawStationHeader(graphics, font, title,
                 StationStatus.byId(menu.getData(GolemAssemblerBlockEntity.DATA_STATUS)),
                 imageWidth, titleLabelX, titleLabelY);
-        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
 
         GolemAssemblyRecipe recipe = selectedRecipe();
         if (recipe == null) {

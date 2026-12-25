@@ -29,14 +29,10 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
     @Override
     protected void init() {
         super.init();
-        addRenderableWidget(Button.builder(Component.literal("<"), b -> press(ResearchBenchMenu.BUTTON_PREV))
-                .bounds(leftPos + 8, topPos + 18, 16, 16).build());
-        addRenderableWidget(Button.builder(Component.literal(">"), b -> press(ResearchBenchMenu.BUTTON_NEXT))
-                .bounds(leftPos + 152, topPos + 18, 16, 16).build());
-        researchButton = addRenderableWidget(Button.builder(
-                        Component.translatable("golemmancy.screen.research.button"),
-                        b -> press(ResearchBenchMenu.BUTTON_RESEARCH))
-                .bounds(leftPos + 92, topPos + 57, 76, 18).build());
+        addRenderableWidget(SteampunkButton.brass(leftPos + 8, topPos + 18, 16, 16, Component.literal("<"), b -> press(ResearchBenchMenu.BUTTON_PREV)));
+        addRenderableWidget(SteampunkButton.brass(leftPos + 152, topPos + 18, 16, 16, Component.literal(">"), b -> press(ResearchBenchMenu.BUTTON_NEXT)));
+        researchButton = addRenderableWidget(SteampunkButton.brass(leftPos + 92, topPos + 57, 76, 18, 
+                        Component.translatable("golemmancy.screen.research.button"), b -> press(ResearchBenchMenu.BUTTON_RESEARCH)));
     }
 
     private void press(int id) {
@@ -65,17 +61,13 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         int x = leftPos;
         int y = topPos;
-        graphics.fill(x, y, x + imageWidth, y + imageHeight, 0xFFC6C6C6);
-        graphics.fill(x, y, x + imageWidth, y + 1, 0xFFFFFFFF);
-        graphics.fill(x, y, x + 1, y + imageHeight, 0xFFFFFFFF);
-        graphics.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, 0xFF555555);
-        graphics.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, 0xFF555555);
+        SteampunkUi.drawPanel(graphics, x, y, imageWidth, imageHeight, 14);
 
         // Caixa do projeto selecionado.
-        graphics.fill(x + 26, y + 18, x + 150, y + 34, 0xFF8B8B8B);
+        graphics.fill(x + 26, y + 18, x + 150, y + 34, 0xFF1A1513);
 
         for (var slot : menu.slots) {
-            graphics.blitSprite(SLOT_SPRITE, x + slot.x - 1, y + slot.y - 1, 18, 18);
+            SteampunkUi.drawSlot(graphics, x + slot.x - 1, y + slot.y - 1);
         }
 
         // Ícones fantasmas das até 4 amostras exigidas logo acima dos espaços de entrada.
@@ -96,7 +88,7 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
         int by = y + 80;
         int bw = 160;
         int bh = 8;
-        graphics.fill(bx - 1, by - 1, bx + bw + 1, by + bh + 1, 0xFF373737);
+        graphics.fill(bx - 1, by - 1, bx + bw + 1, by + bh + 1, 0xFF5A3720);
         graphics.fill(bx, by, bx + bw, by + bh, 0xFF606060);
         int progress = menu.getData(ResearchBenchBlockEntity.DATA_PROGRESS);
         int total = Math.max(1, menu.getData(ResearchBenchBlockEntity.DATA_TOTAL));
@@ -136,9 +128,9 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
         String fittedState = ScreenText.fit(font, stateLabel.getString(), 78);
         int stateX = imageWidth - 8 - font.width(fittedState);
         ScreenText.drawFitted(graphics, font, title, titleLabelX, titleLabelY,
-                Math.max(40, stateX - titleLabelX - 4), 0x404040, false);
+                Math.max(40, stateX - titleLabelX - 4), SteampunkUi.TEXT_PRIMARY, false);
         graphics.drawString(font, fittedState, stateX, titleLabelY, stateColor, false);
-        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
 
         ResearchNodes.Node node = ResearchNodes.byIndex(menu.getData(ResearchBenchBlockEntity.DATA_NODE));
         if (node != null) {
@@ -161,7 +153,7 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
     private static int stateColor(int state) {
         return switch (state) {
             case ResearchBenchBlockEntity.STATE_LOCKED -> 0xAA2222;
-            case ResearchBenchBlockEntity.STATE_DONE, ResearchBenchBlockEntity.STATE_GOLEM_WORKING -> 0x2E7D32;
+            case ResearchBenchBlockEntity.STATE_DONE, ResearchBenchBlockEntity.STATE_GOLEM_WORKING -> SteampunkUi.TEXT_OK;
             case ResearchBenchBlockEntity.STATE_NEED_SAMPLES -> 0x8A6D00;
             default -> 0x2060A0;
         };

@@ -34,20 +34,16 @@ public class ChargingStationScreen extends AbstractContainerScreen<ChargingStati
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         int x = leftPos;
         int y = topPos;
-        graphics.fill(x, y, x + imageWidth, y + imageHeight, 0xFFC6C6C6);
-        graphics.fill(x, y, x + imageWidth, y + 1, 0xFFFFFFFF);
-        graphics.fill(x, y, x + 1, y + imageHeight, 0xFFFFFFFF);
-        graphics.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, 0xFF555555);
-        graphics.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, 0xFF555555);
+        SteampunkUi.drawPanel(graphics, x, y, imageWidth, imageHeight, 14);
 
         for (var slot : menu.slots) {
-            graphics.blitSprite(SLOT_SPRITE, x + slot.x - 1, y + slot.y - 1, 18, 18);
+            SteampunkUi.drawSlot(graphics, x + slot.x - 1, y + slot.y - 1);
         }
 
         int bx = x + BAR_X;
         int by = y + BAR_Y;
-        graphics.fill(bx - 1, by - 1, bx + BAR_W + 1, by + BAR_H + 1, 0xFF373737);
-        graphics.fill(bx, by, bx + BAR_W, by + BAR_H, 0xFF8B8B8B);
+        graphics.fill(bx - 1, by - 1, bx + BAR_W + 1, by + BAR_H + 1, 0xFF5A3720);
+        graphics.fill(bx, by, bx + BAR_W, by + BAR_H, 0xFF1A1513);
         int rot = menu.getData(ChargingStationBlockEntity.DATA_ROTATION);
         int max = Math.max(1, menu.getData(ChargingStationBlockEntity.DATA_MAX_ROTATION));
         int fill = Math.clamp((int) ((long) rot * BAR_W / max), 0, BAR_W);
@@ -62,7 +58,7 @@ public class ChargingStationScreen extends AbstractContainerScreen<ChargingStati
         ScreenText.drawStationHeader(graphics, font, title,
                 StationStatus.byId(menu.getData(ChargingStationBlockEntity.DATA_STATUS)),
                 imageWidth, titleLabelX, titleLabelY);
-        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
 
         int rot = menu.getData(ChargingStationBlockEntity.DATA_ROTATION);
         int max = Math.max(1, menu.getData(ChargingStationBlockEntity.DATA_MAX_ROTATION));
@@ -73,12 +69,12 @@ public class ChargingStationScreen extends AbstractContainerScreen<ChargingStati
         Component slotsLabel = Component.translatable("golemmancy.screen.charger.slots", active, capacity);
         String slotsFitted = ScreenText.fit(font, slotsLabel.getString(), BAR_W / 2);
         int slotsX = BAR_X + BAR_W - font.width(slotsFitted);
-        graphics.drawString(font, slotsFitted, slotsX, BAR_Y - 9, 0x404040, false);
+        graphics.drawString(font, slotsFitted, slotsX, BAR_Y - 9, SteampunkUi.TEXT_PRIMARY, false);
         ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.charger.rotation", pct),
-                BAR_X, BAR_Y - 9, slotsX - BAR_X - 4, 0x404040, false);
+                BAR_X, BAR_Y - 9, slotsX - BAR_X - 4, SteampunkUi.TEXT_PRIMARY, false);
 
         ScreenText.drawCenteredFitted(graphics, font, Component.translatable("golemmancy.screen.charger.repair"),
-                imageWidth / 2, 40, imageWidth - 16, 0x404040, false);
+                imageWidth / 2, 40, imageWidth - 16, SteampunkUi.TEXT_PRIMARY, false);
     }
 
     @Override

@@ -35,19 +35,15 @@ public class MinerScreen extends AbstractContainerScreen<MinerMenu> {
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         int x = leftPos;
         int y = topPos;
-        graphics.fill(x, y, x + imageWidth, y + imageHeight, 0xFFC6C6C6);
-        graphics.fill(x, y, x + imageWidth, y + 1, 0xFFFFFFFF);
-        graphics.fill(x, y, x + 1, y + imageHeight, 0xFFFFFFFF);
-        graphics.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, 0xFF555555);
-        graphics.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, 0xFF555555);
+        SteampunkUi.drawPanel(graphics, x, y, imageWidth, imageHeight, 14);
 
         for (var slot : menu.slots) {
-            graphics.blitSprite(SLOT_SPRITE, x + slot.x - 1, y + slot.y - 1, 18, 18);
+            SteampunkUi.drawSlot(graphics, x + slot.x - 1, y + slot.y - 1);
         }
 
         int bx = x + BAR_X;
         int by = y + BAR_Y;
-        graphics.fill(bx - 1, by - 1, bx + BAR_W + 1, by + BAR_H + 1, 0xFF373737);
+        graphics.fill(bx - 1, by - 1, bx + BAR_W + 1, by + BAR_H + 1, 0xFF5A3720);
         graphics.fill(bx, by, bx + BAR_W, by + BAR_H, 0xFF555555);
 
         int progress = menu.getData(MinerBlockEntity.DATA_PROGRESS);
@@ -64,7 +60,7 @@ public class MinerScreen extends AbstractContainerScreen<MinerMenu> {
         ScreenText.drawStationHeader(graphics, font, title,
                 StationStatus.byId(menu.getData(MinerBlockEntity.DATA_STATUS)),
                 imageWidth, titleLabelX, titleLabelY);
-        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
 
         // Desenha selos à direita primeiro para limitar a largura do texto de modo à esquerda (zero sobreposição).
         int mask = menu.getData(MinerBlockEntity.DATA_UPGRADES);
@@ -72,32 +68,32 @@ public class MinerScreen extends AbstractContainerScreen<MinerMenu> {
         if ((mask & StructureUpgrades.MASK_NETHER) != 0) {
             String tag = "Nether";
             bx -= font.width(tag);
-            graphics.drawString(font, tag, bx, 62, 0xA82010, false);
+            graphics.drawString(font, tag, bx, 62, SteampunkUi.TEXT_ERR, false);
             bx -= 4;
         }
         if ((mask & StructureUpgrades.MASK_CRANK_ACTIVE) != 0) {
             String tag = "+50%";
             bx -= font.width(tag);
-            graphics.drawString(font, tag, bx, 62, 0x2E7D32, false);
+            graphics.drawString(font, tag, bx, 62, SteampunkUi.TEXT_OK, false);
             bx -= 4;
         }
         if ((mask & StructureUpgrades.MASK_ENERGY) != 0) {
             String tag = "RF";
             bx -= font.width(tag);
-            graphics.drawString(font, tag, bx, 62, 0xB82E22, false);
+            graphics.drawString(font, tag, bx, 62, SteampunkUi.TEXT_ERR, false);
             bx -= 4;
         }
         if ((mask & StructureUpgrades.MASK_FLUID) != 0) {
             String tag = "mB";
             bx -= font.width(tag);
-            graphics.drawString(font, tag, bx, 62, 0x2268A8, false);
+            graphics.drawString(font, tag, bx, 62, SteampunkUi.TEXT_INFO, false);
             bx -= 4;
         }
 
         boolean nether = menu.getData(MinerBlockEntity.DATA_NETHER) != 0;
         Component mode = Component.translatable(nether ? "golemmancy.screen.miner.mode_nether"
                 : "golemmancy.screen.miner.mode_overworld");
-        ScreenText.drawFitted(graphics, font, mode, 8, 62, Math.max(30, bx - 8), nether ? 0xA82010 : 0x404040, false);
+        ScreenText.drawFitted(graphics, font, mode, 8, 62, Math.max(30, bx - 8), nether ? SteampunkUi.TEXT_ERR : SteampunkUi.TEXT_PRIMARY, false);
     }
 
     @Override

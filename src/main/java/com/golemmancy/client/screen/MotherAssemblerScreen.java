@@ -30,12 +30,12 @@ public class MotherAssemblerScreen extends AbstractContainerScreen<MotherAssembl
     @Override
     protected void init() {
         super.init();
-        summonButton = addRenderableWidget(Button.builder(
+        summonButton = addRenderableWidget(SteampunkButton.brass(leftPos + 8, topPos + 82, 160, 16, 
                 Component.translatable("golemmancy.screen.mother.summon"), b -> {
                     if (minecraft != null && minecraft.gameMode != null) {
                         minecraft.gameMode.handleInventoryButtonClick(menu.containerId, MotherAssemblerMenu.BUTTON_SUMMON);
                     }
-                }).bounds(leftPos + 8, topPos + 82, 160, 16).build());
+                }));
     }
 
     @Override
@@ -60,14 +60,10 @@ public class MotherAssemblerScreen extends AbstractContainerScreen<MotherAssembl
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         int x = leftPos;
         int y = topPos;
-        graphics.fill(x, y, x + imageWidth, y + imageHeight, 0xFFC6C6C6);
-        graphics.fill(x, y, x + imageWidth, y + 1, 0xFFFFFFFF);
-        graphics.fill(x, y, x + 1, y + imageHeight, 0xFFFFFFFF);
-        graphics.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, 0xFF555555);
-        graphics.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, 0xFF555555);
+        SteampunkUi.drawPanel(graphics, x, y, imageWidth, imageHeight, 14);
 
         for (var slot : menu.slots) {
-            graphics.blitSprite(SLOT_SPRITE, x + slot.x - 1, y + slot.y - 1, 18, 18);
+            SteampunkUi.drawSlot(graphics, x + slot.x - 1, y + slot.y - 1);
         }
 
         // Fantasma dos 2 itens pedidos pelo estágio atual quando os slots estão vazios.
@@ -83,7 +79,7 @@ public class MotherAssemblerScreen extends AbstractContainerScreen<MotherAssembl
         int by = y + 20;
         int bw = 160;
         int bh = 10;
-        graphics.fill(bx - 1, by - 1, bx + bw + 1, by + bh + 1, 0xFF373737);
+        graphics.fill(bx - 1, by - 1, bx + bw + 1, by + bh + 1, 0xFF5A3720);
         graphics.fill(bx, by, bx + bw, by + bh, 0xFF4A4A4A);
         int percent = Math.clamp(menu.getData(MotherAssemblerBlockEntity.DATA_PERCENT), 0, 100);
         int fill = percent * bw / 100;
@@ -111,7 +107,7 @@ public class MotherAssemblerScreen extends AbstractContainerScreen<MotherAssembl
         ScreenText.drawStationHeader(graphics, font, title,
                 StationStatus.byId(menu.getData(MotherAssemblerBlockEntity.DATA_STATUS)),
                 imageWidth, titleLabelX, titleLabelY);
-        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
 
         int stage = menu.getData(MotherAssemblerBlockEntity.DATA_STAGE);
         int percent = menu.getData(MotherAssemblerBlockEntity.DATA_PERCENT);
@@ -134,18 +130,18 @@ public class MotherAssemblerScreen extends AbstractContainerScreen<MotherAssembl
             int dR = menu.getData(MotherAssemblerBlockEntity.DATA_DONE_RES);
             int nR = menu.getData(MotherAssemblerBlockEntity.DATA_NEED_RES);
             String itemsLine = "A: " + dA + "/" + nA + "  B: " + dB + "/" + nB;
-            ScreenText.drawFitted(graphics, font, Component.literal(itemsLine), tx, 49, maxW, 0x404040, false);
+            ScreenText.drawFitted(graphics, font, Component.literal(itemsLine), tx, 49, maxW, SteampunkUi.TEXT_PRIMARY, false);
             String unit = req.usesJuice() ? " mB Suco" : " RF";
             ScreenText.drawFitted(graphics, font, Component.literal(dR + "/" + nR + unit), tx, 60, maxW,
-                    req.usesJuice() ? 0x2E7D32 : 0xB82E22, false);
+                    req.usesJuice() ? SteampunkUi.TEXT_OK : SteampunkUi.TEXT_ERR, false);
         } else {
             Component ready = Component.translatable("golemmancy.screen.mother.ready_hint");
-            ScreenText.drawFitted(graphics, font, ready, tx, 49, maxW, 0x2E7D32, false);
+            ScreenText.drawFitted(graphics, font, ready, tx, 49, maxW, SteampunkUi.TEXT_OK, false);
         }
 
         Component army = Component.translatable("golemmancy.screen.mother.fighters",
                 fighters, MotherAssemblerBlockEntity.MAX_FIGHTERS);
-        int armyColor = (fighters >= 1 && fighters <= MotherAssemblerBlockEntity.MAX_FIGHTERS) ? 0x2E7D32 : 0x8A6D00;
+        int armyColor = (fighters >= 1 && fighters <= MotherAssemblerBlockEntity.MAX_FIGHTERS) ? SteampunkUi.TEXT_OK : 0x8A6D00;
         ScreenText.drawFitted(graphics, font, army, 8, 70, imageWidth - 16, armyColor, false);
     }
 

@@ -32,21 +32,12 @@ public class AdvancedTableScreen extends AbstractContainerScreen<AdvancedTableMe
     @Override
     protected void init() {
         super.init();
-        addRenderableWidget(Button.builder(Component.translatable("golemmancy.screen.table.clear"), b -> press(AdvancedTableMenu.BUTTON_CLEAR_PATTERN))
-                .bounds(leftPos + 7, topPos + 80, 42, 14)
-                .build());
-        addRenderableWidget(Button.builder(Component.literal("<"), b -> press(AdvancedTableMenu.BUTTON_ADV_PREV))
-                .bounds(leftPos + 51, topPos + 80, 14, 14)
-                .tooltip(Tooltip.create(Component.translatable("golemmancy.screen.table.adv_cycle")))
-                .build());
-        addRenderableWidget(Button.builder(Component.literal(">"), b -> press(AdvancedTableMenu.BUTTON_ADV_NEXT))
-                .bounds(leftPos + 67, topPos + 80, 14, 14)
-                .tooltip(Tooltip.create(Component.translatable("golemmancy.screen.table.adv_cycle")))
-                .build());
-        freeButton = addRenderableWidget(Button.builder(freeLabel(), b -> press(AdvancedTableMenu.BUTTON_FREE_CRAFTING))
-                .bounds(leftPos + 88, topPos + 80, 78, 14)
-                .tooltip(Tooltip.create(Component.translatable("golemmancy.screen.station.free_crafting.tooltip")))
-                .build());
+        addRenderableWidget(SteampunkButton.brass(leftPos + 7, topPos + 80, 42, 14, Component.translatable("golemmancy.screen.table.clear"), b -> press(AdvancedTableMenu.BUTTON_CLEAR_PATTERN)));
+        addRenderableWidget(SteampunkButton.brass(leftPos + 51, topPos + 80, 14, 14,
+                Component.literal("<"), b -> press(AdvancedTableMenu.BUTTON_ADV_PREV))
+                .withTooltip(Component.translatable("golemmancy.screen.table.adv_cycle")));
+        addRenderableWidget(SteampunkButton.brass(leftPos + 67, topPos + 80, 14, 14, Component.literal(">"), b -> press(AdvancedTableMenu.BUTTON_ADV_NEXT)).withTooltip(Component.translatable("golemmancy.screen.table.adv_cycle")));
+        freeButton = addRenderableWidget(SteampunkButton.brass(leftPos + 88, topPos + 80, 78, 14, freeLabel(), b -> press(AdvancedTableMenu.BUTTON_FREE_CRAFTING)).withTooltip(Component.translatable("golemmancy.screen.station.free_crafting.tooltip")));
     }
 
     private void press(int id) {
@@ -76,14 +67,10 @@ public class AdvancedTableScreen extends AbstractContainerScreen<AdvancedTableMe
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         int x = leftPos;
         int y = topPos;
-        graphics.fill(x, y, x + imageWidth, y + imageHeight, 0xFFC6C6C6);
-        graphics.fill(x, y, x + imageWidth, y + 1, 0xFFFFFFFF);
-        graphics.fill(x, y, x + 1, y + imageHeight, 0xFFFFFFFF);
-        graphics.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, 0xFF555555);
-        graphics.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, 0xFF555555);
+        SteampunkUi.drawPanel(graphics, x, y, imageWidth, imageHeight, 14);
 
         for (var slot : menu.slots) {
-            graphics.blitSprite(SLOT_SPRITE, x + slot.x - 1, y + slot.y - 1, 18, 18);
+            SteampunkUi.drawSlot(graphics, x + slot.x - 1, y + slot.y - 1);
         }
 
         // Borda dourada em volta da grade fantasma e da prévia do resultado.
@@ -95,8 +82,8 @@ public class AdvancedTableScreen extends AbstractContainerScreen<AdvancedTableMe
         int by = y + AdvancedTableMenu.PREVIEW_Y + 22;
         int bw = 12;
         int bh = 30;
-        graphics.fill(bx - 1, by - 1, bx + bw + 1, by + bh + 1, 0xFF373737);
-        graphics.fill(bx, by, bx + bw, by + bh, 0xFF8B8B8B);
+        graphics.fill(bx - 1, by - 1, bx + bw + 1, by + bh + 1, 0xFF5A3720);
+        graphics.fill(bx, by, bx + bw, by + bh, 0xFF1A1513);
         int progress = menu.getData(AdvancedTableBlockEntity.DATA_PROGRESS);
         int total = Math.max(1, menu.getData(AdvancedTableBlockEntity.DATA_TOTAL));
         int fill = Math.clamp((int) ((long) progress * bh / total), 0, bh);
@@ -110,12 +97,12 @@ public class AdvancedTableScreen extends AbstractContainerScreen<AdvancedTableMe
         ScreenText.drawStationHeader(graphics, font, title,
                 StationStatus.byId(menu.getData(AdvancedTableBlockEntity.DATA_STATUS)),
                 imageWidth, titleLabelX, titleLabelY);
-        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
 
         ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.table.pattern"),
-                AdvancedTableMenu.PATTERN_X, 15, 56, 0x404040, false);
+                AdvancedTableMenu.PATTERN_X, 15, 56, SteampunkUi.TEXT_PRIMARY, false);
         ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.table.inputs"),
-                AdvancedTableMenu.INPUT_X, 15, 62, 0x404040, false);
+                AdvancedTableMenu.INPUT_X, 15, 62, SteampunkUi.TEXT_PRIMARY, false);
 
         // Desenha selos dos upgrades acoplados à direita primeiro para calcular o espaço exato da receita à esquerda.
         int mask = menu.getData(AdvancedTableBlockEntity.DATA_UPGRADES);
@@ -123,19 +110,19 @@ public class AdvancedTableScreen extends AbstractContainerScreen<AdvancedTableMe
         if ((mask & StructureUpgrades.MASK_CRANK_ACTIVE) != 0) {
             String tag = "+50%";
             bx -= font.width(tag);
-            graphics.drawString(font, tag, bx, 97, 0x2E7D32, false);
+            graphics.drawString(font, tag, bx, 97, SteampunkUi.TEXT_OK, false);
             bx -= 4;
         }
         if ((mask & StructureUpgrades.MASK_ENERGY) != 0) {
             String tag = "RF";
             bx -= font.width(tag);
-            graphics.drawString(font, tag, bx, 97, 0xB82E22, false);
+            graphics.drawString(font, tag, bx, 97, SteampunkUi.TEXT_ERR, false);
             bx -= 4;
         }
         if ((mask & StructureUpgrades.MASK_FLUID) != 0) {
             String tag = "mB";
             bx -= font.width(tag);
-            graphics.drawString(font, tag, bx, 97, 0x2268A8, false);
+            graphics.drawString(font, tag, bx, 97, SteampunkUi.TEXT_INFO, false);
             bx -= 4;
         }
 

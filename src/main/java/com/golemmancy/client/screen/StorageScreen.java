@@ -88,17 +88,17 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             tabButtons.clear();
             for (int i = 0; i < StorageInterfaceMenu.TABS; i++) {
                 int tab = i;
-                Button button = Button.builder(tabName(tab), b -> selectTab(tab))
-                        .bounds(leftPos + 2 + i * 62, topPos - 15, 60, 14).build();
+                Button button = SteampunkButton.tab(leftPos + 2 + i * 62, topPos - 15, 60, 14, tabName(tab), b -> selectTab(tab));
                 tabButtons.add(addRenderableWidget(button));
             }
-            cancelButton = addRenderableWidget(Button.builder(Component.literal("×"), b -> pressButton(StorageInterfaceMenu.BUTTON_CANCEL))
-                    .bounds(leftPos + imageWidth - 20, topPos + StorageInterfaceMenu.OUTPUT_Y - 12, 12, 11)
-                    .tooltip(Tooltip.create(Component.translatable("golemmancy.screen.storage.cancel"))).build());
-            clearPatternButton = addRenderableWidget(Button.builder(Component.literal("×"),
-                            b -> pressButton(StorageInterfaceMenu.BUTTON_CLEAR_PATTERN))
-                    .bounds(leftPos + StorageInterfaceMenu.PATTERN_X + 42, topPos + StorageInterfaceMenu.CRAFT_Y - 12, 12, 11)
-                    .tooltip(Tooltip.create(Component.translatable("golemmancy.screen.storage.clear_pattern"))).build());
+            cancelButton = addRenderableWidget(SteampunkButton.copper(
+                    leftPos + imageWidth - 20, topPos + StorageInterfaceMenu.OUTPUT_Y - 12, 12, 11,
+                    Component.literal("×"), b -> pressButton(StorageInterfaceMenu.BUTTON_CANCEL))
+                    .withTooltip(Component.translatable("golemmancy.screen.storage.cancel")));
+            clearPatternButton = addRenderableWidget(SteampunkButton.copper(
+                    leftPos + StorageInterfaceMenu.PATTERN_X + 42, topPos + StorageInterfaceMenu.CRAFT_Y - 12, 12, 11,
+                    Component.literal("×"), b -> pressButton(StorageInterfaceMenu.BUTTON_CLEAR_PATTERN))
+                    .withTooltip(Component.translatable("golemmancy.screen.storage.clear_pattern")));
             updateWidgets();
         }
     }
@@ -328,11 +328,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         int x = leftPos;
         int y = topPos;
-        graphics.fill(x, y, x + imageWidth, y + imageHeight, 0xFFC6C6C6);
-        graphics.fill(x, y, x + imageWidth, y + 1, 0xFFFFFFFF);
-        graphics.fill(x, y, x + 1, y + imageHeight, 0xFFFFFFFF);
-        graphics.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, 0xFF555555);
-        graphics.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, 0xFF555555);
+        SteampunkUi.drawPanel(graphics, x, y, imageWidth, imageHeight, 14);
 
         // Lista (ou a fila)
         int hovered = indexAt(mouseX, mouseY);
@@ -342,7 +338,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             for (int col = 0; col < StorageMenu.COLUMNS; col++) {
                 int sx = x + StorageMenu.GRID_X + col * 18;
                 int sy = y + StorageMenu.GRID_Y + row * 18;
-                graphics.blitSprite(SLOT_SPRITE, sx - 1, sy - 1, 18, 18);
+                SteampunkUi.drawSlot(graphics, sx - 1, sy - 1);
                 int index = (scrollRow + row) * StorageMenu.COLUMNS + col;
                 if (index < visible.size()) {
                     StorageEntry entry = visible.get(index);
@@ -356,7 +352,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         // Barra de rolagem
         int trackTop = y + StorageMenu.GRID_Y - 1;
         int trackHeight = rows() * 18;
-        graphics.fill(x + SCROLL_X, trackTop, x + SCROLL_X + SCROLL_WIDTH, trackTop + trackHeight, 0xFF8B8B8B);
+        graphics.fill(x + SCROLL_X, trackTop, x + SCROLL_X + SCROLL_WIDTH, trackTop + trackHeight, 0xFF1A1513);
         int max = maxScroll();
         int knobHeight = max == 0 ? trackHeight : Math.max(12, trackHeight * rows() / (rows() + max));
         int knobY = max == 0 ? trackTop : trackTop + (trackHeight - knobHeight) * scrollRow / max;
@@ -365,7 +361,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         // Espaços de inventário (entrada, saída e jogador), só os da aba atual
         for (var slot : menu.slots) {
             if (!slot.isActive()) continue;
-            graphics.blitSprite(SLOT_SPRITE, x + slot.x - 1, y + slot.y - 1, 18, 18);
+            SteampunkUi.drawSlot(graphics, x + slot.x - 1, y + slot.y - 1);
         }
         if (craftingTab()) {
             // A grade da receita é só desenho: um véu azulado diferencia dos espaços de verdade.
@@ -382,7 +378,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         int x = leftPos + StorageMenu.GRID_X;
         int width = StorageMenu.COLUMNS * 18;
         int hovered = queueRowAt(mouseX, mouseY);
-        graphics.fill(x - 1, topPos + StorageMenu.GRID_Y - 1, x + width - 1, topPos + StorageMenu.GRID_Y + rows() * 18 - 1, 0xFF8B8B8B);
+        graphics.fill(x - 1, topPos + StorageMenu.GRID_Y - 1, x + width - 1, topPos + StorageMenu.GRID_Y + rows() * 18 - 1, 0xFF1A1513);
         if (queue.isEmpty()) {
             Component empty = Component.translatable("golemmancy.screen.storage.queue.empty");
             graphics.drawString(font, empty, x + (width - font.width(empty)) / 2, topPos + StorageMenu.GRID_Y + rows() * 9 - 4,
@@ -427,26 +423,26 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         int titleMaxW = queueTab() ? imageWidth - 16 : 84;
-        ScreenText.drawFitted(graphics, font, title, titleLabelX, titleLabelY, titleMaxW, 0x404040, false);
-        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
+        ScreenText.drawFitted(graphics, font, title, titleLabelX, titleLabelY, titleMaxW, SteampunkUi.TEXT_PRIMARY, false);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
         if (network != null && craftingTab()) {
             graphics.drawString(font, Component.translatable("golemmancy.screen.storage.pattern"),
-                    StorageInterfaceMenu.PATTERN_X, StorageInterfaceMenu.CRAFT_Y - 10, 0x404040, false);
+                    StorageInterfaceMenu.PATTERN_X, StorageInterfaceMenu.CRAFT_Y - 10, SteampunkUi.TEXT_PRIMARY, false);
             graphics.drawString(font, Component.translatable("golemmancy.screen.storage.output_short"),
-                    StorageInterfaceMenu.CRAFT_OUTPUT_X, StorageInterfaceMenu.CRAFT_Y - 10, 0x404040, false);
-            graphics.drawString(font, "→", StorageInterfaceMenu.RESULT_X - 16, StorageInterfaceMenu.RESULT_Y + 4, 0x404040, false);
-            graphics.drawString(font, "→", StorageInterfaceMenu.CRAFT_OUTPUT_X - 16, StorageInterfaceMenu.RESULT_Y + 4, 0x404040, false);
+                    StorageInterfaceMenu.CRAFT_OUTPUT_X, StorageInterfaceMenu.CRAFT_Y - 10, SteampunkUi.TEXT_PRIMARY, false);
+            graphics.drawString(font, "→", StorageInterfaceMenu.RESULT_X - 16, StorageInterfaceMenu.RESULT_Y + 4, SteampunkUi.TEXT_PRIMARY, false);
+            graphics.drawString(font, "→", StorageInterfaceMenu.CRAFT_OUTPUT_X - 16, StorageInterfaceMenu.RESULT_Y + 4, SteampunkUi.TEXT_PRIMARY, false);
         } else if (network != null) {
             graphics.drawString(font, Component.translatable("golemmancy.screen.storage.input"),
-                    8, StorageInterfaceMenu.INPUT_Y - 10, 0x404040, false);
+                    8, StorageInterfaceMenu.INPUT_Y - 10, SteampunkUi.TEXT_PRIMARY, false);
             Component output = network.getPending() > 0
                     ? Component.translatable("golemmancy.screen.storage.output_pending", network.getPending())
                     : Component.translatable("golemmancy.screen.storage.output");
-            graphics.drawString(font, output, 8, StorageInterfaceMenu.OUTPUT_Y - 10, 0x404040, false);
+            graphics.drawString(font, output, 8, StorageInterfaceMenu.OUTPUT_Y - 10, SteampunkUi.TEXT_PRIMARY, false);
         }
         if (!queueTab()) {
             Component types = Component.translatable("golemmancy.screen.storage.types", visible.size());
-            graphics.drawString(font, types, imageWidth - 8 - font.width(types), inventoryLabelY, 0x606060, false);
+            graphics.drawString(font, types, imageWidth - 8 - font.width(types), inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
         }
     }
 

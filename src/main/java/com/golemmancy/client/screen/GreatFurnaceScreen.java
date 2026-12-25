@@ -30,14 +30,11 @@ public class GreatFurnaceScreen extends AbstractContainerScreen<GreatFurnaceMenu
     @Override
     protected void init() {
         super.init();
-        freeButton = addRenderableWidget(Button.builder(freeLabel(), b -> {
+        freeButton = addRenderableWidget(SteampunkButton.brass(leftPos + 76, topPos + 56, 60, 14, freeLabel(), b -> {
                     if (minecraft != null && minecraft.gameMode != null) {
                         minecraft.gameMode.handleInventoryButtonClick(menu.containerId, GreatFurnaceMenu.BUTTON_FREE_CRAFTING);
                     }
-                })
-                .bounds(leftPos + 76, topPos + 56, 60, 14)
-                .tooltip(Tooltip.create(Component.translatable("golemmancy.screen.station.free_crafting.tooltip")))
-                .build());
+                }).withTooltip(Component.translatable("golemmancy.screen.station.free_crafting.tooltip")));
     }
 
     private Component freeLabel() {
@@ -65,14 +62,14 @@ public class GreatFurnaceScreen extends AbstractContainerScreen<GreatFurnaceMenu
         // A fornalha comum só tem 1 entrada e 1 saída: desenha os espaços a mais.
         for (int i = 0; i < 2; i++) {
             int[] p = GreatFurnaceMenu.INPUT_POS[i];
-            graphics.blitSprite(SLOT_SPRITE, x + p[0] - 1, y + p[1] - 1, 18, 18);
+            SteampunkUi.drawSlot(graphics, x + p[0] - 1, y + p[1] - 1);
         }
         for (int i = 1; i < 3; i++) {
             int[] p = GreatFurnaceMenu.OUTPUT_POS[i];
-            graphics.blitSprite(SLOT_SPRITE, x + p[0] - 1, y + p[1] - 1, 18, 18);
+            SteampunkUi.drawSlot(graphics, x + p[0] - 1, y + p[1] - 1);
         }
         int[] r = GreatFurnaceMenu.RECIPE_POS;
-        graphics.blitSprite(SLOT_SPRITE, x + r[0] - 1, y + r[1] - 1, 18, 18);
+        SteampunkUi.drawSlot(graphics, x + r[0] - 1, y + r[1] - 1);
         // Borda dourada no espaço da receita.
         graphics.renderOutline(x + r[0] - 2, y + r[1] - 2, 20, 20, 0xFFC8A040);
 
@@ -93,7 +90,7 @@ public class GreatFurnaceScreen extends AbstractContainerScreen<GreatFurnaceMenu
         ScreenText.drawStationHeader(graphics, font, title,
                 StationStatus.byId(menu.getData(GreatFurnaceBlockEntity.DATA_STATUS)),
                 imageWidth, titleLabelX, titleLabelY);
-        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
     }
 
     @Override

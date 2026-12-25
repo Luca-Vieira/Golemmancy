@@ -28,11 +28,11 @@ public class WoodProcessorScreen extends AbstractContainerScreen<WoodProcessorMe
     @Override
     protected void init() {
         super.init();
-        modeButton = addRenderableWidget(Button.builder(modeLabel(), b -> {
+        modeButton = addRenderableWidget(SteampunkButton.brass(leftPos + 8, topPos + 18, 160, 16, modeLabel(), b -> {
             if (minecraft != null && minecraft.gameMode != null) {
                 minecraft.gameMode.handleInventoryButtonClick(menu.containerId, WoodProcessorMenu.BUTTON_CYCLE_MODE);
             }
-        }).bounds(leftPos + 8, topPos + 18, 160, 16).build());
+        }));
     }
 
     private Component modeLabel() {
@@ -56,14 +56,10 @@ public class WoodProcessorScreen extends AbstractContainerScreen<WoodProcessorMe
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         int x = leftPos;
         int y = topPos;
-        graphics.fill(x, y, x + imageWidth, y + imageHeight, 0xFFC6C6C6);
-        graphics.fill(x, y, x + imageWidth, y + 1, 0xFFFFFFFF);
-        graphics.fill(x, y, x + 1, y + imageHeight, 0xFFFFFFFF);
-        graphics.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, 0xFF555555);
-        graphics.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, 0xFF555555);
+        SteampunkUi.drawPanel(graphics, x, y, imageWidth, imageHeight, 14);
 
         for (var slot : menu.slots) {
-            graphics.blitSprite(SLOT_SPRITE, x + slot.x - 1, y + slot.y - 1, 18, 18);
+            SteampunkUi.drawSlot(graphics, x + slot.x - 1, y + slot.y - 1);
         }
 
         if (!menu.slots.get(0).hasItem()) {
@@ -80,7 +76,7 @@ public class WoodProcessorScreen extends AbstractContainerScreen<WoodProcessorMe
         int by = y + WoodProcessorMenu.SLOTS_Y + 4;
         int bw = 50;
         int bh = 8;
-        graphics.fill(bx - 1, by - 1, bx + bw + 1, by + bh + 1, 0xFF373737);
+        graphics.fill(bx - 1, by - 1, bx + bw + 1, by + bh + 1, 0xFF5A3720);
         graphics.fill(bx, by, bx + bw, by + bh, 0xFF606060);
         int progress = menu.getData(WoodProcessorBlockEntity.DATA_PROGRESS);
         int total = Math.max(1, menu.getData(WoodProcessorBlockEntity.DATA_TOTAL));
@@ -93,20 +89,20 @@ public class WoodProcessorScreen extends AbstractContainerScreen<WoodProcessorMe
         ScreenText.drawStationHeader(graphics, font, title,
                 StationStatus.byId(menu.getData(WoodProcessorBlockEntity.DATA_STATUS)),
                 imageWidth, titleLabelX, titleLabelY);
-        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
 
         int bx = imageWidth - 8;
         int mask = menu.getData(WoodProcessorBlockEntity.DATA_UPGRADES);
         if ((mask & StructureUpgrades.MASK_CRANK_ACTIVE) != 0) {
             String tag = "+50%";
             bx -= font.width(tag);
-            graphics.drawString(font, tag, bx, 70, 0x2E7D32, false);
+            graphics.drawString(font, tag, bx, 70, SteampunkUi.TEXT_OK, false);
             bx -= 4;
         }
         if ((mask & StructureUpgrades.MASK_ENERGY) != 0) {
             String tag = "RF";
             bx -= font.width(tag);
-            graphics.drawString(font, tag, bx, 70, 0xB82E22, false);
+            graphics.drawString(font, tag, bx, 70, SteampunkUi.TEXT_ERR, false);
             bx -= 4;
         }
         Component hint = Component.translatable("golemmancy.screen.wood.hint");

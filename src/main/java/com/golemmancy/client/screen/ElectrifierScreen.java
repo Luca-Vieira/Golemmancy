@@ -31,14 +31,10 @@ public class ElectrifierScreen extends AbstractContainerScreen<ElectrifierMenu> 
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         int x = leftPos;
         int y = topPos;
-        graphics.fill(x, y, x + imageWidth, y + imageHeight, 0xFFC6C6C6);
-        graphics.fill(x, y, x + imageWidth, y + 1, 0xFFFFFFFF);
-        graphics.fill(x, y, x + 1, y + imageHeight, 0xFFFFFFFF);
-        graphics.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, 0xFF555555);
-        graphics.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, 0xFF555555);
+        SteampunkUi.drawPanel(graphics, x, y, imageWidth, imageHeight, 14);
 
         for (var slot : menu.slots) {
-            graphics.blitSprite(SLOT_SPRITE, x + slot.x - 1, y + slot.y - 1, 18, 18);
+            SteampunkUi.drawSlot(graphics, x + slot.x - 1, y + slot.y - 1);
         }
 
         // Barra de carga elétrica (topo).
@@ -46,7 +42,7 @@ public class ElectrifierScreen extends AbstractContainerScreen<ElectrifierMenu> 
         int cy = y + 20;
         int cw = 160;
         int ch = 9;
-        graphics.fill(cx - 1, cy - 1, cx + cw + 1, cy + ch + 1, 0xFF373737);
+        graphics.fill(cx - 1, cy - 1, cx + cw + 1, cy + ch + 1, 0xFF5A3720);
         graphics.fill(cx, cy, cx + cw, cy + ch, 0xFF3D3D3D);
         int charge = menu.getStoredCharge();
         int cFill = Math.clamp((int) ((long) charge * cw / ElectrifierBlockEntity.MAX_CHARGE), 0, cw);
@@ -57,7 +53,7 @@ public class ElectrifierScreen extends AbstractContainerScreen<ElectrifierMenu> 
         int by = y + ElectrifierMenu.SLOTS_Y + 4;
         int bw = 58;
         int bh = 8;
-        graphics.fill(bx - 1, by - 1, bx + bw + 1, by + bh + 1, 0xFF373737);
+        graphics.fill(bx - 1, by - 1, bx + bw + 1, by + bh + 1, 0xFF5A3720);
         graphics.fill(bx, by, bx + bw, by + bh, 0xFF555555);
         int progress = menu.getData(ElectrifierBlockEntity.DATA_PROGRESS);
         int total = Math.max(1, menu.getData(ElectrifierBlockEntity.DATA_TOTAL));
@@ -70,7 +66,7 @@ public class ElectrifierScreen extends AbstractContainerScreen<ElectrifierMenu> 
         ScreenText.drawStationHeader(graphics, font, title,
                 StationStatus.byId(menu.getData(ElectrifierBlockEntity.DATA_STATUS)),
                 imageWidth, titleLabelX, titleLabelY);
-        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
 
         int charge = menu.getStoredCharge();
         int weather = menu.getData(ElectrifierBlockEntity.DATA_WEATHER);
@@ -84,11 +80,11 @@ public class ElectrifierScreen extends AbstractContainerScreen<ElectrifierMenu> 
         if ((mask & StructureUpgrades.MASK_CRANK_ACTIVE) != 0) {
             String tag = "+50%";
             bx -= font.width(tag);
-            graphics.drawString(font, tag, bx, 72, 0x2E7D32, false);
+            graphics.drawString(font, tag, bx, 72, SteampunkUi.TEXT_OK, false);
             bx -= 4;
         }
         Component hint = Component.translatable("golemmancy.screen.electrifier.hint");
-        ScreenText.drawFitted(graphics, font, hint, 8, 72, Math.max(30, bx - 8), 0x404040, false);
+        ScreenText.drawFitted(graphics, font, hint, 8, 72, Math.max(30, bx - 8), SteampunkUi.TEXT_PRIMARY, false);
     }
 
     @Override

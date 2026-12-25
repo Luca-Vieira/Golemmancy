@@ -29,11 +29,11 @@ public class EnergyStockScreen extends AbstractContainerScreen<EnergyStockMenu> 
     @Override
     protected void init() {
         super.init();
-        this.modeButton = addRenderableWidget(Button.builder(modeLabel(), b -> {
+        this.modeButton = addRenderableWidget(SteampunkButton.brass(leftPos + 16, topPos + 50, 144, 16, modeLabel(), b -> {
             if (minecraft != null && minecraft.gameMode != null) {
                 minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0);
             }
-        }).bounds(leftPos + 16, topPos + 50, 144, 16).build());
+        }));
     }
 
     @Override
@@ -62,19 +62,15 @@ public class EnergyStockScreen extends AbstractContainerScreen<EnergyStockMenu> 
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         int x = leftPos;
         int y = topPos;
-        graphics.fill(x, y, x + imageWidth, y + imageHeight, 0xFFC6C6C6);
-        graphics.fill(x, y, x + imageWidth, y + 1, 0xFFFFFFFF);
-        graphics.fill(x, y, x + 1, y + imageHeight, 0xFFFFFFFF);
-        graphics.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, 0xFF555555);
-        graphics.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, 0xFF555555);
+        SteampunkUi.drawPanel(graphics, x, y, imageWidth, imageHeight, 14);
 
         for (var slot : menu.slots) {
-            graphics.blitSprite(SLOT_SPRITE, x + slot.x - 1, y + slot.y - 1, 18, 18);
+            SteampunkUi.drawSlot(graphics, x + slot.x - 1, y + slot.y - 1);
         }
 
         int bx = x + BAR_X;
         int by = y + BAR_Y;
-        graphics.fill(bx - 1, by - 1, bx + BAR_W + 1, by + BAR_H + 1, 0xFF373737);
+        graphics.fill(bx - 1, by - 1, bx + BAR_W + 1, by + BAR_H + 1, 0xFF5A3720);
         graphics.fill(bx, by, bx + BAR_W, by + BAR_H, 0xFF555555);
 
         int energy = menu.getEnergy();
@@ -88,8 +84,8 @@ public class EnergyStockScreen extends AbstractContainerScreen<EnergyStockMenu> 
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        ScreenText.drawFitted(graphics, font, title, titleLabelX, titleLabelY, imageWidth - 16, 0x404040, false);
-        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
+        ScreenText.drawFitted(graphics, font, title, titleLabelX, titleLabelY, imageWidth - 16, SteampunkUi.TEXT_PRIMARY, false);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
 
         int energy = menu.getEnergy();
         int cap = Math.max(1, menu.getCapacity());
@@ -97,11 +93,11 @@ public class EnergyStockScreen extends AbstractContainerScreen<EnergyStockMenu> 
 
         String pctStr = pct + "%";
         int pctX = BAR_X + BAR_W - font.width(pctStr);
-        graphics.drawString(font, pctStr, pctX, BAR_Y - 9, 0x404040, false);
+        graphics.drawString(font, pctStr, pctX, BAR_Y - 9, SteampunkUi.TEXT_PRIMARY, false);
         ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.energy_stock.stored", energy, cap),
-                BAR_X, BAR_Y - 9, pctX - BAR_X - 4, 0x404040, false);
+                BAR_X, BAR_Y - 9, pctX - BAR_X - 4, SteampunkUi.TEXT_PRIMARY, false);
 
         ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.energy_stock.io", menu.getMaxTransfer()),
-                8, BAR_Y + BAR_H + 3, imageWidth - 16, 0x555555, false);
+                8, BAR_Y + BAR_H + 3, imageWidth - 16, SteampunkUi.TEXT_MUTED, false);
     }
 }

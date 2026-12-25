@@ -30,18 +30,15 @@ public class ConnectorScreen extends AbstractContainerScreen<ConnectorMenu> {
         super.init();
         int x = leftPos;
         int y = topPos;
-        modeButton = addRenderableWidget(Button.builder(Component.empty(), b -> press(ConnectorMenu.BUTTON_MODE))
-                .bounds(x + 7, y + 30, 80, 16)
-                .tooltip(Tooltip.create(Component.translatable("golemmancy.screen.connector.mode.tooltip"))).build());
-        addRenderableWidget(Button.builder(Component.translatable("golemmancy.screen.filter.clear"), b -> press(ConnectorMenu.BUTTON_CLEAR))
-                .bounds(x + 89, y + 30, 80, 16).build());
-        Tooltip step = Tooltip.create(Component.translatable("golemmancy.screen.connector.priority.tooltip"));
-        addRenderableWidget(Button.builder(Component.literal("-"),
+        modeButton = addRenderableWidget(SteampunkButton.brass(x + 7, y + 30, 80, 16, Component.empty(), b -> press(ConnectorMenu.BUTTON_MODE)).withTooltip(Component.translatable("golemmancy.screen.connector.mode.tooltip")));
+        addRenderableWidget(SteampunkButton.brass(x + 89, y + 30, 80, 16, Component.translatable("golemmancy.screen.filter.clear"), b -> press(ConnectorMenu.BUTTON_CLEAR)));
+        Component stepTip = Component.translatable("golemmancy.screen.connector.priority.tooltip");
+        addRenderableWidget(SteampunkButton.brass(x + 115, y + 50, 16, 16, Component.literal("-"),
                         b -> press(Screen.hasShiftDown() ? ConnectorMenu.BUTTON_MINUS_10 : ConnectorMenu.BUTTON_MINUS))
-                .bounds(x + 115, y + 50, 16, 16).tooltip(step).build());
-        addRenderableWidget(Button.builder(Component.literal("+"),
+                .withTooltip(stepTip));
+        addRenderableWidget(SteampunkButton.brass(x + 153, y + 50, 16, 16, Component.literal("+"),
                         b -> press(Screen.hasShiftDown() ? ConnectorMenu.BUTTON_PLUS_10 : ConnectorMenu.BUTTON_PLUS))
-                .bounds(x + 153, y + 50, 16, 16).tooltip(step).build());
+                .withTooltip(stepTip));
         refreshButtons();
     }
 
@@ -69,13 +66,9 @@ public class ConnectorScreen extends AbstractContainerScreen<ConnectorMenu> {
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         int x = leftPos;
         int y = topPos;
-        graphics.fill(x, y, x + imageWidth, y + imageHeight, 0xFFC6C6C6);
-        graphics.fill(x, y, x + imageWidth, y + 1, 0xFFFFFFFF);
-        graphics.fill(x, y, x + 1, y + imageHeight, 0xFFFFFFFF);
-        graphics.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, 0xFF555555);
-        graphics.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, 0xFF555555);
+        SteampunkUi.drawPanel(graphics, x, y, imageWidth, imageHeight, 14);
         for (var slot : menu.slots) {
-            graphics.blitSprite(SLOT_SPRITE, x + slot.x - 1, y + slot.y - 1, 18, 18);
+            SteampunkUi.drawSlot(graphics, x + slot.x - 1, y + slot.y - 1);
         }
         // Os espaços do filtro são só desenho: um véu azulado diferencia dos espaços de verdade.
         for (int i = 0; i < StorageFilter.SLOTS; i++) {
@@ -83,7 +76,7 @@ public class ConnectorScreen extends AbstractContainerScreen<ConnectorMenu> {
             graphics.fill(x + slot.x, y + slot.y, x + slot.x + 16, y + slot.y + 16, 0x203070C0);
         }
         // Caixa do número da prioridade.
-        graphics.fill(x + 132, y + 50, x + 152, y + 66, 0xFF8B8B8B);
+        graphics.fill(x + 132, y + 50, x + 152, y + 66, 0xFF1A1513);
     }
 
     @Override
@@ -92,12 +85,12 @@ public class ConnectorScreen extends AbstractContainerScreen<ConnectorMenu> {
         Component status = menu.getNetworkPos()
                 .map(pos -> Component.translatable("golemmancy.screen.connector.linked", pos.toShortString()))
                 .orElseGet(() -> Component.translatable("golemmancy.screen.connector.unlinked", StorageNetworks.RANGE));
-        graphics.drawString(font, font.plainSubstrByWidth(status.getString(), imageWidth - 16), 8, 18, 0x606060, false);
-        graphics.drawString(font, Component.translatable("golemmancy.screen.connector.priority"), 8, 54, 0x404040, false);
+        graphics.drawString(font, font.plainSubstrByWidth(status.getString(), imageWidth - 16), 8, 18, SteampunkUi.TEXT_MUTED, false);
+        graphics.drawString(font, Component.translatable("golemmancy.screen.connector.priority"), 8, 54, SteampunkUi.TEXT_PRIMARY, false);
         String value = String.valueOf(menu.getPriority());
         graphics.drawString(font, value, 142 - font.width(value) / 2, 54, 0xFFFFFF, true);
         Component hint = Component.translatable(menu.isDeny() ? "golemmancy.screen.connector.hint.deny"
                 : "golemmancy.screen.connector.hint.allow");
-        graphics.drawString(font, font.plainSubstrByWidth(hint.getString(), imageWidth - 16), 8, ConnectorMenu.FILTER_Y - 10, 0x606060, false);
+        graphics.drawString(font, font.plainSubstrByWidth(hint.getString(), imageWidth - 16), 8, ConnectorMenu.FILTER_Y - 10, SteampunkUi.TEXT_MUTED, false);
     }
 }

@@ -42,15 +42,11 @@ public class ItemStockScreen extends AbstractContainerScreen<ItemStockMenu> {
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         int x = leftPos;
         int y = topPos;
-        graphics.fill(x, y, x + imageWidth, y + imageHeight, 0xFFC6C6C6);
-        graphics.fill(x, y, x + imageWidth, y + 1, 0xFFFFFFFF);
-        graphics.fill(x, y, x + 1, y + imageHeight, 0xFFFFFFFF);
-        graphics.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, 0xFF555555);
-        graphics.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, 0xFF555555);
+        SteampunkUi.drawPanel(graphics, x, y, imageWidth, imageHeight, 14);
 
         for (var slot : menu.slots) {
             if (!slot.isActive()) continue;
-            graphics.blitSprite(SLOT_SPRITE, x + slot.x - 1, y + slot.y - 1, 18, 18);
+            SteampunkUi.drawSlot(graphics, x + slot.x - 1, y + slot.y - 1);
         }
 
         int count = menu.getSlotCount();
@@ -59,9 +55,9 @@ public class ItemStockScreen extends AbstractContainerScreen<ItemStockMenu> {
             int ry = y + rowY(i);
             boolean hovered = mouseX >= rx && mouseX < rx + ROW_W && mouseY >= ry && mouseY < ry + ROW_H;
             boolean locked = menu.isLocked(i);
-            int border = hovered ? 0xFFFFFFFF : (locked ? 0xFFC8A030 : 0xFF373737);
+            int border = hovered ? 0xFFFFFFFF : (locked ? 0xFFC8A030 : 0xFF5A3720);
             graphics.fill(rx - 1, ry - 1, rx + ROW_W + 1, ry + ROW_H + 1, border);
-            graphics.fill(rx, ry, rx + ROW_W, ry + ROW_H, 0xFF8B8B8B);
+            graphics.fill(rx, ry, rx + ROW_W, ry + ROW_H, 0xFF1A1513);
 
             int amount = menu.getCount(i);
             if (amount > 0) {
@@ -77,8 +73,8 @@ public class ItemStockScreen extends AbstractContainerScreen<ItemStockMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        ScreenText.drawFitted(graphics, font, title, titleLabelX, titleLabelY, imageWidth - 16, 0x404040, false);
-        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
+        ScreenText.drawFitted(graphics, font, title, titleLabelX, titleLabelY, imageWidth - 16, SteampunkUi.TEXT_PRIMARY, false);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
 
         int count = menu.getSlotCount();
         for (int i = 0; i < count; i++) {
@@ -99,9 +95,9 @@ public class ItemStockScreen extends AbstractContainerScreen<ItemStockMenu> {
         }
         if (count == 1) {
             ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.item_stock.hint"),
-                    8, 56, imageWidth - 16, 0x555555, false);
+                    8, 56, imageWidth - 16, SteampunkUi.TEXT_MUTED, false);
             ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.stock.golem_only"),
-                    8, 67, imageWidth - 16, 0x606060, false);
+                    8, 67, imageWidth - 16, SteampunkUi.TEXT_MUTED, false);
         }
     }
 

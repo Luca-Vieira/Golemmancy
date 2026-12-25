@@ -148,4 +148,62 @@ public class ProgramGameTests {
         Golemmancy.LOGGER.info("[teste] Modo Runas (condições + Cérebro Avançado + Copiar/Colar) OK");
         helper.succeed();
     }
+
+    /** Valida novas ações e condições lógicas: acionar alavanca no Waypoint, trocar distribuição, redstone e saúde/carga. */
+    @GameTest(template = EMPTY, timeoutTicks = 180)
+    public static void expandedActionsInteractWaypointAndLogicConditions(GameTestHelper helper) {
+        stoneFloor(helper);
+        BlockPos leverPos = new BlockPos(4, 1, 3);
+        helper.setBlock(leverPos, Blocks.LEVER.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.LeverBlock.FACE,
+                        net.minecraft.world.level.block.state.properties.AttachFace.FLOOR)
+                .setValue(net.minecraft.world.level.block.LeverBlock.POWERED, false));
+
+        WoodGolem golem = helper.spawn(ModEntities.WOOD_GOLEM.get(), new BlockPos(2, 1, 3));
+        golem.setPart(PartSlot.HEAD_INDEX, new ItemStack(ModItems.ADVANCED_BRAIN.get()));
+        golem.addWaypoint(helper.absolutePos(leverPos));
+
+        // Valida novas condições lógicas diretamente.
+        GolemProgram check = new GolemProgram();
+        check.setUiMode(GolemProgram.UiMode.RUNES);
+        var sEmpty = new GolemProgram.Step(GolemProgram.StepAction.WAIT, GolemProgram.RuneCondition.IF_INVENTORY_EMPTY, ItemStack.EMPTY, 5);
+        var sCarry = new GolemProgram.Step(GolemProgram.StepAction.WAIT, GolemProgram.RuneCondition.IF_CARRYING_ITEMS, ItemStack.EMPTY, 5);
+        var sHighWind = new GolemProgram.Step(GolemProgram.StepAction.WAIT, GolemProgram.RuneCondition.IF_HIGH_WIND, ItemStack.EMPTY, 5);
+        var sLowHp = new GolemProgram.Step(GolemProgram.StepAction.WAIT, GolemProgram.RuneCondition.IF_LOW_HEALTH, ItemStack.EMPTY, 5);
+        var sRedstone = new GolemProgram.Step(GolemProgram.StepAction.WAIT, GolemProgram.RuneCondition.IF_REDSTONE_AT_WAYPOINT, ItemStack.EMPTY, 5, 0);
+
+        helper.assertTrue(check.evaluateCondition(golem, sEmpty), "IF_INVENTORY_EMPTY devia ser verdadeiro");
+        helper.assertFalse(check.evaluateCondition(golem, sCarry), "IF_CARRYING_ITEMS devia ser falso");
+        helper.assertTrue(check.evaluateCondition(golem, sHighWind), "IF_HIGH_WIND devia ser verdadeiro");
+        helper.assertFalse(check.evaluateCondition(golem, sLowHp), "IF_LOW_HEALTH devia ser falso");
+        helper.assertFalse(check.evaluateCondition(golem, sRedstone), "IF_REDSTONE_AT_WAYPOINT devia ser falso com alavanca desligada");
+
+        // Monta programa: 1) trocar distribuição para PRIORITY; 2) ir ao Waypoint #1 e puxar a alavanca; 3) esperar.
+        GolemProgram program = new GolemProgram();
+        program.setUiMode(GolemProgram.UiMode.RUNES);
+        program.setEnabled(true);
+        program.steps().add(new GolemProgram.Step(GolemProgram.StepAction.SELECT_DISTRIBUTION,
+                GolemProgram.RuneCondition.ALWAYS, ItemStack.EMPTY, 5,
+                com.golemmancy.logistics.DistributionMode.PRIORITY.ordinal()));
+        program.steps().add(new GolemProgram.Step(GolemProgram.StepAction.INTERACT_WAYPOINT,
+                GolemProgram.RuneCondition.ALWAYS, ItemStack.EMPTY, 5, 0));
+        program.steps().add(new GolemProgram.Step(GolemProgram.StepAction.WAIT,
+                GolemProgram.RuneCondition.ALWAYS, ItemStack.EMPTY, 30));
+
+        // Round-trip NBT preservando targetIndex
+        GolemProgram reloaded = GolemProgram.load(program.save(helper.getLevel().registryAccess()),
+                helper.getLevel().registryAccess());
+        helper.assertTrue(reloaded.steps().get(0).targetIndex() == com.golemmancy.logistics.DistributionMode.PRIORITY.ordinal(),
+                "targetIndex não preservado no NBT");
+        golem.setProgram(reloaded);
+
+        helper.succeedWhen(() -> {
+            helper.assertTrue(golem.getDistributionMode() == com.golemmancy.logistics.DistributionMode.PRIORITY,
+                    "SELECT_DISTRIBUTION devia mudar para PRIORITY");
+            boolean powered = helper.getBlockState(leverPos)
+                    .getValue(net.minecraft.world.level.block.LeverBlock.POWERED);
+            helper.assertTrue(powered, "INTERACT_WAYPOINT devia ter puxado a alavanca no Waypoint #1");
+            Golemmancy.LOGGER.info("[teste] Programação Expandida (SELECT_DISTRIBUTION + INTERACT_WAYPOINT + 16 condições) OK");
+        });
+    }
 }

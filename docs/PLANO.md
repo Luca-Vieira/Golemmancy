@@ -269,11 +269,11 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 
 - 🔨 **Exige Cérebro Avançado (nível 2)** (Madeira, Argila, Cobre, Pedra ou Ferro). Acessada pelo botão **`Prog`** na tela de peças do golem ou clicando no golem com a **Batuta no modo Programa**.
 - 🔨 **Armário de Peças:** marque qualquer baú/inventário com a Batuta (modo **Programa**, destaque **magenta**). O golem vai até ele para guardar e trocar suas peças de braço automaticamente (respeitando `cheio = parar e esperar`, nunca derruba peças).
-- 🔨 **Sequência de até 8 passos** com 8 ações (`Equipar Peça`, `Guardar Peça`, `Trabalhar Área`, `Transportar`, `Ir à Coleta`, `Ir à Entrega`, `Esperar`, `Voltar ao 1º`), integrando com todas as peças de braço do mod.
-- 🔨 **Dois modos na mesma tela:**
-  - **Modo Simples:** lista ordenada de passos com reordenação (`▲/▼`), duração (`5s–60s`) e slot clicável de peça;
-  - **Modo Runas:** runas conectadas visualmente (`Condição → Ação`) com 8 condições (`Sempre`, `Se Dia`, `Se Noite`, `Corda <40%`, `Coleta c/ Item`, `Entrega Cheia`, `Entrega Livre`, `Armário c/ Peça`) — se falsa, pula para a próxima runa.
-- 🔨 **Desempenho:** custo zero em golems sem programa ativo; 150 golems programados (Modo Runas) ociosos custam **~2,15 µs por golem por tick** (~0,32 ms para todos).
+- 🔨 **Sequência de até 12 passos** com **16 ações** (`Equipar Peça`, `Guardar Peça`, `Trabalhar Área`, `Transportar`, `Ir à Coleta #`, `Ir à Entrega #`, `Seguir Caminho`, `Ir ao Ponto #`, `Coletar Chão`, `Ir Recarregar`, `Operar Estrutura`, `Patrulhar/Combate`, `Modo Distribuição`, `Acionar Ponto #` [alavancas/botões/portas/portões], `Esperar`, `Voltar ao 1º`), integrando com todas as peças de braço e pontos marcados pela Batuta.
+- 🔨 **Dois modos na mesma tela Steampunk com menus suspensos (select + hover + descrição):**
+  - **Modo Simples:** lista ordenada de passos com reordenação (`▲/▼`), selects clicáveis de ação, duração (`5s–60s`), ponto `#1..#8` ou modo de distribuição, e slot dourado de peça;
+  - **Modo Runas:** runas conectadas visualmente (`Condição → Ação`) com **16 condições lógicas** (`Sempre`, `Se Dia`, `Se Noite`, `Se Chovendo`, `Corda < 40%`, `Corda ≥ 80%`, `Vida < 50%`, `Com Carga`, `Carga Vazia`, `Coleta c/ Item`, `Coleta Vazia`, `Entrega Cheia`, `Entrega Livre`, `Armário c/ Peça`, `Inimigos Perto`, `Redstone no Ponto #`) — se falsa, pula para a próxima runa.
+- 🔨 **Desempenho:** custo zero em golems sem programa ativo; 150 golems programados (Modo Runas) ociosos custam **~1,53–2,15 µs por golem por tick** (~0,23–0,32 ms para todos).
 
 ---
 

@@ -21,6 +21,7 @@ public record GolemSettingsPayload(int containerId, int action, String value) im
     public static final int ACTION_SET_NAME = 2;
     public static final int ACTION_OPEN_PROGRAM = 3;
     public static final int ACTION_CYCLE_PERCENT_PROFILE = 4;
+    public static final int ACTION_SET_DISTRIBUTION = 5;
 
     public static final Type<GolemSettingsPayload> TYPE = new Type<>(Golemmancy.id("golem_settings"));
 
@@ -52,6 +53,16 @@ public record GolemSettingsPayload(int containerId, int action, String value) im
             golem.openProgramMenu(player);
         } else if (payload.action() == ACTION_CYCLE_PERCENT_PROFILE) {
             golem.cyclePercentProfile();
+        } else if (payload.action() == ACTION_SET_DISTRIBUTION) {
+            String[] parts = payload.value().split(":", 2);
+            try {
+                int modeId = Integer.parseInt(parts[0]);
+                golem.setDistributionMode(com.golemmancy.logistics.DistributionMode.byId(modeId));
+                if (parts.length > 1) {
+                    golem.setPercentProfile(Integer.parseInt(parts[1]));
+                }
+            } catch (NumberFormatException ignored) {
+            }
         }
     }
 }

@@ -888,3 +888,38 @@
   - Confira no **`F3`** que o FPS permanece alto e estável (sem pop-in quando você se aproxima < 10 blocos ou entra na sala!).
 
 **Observação:**
+
+
+---
+
+## Etapa 26 — UI Steampunk por Código, JEI Separado por Estação, Livro Corrigido e Programação Expandida
+
+### 26.1 Abas Separadas no JEI (17 abas dedicadas por bloco/estação)
+- Aperte **`U`** ou **`R`** no JEI sobre diferentes máquinas e ferramentas (**Suqueira**, **Decantador**, **Eletrificador**, **Processador de Madeira**, **Farm Aquática**, **Mobtrap**, **Cultivador de Cérebros**, **Portal Dimensional**, **Martelo**, **Tesoura**, **Gerador**, **Cadeira de Controle**):
+  - Confira que cada estação/grupo agora abre na **própria aba do JEI** (com ícone e receitas individuais separadas, em vez de uma única aba genérica para o mod todo) e com cabeçalho/slots em estilo Steampunk!
+
+**Observação:**
+
+### 26.2 Livro de Golemancia (Sem Ofuscamento + 12 Tutoriais Didáticos)
+- Clique direito no **Livro de Golemancia**:
+  - Confira que o livro inteiro (pergaminho, índice lateral, texto, ícones e nós de pesquisa) está **100% nítido e sem ofuscamento/blur por cima**;
+  - Confira o destaque claro da aba ativa (**Guia do Mod** vs **Pesquisa**), os novos capítulos **`Programação Avançada`** e **`Upgrades e Mundo`**, os subtítulos em negrito com sublinhado, a barra de rolagem visual e os botões **`◀ Ant.`** / **`Próx. ▶`**!
+
+**Observação:**
+
+### 26.3 Tema Steampunk 100% por Código em Todas as Telas
+- Abra várias telas do mod (**Peças do Golem**, **Filtro**, **Cadeira de Controle**, **Fornão**, **Mesa Avançada**, **Montadora**, **Gerador**, **Mineradora**, **Interface de Armazenamento**, **Suqueira**, **Decantador**, **Eletrificador**):
+  - Confira o visual Steampunk unificado desenhado por código (chapa escura quente, moldura dupla de cobre/latão com rebites, botões chanfrados com brilho dourado no hover, slots metálicos/dourados e textos claros com ótimo contraste);
+  - Na tela de **Peças do Golem**, clique no botão de **Distribuição (`▾`)** e confira o novo **menu suspenso (select)** listando todos os modos e perfis de porcentagem (`50/50`, `70/30`, `80/20`, `60/25/15`, `50/30/20`) diretamente!
+
+**Observação:**
+
+### 26.4 Programação Avançada (Selects Reais + 16 Ações + 16 Condições Lógicas)
+- Abra a tela de **Programação Avançada** de um golem com **Cérebro Avançado** (botão **`Prog`** ou Batuta modo **`Programa`**):
+  - Confira o resumo no topo (`Col:X · Ent:Y · Cam:Z` + status do Armário de Peças) e os **menus suspensos (`▾`)** em Condição, Ação e Parâmetro (Duração / Ponto `#1..#8` / Modo de Distribuição) com **hover dourado**, rolagem e **tooltip explicando cada opção**;
+  - Teste até **12 passos** e novas ações/condições no **Modo Runas**:
+    - **`Acionar Ponto #`** com uma alavanca ou porta marcada num Waypoint (Batuta modo `Caminho`) → veja o golem ir até o ponto e puxar a alavanca sozinho;
+    - **`Redstone Ponto #`** → faça o golem executar uma ação apenas quando uma alavanca/sinal de redstone estiver ligado naquele Waypoint;
+    - **`Modo Distribuição`**, **`Seguir Caminho`**, **`Ir à Coleta #`**, **`Ir à Entrega #`**, **`Ir Recarregar`**, **`Patrulhar/Combate`**, **`Inimigos Perto`**, **`Se Chovendo`**, **`Vida < 50%`**, **`Com Carga` / `Carga Vazia`**.
+
+**Observação:**

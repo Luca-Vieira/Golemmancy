@@ -34,20 +34,16 @@ public class StructureUpgradeScreen extends AbstractContainerScreen<StructureUpg
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         int x = leftPos;
         int y = topPos;
-        graphics.fill(x, y, x + imageWidth, y + imageHeight, 0xFFC6C6C6);
-        graphics.fill(x, y, x + imageWidth, y + 1, 0xFFFFFFFF);
-        graphics.fill(x, y, x + 1, y + imageHeight, 0xFFFFFFFF);
-        graphics.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, 0xFF555555);
-        graphics.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, 0xFF555555);
+        SteampunkUi.drawPanel(graphics, x, y, imageWidth, imageHeight, 14);
 
         for (var slot : menu.slots) {
-            graphics.blitSprite(SLOT_SPRITE, x + slot.x - 1, y + slot.y - 1, 18, 18);
+            SteampunkUi.drawSlot(graphics, x + slot.x - 1, y + slot.y - 1);
         }
 
         if (menu.getKind() != StructureUpgradeBlock.Kind.COMBUSTION) {
             int bx = x + BAR_X;
             int by = y + BAR_Y;
-            graphics.fill(bx - 1, by - 1, bx + BAR_W + 1, by + BAR_H + 1, 0xFF373737);
+            graphics.fill(bx - 1, by - 1, bx + BAR_W + 1, by + BAR_H + 1, 0xFF5A3720);
             graphics.fill(bx, by, bx + BAR_W, by + BAR_H, 0xFF555555);
 
             int amount = menu.getAmount();
@@ -84,8 +80,8 @@ public class StructureUpgradeScreen extends AbstractContainerScreen<StructureUpg
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        ScreenText.drawFitted(graphics, font, title, titleLabelX, titleLabelY, imageWidth - 16, 0x404040, false);
-        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
+        ScreenText.drawFitted(graphics, font, title, titleLabelX, titleLabelY, imageWidth - 16, SteampunkUi.TEXT_PRIMARY, false);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
 
         int attached = menu.getAttachedCount();
         Component status;
@@ -95,7 +91,7 @@ public class StructureUpgradeScreen extends AbstractContainerScreen<StructureUpg
             color = 0xAA2222;
         } else if (attached == 1) {
             status = Component.translatable("golemmancy.screen.upgrade.eff_full");
-            color = 0x2E7D32;
+            color = SteampunkUi.TEXT_OK;
         } else {
             status = Component.translatable("golemmancy.screen.upgrade.eff_half", attached);
             color = 0x8A6D00;
@@ -104,11 +100,11 @@ public class StructureUpgradeScreen extends AbstractContainerScreen<StructureUpg
 
         if (menu.getKind() == StructureUpgradeBlock.Kind.COMBUSTION) {
             ScreenText.drawCenteredFitted(graphics, font, Component.translatable("golemmancy.screen.upgrade.fuel_hint"),
-                    imageWidth / 2, 56, imageWidth - 16, 0x555555, false);
+                    imageWidth / 2, 56, imageWidth - 16, SteampunkUi.TEXT_MUTED, false);
         } else if (menu.getKind() == StructureUpgradeBlock.Kind.ENERGY) {
             Component text = Component.translatable("golemmancy.screen.energy_stock.stored",
                     menu.getAmount(), menu.getCapacity());
-            ScreenText.drawFitted(graphics, font, text, BAR_X, BAR_Y + BAR_H + 5, BAR_W, 0x404040, false);
+            ScreenText.drawFitted(graphics, font, text, BAR_X, BAR_Y + BAR_H + 5, BAR_W, SteampunkUi.TEXT_PRIMARY, false);
         } else {
             Component fluidName = switch (menu.getFluidKind()) {
                 case StructureUpgradeBlockEntity.FLUID_WATER -> Component.translatable("block.minecraft.water");
@@ -119,7 +115,7 @@ public class StructureUpgradeScreen extends AbstractContainerScreen<StructureUpg
             };
             Component text = Component.translatable("golemmancy.screen.upgrade.fluid_stored",
                     fluidName, menu.getAmount(), menu.getCapacity());
-            ScreenText.drawFitted(graphics, font, text, BAR_X, BAR_Y + BAR_H + 5, BAR_W, 0x404040, false);
+            ScreenText.drawFitted(graphics, font, text, BAR_X, BAR_Y + BAR_H + 5, BAR_W, SteampunkUi.TEXT_PRIMARY, false);
         }
     }
 }

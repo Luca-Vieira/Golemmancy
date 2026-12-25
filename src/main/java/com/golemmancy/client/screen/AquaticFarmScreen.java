@@ -31,21 +31,17 @@ public class AquaticFarmScreen extends AbstractContainerScreen<AquaticFarmMenu> 
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         int x = leftPos;
         int y = topPos;
-        graphics.fill(x, y, x + imageWidth, y + imageHeight, 0xFFC6C6C6);
-        graphics.fill(x, y, x + imageWidth, y + 1, 0xFFFFFFFF);
-        graphics.fill(x, y, x + 1, y + imageHeight, 0xFFFFFFFF);
-        graphics.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, 0xFF555555);
-        graphics.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, 0xFF555555);
+        SteampunkUi.drawPanel(graphics, x, y, imageWidth, imageHeight, 14);
 
         for (var slot : menu.slots) {
-            graphics.blitSprite(SLOT_SPRITE, x + slot.x - 1, y + slot.y - 1, 18, 18);
+            SteampunkUi.drawSlot(graphics, x + slot.x - 1, y + slot.y - 1);
         }
 
         int bx = x + 16;
         int by = y + 22;
         int bw = 144;
         int bh = 8;
-        graphics.fill(bx - 1, by - 1, bx + bw + 1, by + bh + 1, 0xFF373737);
+        graphics.fill(bx - 1, by - 1, bx + bw + 1, by + bh + 1, 0xFF5A3720);
         graphics.fill(bx, by, bx + bw, by + bh, 0xFF505050);
         int progress = menu.getData(AquaticFarmBlockEntity.DATA_PROGRESS);
         int total = Math.max(1, menu.getData(AquaticFarmBlockEntity.DATA_TOTAL));
@@ -58,14 +54,14 @@ public class AquaticFarmScreen extends AbstractContainerScreen<AquaticFarmMenu> 
         ScreenText.drawStationHeader(graphics, font, title,
                 StationStatus.byId(menu.getData(AquaticFarmBlockEntity.DATA_STATUS)),
                 imageWidth, titleLabelX, titleLabelY);
-        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
 
         int bx = imageWidth - 8;
         int mask = menu.getData(AquaticFarmBlockEntity.DATA_UPGRADES);
         if ((mask & StructureUpgrades.MASK_CRANK_ACTIVE) != 0) {
             String tag = "+50%";
             bx -= font.width(tag);
-            graphics.drawString(font, tag, bx, 64, 0x2E7D32, false);
+            graphics.drawString(font, tag, bx, 64, SteampunkUi.TEXT_OK, false);
             bx -= 4;
         }
         if ((mask & StructureUpgrades.MASK_FLUID) != 0) {

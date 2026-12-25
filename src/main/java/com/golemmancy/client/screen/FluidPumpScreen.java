@@ -35,19 +35,15 @@ public class FluidPumpScreen extends AbstractContainerScreen<FluidPumpMenu> {
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         int x = leftPos;
         int y = topPos;
-        graphics.fill(x, y, x + imageWidth, y + imageHeight, 0xFFC6C6C6);
-        graphics.fill(x, y, x + imageWidth, y + 1, 0xFFFFFFFF);
-        graphics.fill(x, y, x + 1, y + imageHeight, 0xFFFFFFFF);
-        graphics.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, 0xFF555555);
-        graphics.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, 0xFF555555);
+        SteampunkUi.drawPanel(graphics, x, y, imageWidth, imageHeight, 14);
 
         for (var slot : menu.slots) {
-            graphics.blitSprite(SLOT_SPRITE, x + slot.x - 1, y + slot.y - 1, 18, 18);
+            SteampunkUi.drawSlot(graphics, x + slot.x - 1, y + slot.y - 1);
         }
 
         int bx = x + BAR_X;
         int by = y + BAR_Y;
-        graphics.fill(bx - 1, by - 1, bx + BAR_W + 1, by + BAR_H + 1, 0xFF373737);
+        graphics.fill(bx - 1, by - 1, bx + BAR_W + 1, by + BAR_H + 1, 0xFF5A3720);
         graphics.fill(bx, by, bx + BAR_W, by + BAR_H, 0xFF606060);
 
         int amount = menu.getData(FluidPumpBlockEntity.DATA_AMOUNT);
@@ -67,15 +63,15 @@ public class FluidPumpScreen extends AbstractContainerScreen<FluidPumpMenu> {
         ScreenText.drawStationHeader(graphics, font, title,
                 StationStatus.byId(menu.getData(FluidPumpBlockEntity.DATA_STATUS)),
                 imageWidth, titleLabelX, titleLabelY);
-        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
 
         int amount = menu.getData(FluidPumpBlockEntity.DATA_AMOUNT);
         int cap = menu.getData(FluidPumpBlockEntity.DATA_CAPACITY);
         ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.pump.tank", amount, cap),
-                BAR_X, BAR_Y - 10, BAR_W, 0x404040, false);
+                BAR_X, BAR_Y - 10, BAR_W, SteampunkUi.TEXT_PRIMARY, false);
 
         ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.pump.hint"),
-                8, BAR_Y + BAR_H + 6, imageWidth - 16, 0x555555, false);
+                8, BAR_Y + BAR_H + 6, imageWidth - 16, SteampunkUi.TEXT_MUTED, false);
     }
 
     @Override

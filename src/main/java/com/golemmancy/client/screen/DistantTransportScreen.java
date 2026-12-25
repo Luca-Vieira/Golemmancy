@@ -45,9 +45,7 @@ public class DistantTransportScreen extends AbstractContainerScreen<DistantTrans
         nameBox.setValue(menu.getSyncedStationName());
         addRenderableWidget(nameBox);
 
-        addRenderableWidget(Button.builder(Component.translatable("golemmancy.screen.distant.save"), b -> sendSaveNames())
-                .bounds(x + 133, y + 20, 36, 16)
-                .build());
+        addRenderableWidget(SteampunkButton.brass(x + 133, y + 20, 36, 16, Component.translatable("golemmancy.screen.distant.save"), b -> sendSaveNames()));
 
         targetBox = new EditBox(font, x + 50, y + 39, 80, 14,
                 Component.translatable("golemmancy.screen.distant.target"));
@@ -55,15 +53,11 @@ public class DistantTransportScreen extends AbstractContainerScreen<DistantTrans
         targetBox.setValue(menu.getSyncedTargetName());
         addRenderableWidget(targetBox);
 
-        addRenderableWidget(Button.builder(Component.literal(">"), b -> PacketDistributor.sendToServer(
-                        new DistantTransportPayload(menu.containerId, DistantTransportPayload.ACTION_CYCLE_TARGET, "", "")))
-                .bounds(x + 133, y + 38, 36, 16)
-                .build());
+        addRenderableWidget(SteampunkButton.brass(x + 133, y + 38, 36, 16, Component.literal(">"), b -> PacketDistributor.sendToServer(
+                        new DistantTransportPayload(menu.containerId, DistantTransportPayload.ACTION_CYCLE_TARGET, "", ""))));
 
-        modeButton = addRenderableWidget(Button.builder(modeLabel(), b -> PacketDistributor.sendToServer(
-                        new DistantTransportPayload(menu.containerId, DistantTransportPayload.ACTION_TOGGLE_MODE, "", "")))
-                .bounds(x + 8, y + 57, 102, 16)
-                .build());
+        modeButton = addRenderableWidget(SteampunkButton.brass(x + 8, y + 57, 102, 16, modeLabel(), b -> PacketDistributor.sendToServer(
+                        new DistantTransportPayload(menu.containerId, DistantTransportPayload.ACTION_TOGGLE_MODE, "", ""))));
 
         menu.setOnNamesSynced(() -> {
             if (nameBox != null && !nameBox.isFocused()) nameBox.setValue(menu.getSyncedStationName());
@@ -127,14 +121,10 @@ public class DistantTransportScreen extends AbstractContainerScreen<DistantTrans
         int x = leftPos;
         int y = topPos;
 
-        graphics.fill(x, y, x + imageWidth, y + imageHeight, 0xFFC6C6C6);
-        graphics.fill(x, y, x + imageWidth, y + 1, 0xFFFFFFFF);
-        graphics.fill(x, y, x + 1, y + imageHeight, 0xFFFFFFFF);
-        graphics.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, 0xFF555555);
-        graphics.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, 0xFF555555);
+        SteampunkUi.drawPanel(graphics, x, y, imageWidth, imageHeight, 14);
 
         // Slot de balões (com destaque dourado e item fantasma de Golem de Lã).
-        graphics.blitSprite(SLOT_SPRITE, x + DistantTransportMenu.BALLOON_X - 1, y + DistantTransportMenu.SLOTS_Y - 1, 18, 18);
+        SteampunkUi.drawSlot(graphics, x + DistantTransportMenu.BALLOON_X - 1, y + DistantTransportMenu.SLOTS_Y - 1);
         graphics.renderOutline(x + DistantTransportMenu.BALLOON_X - 2, y + DistantTransportMenu.SLOTS_Y - 2, 20, 20, 0xFFC8A040);
         if (!menu.getSlot(DistantTransportBlockEntity.BALLOON_SLOT).hasItem()) {
             graphics.renderFakeItem(new ItemStack(ModItems.ASSEMBLED_WOOL_GOLEM.get()),
@@ -145,9 +135,7 @@ public class DistantTransportScreen extends AbstractContainerScreen<DistantTrans
 
         // 6 slots de carga.
         for (int i = 0; i < DistantTransportBlockEntity.CARGO_SLOTS; i++) {
-            graphics.blitSprite(SLOT_SPRITE,
-                    x + DistantTransportMenu.CARGO_X + i * 18 - 1,
-                    y + DistantTransportMenu.SLOTS_Y - 1, 18, 18);
+            SteampunkUi.drawSlot(graphics, x + DistantTransportMenu.CARGO_X + i * 18 - 1, y + DistantTransportMenu.SLOTS_Y - 1);
         }
 
         // Barra de viagem (modo Envio).
@@ -165,11 +153,11 @@ public class DistantTransportScreen extends AbstractContainerScreen<DistantTrans
         // Inventário do jogador.
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                graphics.blitSprite(SLOT_SPRITE, x + 7 + col * 18, y + DistantTransportMenu.INVENTORY_Y - 1 + row * 18, 18, 18);
+                SteampunkUi.drawSlot(graphics, x + 7 + col * 18, y + DistantTransportMenu.INVENTORY_Y - 1 + row * 18);
             }
         }
         for (int col = 0; col < 9; col++) {
-            graphics.blitSprite(SLOT_SPRITE, x + 7 + col * 18, y + DistantTransportMenu.INVENTORY_Y + 57, 18, 18);
+            SteampunkUi.drawSlot(graphics, x + 7 + col * 18, y + DistantTransportMenu.INVENTORY_Y + 57);
         }
     }
 
@@ -180,23 +168,23 @@ public class DistantTransportScreen extends AbstractContainerScreen<DistantTrans
                 imageWidth, titleLabelX, titleLabelY);
 
         ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.distant.name"),
-                8, 24, 40, 0x404040, false);
+                8, 24, 40, SteampunkUi.TEXT_PRIMARY, false);
         ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.distant.target"),
-                8, 42, 40, 0x404040, false);
+                8, 42, 40, SteampunkUi.TEXT_PRIMARY, false);
 
         int mail = menu.getData(DistantTransportBlockEntity.DATA_MAIL);
         ScreenText.drawFitted(graphics, font,
                 Component.translatable("golemmancy.screen.distant.mail", mail),
-                114, 61, imageWidth - 122, 0x404040, false);
+                114, 61, imageWidth - 122, SteampunkUi.TEXT_PRIMARY, false);
 
         boolean crossDim = menu.getData(DistantTransportBlockEntity.DATA_CROSS_DIM) != 0;
         int balloons = menu.getData(DistantTransportBlockEntity.DATA_BALLOONS);
         Component info = crossDim
                 ? Component.translatable("golemmancy.screen.distant.cross_dim", DistantTransportBlockEntity.CROSS_DIM_RF)
                 : Component.translatable("golemmancy.screen.distant.batch", balloons, balloons * DistantTransportBlockEntity.ITEMS_PER_BALLOON);
-        ScreenText.drawFitted(graphics, font, info, 8, 108, imageWidth - 16, crossDim ? 0x6B2D8F : 0x555555, false);
+        ScreenText.drawFitted(graphics, font, info, 8, 108, imageWidth - 16, crossDim ? 0x6B2D8F : SteampunkUi.TEXT_MUTED, false);
 
-        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
     }
 
     @Override

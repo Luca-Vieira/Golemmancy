@@ -34,21 +34,17 @@ public class PowerGeneratorScreen extends AbstractContainerScreen<PowerGenerator
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         int x = leftPos;
         int y = topPos;
-        graphics.fill(x, y, x + imageWidth, y + imageHeight, 0xFFC6C6C6);
-        graphics.fill(x, y, x + imageWidth, y + 1, 0xFFFFFFFF);
-        graphics.fill(x, y, x + 1, y + imageHeight, 0xFFFFFFFF);
-        graphics.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, 0xFF555555);
-        graphics.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, 0xFF555555);
+        SteampunkUi.drawPanel(graphics, x, y, imageWidth, imageHeight, 14);
 
         for (var slot : menu.slots) {
-            graphics.blitSprite(SLOT_SPRITE, x + slot.x - 1, y + slot.y - 1, 18, 18);
+            SteampunkUi.drawSlot(graphics, x + slot.x - 1, y + slot.y - 1);
         }
 
         // Barra da reserva de rotação.
         int bx = x + BAR_X;
         int by = y + BAR_Y;
-        graphics.fill(bx - 1, by - 1, bx + BAR_W + 1, by + BAR_H + 1, 0xFF373737);
-        graphics.fill(bx, by, bx + BAR_W, by + BAR_H, 0xFF8B8B8B);
+        graphics.fill(bx - 1, by - 1, bx + BAR_W + 1, by + BAR_H + 1, 0xFF5A3720);
+        graphics.fill(bx, by, bx + BAR_W, by + BAR_H, 0xFF1A1513);
         int buffer = menu.getData(PowerGeneratorBlockEntity.DATA_BUFFER);
         int max = Math.max(1, menu.getData(PowerGeneratorBlockEntity.DATA_MAX_BUFFER));
         int fill = Math.clamp((int) ((long) buffer * BAR_W / max), 0, BAR_W);
@@ -63,20 +59,20 @@ public class PowerGeneratorScreen extends AbstractContainerScreen<PowerGenerator
         ScreenText.drawStationHeader(graphics, font, title,
                 StationStatus.byId(menu.getData(PowerGeneratorBlockEntity.DATA_STATUS)),
                 imageWidth, titleLabelX, titleLabelY);
-        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
 
         int buffer = menu.getData(PowerGeneratorBlockEntity.DATA_BUFFER);
         int max = Math.max(1, menu.getData(PowerGeneratorBlockEntity.DATA_MAX_BUFFER));
         int pct = Math.clamp((int) Math.round(buffer * 100.0 / max), 0, 100);
         ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.generator.buffer", pct),
-                BAR_X, BAR_Y - 10, BAR_W, 0x404040, false);
+                BAR_X, BAR_Y - 10, BAR_W, SteampunkUi.TEXT_PRIMARY, false);
 
         int output = menu.getData(PowerGeneratorBlockEntity.DATA_OUTPUT);
         int chargers = menu.getData(PowerGeneratorBlockEntity.DATA_CHARGERS);
         ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.generator.output", output),
-                BAR_X, BAR_Y + 17, BAR_W, 0x404040, false);
+                BAR_X, BAR_Y + 17, BAR_W, SteampunkUi.TEXT_PRIMARY, false);
         ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.generator.chargers", chargers),
-                BAR_X, BAR_Y + 28, BAR_W, 0x404040, false);
+                BAR_X, BAR_Y + 28, BAR_W, SteampunkUi.TEXT_PRIMARY, false);
     }
 
     @Override
