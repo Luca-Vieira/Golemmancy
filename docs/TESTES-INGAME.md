@@ -985,7 +985,7 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 - Use o **chapéu de palha** em dois fardos de feno empilhados para nascer um golem de palha.
 - Confira:
   - cabeça grande e tronco fino, de **fardo de feno** (as amarras vermelhas do fardo caem na cintura, nos punhos e nos tornozelos);
-  - rosto de **olhos de botão** e **boca costurada**;
+  - rosto só com **dois olhos simples** (sem boca);
   - **remendo vermelho** no peito, **franjas de palha** no lugar das mãos e **chave de corda dourada** nas costas;
   - todos os pixels do mesmo tamanho (antes a textura era esticada e os pixels variavam).
 - Com um **pacote de texturas** que mude o fardo de feno, o corpo do golem deve mudar junto.

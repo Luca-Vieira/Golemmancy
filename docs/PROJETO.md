@@ -109,7 +109,7 @@ O autor decidiu refazer todas as artes e modelos. As regras abaixo valem para tu
 | Decisão | Como fica |
 |---|---|
 | **Texturas: misto** | O **corpo de cada golem usa a textura do bloco do material**: fardo de feno, tora, terracota, cobre, pedra, ferro, lã. Assim combina com pacotes de textura. **Rostos, detalhes, peças, ícones dos itens e blocos do mod** são **pixel art próprio 16×16 no estilo do Minecraft**: paleta parecida com a do jogo, **1 pixel da textura = 1 pixel do modelo**, contorno e luz padronizados (luz de cima à esquerda) |
-| **Golems: modelo de criatura** | Como os mobs do Minecraft: modelo de partes (cabeça, tronco, braços, pernas) com UV certa, feito no Blockbench, animado por código (leve com centenas de golems). As peças continuam aparecendo no corpo |
+| **Golems: modelo de criatura** | Como os mobs do Minecraft: modelo de partes (cabeça, tronco, braços, pernas) com UV certa, feito no Blockbench, animado por código (leve com centenas de golems). As peças continuam aparecendo no corpo. **Rosto: só dois olhos simples, sem boca nem expressão** |
 | **Estruturas: o agente propõe, o autor aprova** | Para cada uma das 31 estruturas, o agente propõe a forma e o modelo montado com prévias renderizadas; o autor aprova ou pede ajustes |
 | **Ordem: piloto primeiro** | Primeiro o **golem de palha completo** (modelo, textura, chapéu e 2 peças) e ~6 ícones de item como amostra. Só depois de aprovado no jogo vêm as levas (golems e peças, ícones, blocos, estruturas) |
 

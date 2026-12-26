@@ -6,6 +6,7 @@ Tudo o que é desenhado para o jogo tem a fonte aqui. Os PNGs e os JSONs em `src
 
 - **Corpo dos golems:** textura do bloco do material, do próprio Minecraft (ex.: `minecraft:block/hay_block_side`). Assim combina com pacotes de textura.
 - **Detalhes, peças, ícones e blocos do mod:** pixel art próprio 16×16 no estilo do Minecraft. A luz vem de cima, à esquerda, e o contorno é um tom escuro da própria cor, nunca preto puro.
+- **Rosto dos golems:** só dois olhos simples. Sem boca, sem expressão.
 - **1 pixel da textura = 1 pixel do modelo.** Cada face recorta da textura um pedaço do mesmo tamanho dela, sem esticar.
 - **Nada de imagem de IA reduzida.** Tudo é desenhado pixel a pixel.
 

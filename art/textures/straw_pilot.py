@@ -13,16 +13,16 @@ CLOTH = {'f': '#9c3b2b', 'g': '#c25a3f', 'h': '#6f2519', 's': '#ead7a4'}
 
 # =========================================================== golem: detalhes
 img = canvas()
-# rosto (frente da cabeça, 8x7): olhos de botão e boca costurada
+# rosto (frente da cabeça, 8x7): só dois olhos simples, sem boca nem expressão (decisão do autor)
 paint(img, 0, 0, [
     '........',
     '........',
-    '.ab..ab.',
-    '.bc..bc.',
-    '.e....e.',
-    '..dede..',
+    '..b..b..',
+    '..b..b..',
     '........',
-], {'a': '#6b5847', 'b': '#2e231b', 'c': '#1c1510', **TWINE})
+    '........',
+    '........',
+], {'b': '#2a2019'})
 # remendo no peito (frente do tronco, 8x7)
 paint(img, 8, 0, [
     '........',
@@ -211,8 +211,8 @@ paint(img, 0, 0, [
     '.oLLLMMMMMMMDDo.',
     '..ooohhhhHHooo..',
     '....ohbhhbHo....',
+    '....ohbhhbHo....',
     '....ohhhhhHo....',
-    '....ohdeedHo....',
     '..ooooooooooOo..',
     '.ohohhfghhHohHo.',
     '.ohohhghhhHohHo.',
