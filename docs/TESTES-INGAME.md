@@ -1034,3 +1034,18 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 - Empacote um golem e solte de novo: o visual continua o mesmo.
 
 **Observação:**
+
+## Reforma Visual — Leva 3: Peças no Golem
+
+### L3.1 Materiais Novos das Peças
+- Encaixe várias peças em golems diferentes: os dois **cérebros**, peças de **coração** (placa de armadura, baterias, tanque interno, motor a combustão, escudo...), as três **pernas** (rodas, pistões, boias) e peças de **braço** (luvas, balde, regador, peneira, rede, tesoura...).
+- Confira que nenhuma usa mais textura de bloco do Minecraft: todas usam os materiais próprios (metal, latão, cobre, madeira, couro, tecido, vidro, redstone, pedras preciosas), com pixels do mesmo tamanho.
+- As formas são as mesmas de antes. Diga quais peças merecem uma forma nova.
+
+**Observação:**
+
+### L3.2 Ferramentas na Mão
+- Encaixe a **espada**, a **lança**, as **picaretas**, a **besta**, o **lança-chamas**, a **chave inglesa**, a **pena e tinteiro** e o **tanque de líquido**.
+- A ferramenta deve ficar **na mão esquerda** do golem e balançar junto no golpe. Antes ela flutuava na frente do golem.
+
+**Observação:**

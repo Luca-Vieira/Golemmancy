@@ -1,12 +1,14 @@
 {
+  "__comment": "Gerado por art/models/parts.py a partir de parts_geometry.json; edite a fonte, n\u00e3o este arquivo.",
   "textures": {
-    "gold": "minecraft:block/gold_block",
-    "red": "minecraft:block/redstone_block",
-    "emerald": "minecraft:block/emerald_block",
-    "particle": "minecraft:block/gold_block"
+    "brass": "golemmancy:block/part/mat/brass",
+    "emerald": "golemmancy:block/part/mat/emerald",
+    "redstone": "golemmancy:block/part/mat/redstone",
+    "particle": "golemmancy:block/part/mat/brass"
   },
   "elements": [
     {
+      "name": "",
       "from": [
         5.5,
         0.8,
@@ -19,26 +21,63 @@
       ],
       "faces": {
         "north": {
-          "texture": "#gold"
+          "uv": [
+            0.0,
+            5.0,
+            5.0,
+            9.4
+          ],
+          "texture": "#brass"
         },
         "south": {
-          "texture": "#gold"
+          "uv": [
+            5.0,
+            3.0,
+            10.0,
+            7.4
+          ],
+          "texture": "#brass"
         },
         "east": {
-          "texture": "#gold"
+          "uv": [
+            10.0,
+            1.0,
+            11.6,
+            5.4
+          ],
+          "texture": "#brass"
         },
         "west": {
-          "texture": "#gold"
+          "uv": [
+            0.0,
+            11.0,
+            1.6,
+            15.4
+          ],
+          "texture": "#brass"
         },
         "up": {
-          "texture": "#gold"
+          "uv": [
+            8.0,
+            0.0,
+            13.0,
+            1.6
+          ],
+          "texture": "#brass"
         },
         "down": {
-          "texture": "#gold"
+          "uv": [
+            1.0,
+            10.0,
+            6.0,
+            11.6
+          ],
+          "texture": "#brass"
         }
       }
     },
     {
+      "name": "",
       "from": [
         6.6,
         1.8,
@@ -51,26 +90,63 @@
       ],
       "faces": {
         "north": {
+          "uv": [
+            7.0,
+            6.0,
+            9.8,
+            8.4
+          ],
           "texture": "#emerald"
         },
         "south": {
+          "uv": [
+            12.0,
+            2.0,
+            14.8,
+            4.4
+          ],
           "texture": "#emerald"
         },
         "east": {
+          "uv": [
+            3.0,
+            12.0,
+            5.2,
+            14.4
+          ],
           "texture": "#emerald"
         },
         "west": {
+          "uv": [
+            8.0,
+            8.0,
+            10.2,
+            10.4
+          ],
           "texture": "#emerald"
         },
         "up": {
+          "uv": [
+            13.0,
+            4.0,
+            15.8,
+            6.2
+          ],
           "texture": "#emerald"
         },
         "down": {
+          "uv": [
+            4.0,
+            0.0,
+            6.8,
+            2.2
+          ],
           "texture": "#emerald"
         }
       }
     },
     {
+      "name": "",
       "from": [
         7.3,
         2.4,
@@ -83,22 +159,58 @@
       ],
       "faces": {
         "north": {
-          "texture": "#red"
+          "uv": [
+            10.0,
+            5.0,
+            11.4,
+            6.2
+          ],
+          "texture": "#redstone"
         },
         "south": {
-          "texture": "#red"
+          "uv": [
+            0.0,
+            0.0,
+            1.4,
+            1.2
+          ],
+          "texture": "#redstone"
         },
         "east": {
-          "texture": "#red"
+          "uv": [
+            10.0,
+            10.0,
+            12.6,
+            11.2
+          ],
+          "texture": "#redstone"
         },
         "west": {
-          "texture": "#red"
+          "uv": [
+            1.0,
+            5.0,
+            3.6,
+            6.2
+          ],
+          "texture": "#redstone"
         },
         "up": {
-          "texture": "#red"
+          "uv": [
+            0.0,
+            5.0,
+            1.4,
+            7.6
+          ],
+          "texture": "#redstone"
         },
         "down": {
-          "texture": "#red"
+          "uv": [
+            5.0,
+            1.0,
+            6.4,
+            3.6
+          ],
+          "texture": "#redstone"
         }
       }
     }

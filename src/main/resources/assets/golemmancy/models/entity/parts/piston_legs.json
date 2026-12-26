@@ -1,14 +1,286 @@
 {
+  "__comment": "Gerado por art/models/parts.py a partir de parts_geometry.json; edite a fonte, n\u00e3o este arquivo.",
   "textures": {
-    "base": "minecraft:block/piston_side",
-    "head": "minecraft:block/oak_planks",
-    "rod": "minecraft:block/iron_block",
-    "particle": "minecraft:block/piston_side"
+    "iron": "golemmancy:block/part/mat/iron",
+    "wood": "golemmancy:block/part/mat/wood",
+    "particle": "golemmancy:block/part/mat/iron"
   },
   "elements": [
-    {"name": "piston_l", "from": [4.5, 2.5, 6.5], "to": [7.5, 6.0, 9.5], "faces": {"north": {"texture": "#base"}, "south": {"texture": "#base"}, "east": {"texture": "#base"}, "west": {"texture": "#base"}, "up": {"texture": "#head"}, "down": {"texture": "#base"}}},
-    {"name": "rod_l", "from": [5.2, 0.0, 7.2], "to": [6.8, 2.5, 8.8], "faces": {"north": {"texture": "#rod"}, "south": {"texture": "#rod"}, "east": {"texture": "#rod"}, "west": {"texture": "#rod"}, "up": {"texture": "#rod"}, "down": {"texture": "#head"}}},
-    {"name": "piston_r", "from": [8.5, 2.5, 6.5], "to": [11.5, 6.0, 9.5], "faces": {"north": {"texture": "#base"}, "south": {"texture": "#base"}, "east": {"texture": "#base"}, "west": {"texture": "#base"}, "up": {"texture": "#head"}, "down": {"texture": "#base"}}},
-    {"name": "rod_r", "from": [9.2, 0.0, 7.2], "to": [10.8, 2.5, 8.8], "faces": {"north": {"texture": "#rod"}, "south": {"texture": "#rod"}, "east": {"texture": "#rod"}, "west": {"texture": "#rod"}, "up": {"texture": "#rod"}, "down": {"texture": "#head"}}}
+    {
+      "name": "piston_l",
+      "from": [
+        4.5,
+        2.5,
+        6.5
+      ],
+      "to": [
+        7.5,
+        6.0,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            5.0,
+            3.0,
+            8.5
+          ],
+          "texture": "#wood"
+        },
+        "south": {
+          "uv": [
+            5.0,
+            2.0,
+            8.0,
+            5.5
+          ],
+          "texture": "#wood"
+        },
+        "east": {
+          "uv": [
+            10.0,
+            12.0,
+            13.0,
+            15.5
+          ],
+          "texture": "#wood"
+        },
+        "west": {
+          "uv": [
+            1.0,
+            9.0,
+            4.0,
+            12.5
+          ],
+          "texture": "#wood"
+        },
+        "up": {
+          "uv": [
+            6.0,
+            3.0,
+            9.0,
+            6.0
+          ],
+          "texture": "#wood"
+        },
+        "down": {
+          "uv": [
+            11.0,
+            13.0,
+            14.0,
+            16.0
+          ],
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "name": "rod_l",
+      "from": [
+        5.2,
+        0.0,
+        7.2
+      ],
+      "to": [
+        6.8,
+        2.5,
+        8.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.0,
+            6.0,
+            6.6,
+            8.5
+          ],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [
+            10.0,
+            2.0,
+            11.6,
+            4.5
+          ],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            12.0,
+            1.6,
+            14.5
+          ],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [
+            5.0,
+            8.0,
+            6.6,
+            10.5
+          ],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [
+            10.0,
+            0.0,
+            11.6,
+            1.6
+          ],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            10.0,
+            1.6,
+            11.6
+          ],
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "name": "piston_r",
+      "from": [
+        8.5,
+        2.5,
+        6.5
+      ],
+      "to": [
+        11.5,
+        6.0,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            9.0,
+            3.0,
+            12.5
+          ],
+          "texture": "#wood"
+        },
+        "south": {
+          "uv": [
+            5.0,
+            6.0,
+            8.0,
+            9.5
+          ],
+          "texture": "#wood"
+        },
+        "east": {
+          "uv": [
+            10.0,
+            3.0,
+            13.0,
+            6.5
+          ],
+          "texture": "#wood"
+        },
+        "west": {
+          "uv": [
+            1.0,
+            0.0,
+            4.0,
+            3.5
+          ],
+          "texture": "#wood"
+        },
+        "up": {
+          "uv": [
+            6.0,
+            5.0,
+            9.0,
+            8.0
+          ],
+          "texture": "#wood"
+        },
+        "down": {
+          "uv": [
+            11.0,
+            1.0,
+            14.0,
+            4.0
+          ],
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "name": "rod_r",
+      "from": [
+        9.2,
+        0.0,
+        7.2
+      ],
+      "to": [
+        10.8,
+        2.5,
+        8.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            8.0,
+            1.6,
+            10.5
+          ],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [
+            5.0,
+            4.0,
+            6.6,
+            6.5
+          ],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [
+            10.0,
+            0.0,
+            11.6,
+            2.5
+          ],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            10.0,
+            1.6,
+            12.5
+          ],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [
+            5.0,
+            0.0,
+            6.6,
+            1.6
+          ],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [
+            10.0,
+            10.0,
+            11.6,
+            11.6
+          ],
+          "texture": "#wood"
+        }
+      }
+    }
   ]
 }

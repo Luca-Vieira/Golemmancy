@@ -1,10 +1,79 @@
 {
+  "__comment": "Gerado por art/models/parts.py a partir de parts_geometry.json; edite a fonte, n\u00e3o este arquivo.",
   "textures": {
-    "copper": "minecraft:block/cut_copper",
-    "glass": "minecraft:block/glass",
-    "particle": "minecraft:block/cut_copper"
+    "copper": "golemmancy:block/part/mat/copper",
+    "glass": "golemmancy:block/part/mat/glass",
+    "particle": "golemmancy:block/part/mat/copper"
   },
   "elements": [
-    {"from": [-4, -3, -3.5], "to": [4, 3, 1.5], "faces": {"north": {"texture": "#glass"}, "south": {"texture": "#glass"}, "east": {"texture": "#glass"}, "west": {"texture": "#glass"}, "up": {"texture": "#copper"}, "down": {"texture": "#copper"}}}
+    {
+      "name": "",
+      "from": [
+        -4,
+        -3,
+        -3.5
+      ],
+      "to": [
+        4,
+        3,
+        1.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            5.0,
+            8.0,
+            11.0
+          ],
+          "texture": "#glass"
+        },
+        "south": {
+          "uv": [
+            5.0,
+            4.0,
+            13.0,
+            10.0
+          ],
+          "texture": "#glass"
+        },
+        "east": {
+          "uv": [
+            10.0,
+            3.0,
+            15.0,
+            9.0
+          ],
+          "texture": "#glass"
+        },
+        "west": {
+          "uv": [
+            3.0,
+            2.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#glass"
+        },
+        "up": {
+          "uv": [
+            2.0,
+            9.0,
+            10.0,
+            14.0
+          ],
+          "texture": "#copper"
+        },
+        "down": {
+          "uv": [
+            7.0,
+            7.0,
+            15.0,
+            12.0
+          ],
+          "texture": "#copper"
+        }
+      }
+    }
   ]
 }

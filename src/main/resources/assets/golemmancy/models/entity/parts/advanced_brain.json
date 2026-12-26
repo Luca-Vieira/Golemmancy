@@ -1,14 +1,219 @@
 {
+  "__comment": "Gerado por art/models/parts.py a partir de parts_geometry.json; edite a fonte, n\u00e3o este arquivo.",
   "textures": {
-    "jar": "minecraft:block/glass",
-    "brain": "minecraft:block/diamond_block",
-    "base": "minecraft:block/gold_block",
-    "crown": "minecraft:block/amethyst_block",
-    "particle": "minecraft:block/diamond_block"
+    "amethyst": "golemmancy:block/part/mat/amethyst",
+    "brass": "golemmancy:block/part/mat/brass",
+    "diamond": "golemmancy:block/part/mat/diamond",
+    "glass": "golemmancy:block/part/mat/glass",
+    "particle": "golemmancy:block/part/mat/amethyst"
   },
   "elements": [
-    {"name": "base", "from": [4, 0, 4], "to": [12, 1.8, 12], "faces": {"north": {"texture": "#base"}, "south": {"texture": "#base"}, "east": {"texture": "#base"}, "west": {"texture": "#base"}, "up": {"texture": "#base"}, "down": {"texture": "#base"}}},
-    {"name": "brain", "from": [5.2, 1.8, 5.2], "to": [10.8, 6.2, 10.8], "faces": {"north": {"texture": "#brain"}, "south": {"texture": "#brain"}, "east": {"texture": "#brain"}, "west": {"texture": "#brain"}, "up": {"texture": "#crown"}, "down": {"texture": "#brain"}}},
-    {"name": "dome", "from": [4.6, 1.8, 4.6], "to": [11.4, 7.0, 11.4], "faces": {"north": {"texture": "#jar"}, "south": {"texture": "#jar"}, "east": {"texture": "#jar"}, "west": {"texture": "#jar"}, "up": {"texture": "#jar"}, "down": {"texture": "#jar"}}}
+    {
+      "name": "base",
+      "from": [
+        4,
+        0,
+        4
+      ],
+      "to": [
+        12,
+        1.8,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            5.0,
+            8.0,
+            6.8
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            5.0,
+            0.0,
+            13.0,
+            1.8
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            1.0,
+            10.0,
+            9.0,
+            11.8
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            6.0,
+            5.0,
+            14.0,
+            6.8
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            2.0,
+            0.0,
+            10.0,
+            8.0
+          ],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [
+            7.0,
+            1.0,
+            15.0,
+            9.0
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "brain",
+      "from": [
+        5.2,
+        1.8,
+        5.2
+      ],
+      "to": [
+        10.8,
+        6.2,
+        10.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.0,
+            8.0,
+            7.6,
+            12.4
+          ],
+          "texture": "#diamond"
+        },
+        "south": {
+          "uv": [
+            7.0,
+            6.0,
+            12.6,
+            10.4
+          ],
+          "texture": "#diamond"
+        },
+        "east": {
+          "uv": [
+            1.0,
+            4.0,
+            6.6,
+            8.4
+          ],
+          "texture": "#diamond"
+        },
+        "west": {
+          "uv": [
+            6.0,
+            2.0,
+            11.6,
+            6.4
+          ],
+          "texture": "#diamond"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            5.0,
+            5.6,
+            10.6
+          ],
+          "texture": "#amethyst"
+        },
+        "down": {
+          "uv": [
+            5.0,
+            4.0,
+            10.6,
+            9.6
+          ],
+          "texture": "#diamond"
+        }
+      }
+    },
+    {
+      "name": "dome",
+      "from": [
+        4.6,
+        1.8,
+        4.6
+      ],
+      "to": [
+        11.4,
+        7.0,
+        11.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            2.0,
+            6.8,
+            7.2
+          ],
+          "texture": "#glass"
+        },
+        "south": {
+          "uv": [
+            5.0,
+            1.0,
+            11.8,
+            6.2
+          ],
+          "texture": "#glass"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            6.8,
+            5.2
+          ],
+          "texture": "#glass"
+        },
+        "west": {
+          "uv": [
+            5.0,
+            10.0,
+            11.8,
+            15.2
+          ],
+          "texture": "#glass"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            5.0,
+            6.8,
+            11.8
+          ],
+          "texture": "#glass"
+        },
+        "down": {
+          "uv": [
+            5.0,
+            5.0,
+            11.8,
+            11.8
+          ],
+          "texture": "#glass"
+        }
+      }
+    }
   ]
 }

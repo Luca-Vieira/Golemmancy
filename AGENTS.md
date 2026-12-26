@@ -112,7 +112,7 @@ O mundo vai ter muitos golems. Regras para todo código que roda por tick ou por
 
 **Peça nova:**
 1. `GolemPartItem` com `PartSlot` e `Stats` em `ModItems`.
-2. Modelo no golem: `models/entity/parts/<item>.json`.
+2. Modelo no golem: forma em `art/models/parts_geometry.json` (cubos + material de cada face, da biblioteca `art/textures/part_materials.py`), depois `python art/models/parts.py`. Ferramenta segurada na mão (origem do modelo na mão): etiqueta `golemmancy:held_in_hand`.
 3. Modelo do item e receita.
 4. Tradução do nome + linha `.desc` (para peças sem números).
 5. Aba criativa.

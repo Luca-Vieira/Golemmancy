@@ -1,11 +1,13 @@
 {
+  "__comment": "Gerado por art/models/parts.py a partir de parts_geometry.json; edite a fonte, n\u00e3o este arquivo.",
   "textures": {
-    "glove": "minecraft:block/red_wool",
-    "cuff": "minecraft:block/white_wool",
-    "particle": "minecraft:block/red_wool"
+    "cloth": "golemmancy:block/part/mat/cloth",
+    "red_cloth": "golemmancy:block/part/mat/red_cloth",
+    "particle": "golemmancy:block/part/mat/cloth"
   },
   "elements": [
     {
+      "name": "",
       "from": [
         1.5,
         1,
@@ -18,26 +20,63 @@
       ],
       "faces": {
         "north": {
-          "texture": "#glove"
+          "uv": [
+            0.0,
+            5.0,
+            3.0,
+            8.0
+          ],
+          "texture": "#red_cloth"
         },
         "south": {
-          "texture": "#glove"
+          "uv": [
+            5.0,
+            1.0,
+            8.0,
+            4.0
+          ],
+          "texture": "#red_cloth"
         },
         "east": {
-          "texture": "#glove"
+          "uv": [
+            10.0,
+            11.0,
+            13.0,
+            14.0
+          ],
+          "texture": "#red_cloth"
         },
         "west": {
-          "texture": "#glove"
+          "uv": [
+            1.0,
+            7.0,
+            4.0,
+            10.0
+          ],
+          "texture": "#red_cloth"
         },
         "up": {
-          "texture": "#glove"
+          "uv": [
+            6.0,
+            3.0,
+            9.0,
+            6.0
+          ],
+          "texture": "#red_cloth"
         },
         "down": {
-          "texture": "#glove"
+          "uv": [
+            11.0,
+            13.0,
+            14.0,
+            16.0
+          ],
+          "texture": "#red_cloth"
         }
       }
     },
     {
+      "name": "",
       "from": [
         1.25,
         4,
@@ -50,26 +89,63 @@
       ],
       "faces": {
         "north": {
-          "texture": "#cuff"
+          "uv": [
+            9.0,
+            4.0,
+            12.5,
+            5.0
+          ],
+          "texture": "#cloth"
         },
         "south": {
-          "texture": "#cuff"
+          "uv": [
+            1.0,
+            14.0,
+            4.5,
+            15.0
+          ],
+          "texture": "#cloth"
         },
         "east": {
-          "texture": "#cuff"
+          "uv": [
+            6.0,
+            8.0,
+            9.5,
+            9.0
+          ],
+          "texture": "#cloth"
         },
         "west": {
-          "texture": "#cuff"
+          "uv": [
+            11.0,
+            2.0,
+            14.5,
+            3.0
+          ],
+          "texture": "#cloth"
         },
         "up": {
-          "texture": "#cuff"
+          "uv": [
+            3.0,
+            8.0,
+            6.5,
+            11.5
+          ],
+          "texture": "#cloth"
         },
         "down": {
-          "texture": "#cuff"
+          "uv": [
+            8.0,
+            5.0,
+            11.5,
+            8.5
+          ],
+          "texture": "#cloth"
         }
       }
     },
     {
+      "name": "",
       "from": [
         11.5,
         1,
@@ -82,26 +158,63 @@
       ],
       "faces": {
         "north": {
-          "texture": "#glove"
+          "uv": [
+            0.0,
+            7.0,
+            3.0,
+            10.0
+          ],
+          "texture": "#red_cloth"
         },
         "south": {
-          "texture": "#glove"
+          "uv": [
+            5.0,
+            3.0,
+            8.0,
+            6.0
+          ],
+          "texture": "#red_cloth"
         },
         "east": {
-          "texture": "#glove"
+          "uv": [
+            10.0,
+            13.0,
+            13.0,
+            16.0
+          ],
+          "texture": "#red_cloth"
         },
         "west": {
-          "texture": "#glove"
+          "uv": [
+            1.0,
+            9.0,
+            4.0,
+            12.0
+          ],
+          "texture": "#red_cloth"
         },
         "up": {
-          "texture": "#glove"
+          "uv": [
+            6.0,
+            5.0,
+            9.0,
+            8.0
+          ],
+          "texture": "#red_cloth"
         },
         "down": {
-          "texture": "#glove"
+          "uv": [
+            11.0,
+            1.0,
+            14.0,
+            4.0
+          ],
+          "texture": "#red_cloth"
         }
       }
     },
     {
+      "name": "",
       "from": [
         11.25,
         4,
@@ -114,22 +227,58 @@
       ],
       "faces": {
         "north": {
-          "texture": "#cuff"
+          "uv": [
+            1.0,
+            2.0,
+            4.5,
+            3.0
+          ],
+          "texture": "#cloth"
         },
         "south": {
-          "texture": "#cuff"
+          "uv": [
+            6.0,
+            12.0,
+            9.5,
+            13.0
+          ],
+          "texture": "#cloth"
         },
         "east": {
-          "texture": "#cuff"
+          "uv": [
+            11.0,
+            6.0,
+            14.5,
+            7.0
+          ],
+          "texture": "#cloth"
         },
         "west": {
-          "texture": "#cuff"
+          "uv": [
+            3.0,
+            0.0,
+            6.5,
+            1.0
+          ],
+          "texture": "#cloth"
         },
         "up": {
-          "texture": "#cuff"
+          "uv": [
+            8.0,
+            12.0,
+            11.5,
+            15.5
+          ],
+          "texture": "#cloth"
         },
         "down": {
-          "texture": "#cuff"
+          "uv": [
+            0.0,
+            9.0,
+            3.5,
+            12.5
+          ],
+          "texture": "#cloth"
         }
       }
     }

@@ -1,12 +1,149 @@
 {
+  "__comment": "Gerado por art/models/parts.py a partir de parts_geometry.json; edite a fonte, n\u00e3o este arquivo.",
   "textures": {
-    "ice": "minecraft:block/blue_ice",
-    "core": "minecraft:block/diamond_block",
-    "frame": "minecraft:block/iron_block",
-    "particle": "minecraft:block/blue_ice"
+    "diamond": "golemmancy:block/part/mat/diamond",
+    "ice": "golemmancy:block/part/mat/ice",
+    "iron": "golemmancy:block/part/mat/iron",
+    "particle": "golemmancy:block/part/mat/diamond"
   },
   "elements": [
-    {"from": [5.5, 0.5, 7.1], "to": [10.5, 5.5, 8.9], "faces": {"north": {"texture": "#ice"}, "south": {"texture": "#ice"}, "east": {"texture": "#frame"}, "west": {"texture": "#frame"}, "up": {"texture": "#frame"}, "down": {"texture": "#frame"}}},
-    {"from": [6.8, 1.8, 6.7], "to": [9.2, 4.2, 9.2], "faces": {"north": {"texture": "#core"}, "south": {"texture": "#core"}, "east": {"texture": "#core"}, "west": {"texture": "#core"}, "up": {"texture": "#core"}, "down": {"texture": "#core"}}}
+    {
+      "name": "",
+      "from": [
+        5.5,
+        0.5,
+        7.1
+      ],
+      "to": [
+        10.5,
+        5.5,
+        8.9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            5.0,
+            5.0,
+            10.0
+          ],
+          "texture": "#ice"
+        },
+        "south": {
+          "uv": [
+            5.0,
+            3.0,
+            10.0,
+            8.0
+          ],
+          "texture": "#ice"
+        },
+        "east": {
+          "uv": [
+            10.0,
+            1.0,
+            11.8,
+            6.0
+          ],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            11.0,
+            1.8,
+            16.0
+          ],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            0.0,
+            13.0,
+            1.8
+          ],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [
+            1.0,
+            10.0,
+            6.0,
+            11.8
+          ],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "",
+      "from": [
+        6.8,
+        1.8,
+        6.7
+      ],
+      "to": [
+        9.2,
+        4.2,
+        9.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.0,
+            6.0,
+            9.4,
+            8.4
+          ],
+          "texture": "#diamond"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            2.0,
+            14.4,
+            4.4
+          ],
+          "texture": "#diamond"
+        },
+        "east": {
+          "uv": [
+            3.0,
+            12.0,
+            5.5,
+            14.4
+          ],
+          "texture": "#diamond"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            8.0,
+            10.5,
+            10.4
+          ],
+          "texture": "#diamond"
+        },
+        "up": {
+          "uv": [
+            13.0,
+            4.0,
+            15.4,
+            6.5
+          ],
+          "texture": "#diamond"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            6.4,
+            2.5
+          ],
+          "texture": "#diamond"
+        }
+      }
+    }
   ]
 }

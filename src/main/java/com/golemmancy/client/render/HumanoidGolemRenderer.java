@@ -21,9 +21,12 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 
@@ -154,7 +157,16 @@ public class HumanoidGolemRenderer<T extends BaseGolem> extends EntityRenderer<T
         renderPart(poseStack, vertices, bodyQuads(rightArm, material), 16 - l.leftArmX(), l.armPivotY(), 8, rightArmSwing + useArm, 0, packedLight, overlay);
 
         // Peças do corpo: os modelos delas têm o centro em x=8, z=8 e a base em y=0.
-        if (holdsArmsPart) {
+        if (holdsArmsPart && armsPart.is(HELD_IN_HAND)) {
+            // Ferramenta de mão (espada, picareta...): o modelo tem a origem na mão e acompanha o braço esquerdo.
+            // Desfaz a inclinação fixa do braço para a ferramenta ficar como foi desenhada; só o golpe a inclina.
+            poseStack.pushPose();
+            pivot(poseStack, l.leftArmX(), l.armPivotY(), 8, leftArmSwing + useArm, 0);
+            poseStack.translate(l.leftArmX() / 16.0, handY() / 16.0, 0.5);
+            poseStack.mulPose(Axis.XP.rotation(-leftArmSwing));
+            renderModel(poseStack, vertices, GolemPartModels.forPart(armsPart.getItem()), packedLight, overlay);
+            poseStack.popPose();
+        } else if (holdsArmsPart) {
             // O cesto fica na frente do peito, entre as mãos.
             renderOffset(poseStack, vertices, armsPart, l.armsPart()[0], l.armsPart()[1], l.armsPart()[2], packedLight, overlay);
         }
@@ -187,6 +199,28 @@ public class HumanoidGolemRenderer<T extends BaseGolem> extends EntityRenderer<T
 
         poseStack.popPose();
         super.render(golem, entityYaw, partialTick, poseStack, buffers, packedLight);
+    }
+
+    /** Peças de braço desenhadas com a origem na mão (etiqueta de item, extensível por dados). */
+    public static final TagKey<Item> HELD_IN_HAND = TagKey.create(Registries.ITEM, Golemmancy.id("held_in_hand"));
+
+    /** Altura da mão (ponta de baixo do braço esquerdo, em pixels), tirada do modelo e guardada. */
+    private List<BakedQuad> handQuads;
+    private float handY;
+
+    private float handY() {
+        List<BakedQuad> quads = GolemPartModels.quads(leftArm);
+        if (quads != handQuads) {
+            float min = Float.MAX_VALUE;
+            for (BakedQuad quad : quads) {
+                int[] v = quad.getVertices();
+                int stride = v.length / 4;
+                for (int i = 0; i < 4; i++) min = Math.min(min, Float.intBitsToFloat(v[i * stride + 1]));
+            }
+            handY = min == Float.MAX_VALUE ? 0 : min * 16.0F;
+            handQuads = quads;
+        }
+        return handY;
     }
 
     /** As faces de uma parte do corpo, já pintadas com o bloco de origem quando houver. */

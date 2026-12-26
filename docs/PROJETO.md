@@ -117,13 +117,14 @@ O autor decidiu refazer todas as artes e modelos. As regras abaixo valem para tu
 - Blockbench com o plugin **Blockbench MCP** (o agente cria e ajusta os modelos direto no Blockbench).
 - Os scripts que geram texturas e modelos ficam versionados em [`art/`](../art/README.md), com ferramentas de prévia. Nada de arte sem fonte.
 - **Piloto** 🔨 aprovado pelo autor (com a regra de só olhos simples): golem de palha, chapéu, cesto, plantador e 6 ícones. O corpo novo tem 58 faces (antes 114).
-- **Leva 2** 🔨 (aguardando avaliação no jogo): os outros 6 golems no padrão novo, cada um com um detalhe próprio (madeira: broto, galhinho e nó; argila: friso entalhado; cobre: antena, mostrador e rebites; pedra: punhos e musgo; ferro: máquina a vapor com peito de caldeira, fogo na grade, chaminés e antebraços grossos; lã: aro dourado e gôndola de vime). O corpo **copia o bloco de origem** (✅ decidido 26/12; o cobre não oxida). Os corpos têm cerca de metade das faces de antes (ex.: madeira 126→57, ferro 120→56).
+- **Leva 2** 🔨 (aguardando avaliação no jogo): os outros 6 golems no padrão novo, cada um com um detalhe próprio (madeira: broto, galhinho e nó; argila: friso entalhado; cobre: antena, mostrador e rebites; pedra: punhos e musgo; ferro: máquina a vapor com peito de caldeira, fogo na grade, chaminés e antebraços grossos; lã: aro dourado e gôndola de vime). O corpo **copia o bloco de origem** (✅ decidido 26/12; o cobre não oxida). Os corpos têm cerca de metade das faces de antes (ex.: madeira 126→57, ferro 120→56). Aprovada; o ferro foi refeito como máquina a vapor.
+- **Leva 3** 🔨 (aguardando avaliação no jogo): as 44 peças restantes usam uma **biblioteca de ~28 materiais próprios** (metal, latão, cobre, madeiras, couro, tecidos, vidro, redstone, pedras preciosas, fogo, gelo) com UV 1:1, mantendo as formas de antes. As **ferramentas de mão** (etiqueta `held_in_hand`) agora ficam na mão do golem; antes flutuavam na frente dele.
 - Nada de imagens de IA reduzidas: pixel art desenhado pixel a pixel.
 
 ### 9.2 Como está hoje (provisório)
 
 - Estética **simples, mas bem cuidada**, com proporções bem diferentes entre os materiais. A palha é um espantalho pequeno, a madeira é alta e fina como um tronco com broto no topo, a lã é um balão com cesto trançado e aro dourado, o cobre tem antena e o ferro tem crista metálica.
-- **Golems:** os 7 já estão no padrão novo (seção 9.1). Faltam os ícones dos golems montados (exceto o de palha) e as peças no golem, que ainda usam blocos do Minecraft.
+- **Golems e peças:** no padrão novo (seção 9.1). Faltam os ícones (exceto os 6 do piloto), os blocos e as estruturas.
 - **Ícones:** 70 sprites 16×16 reduzidos de imagens 32×32 geradas por IA.
 - **Peças no golem, blocos e Blob:** texturas do Minecraft.
 - **Estruturas:** 11 de 31 têm modelo montado (`formed_model`); 12 têm 1 peça animada com GeckoLib 4.9.3, com frustum culling e occlusion culling. A **Golem Mãe** é animada com GeckoLib (`idle`, `walk`, `attack`, `slam`, `summon`). Detalhes em [`ANIMACOES.md`](ANIMACOES.md) e [`GUIA-BLOCKBENCH.md`](GUIA-BLOCKBENCH.md).

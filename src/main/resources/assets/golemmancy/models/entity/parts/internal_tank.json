@@ -1,12 +1,14 @@
 {
+  "__comment": "Gerado por art/models/parts.py a partir de parts_geometry.json; edite a fonte, n\u00e3o este arquivo.",
   "textures": {
-    "copper": "minecraft:block/copper_block",
-    "glass": "minecraft:block/light_blue_stained_glass",
-    "juice": "minecraft:block/lime_concrete",
-    "particle": "minecraft:block/copper_block"
+    "copper": "golemmancy:block/part/mat/copper",
+    "glass": "golemmancy:block/part/mat/glass",
+    "slime": "golemmancy:block/part/mat/slime",
+    "particle": "golemmancy:block/part/mat/copper"
   },
   "elements": [
     {
+      "name": "",
       "from": [
         5.5,
         0.4,
@@ -19,26 +21,63 @@
       ],
       "faces": {
         "north": {
+          "uv": [
+            0.0,
+            5.0,
+            5.0,
+            6.0
+          ],
           "texture": "#copper"
         },
         "south": {
+          "uv": [
+            5.0,
+            15.0,
+            10.0,
+            16.0
+          ],
           "texture": "#copper"
         },
         "east": {
+          "uv": [
+            10.0,
+            9.0,
+            12.0,
+            10.0
+          ],
           "texture": "#copper"
         },
         "west": {
+          "uv": [
+            0.0,
+            3.0,
+            2.0,
+            4.0
+          ],
           "texture": "#copper"
         },
         "up": {
+          "uv": [
+            8.0,
+            0.0,
+            13.0,
+            2.0
+          ],
           "texture": "#copper"
         },
         "down": {
+          "uv": [
+            1.0,
+            10.0,
+            6.0,
+            12.0
+          ],
           "texture": "#copper"
         }
       }
     },
     {
+      "name": "",
       "from": [
         5.5,
         4.6,
@@ -51,26 +90,63 @@
       ],
       "faces": {
         "north": {
+          "uv": [
+            11.0,
+            4.0,
+            16.0,
+            5.0
+          ],
           "texture": "#copper"
         },
         "south": {
+          "uv": [
+            4.0,
+            14.0,
+            9.0,
+            15.0
+          ],
           "texture": "#copper"
         },
         "east": {
+          "uv": [
+            0.0,
+            8.0,
+            2.0,
+            9.0
+          ],
           "texture": "#copper"
         },
         "west": {
+          "uv": [
+            5.0,
+            2.0,
+            7.0,
+            3.0
+          ],
           "texture": "#copper"
         },
         "up": {
+          "uv": [
+            7.0,
+            0.0,
+            12.0,
+            2.0
+          ],
           "texture": "#copper"
         },
         "down": {
+          "uv": [
+            0.0,
+            10.0,
+            5.0,
+            12.0
+          ],
           "texture": "#copper"
         }
       }
     },
     {
+      "name": "",
       "from": [
         5.8,
         1.4,
@@ -83,26 +159,63 @@
       ],
       "faces": {
         "north": {
+          "uv": [
+            10.0,
+            9.0,
+            14.4,
+            12.2
+          ],
           "texture": "#glass"
         },
         "south": {
+          "uv": [
+            3.0,
+            6.0,
+            7.4,
+            9.2
+          ],
           "texture": "#glass"
         },
         "east": {
+          "uv": [
+            5.0,
+            3.0,
+            6.6,
+            6.2
+          ],
           "texture": "#glass"
         },
         "west": {
+          "uv": [
+            10.0,
+            0.0,
+            11.6,
+            3.2
+          ],
           "texture": "#glass"
         },
         "up": {
+          "uv": [
+            6.0,
+            0.0,
+            10.4,
+            1.6
+          ],
           "texture": "#glass"
         },
         "down": {
+          "uv": [
+            11.0,
+            10.0,
+            15.4,
+            11.6
+          ],
           "texture": "#glass"
         }
       }
     },
     {
+      "name": "",
       "from": [
         6.3,
         1.6,
@@ -115,22 +228,58 @@
       ],
       "faces": {
         "north": {
-          "texture": "#juice"
+          "uv": [
+            1.0,
+            8.0,
+            4.4,
+            10.2
+          ],
+          "texture": "#slime"
         },
         "south": {
-          "texture": "#juice"
+          "uv": [
+            6.0,
+            4.0,
+            9.4,
+            6.2
+          ],
+          "texture": "#slime"
         },
         "east": {
-          "texture": "#juice"
+          "uv": [
+            10.0,
+            0.0,
+            11.2,
+            2.2
+          ],
+          "texture": "#slime"
         },
         "west": {
-          "texture": "#juice"
+          "uv": [
+            0.0,
+            10.0,
+            1.2,
+            12.2
+          ],
+          "texture": "#slime"
         },
         "up": {
-          "texture": "#juice"
+          "uv": [
+            8.0,
+            0.0,
+            11.4,
+            1.2
+          ],
+          "texture": "#slime"
         },
         "down": {
-          "texture": "#juice"
+          "uv": [
+            0.0,
+            10.0,
+            3.4,
+            11.2
+          ],
+          "texture": "#slime"
         }
       }
     }

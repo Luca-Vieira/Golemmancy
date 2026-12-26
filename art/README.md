@@ -17,7 +17,7 @@ Tudo o que é desenhado para o jogo tem a fonte aqui. Os PNGs e os JSONs em `src
 |---|---|
 | `textures/` | Scripts de pixel art. Cada desenho é um texto em que cada letra é uma cor (`pixelart.py`) |
 | `models/` | Scripts dos modelos (formato de bloco do Minecraft). `modelkit.py` calcula a UV 1:1 de cada face |
-| `tools/` | Prévias sem abrir o jogo (`preview.py`, `golem_scene.py`, `icons.py`, `stack.py`) |
+| `tools/` | Prévias sem abrir o jogo (`preview.py`, `golem_scene.py`, `all_golems.py`, `parts_sheet.py`, `icons.py`, `stack.py`) |
 
 ## Comandos
 
@@ -35,6 +35,14 @@ python art/textures/golem_details.py
 
 ```powershell
 python art/models/golems.py
+```
+
+```powershell
+python art/textures/part_materials.py
+```
+
+```powershell
+python art/models/parts.py
 ```
 
 As prévias precisam das texturas do Minecraft. Elas vêm do jar do jogo que o Gradle já baixou: extraia `assets/minecraft/textures` de `%USERPROFILE%\.gradle\caches\neoformruntime\artifacts\minecraft_1.21.1_client.jar` para uma pasta temporária e passe essa pasta em `--vanilla`.
@@ -60,4 +68,5 @@ python art/tools/all_golems.py todos.png --vanilla <pasta>/assets/minecraft
 | Leva | O que | Estado |
 |---|---|---|
 | Piloto | Golem de palha (corpo, olhos, remendo, franjas, chave de corda), chapéu, cesto, plantador e 6 ícones (chapéu, cesto, plantador, Batuta, cérebro simples, golem de palha montado) | ✅ aprovado |
-| Leva 2 | Golems de madeira, argila, cobre, pedra, ferro e lã, com o corpo copiando o bloco de origem | 🔨 aguardando avaliação no jogo |
+| Leva 2 | Golems de madeira, argila, cobre, pedra, ferro (máquina a vapor) e lã, com o corpo copiando o bloco de origem | ✅ aprovado |
+| Leva 3 | 44 peças com a biblioteca de materiais (`part_materials.py` + `parts_geometry.json` → `parts.py`) | 🔨 aguardando avaliação no jogo |

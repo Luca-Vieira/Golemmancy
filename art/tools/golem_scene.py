@@ -40,7 +40,17 @@ la = arm_swing if held else -walk * 0.6
 ra = arm_swing if held else walk * 0.6
 parts.append({'model': m('left_arm'), 'pivot': [armX, armY, 8], 'rot': [la, 0]})
 parts.append({'model': m('right_arm'), 'pivot': [16 - armX, armY, 8], 'rot': [ra, 0]})
-if held:
+HELD = {'golem_sword', 'golem_spear', 'stone_pickaxe_part', 'iron_pickaxe_part', 'diamond_pickaxe_part',
+        'golem_crossbow', 'golem_flamethrower', 'fluid_tank_part', 'quill_and_ink', 'wrench'}  # etiqueta held_in_hand
+if held and opts['arms'] in HELD:
+    # Ferramenta de mão: origem na ponta do braço esquerdo, que está inclinado para frente.
+    import os
+    arm_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'main', 'resources', 'assets',
+                            'golemmancy', 'models', 'entity', folder, 'left_arm.json')
+    hand_y = min(e['from'][1] for e in json.load(open(arm_file, encoding='utf-8'))['elements'])
+    L = armY - hand_y
+    parts.append({'model': p(opts['arms']), 'offset': [armX, armY - L * math.cos(la), 8 - L * math.sin(la)]})
+elif held:
     parts.append({'model': p(opts['arms']), 'offset': arms_off})
 if 'core' in opts:
     parts.append({'model': p(opts['core']), 'offset': core_off})

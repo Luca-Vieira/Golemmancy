@@ -1,35 +1,148 @@
 {
+  "__comment": "Gerado por art/models/parts.py a partir de parts_geometry.json; edite a fonte, n\u00e3o este arquivo.",
   "textures": {
-    "wood": "minecraft:block/barrel_side",
-    "top": "minecraft:block/barrel_top",
-    "band": "minecraft:block/iron_block",
-    "particle": "minecraft:block/barrel_side"
+    "barrel": "golemmancy:block/part/mat/barrel",
+    "iron": "golemmancy:block/part/mat/iron",
+    "wood": "golemmancy:block/part/mat/wood",
+    "particle": "golemmancy:block/part/mat/barrel"
   },
   "elements": [
     {
       "name": "barrel",
-      "from": [5.0, 0.2, 6.8],
-      "to": [11.0, 5.8, 9.4],
+      "from": [
+        5.0,
+        0.2,
+        6.8
+      ],
+      "to": [
+        11.0,
+        5.8,
+        9.4
+      ],
       "faces": {
-        "north": { "texture": "#wood" },
-        "south": { "texture": "#wood" },
-        "east": { "texture": "#wood" },
-        "west": { "texture": "#wood" },
-        "up": { "texture": "#top" },
-        "down": { "texture": "#top" }
+        "north": {
+          "uv": [
+            0.0,
+            5.0,
+            6.0,
+            10.6
+          ],
+          "texture": "#barrel"
+        },
+        "south": {
+          "uv": [
+            5.0,
+            4.0,
+            11.0,
+            9.6
+          ],
+          "texture": "#barrel"
+        },
+        "east": {
+          "uv": [
+            10.0,
+            3.0,
+            12.6,
+            8.6
+          ],
+          "texture": "#barrel"
+        },
+        "west": {
+          "uv": [
+            1.0,
+            2.0,
+            3.6,
+            7.6
+          ],
+          "texture": "#barrel"
+        },
+        "up": {
+          "uv": [
+            9.0,
+            3.0,
+            15.0,
+            5.6
+          ],
+          "texture": "#wood"
+        },
+        "down": {
+          "uv": [
+            3.0,
+            13.0,
+            9.0,
+            15.6
+          ],
+          "texture": "#wood"
+        }
       }
     },
     {
       "name": "band",
-      "from": [4.8, 2.5, 6.6],
-      "to": [11.2, 3.5, 9.6],
+      "from": [
+        4.8,
+        2.5,
+        6.6
+      ],
+      "to": [
+        11.2,
+        3.5,
+        9.6
+      ],
       "faces": {
-        "north": { "texture": "#band" },
-        "south": { "texture": "#band" },
-        "east": { "texture": "#band" },
-        "west": { "texture": "#band" },
-        "up": { "texture": "#band" },
-        "down": { "texture": "#band" }
+        "north": {
+          "uv": [
+            5.0,
+            4.0,
+            11.4,
+            5.0
+          ],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            14.0,
+            6.4,
+            15.0
+          ],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [
+            3.0,
+            8.0,
+            6.0,
+            9.0
+          ],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            2.0,
+            11.0,
+            3.0
+          ],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [
+            5.0,
+            4.0,
+            11.4,
+            7.0
+          ],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            6.4,
+            3.0
+          ],
+          "texture": "#iron"
+        }
       }
     }
   ]

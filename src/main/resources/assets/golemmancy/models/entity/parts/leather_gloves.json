@@ -1,56 +1,285 @@
 {
+  "__comment": "Gerado por art/models/parts.py a partir de parts_geometry.json; edite a fonte, n\u00e3o este arquivo.",
   "textures": {
-    "glove": "minecraft:block/brown_wool",
-    "cuff": "minecraft:block/stripped_dark_oak_log",
-    "particle": "minecraft:block/brown_wool"
+    "dark_wood": "golemmancy:block/part/mat/dark_wood",
+    "leather": "golemmancy:block/part/mat/leather",
+    "particle": "golemmancy:block/part/mat/dark_wood"
   },
   "elements": [
     {
-      "from": [1.5, 1, 6],
-      "to": [4.5, 4, 9],
+      "name": "",
+      "from": [
+        1.5,
+        1,
+        6
+      ],
+      "to": [
+        4.5,
+        4,
+        9
+      ],
       "faces": {
-        "north": {"texture": "#glove"},
-        "south": {"texture": "#glove"},
-        "east": {"texture": "#glove"},
-        "west": {"texture": "#glove"},
-        "up": {"texture": "#glove"},
-        "down": {"texture": "#glove"}
+        "north": {
+          "uv": [
+            0.0,
+            5.0,
+            3.0,
+            8.0
+          ],
+          "texture": "#leather"
+        },
+        "south": {
+          "uv": [
+            5.0,
+            1.0,
+            8.0,
+            4.0
+          ],
+          "texture": "#leather"
+        },
+        "east": {
+          "uv": [
+            10.0,
+            11.0,
+            13.0,
+            14.0
+          ],
+          "texture": "#leather"
+        },
+        "west": {
+          "uv": [
+            1.0,
+            7.0,
+            4.0,
+            10.0
+          ],
+          "texture": "#leather"
+        },
+        "up": {
+          "uv": [
+            6.0,
+            3.0,
+            9.0,
+            6.0
+          ],
+          "texture": "#leather"
+        },
+        "down": {
+          "uv": [
+            11.0,
+            13.0,
+            14.0,
+            16.0
+          ],
+          "texture": "#leather"
+        }
       }
     },
     {
-      "from": [1.25, 4, 5.75],
-      "to": [4.75, 5, 9.25],
+      "name": "",
+      "from": [
+        1.25,
+        4,
+        5.75
+      ],
+      "to": [
+        4.75,
+        5,
+        9.25
+      ],
       "faces": {
-        "north": {"texture": "#cuff"},
-        "south": {"texture": "#cuff"},
-        "east": {"texture": "#cuff"},
-        "west": {"texture": "#cuff"},
-        "up": {"texture": "#cuff"},
-        "down": {"texture": "#cuff"}
+        "north": {
+          "uv": [
+            9.0,
+            4.0,
+            12.5,
+            5.0
+          ],
+          "texture": "#dark_wood"
+        },
+        "south": {
+          "uv": [
+            1.0,
+            14.0,
+            4.5,
+            15.0
+          ],
+          "texture": "#dark_wood"
+        },
+        "east": {
+          "uv": [
+            6.0,
+            8.0,
+            9.5,
+            9.0
+          ],
+          "texture": "#dark_wood"
+        },
+        "west": {
+          "uv": [
+            11.0,
+            2.0,
+            14.5,
+            3.0
+          ],
+          "texture": "#dark_wood"
+        },
+        "up": {
+          "uv": [
+            3.0,
+            8.0,
+            6.5,
+            11.5
+          ],
+          "texture": "#dark_wood"
+        },
+        "down": {
+          "uv": [
+            8.0,
+            5.0,
+            11.5,
+            8.5
+          ],
+          "texture": "#dark_wood"
+        }
       }
     },
     {
-      "from": [11.5, 1, 6],
-      "to": [14.5, 4, 9],
+      "name": "",
+      "from": [
+        11.5,
+        1,
+        6
+      ],
+      "to": [
+        14.5,
+        4,
+        9
+      ],
       "faces": {
-        "north": {"texture": "#glove"},
-        "south": {"texture": "#glove"},
-        "east": {"texture": "#glove"},
-        "west": {"texture": "#glove"},
-        "up": {"texture": "#glove"},
-        "down": {"texture": "#glove"}
+        "north": {
+          "uv": [
+            0.0,
+            7.0,
+            3.0,
+            10.0
+          ],
+          "texture": "#leather"
+        },
+        "south": {
+          "uv": [
+            5.0,
+            3.0,
+            8.0,
+            6.0
+          ],
+          "texture": "#leather"
+        },
+        "east": {
+          "uv": [
+            10.0,
+            13.0,
+            13.0,
+            16.0
+          ],
+          "texture": "#leather"
+        },
+        "west": {
+          "uv": [
+            1.0,
+            9.0,
+            4.0,
+            12.0
+          ],
+          "texture": "#leather"
+        },
+        "up": {
+          "uv": [
+            6.0,
+            5.0,
+            9.0,
+            8.0
+          ],
+          "texture": "#leather"
+        },
+        "down": {
+          "uv": [
+            11.0,
+            1.0,
+            14.0,
+            4.0
+          ],
+          "texture": "#leather"
+        }
       }
     },
     {
-      "from": [11.25, 4, 5.75],
-      "to": [14.75, 5, 9.25],
+      "name": "",
+      "from": [
+        11.25,
+        4,
+        5.75
+      ],
+      "to": [
+        14.75,
+        5,
+        9.25
+      ],
       "faces": {
-        "north": {"texture": "#cuff"},
-        "south": {"texture": "#cuff"},
-        "east": {"texture": "#cuff"},
-        "west": {"texture": "#cuff"},
-        "up": {"texture": "#cuff"},
-        "down": {"texture": "#cuff"}
+        "north": {
+          "uv": [
+            1.0,
+            2.0,
+            4.5,
+            3.0
+          ],
+          "texture": "#dark_wood"
+        },
+        "south": {
+          "uv": [
+            6.0,
+            12.0,
+            9.5,
+            13.0
+          ],
+          "texture": "#dark_wood"
+        },
+        "east": {
+          "uv": [
+            11.0,
+            6.0,
+            14.5,
+            7.0
+          ],
+          "texture": "#dark_wood"
+        },
+        "west": {
+          "uv": [
+            3.0,
+            0.0,
+            6.5,
+            1.0
+          ],
+          "texture": "#dark_wood"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            12.0,
+            11.5,
+            15.5
+          ],
+          "texture": "#dark_wood"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            9.0,
+            3.5,
+            12.5
+          ],
+          "texture": "#dark_wood"
+        }
       }
     }
   ]

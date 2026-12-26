@@ -1,14 +1,287 @@
 {
+  "__comment": "Gerado por art/models/parts.py a partir de parts_geometry.json; edite a fonte, n\u00e3o este arquivo.",
   "textures": {
-    "handle": "minecraft:block/dark_oak_planks",
-    "blade": "minecraft:block/iron_block",
-    "edge": "minecraft:block/smooth_stone",
-    "particle": "minecraft:block/iron_block"
+    "dark_wood": "golemmancy:block/part/mat/dark_wood",
+    "iron": "golemmancy:block/part/mat/iron",
+    "stone": "golemmancy:block/part/mat/stone",
+    "particle": "golemmancy:block/part/mat/dark_wood"
   },
   "elements": [
-    { "from": [2.4, 1.0, 6.8], "to": [3.6, 5.0, 8.2], "faces": { "north": {"texture": "#handle"}, "south": {"texture": "#handle"}, "east": {"texture": "#handle"}, "west": {"texture": "#handle"}, "up": {"texture": "#handle"}, "down": {"texture": "#handle"} } },
-    { "from": [2.5, 5.0, 3.2], "to": [3.5, 10.5, 8.2], "faces": { "north": {"texture": "#edge"}, "south": {"texture": "#blade"}, "east": {"texture": "#blade"}, "west": {"texture": "#blade"}, "up": {"texture": "#blade"}, "down": {"texture": "#edge"} } },
-    { "from": [12.4, 1.0, 6.8], "to": [13.6, 5.0, 8.2], "faces": { "north": {"texture": "#handle"}, "south": {"texture": "#handle"}, "east": {"texture": "#handle"}, "west": {"texture": "#handle"}, "up": {"texture": "#handle"}, "down": {"texture": "#handle"} } },
-    { "from": [12.5, 5.0, 3.2], "to": [13.5, 10.5, 8.2], "faces": { "north": {"texture": "#edge"}, "south": {"texture": "#blade"}, "east": {"texture": "#blade"}, "west": {"texture": "#blade"}, "up": {"texture": "#blade"}, "down": {"texture": "#edge"} } }
+    {
+      "name": "",
+      "from": [
+        2.4,
+        1.0,
+        6.8
+      ],
+      "to": [
+        3.6,
+        5.0,
+        8.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            5.0,
+            1.2,
+            9.0
+          ],
+          "texture": "#dark_wood"
+        },
+        "south": {
+          "uv": [
+            5.0,
+            2.0,
+            6.2,
+            6.0
+          ],
+          "texture": "#dark_wood"
+        },
+        "east": {
+          "uv": [
+            10.0,
+            12.0,
+            11.4,
+            16.0
+          ],
+          "texture": "#dark_wood"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            9.0,
+            1.4,
+            13.0
+          ],
+          "texture": "#dark_wood"
+        },
+        "up": {
+          "uv": [
+            5.0,
+            0.0,
+            6.2,
+            1.4
+          ],
+          "texture": "#dark_wood"
+        },
+        "down": {
+          "uv": [
+            10.0,
+            10.0,
+            11.2,
+            11.4
+          ],
+          "texture": "#dark_wood"
+        }
+      }
+    },
+    {
+      "name": "",
+      "from": [
+        2.5,
+        5.0,
+        3.2
+      ],
+      "to": [
+        3.5,
+        10.5,
+        8.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.0,
+            9.0,
+            4.0,
+            14.5
+          ],
+          "texture": "#stone"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            8.0,
+            9.0,
+            13.5
+          ],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [
+            9.0,
+            7.0,
+            14.0,
+            12.5
+          ],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [
+            2.0,
+            6.0,
+            7.0,
+            11.5
+          ],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [
+            7.0,
+            0.0,
+            8.0,
+            5.0
+          ],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [
+            12.0,
+            10.0,
+            13.0,
+            15.0
+          ],
+          "texture": "#stone"
+        }
+      }
+    },
+    {
+      "name": "",
+      "from": [
+        12.4,
+        1.0,
+        6.8
+      ],
+      "to": [
+        13.6,
+        5.0,
+        8.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.0,
+            9.0,
+            11.2,
+            13.0
+          ],
+          "texture": "#dark_wood"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            6.0,
+            1.2,
+            10.0
+          ],
+          "texture": "#dark_wood"
+        },
+        "east": {
+          "uv": [
+            5.0,
+            3.0,
+            6.4,
+            7.0
+          ],
+          "texture": "#dark_wood"
+        },
+        "west": {
+          "uv": [
+            10.0,
+            0.0,
+            11.4,
+            4.0
+          ],
+          "texture": "#dark_wood"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            1.2,
+            1.4
+          ],
+          "texture": "#dark_wood"
+        },
+        "down": {
+          "uv": [
+            5.0,
+            10.0,
+            6.2,
+            11.4
+          ],
+          "texture": "#dark_wood"
+        }
+      }
+    },
+    {
+      "name": "",
+      "from": [
+        12.5,
+        5.0,
+        3.2
+      ],
+      "to": [
+        13.5,
+        10.5,
+        8.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9.0,
+            6.0,
+            10.0,
+            11.5
+          ],
+          "texture": "#stone"
+        },
+        "south": {
+          "uv": [
+            14.0,
+            5.0,
+            15.0,
+            10.5
+          ],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            4.0,
+            12.0,
+            9.5
+          ],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            3.0,
+            5.0,
+            8.5
+          ],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [
+            13.0,
+            6.0,
+            14.0,
+            11.0
+          ],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [
+            2.0,
+            4.0,
+            3.0,
+            9.0
+          ],
+          "texture": "#stone"
+        }
+      }
+    }
   ]
 }

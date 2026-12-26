@@ -1,12 +1,217 @@
 {
+  "__comment": "Gerado por art/models/parts.py a partir de parts_geometry.json; edite a fonte, n\u00e3o este arquivo.",
   "textures": {
-    "rim": "minecraft:block/dark_oak_planks",
-    "axle": "minecraft:block/iron_block",
-    "particle": "minecraft:block/dark_oak_planks"
+    "dark_wood": "golemmancy:block/part/mat/dark_wood",
+    "iron": "golemmancy:block/part/mat/iron",
+    "particle": "golemmancy:block/part/mat/dark_wood"
   },
   "elements": [
-    {"name": "axle", "from": [3.5, 1.5, 7.0], "to": [12.5, 3.5, 9.0], "faces": {"north": {"texture": "#axle"}, "south": {"texture": "#axle"}, "east": {"texture": "#axle"}, "west": {"texture": "#axle"}, "up": {"texture": "#axle"}, "down": {"texture": "#axle"}}},
-    {"name": "wheel_l", "from": [2.0, 0.0, 5.5], "to": [4.0, 5.0, 10.5], "faces": {"north": {"texture": "#rim"}, "south": {"texture": "#rim"}, "east": {"texture": "#rim"}, "west": {"texture": "#rim"}, "up": {"texture": "#rim"}, "down": {"texture": "#rim"}}},
-    {"name": "wheel_r", "from": [12.0, 0.0, 5.5], "to": [14.0, 5.0, 10.5], "faces": {"north": {"texture": "#rim"}, "south": {"texture": "#rim"}, "east": {"texture": "#rim"}, "west": {"texture": "#rim"}, "up": {"texture": "#rim"}, "down": {"texture": "#rim"}}}
+    {
+      "name": "axle",
+      "from": [
+        3.5,
+        1.5,
+        7.0
+      ],
+      "to": [
+        12.5,
+        3.5,
+        9.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            5.0,
+            9.0,
+            7.0
+          ],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [
+            5.0,
+            0.0,
+            14.0,
+            2.0
+          ],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [
+            10.0,
+            10.0,
+            12.0,
+            12.0
+          ],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            5.0,
+            2.0,
+            7.0
+          ],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            13.0,
+            2.0
+          ],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [
+            1.0,
+            10.0,
+            10.0,
+            12.0
+          ],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "wheel_l",
+      "from": [
+        2.0,
+        0.0,
+        5.5
+      ],
+      "to": [
+        4.0,
+        5.0,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.0,
+            8.0,
+            7.0,
+            13.0
+          ],
+          "texture": "#dark_wood"
+        },
+        "south": {
+          "uv": [
+            10.0,
+            6.0,
+            12.0,
+            11.0
+          ],
+          "texture": "#dark_wood"
+        },
+        "east": {
+          "uv": [
+            9.0,
+            4.0,
+            14.0,
+            9.0
+          ],
+          "texture": "#dark_wood"
+        },
+        "west": {
+          "uv": [
+            2.0,
+            2.0,
+            7.0,
+            7.0
+          ],
+          "texture": "#dark_wood"
+        },
+        "up": {
+          "uv": [
+            10.0,
+            0.0,
+            12.0,
+            5.0
+          ],
+          "texture": "#dark_wood"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            10.0,
+            2.0,
+            15.0
+          ],
+          "texture": "#dark_wood"
+        }
+      }
+    },
+    {
+      "name": "wheel_r",
+      "from": [
+        12.0,
+        0.0,
+        5.5
+      ],
+      "to": [
+        14.0,
+        5.0,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.0,
+            11.0,
+            12.0,
+            16.0
+          ],
+          "texture": "#dark_wood"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            9.0,
+            2.0,
+            14.0
+          ],
+          "texture": "#dark_wood"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            7.0,
+            13.0,
+            12.0
+          ],
+          "texture": "#dark_wood"
+        },
+        "west": {
+          "uv": [
+            1.0,
+            5.0,
+            6.0,
+            10.0
+          ],
+          "texture": "#dark_wood"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            3.0,
+            2.0,
+            8.0
+          ],
+          "texture": "#dark_wood"
+        },
+        "down": {
+          "uv": [
+            5.0,
+            1.0,
+            7.0,
+            6.0
+          ],
+          "texture": "#dark_wood"
+        }
+      }
+    }
   ]
 }

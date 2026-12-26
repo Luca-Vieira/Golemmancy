@@ -1,0 +1,3534 @@
+{
+ "advanced_battery": [
+  {
+   "name": "",
+   "from": [
+    5.0,
+    0.4,
+    7.0
+   ],
+   "to": [
+    11.0,
+    5.6,
+    9.0
+   ],
+   "faces": {
+    "north": "dark_stone",
+    "south": "dark_stone",
+    "east": "dark_stone",
+    "west": "dark_stone",
+    "up": "brass",
+    "down": "dark_stone"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    6.0,
+    1.4,
+    6.8
+   ],
+   "to": [
+    10.0,
+    4.6,
+    9.2
+   ],
+   "faces": {
+    "north": "diamond",
+    "south": "diamond",
+    "east": "diamond",
+    "west": "diamond",
+    "up": "diamond",
+    "down": "diamond"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    7.2,
+    2.2,
+    6.6
+   ],
+   "to": [
+    8.8,
+    3.8,
+    9.4
+   ],
+   "faces": {
+    "north": "redstone",
+    "south": "redstone",
+    "east": "redstone",
+    "west": "redstone",
+    "up": "redstone",
+    "down": "redstone"
+   }
+  }
+ ],
+ "advanced_block_placer": [
+  {
+   "name": "",
+   "from": [
+    1.2,
+    1.5,
+    1.5
+   ],
+   "to": [
+    4.6,
+    5.2,
+    7.5
+   ],
+   "faces": {
+    "north": "brass",
+    "south": "brass",
+    "east": "brass",
+    "west": "brass",
+    "up": "brass",
+    "down": "brass"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    1.8,
+    2.2,
+    0.2
+   ],
+   "to": [
+    4.0,
+    4.5,
+    1.5
+   ],
+   "faces": {
+    "north": "redstone",
+    "south": "redstone",
+    "east": "redstone",
+    "west": "redstone",
+    "up": "redstone",
+    "down": "redstone"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    1.0,
+    2.8,
+    3.0
+   ],
+   "to": [
+    4.8,
+    4.0,
+    6.2
+   ],
+   "faces": {
+    "north": "dark_stone",
+    "south": "dark_stone",
+    "east": "dark_stone",
+    "west": "dark_stone",
+    "up": "dark_stone",
+    "down": "dark_stone"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    11.4,
+    1.5,
+    1.5
+   ],
+   "to": [
+    14.8,
+    5.2,
+    7.5
+   ],
+   "faces": {
+    "north": "brass",
+    "south": "brass",
+    "east": "brass",
+    "west": "brass",
+    "up": "brass",
+    "down": "brass"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    12.0,
+    2.2,
+    0.2
+   ],
+   "to": [
+    14.2,
+    4.5,
+    1.5
+   ],
+   "faces": {
+    "north": "redstone",
+    "south": "redstone",
+    "east": "redstone",
+    "west": "redstone",
+    "up": "redstone",
+    "down": "redstone"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    11.2,
+    2.8,
+    3.0
+   ],
+   "to": [
+    15.0,
+    4.0,
+    6.2
+   ],
+   "faces": {
+    "north": "dark_stone",
+    "south": "dark_stone",
+    "east": "dark_stone",
+    "west": "dark_stone",
+    "up": "dark_stone",
+    "down": "dark_stone"
+   }
+  }
+ ],
+ "advanced_brain": [
+  {
+   "name": "base",
+   "from": [
+    4,
+    0,
+    4
+   ],
+   "to": [
+    12,
+    1.8,
+    12
+   ],
+   "faces": {
+    "north": "brass",
+    "south": "brass",
+    "east": "brass",
+    "west": "brass",
+    "up": "brass",
+    "down": "brass"
+   }
+  },
+  {
+   "name": "brain",
+   "from": [
+    5.2,
+    1.8,
+    5.2
+   ],
+   "to": [
+    10.8,
+    6.2,
+    10.8
+   ],
+   "faces": {
+    "north": "diamond",
+    "south": "diamond",
+    "east": "diamond",
+    "west": "diamond",
+    "up": "amethyst",
+    "down": "diamond"
+   }
+  },
+  {
+   "name": "dome",
+   "from": [
+    4.6,
+    1.8,
+    4.6
+   ],
+   "to": [
+    11.4,
+    7.0,
+    11.4
+   ],
+   "faces": {
+    "north": "glass",
+    "south": "glass",
+    "east": "glass",
+    "west": "glass",
+    "up": "glass",
+    "down": "glass"
+   }
+  }
+ ],
+ "armor_plate": [
+  {
+   "name": "plate",
+   "from": [
+    5,
+    0,
+    7.5
+   ],
+   "to": [
+    11,
+    5,
+    8.5
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "iron"
+   }
+  }
+ ],
+ "barrel_core": [
+  {
+   "name": "barrel",
+   "from": [
+    5.0,
+    0.2,
+    6.8
+   ],
+   "to": [
+    11.0,
+    5.8,
+    9.4
+   ],
+   "faces": {
+    "north": "barrel",
+    "south": "barrel",
+    "east": "barrel",
+    "west": "barrel",
+    "up": "wood",
+    "down": "wood"
+   }
+  },
+  {
+   "name": "band",
+   "from": [
+    4.8,
+    2.5,
+    6.6
+   ],
+   "to": [
+    11.2,
+    3.5,
+    9.6
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "iron"
+   }
+  }
+ ],
+ "block_breaker": [
+  {
+   "name": "",
+   "from": [
+    1.5,
+    2,
+    5.5
+   ],
+   "to": [
+    4.5,
+    5,
+    8.5
+   ],
+   "faces": {
+    "north": "dark_wood",
+    "south": "dark_wood",
+    "east": "dark_wood",
+    "west": "dark_wood",
+    "up": "dark_wood",
+    "down": "dark_wood"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    2.0,
+    2.5,
+    3.0
+   ],
+   "to": [
+    4.0,
+    4.5,
+    5.5
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "iron"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    2.5,
+    3.0,
+    1.2
+   ],
+   "to": [
+    3.5,
+    4.0,
+    3.0
+   ],
+   "faces": {
+    "north": "dark_stone",
+    "south": "dark_stone",
+    "east": "dark_stone",
+    "west": "dark_stone",
+    "up": "dark_stone",
+    "down": "dark_stone"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    11.5,
+    2,
+    5.5
+   ],
+   "to": [
+    14.5,
+    5,
+    8.5
+   ],
+   "faces": {
+    "north": "dark_wood",
+    "south": "dark_wood",
+    "east": "dark_wood",
+    "west": "dark_wood",
+    "up": "dark_wood",
+    "down": "dark_wood"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    12.0,
+    2.5,
+    3.0
+   ],
+   "to": [
+    14.0,
+    4.5,
+    5.5
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "iron"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    12.5,
+    3.0,
+    1.2
+   ],
+   "to": [
+    13.5,
+    4.0,
+    3.0
+   ],
+   "faces": {
+    "north": "dark_stone",
+    "south": "dark_stone",
+    "east": "dark_stone",
+    "west": "dark_stone",
+    "up": "dark_stone",
+    "down": "dark_stone"
+   }
+  }
+ ],
+ "block_placer": [
+  {
+   "name": "",
+   "from": [
+    1.5,
+    2,
+    4.5
+   ],
+   "to": [
+    4.5,
+    5,
+    8.5
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "iron"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    1.8,
+    3,
+    2.5
+   ],
+   "to": [
+    2.8,
+    4.5,
+    4.5
+   ],
+   "faces": {
+    "north": "wood",
+    "south": "wood",
+    "east": "wood",
+    "west": "wood",
+    "up": "wood",
+    "down": "wood"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    3.2,
+    3,
+    2.5
+   ],
+   "to": [
+    4.2,
+    4.5,
+    4.5
+   ],
+   "faces": {
+    "north": "wood",
+    "south": "wood",
+    "east": "wood",
+    "west": "wood",
+    "up": "wood",
+    "down": "wood"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    2.3,
+    5,
+    5.8
+   ],
+   "to": [
+    3.7,
+    5.8,
+    7.2
+   ],
+   "faces": {
+    "north": "redstone",
+    "south": "redstone",
+    "east": "redstone",
+    "west": "redstone",
+    "up": "redstone",
+    "down": "redstone"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    11.5,
+    2,
+    4.5
+   ],
+   "to": [
+    14.5,
+    5,
+    8.5
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "iron"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    11.8,
+    3,
+    2.5
+   ],
+   "to": [
+    12.8,
+    4.5,
+    4.5
+   ],
+   "faces": {
+    "north": "wood",
+    "south": "wood",
+    "east": "wood",
+    "west": "wood",
+    "up": "wood",
+    "down": "wood"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    13.2,
+    3,
+    2.5
+   ],
+   "to": [
+    14.2,
+    4.5,
+    4.5
+   ],
+   "faces": {
+    "north": "wood",
+    "south": "wood",
+    "east": "wood",
+    "west": "wood",
+    "up": "wood",
+    "down": "wood"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    12.3,
+    5,
+    5.8
+   ],
+   "to": [
+    13.7,
+    5.8,
+    7.2
+   ],
+   "faces": {
+    "north": "redstone",
+    "south": "redstone",
+    "east": "redstone",
+    "west": "redstone",
+    "up": "redstone",
+    "down": "redstone"
+   }
+  }
+ ],
+ "bug_net": [
+  {
+   "name": "",
+   "from": [
+    2.5,
+    0.5,
+    6.8
+   ],
+   "to": [
+    3.5,
+    9.5,
+    7.8
+   ],
+   "faces": {
+    "north": "wood",
+    "south": "wood",
+    "east": "wood",
+    "west": "wood",
+    "up": "wood",
+    "down": "wood"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    1.5,
+    8.8,
+    2.5
+   ],
+   "to": [
+    4.5,
+    9.8,
+    7.0
+   ],
+   "faces": {
+    "north": "handle",
+    "south": "handle",
+    "east": "handle",
+    "west": "handle",
+    "up": "handle",
+    "down": "handle"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    1.8,
+    5.5,
+    2.8
+   ],
+   "to": [
+    4.2,
+    8.8,
+    6.6
+   ],
+   "faces": {
+    "north": "cloth",
+    "south": "cloth",
+    "east": "cloth",
+    "west": "cloth",
+    "up": "cloth",
+    "down": "cloth"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    12.5,
+    0.5,
+    6.8
+   ],
+   "to": [
+    13.5,
+    9.5,
+    7.8
+   ],
+   "faces": {
+    "north": "wood",
+    "south": "wood",
+    "east": "wood",
+    "west": "wood",
+    "up": "wood",
+    "down": "wood"
+   }
+  }
+ ],
+ "combustion_engine": [
+  {
+   "name": "",
+   "from": [
+    5.2,
+    0.4,
+    7.0
+   ],
+   "to": [
+    10.8,
+    5.2,
+    9.2
+   ],
+   "faces": {
+    "north": "dark_iron",
+    "south": "dark_iron",
+    "east": "dark_iron",
+    "west": "dark_iron",
+    "up": "dark_iron",
+    "down": "dark_iron"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    6.2,
+    1.4,
+    6.8
+   ],
+   "to": [
+    9.8,
+    3.8,
+    9.4
+   ],
+   "faces": {
+    "north": "fire",
+    "south": "fire",
+    "east": "fire",
+    "west": "fire",
+    "up": "fire",
+    "down": "fire"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    5.6,
+    5.2,
+    7.5
+   ],
+   "to": [
+    7.2,
+    6.8,
+    8.7
+   ],
+   "faces": {
+    "north": "copper",
+    "south": "copper",
+    "east": "copper",
+    "west": "copper",
+    "up": "copper",
+    "down": "copper"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    8.8,
+    5.2,
+    7.5
+   ],
+   "to": [
+    10.4,
+    6.8,
+    8.7
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "iron"
+   }
+  }
+ ],
+ "copper_battery": [
+  {
+   "name": "body",
+   "from": [
+    5.5,
+    0.5,
+    7.2
+   ],
+   "to": [
+    10.5,
+    5.5,
+    8.8
+   ],
+   "faces": {
+    "north": "copper",
+    "south": "copper",
+    "east": "copper",
+    "west": "copper",
+    "up": "patina",
+    "down": "patina"
+   }
+  },
+  {
+   "name": "core",
+   "from": [
+    6.8,
+    1.8,
+    7.0
+   ],
+   "to": [
+    9.2,
+    4.2,
+    9.0
+   ],
+   "faces": {
+    "north": "redstone",
+    "south": "redstone",
+    "east": "redstone",
+    "west": "redstone",
+    "up": "redstone",
+    "down": "redstone"
+   }
+  }
+ ],
+ "diamond_pickaxe_part": [
+  {
+   "name": "",
+   "from": [
+    -2.2,
+    -2.2,
+    -4.5
+   ],
+   "to": [
+    -0.8,
+    -0.8,
+    1
+   ],
+   "faces": {
+    "north": "dark_wood",
+    "south": "dark_wood",
+    "east": "dark_wood",
+    "west": "dark_wood",
+    "up": "dark_wood",
+    "down": "dark_wood"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    -2.5,
+    -5.0,
+    -6.0
+   ],
+   "to": [
+    -0.5,
+    1.5,
+    -4.2
+   ],
+   "faces": {
+    "north": "diamond",
+    "south": "diamond",
+    "east": "diamond",
+    "west": "diamond",
+    "up": "diamond",
+    "down": "diamond"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    0.8,
+    -2.2,
+    -4.5
+   ],
+   "to": [
+    2.2,
+    -0.8,
+    1
+   ],
+   "faces": {
+    "north": "dark_wood",
+    "south": "dark_wood",
+    "east": "dark_wood",
+    "west": "dark_wood",
+    "up": "dark_wood",
+    "down": "dark_wood"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    0.5,
+    -5.0,
+    -6.0
+   ],
+   "to": [
+    2.5,
+    1.5,
+    -4.2
+   ],
+   "faces": {
+    "north": "diamond",
+    "south": "diamond",
+    "east": "diamond",
+    "west": "diamond",
+    "up": "diamond",
+    "down": "diamond"
+   }
+  }
+ ],
+ "efficiency_core": [
+  {
+   "name": "",
+   "from": [
+    5.5,
+    0.8,
+    7.2
+   ],
+   "to": [
+    10.5,
+    5.2,
+    8.8
+   ],
+   "faces": {
+    "north": "brass",
+    "south": "brass",
+    "east": "brass",
+    "west": "brass",
+    "up": "brass",
+    "down": "brass"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    6.6,
+    1.8,
+    6.9
+   ],
+   "to": [
+    9.4,
+    4.2,
+    9.1
+   ],
+   "faces": {
+    "north": "emerald",
+    "south": "emerald",
+    "east": "emerald",
+    "west": "emerald",
+    "up": "emerald",
+    "down": "emerald"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    7.3,
+    2.4,
+    6.7
+   ],
+   "to": [
+    8.7,
+    3.6,
+    9.3
+   ],
+   "faces": {
+    "north": "redstone",
+    "south": "redstone",
+    "east": "redstone",
+    "west": "redstone",
+    "up": "redstone",
+    "down": "redstone"
+   }
+  }
+ ],
+ "feed_basket": [
+  {
+   "name": "",
+   "from": [
+    0.8,
+    1.5,
+    3.5
+   ],
+   "to": [
+    5.2,
+    5.0,
+    8.0
+   ],
+   "faces": {
+    "north": "wood",
+    "south": "wood",
+    "east": "wood",
+    "west": "wood",
+    "up": "straw",
+    "down": "wood"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    1.4,
+    4.8,
+    4.1
+   ],
+   "to": [
+    4.6,
+    5.8,
+    7.4
+   ],
+   "faces": {
+    "north": "straw",
+    "south": "straw",
+    "east": "straw",
+    "west": "straw",
+    "up": "straw",
+    "down": "straw"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    10.8,
+    1.5,
+    3.5
+   ],
+   "to": [
+    15.2,
+    5.0,
+    8.0
+   ],
+   "faces": {
+    "north": "wood",
+    "south": "wood",
+    "east": "wood",
+    "west": "wood",
+    "up": "straw",
+    "down": "wood"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    11.4,
+    4.8,
+    4.1
+   ],
+   "to": [
+    14.6,
+    5.8,
+    7.4
+   ],
+   "faces": {
+    "north": "straw",
+    "south": "straw",
+    "east": "straw",
+    "west": "straw",
+    "up": "straw",
+    "down": "straw"
+   }
+  }
+ ],
+ "field_charger": [
+  {
+   "name": "",
+   "from": [
+    5,
+    1,
+    5.5
+   ],
+   "to": [
+    11,
+    5,
+    10.5
+   ],
+   "faces": {
+    "north": "copper",
+    "south": "copper",
+    "east": "iron",
+    "west": "iron",
+    "up": "redstone",
+    "down": "iron"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    7,
+    5,
+    7
+   ],
+   "to": [
+    9,
+    7,
+    9
+   ],
+   "faces": {
+    "north": "redstone",
+    "south": "redstone",
+    "east": "redstone",
+    "west": "redstone",
+    "up": "redstone",
+    "down": "redstone"
+   }
+  }
+ ],
+ "fishing_rod_part": [
+  {
+   "name": "",
+   "from": [
+    2.4,
+    2.2,
+    -5.0
+   ],
+   "to": [
+    3.6,
+    3.4,
+    8.0
+   ],
+   "faces": {
+    "north": "handle",
+    "south": "handle",
+    "east": "handle",
+    "west": "handle",
+    "up": "handle",
+    "down": "handle"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    2.8,
+    -1.5,
+    -5.2
+   ],
+   "to": [
+    3.2,
+    2.2,
+    -4.8
+   ],
+   "faces": {
+    "north": "cloth",
+    "south": "cloth",
+    "east": "cloth",
+    "west": "cloth",
+    "up": "cloth",
+    "down": "cloth"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    2.2,
+    -2.5,
+    -5.6
+   ],
+   "to": [
+    3.8,
+    -1.0,
+    -4.4
+   ],
+   "faces": {
+    "north": "red_cloth",
+    "south": "red_cloth",
+    "east": "red_cloth",
+    "west": "red_cloth",
+    "up": "red_cloth",
+    "down": "red_cloth"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    12.4,
+    2.2,
+    -5.0
+   ],
+   "to": [
+    13.6,
+    3.4,
+    8.0
+   ],
+   "faces": {
+    "north": "handle",
+    "south": "handle",
+    "east": "handle",
+    "west": "handle",
+    "up": "handle",
+    "down": "handle"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    12.8,
+    -1.5,
+    -5.2
+   ],
+   "to": [
+    13.2,
+    2.2,
+    -4.8
+   ],
+   "faces": {
+    "north": "cloth",
+    "south": "cloth",
+    "east": "cloth",
+    "west": "cloth",
+    "up": "cloth",
+    "down": "cloth"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    12.2,
+    -2.5,
+    -5.6
+   ],
+   "to": [
+    13.8,
+    -1.0,
+    -4.4
+   ],
+   "faces": {
+    "north": "red_cloth",
+    "south": "red_cloth",
+    "east": "red_cloth",
+    "west": "red_cloth",
+    "up": "red_cloth",
+    "down": "red_cloth"
+   }
+  }
+ ],
+ "float_legs": [
+  {
+   "name": "ring",
+   "from": [
+    2.5,
+    0.5,
+    4.5
+   ],
+   "to": [
+    13.5,
+    3.8,
+    11.5
+   ],
+   "faces": {
+    "north": "orange_cloth",
+    "south": "orange_cloth",
+    "east": "cloth",
+    "west": "cloth",
+    "up": "orange_cloth",
+    "down": "wood"
+   }
+  },
+  {
+   "name": "keel",
+   "from": [
+    4.5,
+    0.0,
+    5.5
+   ],
+   "to": [
+    11.5,
+    1.0,
+    10.5
+   ],
+   "faces": {
+    "north": "wood",
+    "south": "wood",
+    "east": "wood",
+    "west": "wood",
+    "up": "wood",
+    "down": "wood"
+   }
+  }
+ ],
+ "fluid_tank_part": [
+  {
+   "name": "",
+   "from": [
+    -4,
+    -3,
+    -3.5
+   ],
+   "to": [
+    4,
+    3,
+    1.5
+   ],
+   "faces": {
+    "north": "glass",
+    "south": "glass",
+    "east": "glass",
+    "west": "glass",
+    "up": "copper",
+    "down": "copper"
+   }
+  }
+ ],
+ "frost_nova_core": [
+  {
+   "name": "",
+   "from": [
+    5.5,
+    0.5,
+    7.1
+   ],
+   "to": [
+    10.5,
+    5.5,
+    8.9
+   ],
+   "faces": {
+    "north": "ice",
+    "south": "ice",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "iron"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    6.8,
+    1.8,
+    6.7
+   ],
+   "to": [
+    9.2,
+    4.2,
+    9.2
+   ],
+   "faces": {
+    "north": "diamond",
+    "south": "diamond",
+    "east": "diamond",
+    "west": "diamond",
+    "up": "diamond",
+    "down": "diamond"
+   }
+  }
+ ],
+ "golem_axe": [
+  {
+   "name": "",
+   "from": [
+    2.5,
+    0,
+    7
+   ],
+   "to": [
+    3.5,
+    9,
+    8
+   ],
+   "faces": {
+    "north": "handle",
+    "south": "handle",
+    "east": "handle",
+    "west": "handle",
+    "up": "handle",
+    "down": "handle"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    2.25,
+    6,
+    3.5
+   ],
+   "to": [
+    3.75,
+    9,
+    7
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "iron"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    2.0,
+    1,
+    6.5
+   ],
+   "to": [
+    4.0,
+    3,
+    8.5
+   ],
+   "faces": {
+    "north": "wood",
+    "south": "wood",
+    "east": "wood",
+    "west": "wood",
+    "up": "wood",
+    "down": "wood"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    12.5,
+    0,
+    7
+   ],
+   "to": [
+    13.5,
+    9,
+    8
+   ],
+   "faces": {
+    "north": "handle",
+    "south": "handle",
+    "east": "handle",
+    "west": "handle",
+    "up": "handle",
+    "down": "handle"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    12.25,
+    6,
+    3.5
+   ],
+   "to": [
+    13.75,
+    9,
+    7
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "iron"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    12.0,
+    1,
+    6.5
+   ],
+   "to": [
+    14.0,
+    3,
+    8.5
+   ],
+   "faces": {
+    "north": "wood",
+    "south": "wood",
+    "east": "wood",
+    "west": "wood",
+    "up": "wood",
+    "down": "wood"
+   }
+  }
+ ],
+ "golem_cleaver": [
+  {
+   "name": "",
+   "from": [
+    2.4,
+    1.0,
+    6.8
+   ],
+   "to": [
+    3.6,
+    5.0,
+    8.2
+   ],
+   "faces": {
+    "north": "dark_wood",
+    "south": "dark_wood",
+    "east": "dark_wood",
+    "west": "dark_wood",
+    "up": "dark_wood",
+    "down": "dark_wood"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    2.5,
+    5.0,
+    3.2
+   ],
+   "to": [
+    3.5,
+    10.5,
+    8.2
+   ],
+   "faces": {
+    "north": "stone",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "stone"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    12.4,
+    1.0,
+    6.8
+   ],
+   "to": [
+    13.6,
+    5.0,
+    8.2
+   ],
+   "faces": {
+    "north": "dark_wood",
+    "south": "dark_wood",
+    "east": "dark_wood",
+    "west": "dark_wood",
+    "up": "dark_wood",
+    "down": "dark_wood"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    12.5,
+    5.0,
+    3.2
+   ],
+   "to": [
+    13.5,
+    10.5,
+    8.2
+   ],
+   "faces": {
+    "north": "stone",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "stone"
+   }
+  }
+ ],
+ "golem_crossbow": [
+  {
+   "name": "",
+   "from": [
+    0.5,
+    -2.2,
+    -7.0
+   ],
+   "to": [
+    2.5,
+    -0.8,
+    0.5
+   ],
+   "faces": {
+    "north": "dark_wood",
+    "south": "dark_wood",
+    "east": "dark_wood",
+    "west": "dark_wood",
+    "up": "dark_wood",
+    "down": "dark_wood"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    -2.5,
+    -2.0,
+    -6.5
+   ],
+   "to": [
+    5.5,
+    -1.0,
+    -5.2
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "iron"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    -2.0,
+    -1.8,
+    -3.5
+   ],
+   "to": [
+    5.0,
+    -1.2,
+    -3.0
+   ],
+   "faces": {
+    "north": "cloth",
+    "south": "cloth",
+    "east": "cloth",
+    "west": "cloth",
+    "up": "cloth",
+    "down": "cloth"
+   }
+  }
+ ],
+ "golem_flamethrower": [
+  {
+   "name": "",
+   "from": [
+    0.4,
+    -2.4,
+    -8.5
+   ],
+   "to": [
+    2.6,
+    -0.6,
+    0.5
+   ],
+   "faces": {
+    "north": "copper",
+    "south": "copper",
+    "east": "copper",
+    "west": "copper",
+    "up": "copper",
+    "down": "copper"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    0.2,
+    -2.6,
+    -9.5
+   ],
+   "to": [
+    2.8,
+    -0.4,
+    -8.5
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "iron"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    -2.6,
+    -2.8,
+    -4.5
+   ],
+   "to": [
+    -0.4,
+    -0.2,
+    0.5
+   ],
+   "faces": {
+    "north": "fire",
+    "south": "fire",
+    "east": "fire",
+    "west": "fire",
+    "up": "iron",
+    "down": "iron"
+   }
+  }
+ ],
+ "golem_hammer": [
+  {
+   "name": "",
+   "from": [
+    2.5,
+    0.5,
+    6.8
+   ],
+   "to": [
+    3.5,
+    9.0,
+    7.8
+   ],
+   "faces": {
+    "north": "handle",
+    "south": "handle",
+    "east": "handle",
+    "west": "handle",
+    "up": "handle",
+    "down": "handle"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    1.2,
+    6.5,
+    4.5
+   ],
+   "to": [
+    4.8,
+    9.5,
+    9.5
+   ],
+   "faces": {
+    "north": "stone",
+    "south": "stone",
+    "east": "stone",
+    "west": "stone",
+    "up": "stone",
+    "down": "stone"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    1.1,
+    7.4,
+    6.3
+   ],
+   "to": [
+    4.9,
+    8.6,
+    8.3
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "iron"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    12.5,
+    0.5,
+    6.8
+   ],
+   "to": [
+    13.5,
+    9.0,
+    7.8
+   ],
+   "faces": {
+    "north": "handle",
+    "south": "handle",
+    "east": "handle",
+    "west": "handle",
+    "up": "handle",
+    "down": "handle"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    11.2,
+    6.5,
+    4.5
+   ],
+   "to": [
+    14.8,
+    9.5,
+    9.5
+   ],
+   "faces": {
+    "north": "stone",
+    "south": "stone",
+    "east": "stone",
+    "west": "stone",
+    "up": "stone",
+    "down": "stone"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    11.1,
+    7.4,
+    6.3
+   ],
+   "to": [
+    14.9,
+    8.6,
+    8.3
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "iron"
+   }
+  }
+ ],
+ "golem_shears": [
+  {
+   "name": "",
+   "from": [
+    1.5,
+    2.5,
+    5.5
+   ],
+   "to": [
+    4.5,
+    4.8,
+    8.5
+   ],
+   "faces": {
+    "north": "red_cloth",
+    "south": "red_cloth",
+    "east": "red_cloth",
+    "west": "red_cloth",
+    "up": "red_cloth",
+    "down": "red_cloth"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    1.6,
+    3.0,
+    1.5
+   ],
+   "to": [
+    2.7,
+    4.2,
+    5.5
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "iron"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    3.3,
+    3.0,
+    1.5
+   ],
+   "to": [
+    4.4,
+    4.2,
+    5.5
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "iron"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    11.5,
+    2.5,
+    5.5
+   ],
+   "to": [
+    14.5,
+    4.8,
+    8.5
+   ],
+   "faces": {
+    "north": "red_cloth",
+    "south": "red_cloth",
+    "east": "red_cloth",
+    "west": "red_cloth",
+    "up": "red_cloth",
+    "down": "red_cloth"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    11.6,
+    3.0,
+    1.5
+   ],
+   "to": [
+    12.7,
+    4.2,
+    5.5
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "iron"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    13.3,
+    3.0,
+    1.5
+   ],
+   "to": [
+    14.4,
+    4.2,
+    5.5
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "iron"
+   }
+  }
+ ],
+ "golem_shield": [
+  {
+   "name": "",
+   "from": [
+    4.5,
+    0.0,
+    6.5
+   ],
+   "to": [
+    11.5,
+    6.2,
+    8.8
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "brass",
+    "west": "brass",
+    "up": "brass",
+    "down": "brass"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    6.5,
+    1.8,
+    6.1
+   ],
+   "to": [
+    9.5,
+    4.8,
+    6.6
+   ],
+   "faces": {
+    "north": "blue_cloth",
+    "south": "blue_cloth",
+    "east": "brass",
+    "west": "brass",
+    "up": "brass",
+    "down": "brass"
+   }
+  }
+ ],
+ "golem_shovel": [
+  {
+   "name": "",
+   "from": [
+    2.2,
+    2.0,
+    2.0
+   ],
+   "to": [
+    3.6,
+    3.4,
+    9.0
+   ],
+   "faces": {
+    "north": "wood",
+    "south": "wood",
+    "east": "wood",
+    "west": "wood",
+    "up": "wood",
+    "down": "wood"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    1.4,
+    1.4,
+    -2.5
+   ],
+   "to": [
+    4.4,
+    3.8,
+    2.0
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "iron"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    12.4,
+    2.0,
+    2.0
+   ],
+   "to": [
+    13.8,
+    3.4,
+    9.0
+   ],
+   "faces": {
+    "north": "wood",
+    "south": "wood",
+    "east": "wood",
+    "west": "wood",
+    "up": "wood",
+    "down": "wood"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    11.6,
+    1.4,
+    -2.5
+   ],
+   "to": [
+    14.6,
+    3.8,
+    2.0
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "iron"
+   }
+  }
+ ],
+ "golem_sieve": [
+  {
+   "name": "",
+   "from": [
+    0.8,
+    2.5,
+    2.5
+   ],
+   "to": [
+    5.2,
+    3.8,
+    7.5
+   ],
+   "faces": {
+    "north": "wood",
+    "south": "wood",
+    "east": "wood",
+    "west": "wood",
+    "up": "wood",
+    "down": "wood"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    1.4,
+    3.1,
+    3.1
+   ],
+   "to": [
+    4.6,
+    3.9,
+    6.9
+   ],
+   "faces": {
+    "north": "cloth",
+    "south": "cloth",
+    "east": "cloth",
+    "west": "cloth",
+    "up": "cloth",
+    "down": "cloth"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    10.8,
+    2.5,
+    2.5
+   ],
+   "to": [
+    15.2,
+    3.8,
+    7.5
+   ],
+   "faces": {
+    "north": "wood",
+    "south": "wood",
+    "east": "wood",
+    "west": "wood",
+    "up": "wood",
+    "down": "wood"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    11.4,
+    3.1,
+    3.1
+   ],
+   "to": [
+    14.6,
+    3.9,
+    6.9
+   ],
+   "faces": {
+    "north": "cloth",
+    "south": "cloth",
+    "east": "cloth",
+    "west": "cloth",
+    "up": "cloth",
+    "down": "cloth"
+   }
+  }
+ ],
+ "golem_spear": [
+  {
+   "name": "",
+   "from": [
+    1.0,
+    -2.0,
+    -10.5
+   ],
+   "to": [
+    2.0,
+    -1.0,
+    2.5
+   ],
+   "faces": {
+    "north": "dark_wood",
+    "south": "dark_wood",
+    "east": "dark_wood",
+    "west": "dark_wood",
+    "up": "dark_wood",
+    "down": "dark_wood"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    0.7,
+    -2.3,
+    -11.5
+   ],
+   "to": [
+    2.3,
+    -0.7,
+    -10.5
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "iron"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    0.9,
+    -2.1,
+    -15.0
+   ],
+   "to": [
+    2.1,
+    -0.9,
+    -11.5
+   ],
+   "faces": {
+    "north": "diamond",
+    "south": "diamond",
+    "east": "diamond",
+    "west": "diamond",
+    "up": "diamond",
+    "down": "diamond"
+   }
+  }
+ ],
+ "golem_sword": [
+  {
+   "name": "",
+   "from": [
+    -2.0,
+    -2.0,
+    -2.5
+   ],
+   "to": [
+    -1.0,
+    -1.0,
+    1.0
+   ],
+   "faces": {
+    "north": "dark_wood",
+    "south": "dark_wood",
+    "east": "dark_wood",
+    "west": "dark_wood",
+    "up": "dark_wood",
+    "down": "dark_wood"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    -2.6,
+    -2.6,
+    -3.5
+   ],
+   "to": [
+    -0.4,
+    -0.4,
+    -2.5
+   ],
+   "faces": {
+    "north": "brass",
+    "south": "brass",
+    "east": "brass",
+    "west": "brass",
+    "up": "brass",
+    "down": "brass"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    -2.0,
+    -2.2,
+    -10.0
+   ],
+   "to": [
+    -1.0,
+    -0.8,
+    -3.5
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "iron"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    1.0,
+    -2.0,
+    -2.5
+   ],
+   "to": [
+    2.0,
+    -1.0,
+    1.0
+   ],
+   "faces": {
+    "north": "dark_wood",
+    "south": "dark_wood",
+    "east": "dark_wood",
+    "west": "dark_wood",
+    "up": "dark_wood",
+    "down": "dark_wood"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    0.4,
+    -2.6,
+    -3.5
+   ],
+   "to": [
+    2.6,
+    -0.4,
+    -2.5
+   ],
+   "faces": {
+    "north": "brass",
+    "south": "brass",
+    "east": "brass",
+    "west": "brass",
+    "up": "brass",
+    "down": "brass"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    1.0,
+    -2.2,
+    -10.0
+   ],
+   "to": [
+    2.0,
+    -0.8,
+    -3.5
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "iron"
+   }
+  }
+ ],
+ "internal_tank": [
+  {
+   "name": "",
+   "from": [
+    5.5,
+    0.4,
+    7.0
+   ],
+   "to": [
+    10.5,
+    1.4,
+    9.0
+   ],
+   "faces": {
+    "north": "copper",
+    "south": "copper",
+    "east": "copper",
+    "west": "copper",
+    "up": "copper",
+    "down": "copper"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    5.5,
+    4.6,
+    7.0
+   ],
+   "to": [
+    10.5,
+    5.6,
+    9.0
+   ],
+   "faces": {
+    "north": "copper",
+    "south": "copper",
+    "east": "copper",
+    "west": "copper",
+    "up": "copper",
+    "down": "copper"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    5.8,
+    1.4,
+    7.2
+   ],
+   "to": [
+    10.2,
+    4.6,
+    8.8
+   ],
+   "faces": {
+    "north": "glass",
+    "south": "glass",
+    "east": "glass",
+    "west": "glass",
+    "up": "glass",
+    "down": "glass"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    6.3,
+    1.6,
+    7.4
+   ],
+   "to": [
+    9.7,
+    3.8,
+    8.6
+   ],
+   "faces": {
+    "north": "slime",
+    "south": "slime",
+    "east": "slime",
+    "west": "slime",
+    "up": "slime",
+    "down": "slime"
+   }
+  }
+ ],
+ "iron_bucket_part": [
+  {
+   "name": "",
+   "from": [
+    1.0,
+    1.0,
+    4.0
+   ],
+   "to": [
+    5.0,
+    5.5,
+    8.0
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "fire",
+    "down": "iron"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    0.9,
+    4.6,
+    3.9
+   ],
+   "to": [
+    5.1,
+    5.4,
+    8.1
+   ],
+   "faces": {
+    "north": "dark_stone",
+    "south": "dark_stone",
+    "east": "dark_stone",
+    "west": "dark_stone",
+    "up": "dark_stone",
+    "down": "dark_stone"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    11.0,
+    1.0,
+    4.0
+   ],
+   "to": [
+    15.0,
+    5.5,
+    8.0
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "fire",
+    "down": "iron"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    10.9,
+    4.6,
+    3.9
+   ],
+   "to": [
+    15.1,
+    5.4,
+    8.1
+   ],
+   "faces": {
+    "north": "dark_stone",
+    "south": "dark_stone",
+    "east": "dark_stone",
+    "west": "dark_stone",
+    "up": "dark_stone",
+    "down": "dark_stone"
+   }
+  }
+ ],
+ "iron_pickaxe_part": [
+  {
+   "name": "",
+   "from": [
+    -2.2,
+    -2.2,
+    -4.5
+   ],
+   "to": [
+    -0.8,
+    -0.8,
+    1
+   ],
+   "faces": {
+    "north": "dark_wood",
+    "south": "dark_wood",
+    "east": "dark_wood",
+    "west": "dark_wood",
+    "up": "dark_wood",
+    "down": "dark_wood"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    -2.5,
+    -5.0,
+    -6.0
+   ],
+   "to": [
+    -0.5,
+    1.5,
+    -4.2
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "iron"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    0.8,
+    -2.2,
+    -4.5
+   ],
+   "to": [
+    2.2,
+    -0.8,
+    1
+   ],
+   "faces": {
+    "north": "dark_wood",
+    "south": "dark_wood",
+    "east": "dark_wood",
+    "west": "dark_wood",
+    "up": "dark_wood",
+    "down": "dark_wood"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    0.5,
+    -5.0,
+    -6.0
+   ],
+   "to": [
+    2.5,
+    1.5,
+    -4.2
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "iron"
+   }
+  }
+ ],
+ "leather_gloves": [
+  {
+   "name": "",
+   "from": [
+    1.5,
+    1,
+    6
+   ],
+   "to": [
+    4.5,
+    4,
+    9
+   ],
+   "faces": {
+    "north": "leather",
+    "south": "leather",
+    "east": "leather",
+    "west": "leather",
+    "up": "leather",
+    "down": "leather"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    1.25,
+    4,
+    5.75
+   ],
+   "to": [
+    4.75,
+    5,
+    9.25
+   ],
+   "faces": {
+    "north": "dark_wood",
+    "south": "dark_wood",
+    "east": "dark_wood",
+    "west": "dark_wood",
+    "up": "dark_wood",
+    "down": "dark_wood"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    11.5,
+    1,
+    6
+   ],
+   "to": [
+    14.5,
+    4,
+    9
+   ],
+   "faces": {
+    "north": "leather",
+    "south": "leather",
+    "east": "leather",
+    "west": "leather",
+    "up": "leather",
+    "down": "leather"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    11.25,
+    4,
+    5.75
+   ],
+   "to": [
+    14.75,
+    5,
+    9.25
+   ],
+   "faces": {
+    "north": "dark_wood",
+    "south": "dark_wood",
+    "east": "dark_wood",
+    "west": "dark_wood",
+    "up": "dark_wood",
+    "down": "dark_wood"
+   }
+  }
+ ],
+ "nimble_hands": [
+  {
+   "name": "",
+   "from": [
+    1.5,
+    1,
+    6
+   ],
+   "to": [
+    4.5,
+    4,
+    9
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "redstone",
+    "down": "iron"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    1.25,
+    4,
+    5.75
+   ],
+   "to": [
+    4.75,
+    5,
+    9.25
+   ],
+   "faces": {
+    "north": "leather",
+    "south": "leather",
+    "east": "leather",
+    "west": "leather",
+    "up": "leather",
+    "down": "leather"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    11.5,
+    1,
+    6
+   ],
+   "to": [
+    14.5,
+    4,
+    9
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "redstone",
+    "down": "iron"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    11.25,
+    4,
+    5.75
+   ],
+   "to": [
+    14.75,
+    5,
+    9.25
+   ],
+   "faces": {
+    "north": "leather",
+    "south": "leather",
+    "east": "leather",
+    "west": "leather",
+    "up": "leather",
+    "down": "leather"
+   }
+  }
+ ],
+ "oven_gloves": [
+  {
+   "name": "",
+   "from": [
+    1.5,
+    1,
+    6
+   ],
+   "to": [
+    4.5,
+    4,
+    9
+   ],
+   "faces": {
+    "north": "red_cloth",
+    "south": "red_cloth",
+    "east": "red_cloth",
+    "west": "red_cloth",
+    "up": "red_cloth",
+    "down": "red_cloth"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    1.25,
+    4,
+    5.75
+   ],
+   "to": [
+    4.75,
+    5,
+    9.25
+   ],
+   "faces": {
+    "north": "cloth",
+    "south": "cloth",
+    "east": "cloth",
+    "west": "cloth",
+    "up": "cloth",
+    "down": "cloth"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    11.5,
+    1,
+    6
+   ],
+   "to": [
+    14.5,
+    4,
+    9
+   ],
+   "faces": {
+    "north": "red_cloth",
+    "south": "red_cloth",
+    "east": "red_cloth",
+    "west": "red_cloth",
+    "up": "red_cloth",
+    "down": "red_cloth"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    11.25,
+    4,
+    5.75
+   ],
+   "to": [
+    14.75,
+    5,
+    9.25
+   ],
+   "faces": {
+    "north": "cloth",
+    "south": "cloth",
+    "east": "cloth",
+    "west": "cloth",
+    "up": "cloth",
+    "down": "cloth"
+   }
+  }
+ ],
+ "piston_legs": [
+  {
+   "name": "piston_l",
+   "from": [
+    4.5,
+    2.5,
+    6.5
+   ],
+   "to": [
+    7.5,
+    6.0,
+    9.5
+   ],
+   "faces": {
+    "north": "wood",
+    "south": "wood",
+    "east": "wood",
+    "west": "wood",
+    "up": "wood",
+    "down": "wood"
+   }
+  },
+  {
+   "name": "rod_l",
+   "from": [
+    5.2,
+    0.0,
+    7.2
+   ],
+   "to": [
+    6.8,
+    2.5,
+    8.8
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "wood"
+   }
+  },
+  {
+   "name": "piston_r",
+   "from": [
+    8.5,
+    2.5,
+    6.5
+   ],
+   "to": [
+    11.5,
+    6.0,
+    9.5
+   ],
+   "faces": {
+    "north": "wood",
+    "south": "wood",
+    "east": "wood",
+    "west": "wood",
+    "up": "wood",
+    "down": "wood"
+   }
+  },
+  {
+   "name": "rod_r",
+   "from": [
+    9.2,
+    0.0,
+    7.2
+   ],
+   "to": [
+    10.8,
+    2.5,
+    8.8
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "wood"
+   }
+  }
+ ],
+ "quill_and_ink": [
+  {
+   "name": "",
+   "from": [
+    -2.2,
+    -2.5,
+    -5.0
+   ],
+   "to": [
+    -0.8,
+    -0.5,
+    0.5
+   ],
+   "faces": {
+    "north": "cloth",
+    "south": "cloth",
+    "east": "cloth",
+    "west": "cloth",
+    "up": "cloth",
+    "down": "cloth"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    0.6,
+    -3.0,
+    -3.5
+   ],
+   "to": [
+    2.8,
+    -0.5,
+    -1.2
+   ],
+   "faces": {
+    "north": "ink",
+    "south": "ink",
+    "east": "ink",
+    "west": "ink",
+    "up": "ink",
+    "down": "ink"
+   }
+  }
+ ],
+ "simple_brain": [
+  {
+   "name": "base",
+   "from": [
+    4.5,
+    0,
+    4.5
+   ],
+   "to": [
+    11.5,
+    1.5,
+    11.5
+   ],
+   "faces": {
+    "north": "brass",
+    "south": "brass",
+    "east": "brass",
+    "west": "brass",
+    "up": "brass",
+    "down": "brass"
+   }
+  },
+  {
+   "name": "brain",
+   "from": [
+    5.5,
+    1.5,
+    5.5
+   ],
+   "to": [
+    10.5,
+    5.5,
+    10.5
+   ],
+   "faces": {
+    "north": "brain",
+    "south": "brain",
+    "east": "brain",
+    "west": "brain",
+    "up": "brain",
+    "down": "brain"
+   }
+  },
+  {
+   "name": "dome",
+   "from": [
+    5,
+    1.5,
+    5
+   ],
+   "to": [
+    11,
+    6.2,
+    11
+   ],
+   "faces": {
+    "north": "glass",
+    "south": "glass",
+    "east": "glass",
+    "west": "glass",
+    "up": "glass",
+    "down": "glass"
+   }
+  }
+ ],
+ "stone_pickaxe_part": [
+  {
+   "name": "",
+   "from": [
+    -2.2,
+    -2.2,
+    -4.5
+   ],
+   "to": [
+    -0.8,
+    -0.8,
+    1
+   ],
+   "faces": {
+    "north": "wood",
+    "south": "wood",
+    "east": "wood",
+    "west": "wood",
+    "up": "wood",
+    "down": "wood"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    -2.5,
+    -5.0,
+    -6.0
+   ],
+   "to": [
+    -0.5,
+    1.5,
+    -4.2
+   ],
+   "faces": {
+    "north": "stone",
+    "south": "stone",
+    "east": "stone",
+    "west": "stone",
+    "up": "stone",
+    "down": "stone"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    0.8,
+    -2.2,
+    -4.5
+   ],
+   "to": [
+    2.2,
+    -0.8,
+    1
+   ],
+   "faces": {
+    "north": "wood",
+    "south": "wood",
+    "east": "wood",
+    "west": "wood",
+    "up": "wood",
+    "down": "wood"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    0.5,
+    -5.0,
+    -6.0
+   ],
+   "to": [
+    2.5,
+    1.5,
+    -4.2
+   ],
+   "faces": {
+    "north": "stone",
+    "south": "stone",
+    "east": "stone",
+    "west": "stone",
+    "up": "stone",
+    "down": "stone"
+   }
+  }
+ ],
+ "vacuum_core": [
+  {
+   "name": "housing",
+   "from": [
+    5.5,
+    0.5,
+    7.1
+   ],
+   "to": [
+    10.5,
+    5.5,
+    8.9
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "copper",
+    "down": "copper"
+   }
+  },
+  {
+   "name": "nozzle",
+   "from": [
+    6.5,
+    1.5,
+    6.2
+   ],
+   "to": [
+    9.5,
+    4.5,
+    7.2
+   ],
+   "faces": {
+    "north": "cyan",
+    "south": "copper",
+    "east": "copper",
+    "west": "copper",
+    "up": "copper",
+    "down": "copper"
+   }
+  }
+ ],
+ "watering_can": [
+  {
+   "name": "",
+   "from": [
+    1.0,
+    1.5,
+    4.5
+   ],
+   "to": [
+    5.0,
+    5.5,
+    8.5
+   ],
+   "faces": {
+    "north": "copper",
+    "south": "copper",
+    "east": "copper",
+    "west": "copper",
+    "up": "copper",
+    "down": "copper"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    2.2,
+    3.2,
+    2.0
+   ],
+   "to": [
+    3.8,
+    4.5,
+    4.5
+   ],
+   "faces": {
+    "north": "copper",
+    "south": "copper",
+    "east": "copper",
+    "west": "copper",
+    "up": "copper",
+    "down": "copper"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    1.8,
+    2.8,
+    1.0
+   ],
+   "to": [
+    4.2,
+    5.0,
+    2.0
+   ],
+   "faces": {
+    "north": "glass",
+    "south": "copper",
+    "east": "copper",
+    "west": "copper",
+    "up": "copper",
+    "down": "copper"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    11.5,
+    2.0,
+    5.5
+   ],
+   "to": [
+    14.5,
+    5.0,
+    8.5
+   ],
+   "faces": {
+    "north": "copper",
+    "south": "copper",
+    "east": "copper",
+    "west": "copper",
+    "up": "copper",
+    "down": "copper"
+   }
+  }
+ ],
+ "wheel_legs": [
+  {
+   "name": "axle",
+   "from": [
+    3.5,
+    1.5,
+    7.0
+   ],
+   "to": [
+    12.5,
+    3.5,
+    9.0
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "iron"
+   }
+  },
+  {
+   "name": "wheel_l",
+   "from": [
+    2.0,
+    0.0,
+    5.5
+   ],
+   "to": [
+    4.0,
+    5.0,
+    10.5
+   ],
+   "faces": {
+    "north": "dark_wood",
+    "south": "dark_wood",
+    "east": "dark_wood",
+    "west": "dark_wood",
+    "up": "dark_wood",
+    "down": "dark_wood"
+   }
+  },
+  {
+   "name": "wheel_r",
+   "from": [
+    12.0,
+    0.0,
+    5.5
+   ],
+   "to": [
+    14.0,
+    5.0,
+    10.5
+   ],
+   "faces": {
+    "north": "dark_wood",
+    "south": "dark_wood",
+    "east": "dark_wood",
+    "west": "dark_wood",
+    "up": "dark_wood",
+    "down": "dark_wood"
+   }
+  }
+ ],
+ "wooden_bucket_part": [
+  {
+   "name": "",
+   "from": [
+    1.0,
+    1.0,
+    4.0
+   ],
+   "to": [
+    5.0,
+    5.5,
+    8.0
+   ],
+   "faces": {
+    "north": "wood",
+    "south": "wood",
+    "east": "wood",
+    "west": "wood",
+    "up": "cloth",
+    "down": "wood"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    0.9,
+    2.8,
+    3.9
+   ],
+   "to": [
+    5.1,
+    3.6,
+    8.1
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "iron"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    11.0,
+    1.0,
+    4.0
+   ],
+   "to": [
+    15.0,
+    5.5,
+    8.0
+   ],
+   "faces": {
+    "north": "wood",
+    "south": "wood",
+    "east": "wood",
+    "west": "wood",
+    "up": "cloth",
+    "down": "wood"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    10.9,
+    2.8,
+    3.9
+   ],
+   "to": [
+    15.1,
+    3.6,
+    8.1
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "iron"
+   }
+  }
+ ],
+ "wrench": [
+  {
+   "name": "",
+   "from": [
+    -2.5,
+    -2.5,
+    -4
+   ],
+   "to": [
+    -0.5,
+    -0.5,
+    1
+   ],
+   "faces": {
+    "north": "copper",
+    "south": "copper",
+    "east": "copper",
+    "west": "copper",
+    "up": "copper",
+    "down": "copper"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    -3.5,
+    -3,
+    -6
+   ],
+   "to": [
+    0.5,
+    0,
+    -4
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "iron"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    0.5,
+    -2.5,
+    -4
+   ],
+   "to": [
+    2.5,
+    -0.5,
+    1
+   ],
+   "faces": {
+    "north": "copper",
+    "south": "copper",
+    "east": "copper",
+    "west": "copper",
+    "up": "copper",
+    "down": "copper"
+   }
+  },
+  {
+   "name": "",
+   "from": [
+    -0.5,
+    -3,
+    -6
+   ],
+   "to": [
+    3.5,
+    0,
+    -4
+   ],
+   "faces": {
+    "north": "iron",
+    "south": "iron",
+    "east": "iron",
+    "west": "iron",
+    "up": "iron",
+    "down": "iron"
+   }
+  }
+ ]
+}

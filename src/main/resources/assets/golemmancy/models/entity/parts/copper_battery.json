@@ -1,35 +1,148 @@
 {
+  "__comment": "Gerado por art/models/parts.py a partir de parts_geometry.json; edite a fonte, n\u00e3o este arquivo.",
   "textures": {
-    "copper": "minecraft:block/copper_block",
-    "core": "minecraft:block/redstone_block",
-    "cap": "minecraft:block/oxidized_copper",
-    "particle": "minecraft:block/copper_block"
+    "copper": "golemmancy:block/part/mat/copper",
+    "patina": "golemmancy:block/part/mat/patina",
+    "redstone": "golemmancy:block/part/mat/redstone",
+    "particle": "golemmancy:block/part/mat/copper"
   },
   "elements": [
     {
       "name": "body",
-      "from": [5.5, 0.5, 7.2],
-      "to": [10.5, 5.5, 8.8],
+      "from": [
+        5.5,
+        0.5,
+        7.2
+      ],
+      "to": [
+        10.5,
+        5.5,
+        8.8
+      ],
       "faces": {
-        "north": { "texture": "#copper" },
-        "south": { "texture": "#copper" },
-        "east": { "texture": "#copper" },
-        "west": { "texture": "#copper" },
-        "up": { "texture": "#cap" },
-        "down": { "texture": "#cap" }
+        "north": {
+          "uv": [
+            0.0,
+            5.0,
+            5.0,
+            10.0
+          ],
+          "texture": "#copper"
+        },
+        "south": {
+          "uv": [
+            5.0,
+            3.0,
+            10.0,
+            8.0
+          ],
+          "texture": "#copper"
+        },
+        "east": {
+          "uv": [
+            10.0,
+            1.0,
+            11.6,
+            6.0
+          ],
+          "texture": "#copper"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            11.0,
+            1.6,
+            16.0
+          ],
+          "texture": "#copper"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            0.0,
+            13.0,
+            1.6
+          ],
+          "texture": "#patina"
+        },
+        "down": {
+          "uv": [
+            1.0,
+            10.0,
+            6.0,
+            11.6
+          ],
+          "texture": "#patina"
+        }
       }
     },
     {
       "name": "core",
-      "from": [6.8, 1.8, 7.0],
-      "to": [9.2, 4.2, 9.0],
+      "from": [
+        6.8,
+        1.8,
+        7.0
+      ],
+      "to": [
+        9.2,
+        4.2,
+        9.0
+      ],
       "faces": {
-        "north": { "texture": "#core" },
-        "south": { "texture": "#core" },
-        "east": { "texture": "#core" },
-        "west": { "texture": "#core" },
-        "up": { "texture": "#core" },
-        "down": { "texture": "#core" }
+        "north": {
+          "uv": [
+            7.0,
+            6.0,
+            9.4,
+            8.4
+          ],
+          "texture": "#redstone"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            2.0,
+            14.4,
+            4.4
+          ],
+          "texture": "#redstone"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            12.0,
+            2.0,
+            14.4
+          ],
+          "texture": "#redstone"
+        },
+        "west": {
+          "uv": [
+            5.0,
+            8.0,
+            7.0,
+            10.4
+          ],
+          "texture": "#redstone"
+        },
+        "up": {
+          "uv": [
+            13.0,
+            0.0,
+            15.4,
+            2.0
+          ],
+          "texture": "#redstone"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            10.0,
+            6.4,
+            12.0
+          ],
+          "texture": "#redstone"
+        }
       }
     }
   ]
