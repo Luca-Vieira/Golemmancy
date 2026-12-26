@@ -89,13 +89,13 @@ public class StructureUpgradeScreen extends AbstractContainerScreen<StructureUpg
         int color;
         if (attached == 0) {
             status = Component.translatable("golemmancy.screen.upgrade.detached");
-            color = 0xAA2222;
+            color = SteampunkUi.TEXT_ERR;
         } else if (attached == 1) {
             status = Component.translatable("golemmancy.screen.upgrade.eff_full");
             color = SteampunkUi.TEXT_OK;
         } else {
             status = Component.translatable("golemmancy.screen.upgrade.eff_half", attached);
-            color = 0x8A6D00;
+            color = SteampunkUi.TEXT_WARN;
         }
         ScreenText.drawFitted(graphics, font, status, 8, 19, imageWidth - 16, color, false);
 

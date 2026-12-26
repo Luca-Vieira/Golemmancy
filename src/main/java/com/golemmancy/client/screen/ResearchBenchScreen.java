@@ -156,11 +156,8 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
         int state = menu.getData(ResearchBenchBlockEntity.DATA_STATE);
         Component stateLabel = stateLabel(state);
         int stateColor = stateColor(state);
-        String fittedState = ScreenText.fit(font, stateLabel.getString(), 78);
-        int stateX = imageWidth - 8 - font.width(fittedState);
-        ScreenText.drawFitted(graphics, font, title, titleLabelX, titleLabelY,
-                Math.max(40, stateX - titleLabelX - 4), SteampunkUi.TEXT_TITLE, true);
-        graphics.drawString(font, fittedState, stateX, titleLabelY, stateColor, false);
+        ScreenText.drawHeader(graphics, font, title, stateLabel, ScreenText.brightenForDarkBg(stateColor),
+                imageWidth, titleLabelX, titleLabelY);
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
 
         ResearchNodes.Node node = ResearchNodes.byIndex(menu.getData(ResearchBenchBlockEntity.DATA_NODE));

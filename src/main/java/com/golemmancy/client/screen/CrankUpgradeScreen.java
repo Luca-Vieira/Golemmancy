@@ -44,10 +44,10 @@ public class CrankUpgradeScreen extends AbstractContainerScreen<CrankUpgradeMenu
         int color;
         if (attached == 0) {
             line1 = Component.translatable("golemmancy.screen.crank.no_station");
-            color = 0x8A6D00;
+            color = SteampunkUi.TEXT_WARN;
         } else if (attached > 1) {
             line1 = Component.translatable("golemmancy.screen.crank.too_many", attached);
-            color = 0xAA2222;
+            color = SteampunkUi.TEXT_ERR;
         } else if (active) {
             line1 = Component.translatable("golemmancy.screen.crank.active");
             color = SteampunkUi.TEXT_OK;

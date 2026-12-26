@@ -91,10 +91,7 @@ public class FluidStockScreen extends AbstractContainerScreen<FluidStockMenu> {
             ScreenText.drawFitted(graphics, font, label, 16, ty, 144, locked ? 0xFFFFE082 : 0xFFFFFF, true);
         }
         if (count == 1) {
-            ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.fluid_stock.hint"),
-                    8, 52, imageWidth - 16, SteampunkUi.TEXT_MUTED, false);
-            ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.stock.golem_only"),
-                    8, 63, imageWidth - 16, SteampunkUi.TEXT_MUTED, false);
+            ScreenText.drawHelp(this, graphics, font, Component.translatable("golemmancy.screen.fluid_stock.hint").append(" ").append(Component.translatable("golemmancy.screen.stock.golem_only")), imageWidth - 17, inventoryLabelY - 1, leftPos, topPos, mouseX, mouseY);
         }
     }
 

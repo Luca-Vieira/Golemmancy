@@ -155,8 +155,7 @@ public class GolemAssemblerScreen extends AbstractContainerScreen<GolemAssembler
 
         int progress = menu.getData(GolemAssemblerBlockEntity.DATA_PROGRESS);
         int total = Math.max(1, menu.getData(GolemAssemblerBlockEntity.DATA_TOTAL));
-        SteampunkUi.drawHorizontalBar(graphics, x + 94, y + GolemAssemblerMenu.INPUT_Y + 4, 28, 8,
-                (float) progress / total, 0xFF66E070, 0xFF2B8A38);
+        SteampunkUi.drawArrow(graphics, x + 94 + (28 - SteampunkUi.ARROW_W) / 2, y + GolemAssemblerMenu.INPUT_Y + 4 - 3, (float) progress / total);
     }
 
     @Override
@@ -166,8 +165,8 @@ public class GolemAssemblerScreen extends AbstractContainerScreen<GolemAssembler
                 imageWidth, titleLabelX, titleLabelY);
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
 
-        ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.assembler.catalyst"),
-                GolemAssemblerMenu.CATALYST_X - 2, GolemAssemblerMenu.CATALYST_Y - 11, 56, SteampunkUi.TEXT_ACCENT, false);
+        ScreenText.drawHelp(this, graphics, font, Component.translatable("golemmancy.screen.assembler.catalyst"),
+                GolemAssemblerMenu.CATALYST_X + 19, GolemAssemblerMenu.CATALYST_Y + 4, leftPos, topPos, mouseX, mouseY);
     }
 
     @Override

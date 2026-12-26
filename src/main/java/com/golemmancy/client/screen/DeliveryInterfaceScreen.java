@@ -109,19 +109,18 @@ public class DeliveryInterfaceScreen extends AbstractContainerScreen<DeliveryInt
         Component status = Component.translatable(linked
                 ? "golemmancy.screen.delivery.linked"
                 : "golemmancy.screen.delivery.unlinked");
-        String fittedStatus = ScreenText.fit(font, status.getString(), 68);
-        int statusX = imageWidth - 8 - font.width(fittedStatus);
-        ScreenText.drawFitted(graphics, font, title, titleLabelX, titleLabelY,
-                Math.max(40, statusX - titleLabelX - 4), SteampunkUi.TEXT_TITLE, true);
-        graphics.drawString(font, fittedStatus, statusX, titleLabelY,
-                linked ? SteampunkUi.TEXT_OK : SteampunkUi.TEXT_ERR, true);
+        ScreenText.drawHeader(graphics, font, title, status, linked ? SteampunkUi.TEXT_OK : SteampunkUi.TEXT_ERR,
+                imageWidth, titleLabelX, titleLabelY);
 
-        ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.delivery.requests"),
-                8, 17, 110, SteampunkUi.TEXT_MUTED, false);
-        ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.delivery.input"),
-                8, 46, imageWidth - 16, SteampunkUi.TEXT_PRIMARY, false);
-        ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.delivery.output"),
-                8, 78, imageWidth - 16, SteampunkUi.TEXT_PRIMARY, false);
+        // Rótulo curto + (i) com a explicação inteira, para não cortar o texto.
+        String[] keys = {"requests", "input", "output"};
+        int[] rows = {15, 46, 78};
+        for (int i = 0; i < keys.length; i++) {
+            Component label = Component.translatable("golemmancy.screen.delivery." + keys[i] + ".short");
+            graphics.drawString(font, label, 8, rows[i], i == 0 ? SteampunkUi.TEXT_MUTED : SteampunkUi.TEXT_PRIMARY, false);
+            ScreenText.drawHelp(this, graphics, font, Component.translatable("golemmancy.screen.delivery." + keys[i]),
+                    8 + font.width(label) + 3, rows[i] - 1, leftPos, topPos, mouseX, mouseY);
+        }
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
     }
 

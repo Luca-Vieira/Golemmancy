@@ -60,19 +60,12 @@ public class AquaticFarmScreen extends AbstractContainerScreen<AquaticFarmMenu> 
         int bx = imageWidth - 8;
         int mask = menu.getData(AquaticFarmBlockEntity.DATA_UPGRADES);
         if ((mask & StructureUpgrades.MASK_CRANK_ACTIVE) != 0) {
-            String tag = "+50%";
-            bx -= font.width(tag);
-            graphics.drawString(font, tag, bx, 64, SteampunkUi.TEXT_OK, false);
-            bx -= 4;
+            bx = SteampunkUi.drawBadgeRight(graphics, font, "+50%", bx, 64, SteampunkUi.TEXT_OK);
         }
         if ((mask & StructureUpgrades.MASK_FLUID) != 0) {
-            String tag = "mB";
-            bx -= font.width(tag);
-            graphics.drawString(font, tag, bx, 64, 0x1E5E8A, false);
-            bx -= 4;
+            bx = SteampunkUi.drawBadgeRight(graphics, font, "mB", bx, 64, SteampunkUi.TEXT_INFO);
         }
-        Component hint = Component.translatable("golemmancy.screen.aquatic.hint");
-        ScreenText.drawFitted(graphics, font, hint, 8, 64, Math.max(30, bx - 8), 0x1E5E8A, false);
+        ScreenText.drawHelp(this, graphics, font, Component.translatable("golemmancy.screen.aquatic.hint"), 8, 63, leftPos, topPos, mouseX, mouseY);
     }
 
     @Override

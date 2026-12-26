@@ -71,8 +71,7 @@ public class FluidPumpScreen extends AbstractContainerScreen<FluidPumpMenu> {
         ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.pump.tank", amount, cap),
                 BAR_X, BAR_Y - 10, BAR_W, SteampunkUi.TEXT_PRIMARY, false);
 
-        ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.pump.hint"),
-                8, BAR_Y + BAR_H + 6, imageWidth - 16, SteampunkUi.TEXT_MUTED, false);
+ScreenText.drawHelp(this, graphics, font, Component.translatable("golemmancy.screen.pump.hint"), imageWidth - 17, inventoryLabelY - 1, leftPos, topPos, mouseX, mouseY);
     }
 
     @Override

@@ -180,9 +180,9 @@ public class AdvancedTableScreen extends AbstractContainerScreen<AdvancedTableMe
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
 
         ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.table.pattern"),
-                AdvancedTableMenu.PATTERN_X, 15, 56, SteampunkUi.TEXT_PRIMARY, false);
+                AdvancedTableMenu.PATTERN_X, 16, 56, SteampunkUi.TEXT_MUTED, false);
         ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.table.inputs"),
-                AdvancedTableMenu.INPUT_X, 15, 62, SteampunkUi.TEXT_PRIMARY, false);
+                AdvancedTableMenu.INPUT_X, 16, 62, SteampunkUi.TEXT_MUTED, false);
 
         // Desenha selos dos upgrades acoplados à direita primeiro para calcular o espaço exato da receita à esquerda.
         int mask = menu.getData(AdvancedTableBlockEntity.DATA_UPGRADES);

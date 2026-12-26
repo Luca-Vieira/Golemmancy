@@ -117,8 +117,7 @@ public class JuicerScreen extends AbstractContainerScreen<JuicerMenu> {
 
         int progress = menu.getData(JuicerBlockEntity.DATA_PROGRESS);
         int total = Math.max(1, menu.getData(JuicerBlockEntity.DATA_TOTAL));
-        SteampunkUi.drawHorizontalBar(graphics, x + 68, y + JuicerMenu.SLOTS_Y + 4, 36, 8,
-                (float) progress / total, 0xFFB0F56A, 0xFF5FB828);
+        SteampunkUi.drawArrow(graphics, x + 68 + (36 - SteampunkUi.ARROW_W) / 2, y + JuicerMenu.SLOTS_Y + 4 - 3, (float) progress / total);
 
         int mb = menu.getData(JuicerBlockEntity.DATA_FLUID_MB);
         int kind = menu.getData(JuicerBlockEntity.DATA_FLUID_KIND);
@@ -155,8 +154,7 @@ public class JuicerScreen extends AbstractContainerScreen<JuicerMenu> {
         if ((mask & StructureUpgrades.MASK_ENERGY) != 0) {
             bx = SteampunkUi.drawBadgeRight(graphics, font, "RF", bx, 72, SteampunkUi.TEXT_ERR);
         }
-        ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.juicer.hint"),
-                8, 72, Math.max(30, bx - 8), SteampunkUi.TEXT_MUTED, false);
+ScreenText.drawHelp(this, graphics, font, Component.translatable("golemmancy.screen.juicer.hint"), 8, 71, leftPos, topPos, mouseX, mouseY);
     }
 
     @Override

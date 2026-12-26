@@ -118,8 +118,7 @@ public class DecanterScreen extends AbstractContainerScreen<DecanterMenu> {
 
         int progress = menu.getData(DecanterBlockEntity.DATA_PROGRESS);
         int total = Math.max(1, menu.getData(DecanterBlockEntity.DATA_TOTAL));
-        SteampunkUi.drawHorizontalBar(graphics, x + 70, y + DecanterMenu.SLOTS_Y + 4, 48, 8,
-                (float) progress / total, 0xFF4BE2EA, 0xFF008B9A);
+        SteampunkUi.drawArrow(graphics, x + 70 + (48 - SteampunkUi.ARROW_W) / 2, y + DecanterMenu.SLOTS_Y + 4 - 3, (float) progress / total);
     }
 
     private void drawGhost(GuiGraphics graphics, int slotIndex, ItemStack ghost, int sx, int sy) {

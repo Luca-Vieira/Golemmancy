@@ -480,7 +480,7 @@ public class GolemProgramScreen extends AbstractContainerScreen<GolemProgramMenu
         int footY = LIST_Y + VISIBLE_ROWS * ROW_H + 9;
         String countText = program.steps().size() + "/" + GolemProgram.MAX_STEPS;
         graphics.drawString(font, countText, 124, footY, SteampunkUi.TEXT_MUTED, false);
-        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
+        // Sem o rótulo "Inventário": a fileira de botões de passos fica logo acima do inventário.
     }
 
     @Override

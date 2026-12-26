@@ -107,16 +107,13 @@ public class ControlChairScreen extends AbstractContainerScreen<ControlChairMenu
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        ScreenText.drawFitted(graphics, font, title, 8, 7, 118, SteampunkUi.TEXT_TITLE, true);
-
         boolean connected = menu.getData(ControlChairBlockEntity.DATA_CONNECTED) != 0;
         int dist = menu.getData(ControlChairBlockEntity.DATA_DISTANCE);
         Component status = connected
                 ? Component.translatable("golemmancy.screen.chair.connected", dist)
                 : Component.translatable("golemmancy.screen.chair.disconnected");
-        int statusW = font.width(status);
-        graphics.drawString(font, status, imageWidth - 8 - statusW, 7,
-                connected ? SteampunkUi.TEXT_OK : SteampunkUi.TEXT_ERR, true);
+        ScreenText.drawHeader(graphics, font, title, status, connected ? SteampunkUi.TEXT_OK : SteampunkUi.TEXT_ERR,
+                imageWidth, 8, 6);
 
         Component golemLabel = Component.translatable("golemmancy.screen.chair.golem",
                 menu.getGolemName().isEmpty() ? "?" : menu.getGolemName());
@@ -133,8 +130,8 @@ public class ControlChairScreen extends AbstractContainerScreen<ControlChairMenu
                 Component.translatable("golemmancy.screen.chair.stats", hp, maxHp, windPct, load, cap, dmg),
                 14, 47, imageWidth - 28, SteampunkUi.TEXT_PRIMARY, false);
 
-        ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.chair.keys"),
-                8, 140, imageWidth - 16, SteampunkUi.TEXT_MUTED, false);
+        ScreenText.drawHelp(this, graphics, font, Component.translatable("golemmancy.screen.chair.keys"),
+                imageWidth - 17, 139, leftPos, topPos, mouseX, mouseY);
     }
 
     @Override

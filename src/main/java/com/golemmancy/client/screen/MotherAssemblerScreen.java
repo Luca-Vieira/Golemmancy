@@ -120,7 +120,7 @@ public class MotherAssemblerScreen extends AbstractContainerScreen<MotherAssembl
         Component line1 = Component.translatable("golemmancy.screen.mother.stage",
                 Math.min(stage + 1, MotherAssemblerBlockEntity.TOTAL_STAGES),
                 MotherAssemblerBlockEntity.TOTAL_STAGES, percent);
-        ScreenText.drawFitted(graphics, font, line1, tx, 38, maxW, 0x4A148C, false);
+        ScreenText.drawFitted(graphics, font, line1, tx, 38, maxW, 0xFFC9A6FF, false);
 
         if (stage < MotherAssemblerBlockEntity.TOTAL_STAGES) {
             var req = MotherAssemblerBlockEntity.stageReq(stage);
@@ -142,7 +142,7 @@ public class MotherAssemblerScreen extends AbstractContainerScreen<MotherAssembl
 
         Component army = Component.translatable("golemmancy.screen.mother.fighters",
                 fighters, MotherAssemblerBlockEntity.MAX_FIGHTERS);
-        int armyColor = (fighters >= 1 && fighters <= MotherAssemblerBlockEntity.MAX_FIGHTERS) ? SteampunkUi.TEXT_OK : 0x8A6D00;
+        int armyColor = (fighters >= 1 && fighters <= MotherAssemblerBlockEntity.MAX_FIGHTERS) ? SteampunkUi.TEXT_OK : SteampunkUi.TEXT_WARN;
         ScreenText.drawFitted(graphics, font, army, 8, 70, imageWidth - 16, armyColor, false);
     }
 

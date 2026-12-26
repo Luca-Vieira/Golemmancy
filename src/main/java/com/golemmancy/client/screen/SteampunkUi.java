@@ -25,6 +25,8 @@ public final class SteampunkUi {
     public static final ResourceLocation ARROW_EMPTY = Golemmancy.id("arrow_empty");
     public static final ResourceLocation ARROW_FULL = Golemmancy.id("arrow_full");
     public static final ResourceLocation BOOK = Golemmancy.id("book");
+    public static final ResourceLocation INFO = Golemmancy.id("info");
+    public static final ResourceLocation INFO_HOVER = Golemmancy.id("info_hover");
     public static final int ARROW_W = 22;
     public static final int ARROW_H = 15;
 
@@ -71,7 +73,7 @@ public final class SteampunkUi {
     public static void drawPanel(GuiGraphics graphics, int x, int y, int w, int h, int headerHeight) {
         graphics.blitSprite(PANEL, x, y, w, h);
         if (headerHeight > 0 && headerHeight < h - 8) {
-            graphics.blitSprite(HEADER, x + 4, y + 3, w - 8, Math.max(12, headerHeight));
+            graphics.blitSprite(HEADER, x + 4, y + 3, w - 8, 12);
         }
     }
 

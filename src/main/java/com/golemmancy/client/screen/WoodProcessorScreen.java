@@ -122,8 +122,7 @@ public class WoodProcessorScreen extends AbstractContainerScreen<WoodProcessorMe
 
         int progress = menu.getData(WoodProcessorBlockEntity.DATA_PROGRESS);
         int total = Math.max(1, menu.getData(WoodProcessorBlockEntity.DATA_TOTAL));
-        SteampunkUi.drawHorizontalBar(graphics, x + 54, y + WoodProcessorMenu.SLOTS_Y + 4, 50, 8,
-                (float) progress / total, 0xFFD99A4E, 0xFF8D5A2B);
+        SteampunkUi.drawArrow(graphics, x + 54 + (50 - SteampunkUi.ARROW_W) / 2, y + WoodProcessorMenu.SLOTS_Y + 4 - 3, (float) progress / total);
     }
 
     @Override
@@ -141,8 +140,7 @@ public class WoodProcessorScreen extends AbstractContainerScreen<WoodProcessorMe
         if ((mask & StructureUpgrades.MASK_ENERGY) != 0) {
             bx = SteampunkUi.drawBadgeRight(graphics, font, "RF", bx, 69, SteampunkUi.TEXT_ERR);
         }
-        ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.wood.hint"),
-                8, 69, Math.max(30, bx - 8), SteampunkUi.TEXT_MUTED, false);
+ScreenText.drawHelp(this, graphics, font, Component.translatable("golemmancy.screen.wood.hint"), 8, 68, leftPos, topPos, mouseX, mouseY);
     }
 
     @Override

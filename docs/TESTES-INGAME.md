@@ -1056,6 +1056,8 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 - Abra várias estruturas e telas do golem: Grande Fornalha, Espremedor, Montadora, Cadeira de Controle, telas do golem (peças e programa) e o Livro.
 - Todas devem ter a chapa de ferro escuro com moldura de latão e rebites, a plaqueta de título com o status num selo à direita, e espaços e botões no mesmo estilo.
 - A **Grande Fornalha** não usa mais o fundo cinza da fornalha comum: tem chama e seta de latão próprias.
-- Ainda há textos cortados ("…") e alguns sobrepostos: serão arrumados tela por tela na próxima leva. Anote os que mais incomodam.
+- As dicas longas viraram um **botão (i)** de latão: passe o mouse para ler. Textos cortados com "…" mostram a frase inteira ao passar o mouse.
+- As máquinas (Espremedor, Decantador, Processador de Madeira, Cultivador de Cérebros, Montadora) mostram o progresso com a **seta de latão**.
+- Anote qualquer texto que ainda fique por cima de outra coisa.
 
 **Observação:**

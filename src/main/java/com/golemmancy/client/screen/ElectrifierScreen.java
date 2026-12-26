@@ -74,18 +74,14 @@ public class ElectrifierScreen extends AbstractContainerScreen<ElectrifierMenu> 
         Component weatherLabel = Component.translatable("golemmancy.screen.electrifier.weather_" + weather);
         Component line1 = Component.translatable("golemmancy.screen.electrifier.charge",
                 charge, ElectrifierBlockEntity.MAX_CHARGE, weatherLabel);
-        ScreenText.drawFitted(graphics, font, line1, 8, 60, imageWidth - 16, 0x1565C0, false);
+        ScreenText.drawFitted(graphics, font, line1, 8, 60, imageWidth - 16, SteampunkUi.TEXT_INFO, false);
 
         int bx = imageWidth - 8;
         int mask = menu.getData(ElectrifierBlockEntity.DATA_UPGRADES);
         if ((mask & StructureUpgrades.MASK_CRANK_ACTIVE) != 0) {
-            String tag = "+50%";
-            bx -= font.width(tag);
-            graphics.drawString(font, tag, bx, 72, SteampunkUi.TEXT_OK, false);
-            bx -= 4;
+            bx = SteampunkUi.drawBadgeRight(graphics, font, "+50%", bx, 72, SteampunkUi.TEXT_OK);
         }
-        Component hint = Component.translatable("golemmancy.screen.electrifier.hint");
-        ScreenText.drawFitted(graphics, font, hint, 8, 72, Math.max(30, bx - 8), SteampunkUi.TEXT_PRIMARY, false);
+        ScreenText.drawHelp(this, graphics, font, Component.translatable("golemmancy.screen.electrifier.hint"), 8, 71, leftPos, topPos, mouseX, mouseY);
     }
 
     @Override

@@ -390,14 +390,14 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             if (index >= queue.size()) break;
             QueueEntry entry = queue.get(index);
             int ry = topPos + StorageMenu.GRID_Y + row * 18;
-            graphics.fill(x, ry, x + width - 2, ry + 16, index == hovered ? 0xFFB0B0B0 : 0xFF9E9E9E);
+            graphics.fill(x, ry, x + width - 2, ry + 16, index == hovered ? 0xFF4A423A : 0xFF2E2A26);
             graphics.renderItem(entry.item(), x, ry);
             int textWidth = width - 34;
             graphics.drawString(font, font.plainSubstrByWidth(queueTitle(entry).getString(), textWidth), x + 19, ry, 0xFFFFFFFF, true);
-            graphics.drawString(font, font.plainSubstrByWidth(queueDetail(entry).getString(), textWidth), x + 19, ry + 8, 0xFF303030, false);
+            graphics.drawString(font, font.plainSubstrByWidth(queueDetail(entry).getString(), textWidth), x + 19, ry + 8, SteampunkUi.TEXT_MUTED, false);
             if (entry.cancellable()) {
                 boolean over = index == hovered && overQueueCancel(mouseX);
-                graphics.drawString(font, "×", x + width - 9, ry + 4, over ? 0xFFFF5555 : 0xFF404040, false);
+                graphics.drawString(font, "×", x + width - 9, ry + 4, over ? 0xFFFF5555 : SteampunkUi.TEXT_MUTED, false);
             }
         }
     }

@@ -129,9 +129,7 @@ public class BrainCultivatorScreen extends AbstractContainerScreen<BrainCultivat
 
         int progress = menu.getData(BrainCultivatorBlockEntity.DATA_PROGRESS);
         int total = Math.max(1, menu.getData(BrainCultivatorBlockEntity.DATA_TOTAL));
-        SteampunkUi.drawHorizontalBar(graphics, x + 90, y + BrainCultivatorMenu.INPUT_Y + 4, 38, 8,
-                (float) progress / total,
-                adv ? 0xFFC878F2 : 0xFF6BE078, adv ? 0xFF7B2FB0 : 0xFF2B8A38);
+        SteampunkUi.drawArrow(graphics, x + 90 + (38 - SteampunkUi.ARROW_W) / 2, y + BrainCultivatorMenu.INPUT_Y + 4 - 3, (float) progress / total);
     }
 
     @Override

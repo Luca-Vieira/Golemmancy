@@ -82,16 +82,21 @@ public class ConnectorScreen extends AbstractContainerScreen<ConnectorMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        super.renderLabels(graphics, mouseX, mouseY);
+        boolean linked = menu.getNetworkPos().isPresent();
+        ScreenText.drawHeader(graphics, font, title,
+                Component.translatable(linked ? "golemmancy.screen.connector.state.linked" : "golemmancy.screen.connector.state.loose"),
+                linked ? SteampunkUi.TEXT_OK : SteampunkUi.TEXT_WARN, imageWidth, titleLabelX, titleLabelY);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
         Component status = menu.getNetworkPos()
                 .map(pos -> Component.translatable("golemmancy.screen.connector.linked", pos.toShortString()))
                 .orElseGet(() -> Component.translatable("golemmancy.screen.connector.unlinked", StorageNetworks.RANGE));
-        graphics.drawString(font, font.plainSubstrByWidth(status.getString(), imageWidth - 16), 8, 18, SteampunkUi.TEXT_MUTED, false);
+        ScreenText.drawFitted(graphics, font, status, 8, 18, imageWidth - 16, SteampunkUi.TEXT_MUTED, false);
         graphics.drawString(font, Component.translatable("golemmancy.screen.connector.priority"), 8, 54, SteampunkUi.TEXT_PRIMARY, false);
         String value = String.valueOf(menu.getPriority());
         graphics.drawString(font, value, 142 - font.width(value) / 2, 54, 0xFFFFFF, true);
         Component hint = Component.translatable(menu.isDeny() ? "golemmancy.screen.connector.hint.deny"
                 : "golemmancy.screen.connector.hint.allow");
-        graphics.drawString(font, font.plainSubstrByWidth(hint.getString(), imageWidth - 16), 8, ConnectorMenu.FILTER_Y - 10, SteampunkUi.TEXT_MUTED, false);
+        graphics.drawString(font, Component.translatable("golemmancy.screen.connector.filter"), 8, ConnectorMenu.FILTER_Y - 10, SteampunkUi.TEXT_MUTED, false);
+        ScreenText.drawHelp(this, graphics, font, hint, imageWidth - 17, ConnectorMenu.FILTER_Y - 11, leftPos, topPos, mouseX, mouseY);
     }
 }

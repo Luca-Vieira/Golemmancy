@@ -60,6 +60,28 @@ img = new(3, 3); S.rivet(img, 0, 0); save('rivet', img)
 img = new(22, 15); S.arrow(img, 0, 0, 0.0); save('arrow_empty', img)
 img = new(22, 15); S.arrow(img, 0, 0, 1.0); save('arrow_full', img)
 
+# Botão de informação (i) 9x9: moeda de latão com o "i" gravado.
+INFO = ['..#####..',
+        '.#ooooo#.',
+        '#oooxooo#',
+        '#ooooooo#',
+        '#oooxooo#',
+        '#oooxooo#',
+        '#oooxooo#',
+        '.#ooooo#.',
+        '..#####..']
+for hover in (False, True):
+    img = new(9, 9)
+    for j, row in enumerate(INFO):
+        for i, ch in enumerate(row):
+            if ch == '#':
+                img.putpixel((i, j), hexc('#3a2412'))
+            elif ch == 'o':
+                img.putpixel((i, j), hexc(('#ffe08a' if hover else '#d4a243') if j < 4 else ('#f0c060' if hover else '#b8843b')))
+            elif ch == 'x':
+                img.putpixel((i, j), hexc('#2a1a0e'))
+    save('info_hover' if hover else 'info', img)
+
 # Chama da fornalha (vazia e acesa), 14x14.
 FLAME = ['......##......',
          '......##......',

@@ -29,28 +29,71 @@ public final class ScreenText {
     /** Desenha um texto garantidamente dentro de {@code maxWidth}. */
     public static void drawFitted(GuiGraphics graphics, Font font, Component text,
                                   int x, int y, int maxWidth, int color, boolean shadow) {
-        String fitted = fit(font, text.getString(), maxWidth);
+        String full = text.getString();
+        String fitted = fit(font, full, maxWidth);
         graphics.drawString(font, fitted, x, y, color, shadow);
+        if (!fitted.equals(full)) tooltipIfHovered(graphics, font, text, x, y, font.width(fitted));
+    }
+
+    /**
+     * Texto encurtado com "…": com o mouse em cima, mostra a frase inteira. Funciona em qualquer tela,
+     * dentro ou fora de renderLabels, porque converte a posição pela translação atual do desenho.
+     */
+    private static void tooltipIfHovered(GuiGraphics graphics, Font font, Component full, int x, int y, int width) {
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc.screen == null) return;
+        var m = graphics.pose().last().pose();
+        double ax = x + m.m30();
+        double ay = y + m.m31();
+        var window = mc.getWindow();
+        double mx = mc.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth();
+        double my = mc.mouseHandler.ypos() * window.getGuiScaledHeight() / window.getScreenHeight();
+        if (mx >= ax && mx < ax + width && my >= ay - 1 && my < ay + 9) {
+            mc.screen.setTooltipForNextRenderPass(font.split(full, 220));
+        }
     }
 
     /** Desenha um texto centralizado em {@code centerX}, respeitando {@code maxWidth}. */
     public static void drawCenteredFitted(GuiGraphics graphics, Font font, Component text,
                                           int centerX, int y, int maxWidth, int color, boolean shadow) {
-        String fitted = fit(font, text.getString(), maxWidth);
-        graphics.drawString(font, fitted, centerX - font.width(fitted) / 2, y, color, shadow);
+        String full = text.getString();
+        String fitted = fit(font, full, maxWidth);
+        int w = font.width(fitted);
+        graphics.drawString(font, fitted, centerX - w / 2, y, color, shadow);
+        if (!fitted.equals(full)) tooltipIfHovered(graphics, font, text, centerX - w / 2, y, w);
     }
 
     /**
      * Desenha o cabeçalho de uma estação (título à esquerda + status à direita) sem jamais sobrepor
      * um ao outro nem vazar das bordas do painel.
      */
+    /**
+     * Botão (i) de ajuda: desenha a moeda de latão em (relX, relY) — coordenadas da tela, dentro de renderLabels —
+     * e, com o mouse em cima, mostra o texto de ajuda inteiro como dica. Substitui as linhas de dica que não cabiam.
+     */
+    public static void drawHelp(net.minecraft.client.gui.screens.Screen screen, GuiGraphics graphics, Font font,
+                                Component help, int relX, int relY, int leftPos, int topPos, int mouseX, int mouseY) {
+        boolean hover = mouseX >= leftPos + relX && mouseX < leftPos + relX + 9
+                && mouseY >= topPos + relY && mouseY < topPos + relY + 9;
+        graphics.blitSprite(hover ? SteampunkUi.INFO_HOVER : SteampunkUi.INFO, relX, relY, 9, 9);
+        if (hover) {
+            screen.setTooltipForNextRenderPass(font.split(help, 200));
+        }
+    }
+
     public static void drawStationHeader(GuiGraphics graphics, Font font, Component title, StationStatus status,
                                          int imageWidth, int titleX, int titleY) {
+        drawHeader(graphics, font, title, status.label(), brightenForDarkBg(status.color()), imageWidth, titleX, titleY);
+    }
+
+    /** Título na plaqueta com um selo de status à direita (texto e cor livres). */
+    public static void drawHeader(GuiGraphics graphics, Font font, Component title, Component statusLabel, int statusColor,
+                                  int imageWidth, int titleX, int titleY) {
         // Status num selo à direita da plaqueta (ponto colorido + texto); o título usa o resto da largura.
         int rightEdge = imageWidth - 7;
         int maxStatusW = Math.min((imageWidth - 20) / 2, rightEdge - titleX - 48);
-        String statusText = fit(font, status.label().getString(), maxStatusW);
-        int color = brightenForDarkBg(status.color()) | 0xFF000000;
+        String statusText = fit(font, statusLabel.getString(), maxStatusW);
+        int color = statusColor | 0xFF000000;
         int badgeX = SteampunkUi.drawBadgeRight(graphics, font, statusText, rightEdge, titleY, color);
 
         int maxTitleW = Math.max(24, badgeX - titleX - 2);

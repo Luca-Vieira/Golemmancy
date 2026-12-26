@@ -243,6 +243,6 @@ public class PointFilterScreen extends AbstractContainerScreen<PointFilterMenu> 
             case KEEP -> Component.translatable(menu.isDropoff() ? "golemmancy.screen.filter.hint.keep_target"
                     : "golemmancy.screen.filter.hint.keep_source", amount);
         };
-        ScreenText.drawFitted(graphics, font, hint, 8, 98, imageWidth - 16, SteampunkUi.TEXT_MUTED, false);
+        ScreenText.drawHelp(this, graphics, font, hint, imageWidth - 17, inventoryLabelY - 1, leftPos, topPos, mouseX, mouseY);
     }
 }
