@@ -27,10 +27,13 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 
 /**
- * Categoria genérica do JEI instanciada <b>separadamente por estação / sistema</b>, de modo que cada
- * máquina ou conjunto de ferramentas apareça na sua própria aba no JEI (Processador de Madeira,
- * Suqueira, Decantador, Eletrificador, Farm Aquática, Mobtrap, Cérebros & Pesquisa, Portal & Golem Mãe,
- * Blocos & Habitats, Pecuária & Coleta, Energia & Upgrades, Logística & Controle).
+ * Receitas das máquinas do mod no JEI, uma aba por máquina (Processador de Madeira, Espremedor, Decantador,
+ * Eletrificador, Fazenda Aquática, Armadilha, Cultivador de Cérebros).
+ *
+ * <p>Cada receita é só visual: entradas → (máquina sobre a seta) → saídas. O título e as explicações ficam
+ * num botão (i) de latão, que mostra o texto ao passar o mouse. Os grupos que eram só texto (combate,
+ * trabalho no mundo, rancho, energia, logística, pesquisa) viram a informação do item no JEI
+ * ({@link GolemmancyJeiPlugin#registerRecipes}).
  */
 public class GolemProcessCategory implements IRecipeCategory<GolemProcessCategory.Info> {
     public record Info(ItemStack station, List<List<ItemStack>> inputs, List<ItemStack> outputs,
@@ -44,16 +47,17 @@ public class GolemProcessCategory implements IRecipeCategory<GolemProcessCategor
     public static final RecipeType<Info> TYPE_AQUATIC = RecipeType.create(Golemmancy.MODID, "jei_aquatic_farm", Info.class);
     public static final RecipeType<Info> TYPE_MOBTRAP = RecipeType.create(Golemmancy.MODID, "jei_mob_trap", Info.class);
     public static final RecipeType<Info> TYPE_BRAINS = RecipeType.create(Golemmancy.MODID, "jei_brains_research", Info.class);
-    public static final RecipeType<Info> TYPE_COMBAT = RecipeType.create(Golemmancy.MODID, "jei_combat_boss", Info.class);
-    public static final RecipeType<Info> TYPE_WORLD_WORK = RecipeType.create(Golemmancy.MODID, "jei_world_work", Info.class);
-    public static final RecipeType<Info> TYPE_RANCH = RecipeType.create(Golemmancy.MODID, "jei_ranch_tools", Info.class);
-    public static final RecipeType<Info> TYPE_ENERGY = RecipeType.create(Golemmancy.MODID, "jei_energy_upgrades", Info.class);
-    public static final RecipeType<Info> TYPE_LOGISTICS = RecipeType.create(Golemmancy.MODID, "jei_logistics_control", Info.class);
 
-    private static final int WIDTH = 176;
-    private static final int HEIGHT = 116;
-    private static final int TEXT_START_Y = 39;
-    private static final int TEXT_MAX_Y = HEIGHT - 3;
+    private static final int WIDTH = 150;
+    private static final int HEIGHT = 38;
+    private static final int INPUT_X = 1;
+    private static final int SLOT_Y = 11;
+    private static final int STATION_X = 64;
+    private static final int ARROW_X = 62;
+    private static final int ARROW_Y = 21;
+    private static final int OUTPUT_X = 93;
+    private static final int INFO_X = WIDTH - 10;
+    private static final int INFO_Y = HEIGHT - 10;
 
     private final RecipeType<Info> type;
     private final Component categoryTitle;
@@ -92,52 +96,47 @@ public class GolemProcessCategory implements IRecipeCategory<GolemProcessCategor
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, Info info, IFocusGroup focuses) {
-        builder.addSlot(RecipeIngredientRole.CATALYST, 4, 16).addItemStack(info.station());
-
+        builder.addSlot(RecipeIngredientRole.CATALYST, STATION_X + 1, 1).addItemStack(info.station());
         List<List<ItemStack>> ins = info.inputs();
         for (int i = 0; i < ins.size() && i < 3; i++) {
-            builder.addSlot(RecipeIngredientRole.INPUT, 30 + i * 20, 16).addItemStacks(ins.get(i));
+            builder.addSlot(RecipeIngredientRole.INPUT, INPUT_X + 1 + i * 18, SLOT_Y + 1)
+                    .setStandardSlotBackground().addItemStacks(ins.get(i));
         }
         List<ItemStack> outs = info.outputs();
-        for (int i = 0; i < outs.size() && i < 2; i++) {
-            builder.addSlot(RecipeIngredientRole.OUTPUT, 128 + i * 20, 16).addItemStack(outs.get(i));
+        for (int i = 0; i < outs.size() && i < 3; i++) {
+            builder.addSlot(RecipeIngredientRole.OUTPUT, OUTPUT_X + 1 + i * 18, SLOT_Y + 1)
+                    .setStandardSlotBackground().addItemStack(outs.get(i));
         }
     }
 
     @Override
     public void draw(Info info, IRecipeSlotsView slotsView, GuiGraphics graphics, double mouseX, double mouseY) {
-        Font font = Minecraft.getInstance().font;
-        // Faixa sutil em estilo Steampunk (funciona bem sobre o fundo claro do JEI)
-        graphics.fill(0, 0, WIDTH, 13, 0xFF3A2A1E);
-        graphics.fill(0, 13, WIDTH, 14, SteampunkUi.BG_FRAME_BRASS);
-        JeiText.drawFitted(graphics, font, info.title(), 4, 3, WIDTH - 8, SteampunkUi.TEXT_TITLE);
-
-        SteampunkUi.drawGoldSlot(graphics, 3, 15);
-        for (int i = 0; i < Math.min(info.inputs().size(), 3); i++) {
-            SteampunkUi.drawSlot(graphics, 29 + i * 20, 15);
-        }
-        graphics.drawString(font, "→", 104, 20, 0xFF5A3720, false);
-        for (int i = 0; i < Math.min(info.outputs().size(), 2); i++) {
-            SteampunkUi.drawSlot(graphics, 127 + i * 20, 15);
-        }
-        graphics.fill(2, 35, WIDTH - 2, 36, 0x608C6838);
-
-        JeiText.drawParagraphs(graphics, font, paragraphsOf(info), 4, TEXT_START_Y, WIDTH - 8, TEXT_MAX_Y);
+        SteampunkUi.drawArrow(graphics, ARROW_X, ARROW_Y, 1F);
+        boolean hover = overInfo(mouseX, mouseY);
+        graphics.blitSprite(hover ? SteampunkUi.INFO_HOVER : SteampunkUi.INFO, INFO_X, INFO_Y, 9, 9);
     }
 
     @Override
     public void getTooltip(ITooltipBuilder tooltip, Info info, IRecipeSlotsView slotsView, double mouseX, double mouseY) {
-        Font font = Minecraft.getInstance().font;
-        JeiText.addLineTooltipIfTruncated(tooltip, font, info.title(), 4, 3, WIDTH - 8, mouseX, mouseY);
-        JeiText.addParagraphTooltipIfTruncated(tooltip, font, paragraphsOf(info), 4, TEXT_START_Y, WIDTH - 8, TEXT_MAX_Y,
-                mouseX, mouseY);
+        if (!overInfo(mouseX, mouseY)) return;
+        tooltip.add(info.title().copy().withStyle(net.minecraft.ChatFormatting.GOLD));
+        for (Component line : List.of(info.line1(), info.line2(), info.line3())) {
+            if (!line.getString().isBlank()) tooltip.add(line.copy().withStyle(net.minecraft.ChatFormatting.GRAY));
+        }
     }
 
-    private static List<JeiText.LineSpec> paragraphsOf(Info info) {
-        return List.of(
-                new JeiText.LineSpec(info.line1(), 0x2B2118, 3),
-                new JeiText.LineSpec(info.line2(), 0x3D3024, 3),
-                new JeiText.LineSpec(info.line3(), 0x5A4836, 3));
+    private static boolean overInfo(double mouseX, double mouseY) {
+        return mouseX >= INFO_X && mouseX < INFO_X + 9 && mouseY >= INFO_Y && mouseY < INFO_Y + 9;
+    }
+
+    /** Todas as linhas de texto de uma receita (título + explicações), para a página de informação do item. */
+    public static List<Component> textOf(Info info) {
+        List<Component> out = new java.util.ArrayList<>();
+        out.add(info.title());
+        for (Component line : List.of(info.line1(), info.line2(), info.line3())) {
+            if (!line.getString().isBlank()) out.add(line);
+        }
+        return out;
     }
 
     // ------------------------------------------------------------------ 1. Processador de Madeira (4 receitas reais)

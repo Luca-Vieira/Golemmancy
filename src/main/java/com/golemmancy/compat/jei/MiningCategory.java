@@ -3,6 +3,7 @@ package com.golemmancy.compat.jei;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.golemmancy.client.screen.SteampunkUi;
 import com.golemmancy.Golemmancy;
 import com.golemmancy.registry.ModBlocks;
 import com.golemmancy.registry.ModItems;
@@ -35,11 +36,8 @@ public class MiningCategory implements IRecipeCategory<MiningCategory.Display> {
     public record Display(ResourceLocation id, MiningRecipe recipe, float chancePercent) {}
 
     public static final RecipeType<Display> TYPE = RecipeType.create(Golemmancy.MODID, "mining", Display.class);
-    private static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");
-    private static final int WIDTH = 176;
-    private static final int HEIGHT = 98;
-    private static final int TEXT_START_Y = 35;
-    private static final int TEXT_MAX_Y = HEIGHT - 3;
+    private static final int WIDTH = 150;
+    private static final int HEIGHT = 38;
 
     private final IDrawable icon;
 
@@ -80,36 +78,29 @@ public class MiningCategory implements IRecipeCategory<MiningCategory.Display> {
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, Display display, IFocusGroup focuses) {
         MiningRecipe.Tier tier = display.recipe().tier();
-        builder.addSlot(RecipeIngredientRole.CATALYST, 6, 12).addItemStack(minerFor(tier));
-        builder.addSlot(RecipeIngredientRole.CATALYST, 28, 12).addItemStacks(pickaxesFor(tier));
+        builder.addSlot(RecipeIngredientRole.CATALYST, 2, 9).setStandardSlotBackground().addItemStack(minerFor(tier));
+        builder.addSlot(RecipeIngredientRole.CATALYST, 20, 9).setStandardSlotBackground().addItemStacks(pickaxesFor(tier));
         if (tier == MiningRecipe.Tier.NETHER) {
-            builder.addSlot(RecipeIngredientRole.CATALYST, 50, 12)
+            builder.addSlot(RecipeIngredientRole.CATALYST, 39, 9)
                     .addItemStack(new ItemStack(ModBlocks.NETHER_UPGRADE.get()));
         }
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 144, 12).addItemStack(display.recipe().result().copy());
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 95, 9).setStandardSlotBackground()
+                .addItemStack(display.recipe().result().copy());
     }
 
     @Override
     public void draw(Display display, IRecipeSlotsView slotsView, GuiGraphics graphics, double mouseX, double mouseY) {
-        MiningRecipe.Tier tier = display.recipe().tier();
-        graphics.blitSprite(SLOT_SPRITE, 5, 11, 18, 18);
-        graphics.blitSprite(SLOT_SPRITE, 27, 11, 18, 18);
-        if (tier == MiningRecipe.Tier.NETHER) {
-            graphics.blitSprite(SLOT_SPRITE, 49, 11, 18, 18);
-            graphics.renderOutline(48, 10, 20, 20, 0xFFA82010);
+        if (display.recipe().tier() == MiningRecipe.Tier.NETHER) {
+            graphics.blitSprite(SteampunkUi.SLOT_GOLD, 38, 8, 18, 18);
         }
-        graphics.blitSprite(SLOT_SPRITE, 143, 11, 18, 18);
-
-        Font font = Minecraft.getInstance().font;
-        graphics.drawString(font, "→", 104, 16, 0x404040, false);
-
-        JeiText.drawParagraphs(graphics, font, paragraphsOf(display), 4, TEXT_START_Y, WIDTH - 8, TEXT_MAX_Y);
+        JeiVisual.arrow(graphics, 63, 10);
+        JeiVisual.badge(graphics, String.format("%.1f%%", display.chancePercent()), 74, 28);
+        JeiVisual.info(graphics, WIDTH - 9, HEIGHT - 9, mouseX, mouseY);
     }
 
     @Override
     public void getTooltip(ITooltipBuilder tooltip, Display display, IRecipeSlotsView slotsView, double mouseX, double mouseY) {
-        JeiText.addParagraphTooltipIfTruncated(tooltip, Minecraft.getInstance().font, paragraphsOf(display),
-                4, TEXT_START_Y, WIDTH - 8, TEXT_MAX_Y, mouseX, mouseY);
+        JeiVisual.infoTooltip(tooltip, WIDTH - 9, HEIGHT - 9, mouseX, mouseY, paragraphsOf(display));
     }
 
     private static List<JeiText.LineSpec> paragraphsOf(Display display) {

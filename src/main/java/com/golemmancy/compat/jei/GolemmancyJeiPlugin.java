@@ -81,22 +81,7 @@ public class GolemmancyJeiPlugin implements IModPlugin {
                         Component.translatable("block.golemmancy.mob_trap")),
                 new GolemProcessCategory(helper, GolemProcessCategory.TYPE_BRAINS,
                         new ItemStack(ModBlocks.BRAIN_CULTIVATOR.get()),
-                        Component.translatable("golemmancy.jei.category.brains")),
-                new GolemProcessCategory(helper, GolemProcessCategory.TYPE_COMBAT,
-                        new ItemStack(ModBlocks.DIMENSIONAL_PORTAL.get()),
-                        Component.translatable("golemmancy.jei.category.combat")),
-                new GolemProcessCategory(helper, GolemProcessCategory.TYPE_WORLD_WORK,
-                        new ItemStack(ModItems.GOLEM_HAMMER.get()),
-                        Component.translatable("golemmancy.jei.category.world_work")),
-                new GolemProcessCategory(helper, GolemProcessCategory.TYPE_RANCH,
-                        new ItemStack(ModItems.GOLEM_SHEARS.get()),
-                        Component.translatable("golemmancy.jei.category.ranch")),
-                new GolemProcessCategory(helper, GolemProcessCategory.TYPE_ENERGY,
-                        new ItemStack(ModBlocks.CHARGING_STATION.get()),
-                        Component.translatable("golemmancy.jei.category.energy")),
-                new GolemProcessCategory(helper, GolemProcessCategory.TYPE_LOGISTICS,
-                        new ItemStack(ModBlocks.CONTROL_CHAIR.get()),
-                        Component.translatable("golemmancy.jei.category.logistics"))
+                        Component.translatable("block.golemmancy.brain_cultivator"))
         );
     }
 
@@ -125,12 +110,26 @@ public class GolemmancyJeiPlugin implements IModPlugin {
         registration.addRecipes(GolemProcessCategory.TYPE_ELECTRIFIER, GolemProcessCategory.electrifierRecipes());
         registration.addRecipes(GolemProcessCategory.TYPE_AQUATIC, GolemProcessCategory.aquaticRecipes());
         registration.addRecipes(GolemProcessCategory.TYPE_MOBTRAP, GolemProcessCategory.mobTrapRecipes());
-        registration.addRecipes(GolemProcessCategory.TYPE_BRAINS, GolemProcessCategory.brainsAndResearchRecipes());
-        registration.addRecipes(GolemProcessCategory.TYPE_COMBAT, GolemProcessCategory.combatAndBossRecipes());
-        registration.addRecipes(GolemProcessCategory.TYPE_WORLD_WORK, GolemProcessCategory.worldWorkRecipes());
-        registration.addRecipes(GolemProcessCategory.TYPE_RANCH, GolemProcessCategory.ranchAndToolsRecipes());
-        registration.addRecipes(GolemProcessCategory.TYPE_ENERGY, GolemProcessCategory.energyAndUpgradesRecipes());
-        registration.addRecipes(GolemProcessCategory.TYPE_LOGISTICS, GolemProcessCategory.logisticsAndControlRecipes());
+        // Cultivo de cérebros é receita de verdade; a pesquisa e os grupos só de texto viram informação do item.
+        List<GolemProcessCategory.Info> brains = GolemProcessCategory.brainsAndResearchRecipes();
+        registration.addRecipes(GolemProcessCategory.TYPE_BRAINS, brains.stream()
+                .filter(i -> i.station().is(ModBlocks.BRAIN_CULTIVATOR.get().asItem())).toList());
+        List<GolemProcessCategory.Info> infoOnly = new java.util.ArrayList<>();
+        brains.stream().filter(i -> !i.station().is(ModBlocks.BRAIN_CULTIVATOR.get().asItem())).forEach(infoOnly::add);
+        infoOnly.addAll(GolemProcessCategory.combatAndBossRecipes());
+        infoOnly.addAll(GolemProcessCategory.worldWorkRecipes());
+        infoOnly.addAll(GolemProcessCategory.ranchAndToolsRecipes());
+        infoOnly.addAll(GolemProcessCategory.energyAndUpgradesRecipes());
+        infoOnly.addAll(GolemProcessCategory.logisticsAndControlRecipes());
+        // Junta os textos de cada item (um item pode ter várias entradas) numa página de informação só.
+        java.util.Map<net.minecraft.world.item.Item, List<Component>> byItem = new java.util.LinkedHashMap<>();
+        for (GolemProcessCategory.Info info : infoOnly) {
+            List<Component> lines = byItem.computeIfAbsent(info.station().getItem(), k -> new java.util.ArrayList<>());
+            if (!lines.isEmpty()) lines.add(Component.empty());
+            lines.addAll(GolemProcessCategory.textOf(info));
+        }
+        byItem.forEach((item, lines) -> registration.addIngredientInfo(new ItemStack(item),
+                mezz.jei.api.constants.VanillaTypes.ITEM_STACK, lines.toArray(Component[]::new)));
     }
 
     @Override
@@ -211,51 +210,6 @@ public class GolemmancyJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.MOB_TRAP.get()), GolemProcessCategory.TYPE_MOBTRAP);
 
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.BRAIN_CULTIVATOR.get()), GolemProcessCategory.TYPE_BRAINS);
-        registration.addRecipeCatalyst(new ItemStack(ModBlocks.RESEARCH_BENCH.get()), GolemProcessCategory.TYPE_BRAINS);
-        registration.addRecipeCatalyst(new ItemStack(ModItems.QUILL_AND_INK.get()), GolemProcessCategory.TYPE_BRAINS);
-
-        registration.addRecipeCatalyst(new ItemStack(ModBlocks.DIMENSIONAL_PORTAL.get()), GolemProcessCategory.TYPE_COMBAT);
-        registration.addRecipeCatalyst(new ItemStack(ModBlocks.MOTHER_ASSEMBLER.get()), GolemProcessCategory.TYPE_COMBAT);
-
-        registration.addRecipeCatalyst(new ItemStack(ModItems.GOLEM_HAMMER.get()), GolemProcessCategory.TYPE_WORLD_WORK);
-        registration.addRecipeCatalyst(new ItemStack(ModItems.GOLEM_SIEVE.get()), GolemProcessCategory.TYPE_WORLD_WORK);
-        registration.addRecipeCatalyst(new ItemStack(ModItems.WATERING_CAN.get()), GolemProcessCategory.TYPE_WORLD_WORK);
-        registration.addRecipeCatalyst(new ItemStack(ModItems.BLOCK_PLACER.get()), GolemProcessCategory.TYPE_WORLD_WORK);
-        registration.addRecipeCatalyst(new ItemStack(ModItems.ADVANCED_BLOCK_PLACER.get()), GolemProcessCategory.TYPE_WORLD_WORK);
-        registration.addRecipeCatalyst(new ItemStack(ModItems.BLOCK_BREAKER.get()), GolemProcessCategory.TYPE_WORLD_WORK);
-        registration.addRecipeCatalyst(new ItemStack(ModItems.BUG_NET.get()), GolemProcessCategory.TYPE_WORLD_WORK);
-        registration.addRecipeCatalyst(new ItemStack(ModBlocks.SUGAR_BLOCK.get()), GolemProcessCategory.TYPE_WORLD_WORK);
-
-        registration.addRecipeCatalyst(new ItemStack(ModItems.GOLEM_SHEARS.get()), GolemProcessCategory.TYPE_RANCH);
-        registration.addRecipeCatalyst(new ItemStack(ModItems.WOODEN_BUCKET_PART.get()), GolemProcessCategory.TYPE_RANCH);
-        registration.addRecipeCatalyst(new ItemStack(ModItems.FEED_BASKET.get()), GolemProcessCategory.TYPE_RANCH);
-        registration.addRecipeCatalyst(new ItemStack(ModItems.GOLEM_CLEAVER.get()), GolemProcessCategory.TYPE_RANCH);
-        registration.addRecipeCatalyst(new ItemStack(ModItems.GOLEM_SHOVEL.get()), GolemProcessCategory.TYPE_RANCH);
-        registration.addRecipeCatalyst(new ItemStack(ModItems.IRON_BUCKET_PART.get()), GolemProcessCategory.TYPE_RANCH);
-        registration.addRecipeCatalyst(new ItemStack(ModItems.FISHING_ROD_PART.get()), GolemProcessCategory.TYPE_RANCH);
-
-        registration.addRecipeCatalyst(new ItemStack(ModBlocks.POWER_GENERATOR.get()), GolemProcessCategory.TYPE_ENERGY);
-        registration.addRecipeCatalyst(new ItemStack(ModBlocks.CHARGING_STATION.get()), GolemProcessCategory.TYPE_ENERGY);
-        registration.addRecipeCatalyst(new ItemStack(ModBlocks.CHARGING_STATION_2.get()), GolemProcessCategory.TYPE_ENERGY);
-        registration.addRecipeCatalyst(new ItemStack(ModBlocks.CHARGING_STATION_4.get()), GolemProcessCategory.TYPE_ENERGY);
-        registration.addRecipeCatalyst(new ItemStack(ModBlocks.ROTATION_PORT.get()), GolemProcessCategory.TYPE_ENERGY);
-        registration.addRecipeCatalyst(new ItemStack(ModBlocks.GEARBOX.get()), GolemProcessCategory.TYPE_ENERGY);
-        registration.addRecipeCatalyst(new ItemStack(ModItems.FIELD_CHARGER.get()), GolemProcessCategory.TYPE_ENERGY);
-        registration.addRecipeCatalyst(new ItemStack(ModBlocks.CRANK_UPGRADE.get()), GolemProcessCategory.TYPE_ENERGY);
-        registration.addRecipeCatalyst(new ItemStack(ModBlocks.COMBUSTION_UPGRADE.get()), GolemProcessCategory.TYPE_ENERGY);
-        registration.addRecipeCatalyst(new ItemStack(ModBlocks.FLUID_UPGRADE.get()), GolemProcessCategory.TYPE_ENERGY);
-        registration.addRecipeCatalyst(new ItemStack(ModBlocks.ENERGY_UPGRADE.get()), GolemProcessCategory.TYPE_ENERGY);
-        registration.addRecipeCatalyst(new ItemStack(ModItems.INTERNAL_TANK.get()), GolemProcessCategory.TYPE_ENERGY);
-        registration.addRecipeCatalyst(new ItemStack(ModItems.EFFICIENCY_CORE.get()), GolemProcessCategory.TYPE_ENERGY);
-        registration.addRecipeCatalyst(new ItemStack(ModItems.ADVANCED_BATTERY.get()), GolemProcessCategory.TYPE_ENERGY);
-        registration.addRecipeCatalyst(new ItemStack(ModItems.COMBUSTION_ENGINE.get()), GolemProcessCategory.TYPE_ENERGY);
-        registration.addRecipeCatalyst(new ItemStack(ModItems.COPPER_BATTERY.get()), GolemProcessCategory.TYPE_ENERGY);
-
-        registration.addRecipeCatalyst(new ItemStack(ModBlocks.DISTANT_TRANSPORT.get()), GolemProcessCategory.TYPE_LOGISTICS);
-        registration.addRecipeCatalyst(new ItemStack(ModBlocks.DELIVERY_INTERFACE.get()), GolemProcessCategory.TYPE_LOGISTICS);
-        registration.addRecipeCatalyst(new ItemStack(ModBlocks.CONTROL_CHAIR.get()), GolemProcessCategory.TYPE_LOGISTICS);
-        registration.addRecipeCatalyst(new ItemStack(ModItems.COMMAND_BATON.get()), GolemProcessCategory.TYPE_LOGISTICS);
-        registration.addRecipeCatalyst(new ItemStack(ModItems.ADVANCED_BRAIN.get()), GolemProcessCategory.TYPE_LOGISTICS);
     }
 
     @Override

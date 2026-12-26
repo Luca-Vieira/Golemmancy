@@ -9,6 +9,7 @@ import java.util.Map;
 import javax.annotation.Nullable;
 
 import com.golemmancy.Golemmancy;
+import com.golemmancy.client.screen.SteampunkUi;
 import com.golemmancy.client.structure.StructureOverlay;
 import com.golemmancy.network.StructureShapesPayload;
 import com.golemmancy.registry.ModBlocks;
@@ -25,6 +26,7 @@ import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
+import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
@@ -42,21 +44,28 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 
 /**
- * Aba do JEI para Estruturas Multibloco: lê dinamicamente todas as formas carregadas (inclusive
- * esquemáticas e estruturas modificadas/adicionadas por datapacks) e mostra dimensões, lista
- * clicável com quantidade exata de cada bloco, operador exigido, peça e dica de uso.
+ * Aba do JEI para Estruturas Multibloco: lê todas as formas carregadas (inclusive esquemáticas e
+ * estruturas mudadas por datapacks). Mostra a estrutura montada em 3D ({@link MultiblockPreview}),
+ * a lista de blocos com a quantidade e a peça do operador. Medidas, operador e dica ficam no botão (i).
  */
 public class MultiblockCategory implements IRecipeCategory<MultiblockCategory.Info> {
     public record Info(Block controller, List<ItemStack> requiredBlocks, int width, int height, int depth,
-                       int totalBlocks, @Nullable Item operatorPart, Component operatorText, Component tipText) {}
+                       int totalBlocks, @Nullable Item operatorPart, Component operatorText, Component tipText,
+                       List<MultiblockPreview.Placed> placed) {}
 
     public static final RecipeType<Info> TYPE = RecipeType.create(Golemmancy.MODID, "multiblock", Info.class);
-    private static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");
     private static final int WIDTH = 176;
-    private static final int HEIGHT = 122;
-    private static final int COLS = 8;
-    private static final int TIP_Y = 91;
-    private static final int TIP_MAX_Y = HEIGHT - 3;
+    private static final int HEIGHT = 134;
+    private static final int PREVIEW_W = 128;
+    private static final int PREVIEW_H = 94;
+    private static final int SIDE_X = 134;
+    private static final int LIST_Y = 98;
+    private static final int COLS = 9;
+    private static final int ROWS = 2;
+    private static final int PART_X = 145;
+    private static final int PART_Y = 58;
+    private static final int INFO_X = WIDTH - 9;
+    private static final int INFO_Y = PREVIEW_H - 9;
 
     private final IDrawable icon;
 
@@ -91,73 +100,51 @@ public class MultiblockCategory implements IRecipeCategory<MultiblockCategory.In
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, Info info, IFocusGroup focuses) {
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 4, 4).addItemStack(new ItemStack(info.controller()));
-
+        // Lista de blocos (o controlador vem primeiro), com a quantidade de cada um.
         List<ItemStack> blocks = info.requiredBlocks();
-        for (int i = 0; i < blocks.size() && i < COLS * 2; i++) {
-            int col = i % COLS;
-            int row = i / COLS;
-            builder.addSlot(RecipeIngredientRole.INPUT, 6 + col * 19, 26 + row * 19).addItemStack(blocks.get(i));
+        for (int i = 0; i < blocks.size() && i < COLS * ROWS; i++) {
+            builder.addSlot(i == 0 ? RecipeIngredientRole.OUTPUT : RecipeIngredientRole.INPUT,
+                            1 + (i % COLS) * 18, LIST_Y + 1 + (i / COLS) * 18)
+                    .setStandardSlotBackground().addItemStack(blocks.get(i));
         }
-
         if (info.operatorPart() != null) {
-            builder.addSlot(RecipeIngredientRole.CATALYST, 4, 67).addItemStack(new ItemStack(info.operatorPart()));
+            builder.addSlot(RecipeIngredientRole.CATALYST, PART_X + 1, PART_Y + 1)
+                    .addItemStack(new ItemStack(info.operatorPart()));
         }
+    }
+
+    @Override
+    public void createRecipeExtras(IRecipeExtrasBuilder builder, Info info, IFocusGroup focuses) {
+        MultiblockPreview preview = new MultiblockPreview(info.placed(), info.width(), info.height(), info.depth(),
+                0, 0, PREVIEW_W, PREVIEW_H, SIDE_X);
+        builder.addWidget(preview);
+        builder.addGuiEventListener(preview.buttons());
+        builder.addGuiEventListener(preview.dragArea());
     }
 
     @Override
     public void draw(Info info, IRecipeSlotsView slotsView, GuiGraphics graphics, double mouseX, double mouseY) {
-        graphics.blitSprite(SLOT_SPRITE, 3, 3, 18, 18);
-        int shown = Math.min(info.requiredBlocks().size(), COLS * 2);
-        for (int i = 0; i < shown; i++) {
-            int col = i % COLS;
-            int row = i / COLS;
-            graphics.blitSprite(SLOT_SPRITE, 5 + col * 19, 25 + row * 19, 18, 18);
-        }
-
         Font font = Minecraft.getInstance().font;
-        int headerW = WIDTH - 30;
-        JeiText.drawFitted(graphics, font, info.controller().getName(), 26, 4, headerW, 0x202020);
-        Component dims = Component.translatable("golemmancy.jei.multiblock.dims",
-                info.width(), info.height(), info.depth(), info.totalBlocks());
-        JeiText.drawFitted(graphics, font, dims, 26, 14, headerW, 0x606060);
-
+        String dims = info.width() + "×" + info.height() + "×" + info.depth();
+        graphics.drawString(font, dims, SIDE_X + 20 - font.width(dims) / 2, 47, 0xFF404040, false);
         if (info.operatorPart() != null) {
-            int opW = WIDTH - 30;
-            graphics.blitSprite(SLOT_SPRITE, 3, 66, 18, 18);
-            graphics.renderOutline(2, 65, 20, 20, 0xFFC8A040);
-            JeiText.drawFitted(graphics, font, info.operatorText(), 26, 66, opW, 0x404040);
-            JeiText.drawFitted(graphics, font, Component.translatable("golemmancy.jei.multiblock.part",
-                    info.operatorPart().getDescription()), 26, 77, opW, 0x404040);
-        } else {
-            JeiText.drawWrapped(graphics, font, info.operatorText(), 4, 67, WIDTH - 8, 2, 0, 0x404040);
+            graphics.blitSprite(SteampunkUi.SLOT_GOLD, PART_X, PART_Y, 18, 18);
         }
-
-        JeiText.drawWrapped(graphics, font, info.tipText(), 4, TIP_Y, WIDTH - 8, 3, 0, 0x555555);
+        JeiVisual.info(graphics, INFO_X, INFO_Y, mouseX, mouseY);
     }
 
     @Override
     public void getTooltip(ITooltipBuilder tooltip, Info info, IRecipeSlotsView slotsView, double mouseX, double mouseY) {
-        Font font = Minecraft.getInstance().font;
-        int headerW = WIDTH - 30;
-        JeiText.addLineTooltipIfTruncated(tooltip, font, info.controller().getName(), 26, 4, headerW, mouseX, mouseY);
-        Component dims = Component.translatable("golemmancy.jei.multiblock.dims",
-                info.width(), info.height(), info.depth(), info.totalBlocks());
-        JeiText.addLineTooltipIfTruncated(tooltip, font, dims, 26, 14, headerW, mouseX, mouseY);
+        List<JeiText.LineSpec> lines = new ArrayList<>();
+        lines.add(new JeiText.LineSpec(Component.translatable("golemmancy.jei.multiblock.dims",
+                info.width(), info.height(), info.depth(), info.totalBlocks()), 0x606060, 1));
+        lines.add(new JeiText.LineSpec(info.operatorText(), 0x404040, 2));
         if (info.operatorPart() != null) {
-            int opW = WIDTH - 30;
-            JeiText.addLineTooltipIfTruncated(tooltip, font, info.operatorText(), 26, 66, opW, mouseX, mouseY);
-            Component part = Component.translatable("golemmancy.jei.multiblock.part",
-                    info.operatorPart().getDescription());
-            JeiText.addLineTooltipIfTruncated(tooltip, font, part, 26, 77, opW, mouseX, mouseY);
-        } else {
-            JeiText.addParagraphTooltipIfTruncated(tooltip, font,
-                    List.of(new JeiText.LineSpec(info.operatorText(), 0x404040, 2)),
-                    4, 67, WIDTH - 8, 86, mouseX, mouseY);
+            lines.add(new JeiText.LineSpec(Component.translatable("golemmancy.jei.multiblock.part",
+                    info.operatorPart().getDescription()), 0x705020, 1));
         }
-        JeiText.addParagraphTooltipIfTruncated(tooltip, font,
-                List.of(new JeiText.LineSpec(info.tipText(), 0x555555, 3)),
-                4, TIP_Y, WIDTH - 8, TIP_MAX_Y, mouseX, mouseY);
+        lines.add(new JeiText.LineSpec(info.tipText(), 0x555555, 3));
+        JeiVisual.infoTooltip(tooltip, INFO_X, INFO_Y, mouseX, mouseY, info.controller().getName(), lines);
     }
 
     /** Constrói a lista dinâmica a partir das formas recebidas do servidor (ou carregadas localmente). */
@@ -199,10 +186,19 @@ public class MultiblockCategory implements IRecipeCategory<MultiblockCategory.In
             stacks.subList(1, stacks.size()).sort(Comparator.comparingInt(ItemStack::getCount).reversed());
         }
 
+        // Blocos para a prévia 3D, com a posição a partir do canto mínimo.
+        List<MultiblockPreview.Placed> placed = new ArrayList<>();
+        placed.add(new MultiblockPreview.Placed(controller.defaultBlockState(), -minX, -minY, -minZ));
+        for (MultiblockDefinition.Entry entry : shape.entries()) {
+            BlockPos o = entry.offset();
+            placed.add(new MultiblockPreview.Placed(entry.block().defaultBlockState(),
+                    o.getX() - minX, o.getY() - minY, o.getZ() - minZ));
+        }
+
         Component operatorText = operatorRuleFor(controller);
         Component tipText = tipFor(controller);
         return new Info(controller, stacks, maxX - minX + 1, maxY - minY + 1, maxZ - minZ + 1,
-                total, shape.operatorPart().orElse(null), operatorText, tipText);
+                total, shape.operatorPart().orElse(null), operatorText, tipText, placed);
     }
 
     private static Component operatorRuleFor(Block controller) {

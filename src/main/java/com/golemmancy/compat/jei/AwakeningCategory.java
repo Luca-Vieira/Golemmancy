@@ -2,6 +2,7 @@ package com.golemmancy.compat.jei;
 
 import java.util.List;
 
+import com.golemmancy.client.screen.SteampunkUi;
 import com.golemmancy.Golemmancy;
 import com.golemmancy.registry.ModItems;
 
@@ -33,11 +34,8 @@ public class AwakeningCategory implements IRecipeCategory<AwakeningCategory.Info
                        Component statsLine, Component slotsLine, Component specialtyLine, Component costTip) {}
 
     public static final RecipeType<Info> TYPE = RecipeType.create(Golemmancy.MODID, "awakening", Info.class);
-    private static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");
-    private static final int WIDTH = 176;
-    private static final int HEIGHT = 108;
-    private static final int TEXT_START_Y = 30;
-    private static final int TEXT_MAX_Y = HEIGHT - 3;
+    private static final int WIDTH = 150;
+    private static final int HEIGHT = 30;
 
     private final IDrawable icon;
 
@@ -72,30 +70,23 @@ public class AwakeningCategory implements IRecipeCategory<AwakeningCategory.Info
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, Info info, IFocusGroup focuses) {
-        builder.addSlot(RecipeIngredientRole.INPUT, 12, 8).addItemStacks(info.stackedBlocks());
-        builder.addSlot(RecipeIngredientRole.INPUT, 46, 8).addItemStack(info.activator());
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 112, 8).addItemStack(info.assembledItem());
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 136, 8).addItemStack(info.spawnEgg());
+        builder.addSlot(RecipeIngredientRole.INPUT, 2, 7).setStandardSlotBackground().addItemStacks(info.stackedBlocks());
+        builder.addSlot(RecipeIngredientRole.INPUT, 30, 7).setStandardSlotBackground().addItemStack(info.activator());
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 84, 7).setStandardSlotBackground().addItemStack(info.assembledItem());
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 104, 7).setStandardSlotBackground().addItemStack(info.spawnEgg());
     }
 
     @Override
     public void draw(Info info, IRecipeSlotsView slotsView, GuiGraphics graphics, double mouseX, double mouseY) {
-        graphics.blitSprite(SLOT_SPRITE, 11, 7, 18, 18);
-        graphics.blitSprite(SLOT_SPRITE, 45, 7, 18, 18);
-        graphics.blitSprite(SLOT_SPRITE, 111, 7, 18, 18);
-        graphics.blitSprite(SLOT_SPRITE, 135, 7, 18, 18);
-
         Font font = Minecraft.getInstance().font;
-        graphics.drawString(font, "+", 34, 12, 0x404040, false);
-        graphics.drawString(font, "→", 82, 12, 0x404040, false);
-
-        JeiText.drawParagraphs(graphics, font, paragraphsOf(info), 4, TEXT_START_Y, WIDTH - 8, TEXT_MAX_Y);
+        graphics.drawString(font, "+", 21, 11, 0xFF404040, false);
+        JeiVisual.arrow(graphics, 55, 8);
+        JeiVisual.info(graphics, WIDTH - 9, HEIGHT - 9, mouseX, mouseY);
     }
 
     @Override
     public void getTooltip(ITooltipBuilder tooltip, Info info, IRecipeSlotsView slotsView, double mouseX, double mouseY) {
-        JeiText.addParagraphTooltipIfTruncated(tooltip, Minecraft.getInstance().font, paragraphsOf(info),
-                4, TEXT_START_Y, WIDTH - 8, TEXT_MAX_Y, mouseX, mouseY);
+        JeiVisual.infoTooltip(tooltip, WIDTH - 9, HEIGHT - 9, mouseX, mouseY, paragraphsOf(info));
     }
 
     private static List<JeiText.LineSpec> paragraphsOf(Info info) {

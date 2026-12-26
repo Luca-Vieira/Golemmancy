@@ -1061,3 +1061,12 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 - Anote qualquer texto que ainda fique por cima de outra coisa.
 
 **Observação:**
+
+### T.2 JEI Limpo
+- Abra no JEI as receitas do Espremedor, Decantador, Eletrificador, Processador de Madeira, Fazenda Aquática, Armadilha e Cultivador de Cérebros: cada receita mostra só **entradas → seta de latão → saídas**, com a máquina sobre a seta.
+- Passe o mouse no **(i)** de cada receita para ler a explicação.
+- Montadora, Mesa Avançada, Mineradoras e Despertar: mesma ideia, com o tempo ou a chance escritos debaixo da seta.
+- As abas antigas só de texto (Combate e Chefes, Trabalho no Mundo, Rancho e Ferramentas, Energia e Melhorias, Logística e Controle) sumiram. O texto delas aparece na **informação do item**: veja as receitas de, por exemplo, Martelo de Golem, Cadeira de Controle ou Estação de Carga e procure a aba de informação.
+- **Estruturas:** a estrutura aparece montada em 3D e gira sozinha. Arraste para girar; ▲▼ mostra uma camada de cada vez. Embaixo ficam os blocos com a quantidade; a peça do operador fica no espaço dourado.
+
+**Observação:**

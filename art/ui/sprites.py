@@ -51,7 +51,7 @@ rect(img, 0, 0, 16, 10, S.outline); rect(img, 1, 1, 15, 9, S.badge_bg); rect(img
 save('badge', img, 2)
 
 # Linha divisória gravada.
-img = new(16, 2); rect(img, 0, 0, 16, 1, '#141110'); rect(img, 0, 1, 16, 2, '#5f574f'); save('divider', img, 1)
+img = new(16, 2); rect(img, 0, 0, 16, 1, '#141110'); rect(img, 0, 1, 16, 2, '#5f574f'); save('divider', img, {'left': 1, 'top': 0, 'right': 1, 'bottom': 0})
 
 # Rebite solto.
 img = new(3, 3); S.rivet(img, 0, 0); save('rivet', img)
