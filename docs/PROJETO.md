@@ -74,7 +74,7 @@ Cada linha aponta para a seção do [`PLANO.md`](PLANO.md) com os detalhes.
 | Sistema | Resumo | Plano |
 |---|---|---|
 | **Golems e materiais** | 7 materiais: palha, madeira, argila, cobre, pedra, ferro e lã. O material define a vida, a carga, os encaixes e o cérebro máximo | §3 |
-| **Peças** | Cabeça = cérebro; braços = ferramenta (um par igual; dois encaixes nos golems de combate); pernas = movimento; coração = inventário, armadura, energia | §3.2–3.5 |
+| **Peças** | Cabeça = cérebro; braços = ferramenta (um par igual; dois encaixes nos golems de combate, ainda não feito); pernas = movimento; coração = inventário, armadura, energia | §3.2–3.5 |
 | **Cérebros** | Chapéu de palha (um passo), cérebro simples (vários passos), cérebro avançado (programação). O cérebro também limita o tamanho da área | §3.3 |
 | **Ordens e logística** | Batuta com modos, pontos de coleta e entrega, filtros, distribuição entre vários pontos, caminhos, coleta do chão, copiar e colar, programação avançada | §4 |
 | **Receitas no mundo** | Habitats (ex.: farm de borboletas) e processamento de bloco (martelo, peneira) | §5 |
@@ -211,7 +211,7 @@ Recursos em `src/main/resources/`:
 |---|---|---|---|---|---|---|
 | Palha | Chapéu sobre 2 fardos de feno (ou Montadora) | 8 | 8 | cabeça, braços, 1 coração | nível 1 | Transporte, plantação, operar estrutura, correr na roda (mais rápido) |
 | Madeira | Coração de Despertar sobre 2 troncos (ou Montadora) | 20 | 12 | cabeça, braços, pernas, 2 corações | nível 2 | Plantação, derrubar árvores, transporte |
-| Lã | Coração de Despertar sobre 2 lãs (ou Montadora) | 10 | 16 | cabeça, braços, 1 coração | nível 1 | Voa; trabalha na rede de armazenamento ou transporta RF (4.000 RF; 12.000 RF com Bateria de Cobre) |
+| Lã | Coração de Despertar sobre 2 lãs (ou Montadora) | 10 | 16 | cabeça, braços, 1 coração | nível 1 | Voa; trabalha na rede de armazenamento ou transporta RF (4.000 RF por viagem; 12.000 com a Bateria de Cobre; 28.000 com a Bateria Avançada) |
 | Argila | Coração de Despertar sobre 2 terracotas (ou Montadora) | 16 | 12 | cabeça, braços, pernas, 2 corações | nível 2 | Especialista em produção (+25% mais rápido em estruturas); opera a Montadora |
 | Cobre | Coração de Despertar sobre 2 blocos de cobre (ou Montadora) | 18 (+2 arm.) | 12 (8 baldes) | cabeça, braços, pernas, 2 corações | nível 2 | Especialista em energia e líquidos (+25% corda base, 8 baldes de fluido, +25% rápido em bombas) |
 | Pedra | Coração de Despertar sobre 2 pedras/pedregulhos (ou Montadora) | 30 (+4 arm.) | 16 | cabeça, braços, pernas, 2 corações | nível 2 | Imune a fogo e lava; especialista em mineração (+30% rápido em Mineradoras) |
@@ -228,7 +228,7 @@ Recursos em `src/main/resources/`:
 | Cesto de bambu | Braços | +8 itens por viagem | 5 gravetos |
 | Placa de armadura | Coração | +4 de armadura | 5 ferros + 1 couro |
 | Bateria de cobre | Coração | +6.000 corda máx. (+8.000 RF no Golem de Lã) | Mesa Avançada (4 cobres + 2 redstones + 500 mB Suco + 2.000 RF) |
-| Bateria avançada | Coração | +18.000 corda máx. (+24.000 RF no Golem de Lã) | Mesa Avançada (Bateria de Cobre + 2 Lingotes Eletrif. + 2 Blocos Redstone + 1.000 mB Suco + 8.000 RF) |
+| Bateria avançada | Coração | +18.000 corda máx. (+24.000 RF no Golem de Lã: 28.000 RF por viagem) | Mesa Avançada (Bateria de Cobre + 2 Lingotes Eletrif. + 2 Blocos Redstone + 1.000 mB Suco + 8.000 RF) |
 | Tanque interno | Coração | +4.000 mB de fluido · Suco 2× mais econômico no Regador (25 mB) | 4 cobres + 4 vidros + 1 balde |
 | Núcleo de eficiência | Coração | −40% gasto de corda · +20% velocidade ao operar estruturas | 4 redstones + 2 ouros + 2 cobres + 1 Caixa de Engrenagens |
 | Motor a combustão | Coração | +15% velocidade · queima combustível sólido (na carga ou à mão) para dar corda | 4 ferros + 2 cobres + 1 fornalha + 1 pistão + 1 Caixa de Engrenagens |
@@ -341,11 +341,11 @@ Cada etapa termina com algo **testável no jogo**. A ordem das próximas é uma 
 |---|---|
 | [`docs/PROJETO.md`](PROJETO.md) | **Este:** definição, estado atual e roteiro |
 | [`docs/PLANO.md`](PLANO.md) | Design detalhado de cada sistema: o que existe, o que foi decidido, o que é sugestão |
-| [`docs/DUVIDAS.md`](DUVIDAS.md) | Perguntas em aberto (D90, D91...), para o autor responder |
+| [`docs/DUVIDAS.md`](DUVIDAS.md) | Perguntas em aberto (D91, D93...), para o autor responder |
 | [`docs/DUVIDAS-respondidas.md`](DUVIDAS-respondidas.md) | Histórico das respostas, já aplicadas no plano |
 | [`docs/TESTES-INGAME.md`](TESTES-INGAME.md) | Lista por tópicos do que testar no jogo, com espaço para observações do autor |
-| [`docs/ANIMACOES.md`](ANIMACOES.md) | Plano das animações com GeckoLib |
-| [`docs/GUIA-BLOCKBENCH.md`](GUIA-BLOCKBENCH.md) | Guia prático de modelagem no Blockbench (peças, golems, multiblocos e animações customizadas) |
+| [`docs/ANIMACOES.md`](ANIMACOES.md) | Animações com GeckoLib que existem hoje (provisório: a reforma visual, §9.1, vai substituir) |
+| [`docs/GUIA-BLOCKBENCH.md`](GUIA-BLOCKBENCH.md) | Guia prático de modelagem no Blockbench (peças, golems, multiblocos e animações customizadas; provisório, como o anterior) |
 | [`docs/arquivo/DESIGN-v1.md`](arquivo/DESIGN-v1.md) | Primeiro rascunho de design (histórico; superado por este e pelo plano) |
 | [`AGENTS.md`](../AGENTS.md) | Fluxo de trabalho do agente e boas práticas |
 | [`README.md`](../README.md) | Como rodar, testar e gerar o mod |

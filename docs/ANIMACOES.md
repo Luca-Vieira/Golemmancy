@@ -2,6 +2,8 @@
 
 Legenda: ✅ decidido · 💡 sugestão minha, ainda não aprovada · 🔨 já existe no jogo
 
+> ⚠️ **Conteúdo provisório.** A reforma visual decidida em 2026-12-26 ([`PROJETO.md`](PROJETO.md) §9.1) vai refazer todos os modelos, texturas e animações. Este documento descreve **o que existe hoje** e será substituído pelas regras novas conforme as levas da reforma forem saindo.
+
 > Situação: **🔨 integrado com otimização de oclusão e frustum culling para todas as estruturas multibloco, upgrades e para a chefe Golem Mãe!** A biblioteca **GeckoLib 4.9.3** (Minecraft 1.21.1 + NeoForge) já está no projeto, com **12 estruturas animadas simplificadas a exatamente 1 componente animado (osso) cada** (Fornão, Manivela, Gerador de Energia, Carregador, 3 Bombas, Suqueira, Decantador, Montadora, Mineradora Inicial e Processador de Madeira) + **Golem Mãe**, além de **70 sprites pixel-art 16×16 nítidos** para os itens do mod e **24 texturas próprias 16×16** para os 7 golems remodelados.
 
 ---
@@ -70,7 +72,7 @@ O jogo escolhe a animação pelo **estado da estrutura**. Basta dar estes nomes 
 
 ## 3. Golems e Golem Mãe 🔨
 
-- **Golems comuns:** mantidos no sistema leve atual (modelos de bloco com o movimento feito no código).
+- **Golems comuns:** mantidos no sistema leve atual (modelos de bloco com o movimento feito no código). A reforma visual troca isso por um **modelo de criatura** animado por código (`PROJETO.md` §9.1).
   - Numa base grande há centenas de golems. O jeito atual é o mais barato que existe.
   - Os golems já mexem pernas, braços e cabeça; o balão de lã balança.
 - **Golem Mãe (`mother_golem`) 🔨:** já animada com **GeckoLib** (`GeoEntity` + `MotherGolemGeoModel` + `MotherGolemRenderer`) usando 3 arquivos próprios:
@@ -91,11 +93,11 @@ O jogo escolhe a animação pelo **estado da estrutura**. Basta dar estes nomes 
 4. **Occlusion Culling leve em cache:** acima de `10` blocos de distância, estruturas completamente atrás de paredes sólidas (até 5 raios visuais cacheados por ~8–11 ticks ou até a câmera se mover > 1,5 bloco) **pulam 100% da renderização GeckoLib**.
 5. **Distância máxima (`max_distance`)** com cálculo em primitivas (zero alocações por quadro) e animação rodando só no cliente (zero peso no servidor).
 
-## 5. Passo a passo para você (quando liberarmos)
+## 5. Passo a passo para você
 
 1. No Blockbench: **File → Plugins**, instale **"GeckoLib Animation Utils"**.
 2. Crie o modelo em **"GeckoLib Animated Model"**, centrado no bloco do controlador e **com a frente para o norte** (igual ao modelo montado).
-3. Separe em ossos as peças que se mexem. Deixe de fora o que fica parado: isso vai no modelo montado de sempre.
+3. Ponha a peça que se mexe num **osso só** (regra da seção 4). Deixe de fora o que fica parado: isso vai no modelo montado de sempre.
 4. Na aba **Animate**, crie as animações com os nomes da seção 2.3.
 5. Exporte os 3 arquivos para as pastas da seção 1 e me avise o nome. Eu ligo no arquivo da forma.
 
@@ -104,11 +106,11 @@ O jogo escolhe a animação pelo **estado da estrutura**. Basta dar estes nomes 
 1. ✅ GeckoLib 4.9.3 (Minecraft 1.21.1 + NeoForge) adicionada ao `build.gradle` e `neoforge.mods.toml`.
 2. ✅ Campo `animated_model` lido em `MultiblockDefinitions` (aceita `true`, string ou objeto com `model`, `scale`, `max_distance` e `center`) e sincronizado ao cliente em `StationControllerBlockEntity`.
 3. ✅ Desenhista único (`AnimatedStructureRenderer` + `AnimatedStructureModel`) registrado em todos os 23 tipos de controladores de estruturas/upgrades: escolhe `idle`/`working` pelo estado `LIT`, dispara `form`/`done`, descarta estruturas sem animação no `shouldRender` e respeita `max_distance`.
-4. ✅ Testes automáticos (`AnimatedStructureGameTests`: Fornão, Manivela e estrutura sem animação) + todos os 146 testes passando sem piora de desempenho.
-5. ✅ Duas estruturas animadas prontas para teste e como molde no Blockbench: **Fornão** (`great_furnace`: portinha frontal, chamas pulsantes e aba da chaminé com `idle`/`working`/`form`/`done`) e **Manivela** (`crank_upgrade`: roda/alavanca girando em `working`).
+4. ✅ Testes automáticos (`AnimatedStructureGameTests`: Fornão, Manivela e estrutura sem animação). Hoje o mod tem 161 testes, todos passando.
+5. ✅ Duas estruturas animadas como molde no Blockbench: **Fornão** (`great_furnace`) e **Manivela** (`crank_upgrade`). Na Etapa 27 elas foram simplificadas a 1 osso cada (item 7).
 6. ✅ **Golem Mãe animada com GeckoLib** (`MotherGolem` implementa `GeoEntity`, `MotherGolemGeoModel` + `MotherGolemRenderer` com 5 animações: `idle`, `walk`, `attack`, `slam`, `summon`).
 7. ✅ **Otimização do renderizador + 12 estruturas simplificadas a 1 componente animado (Etapas 25–27):** Occlusion Culling temporal em cache + Frustum Culling por AABB em cache + `formed_model` estático e `animated_model` GeckoLib com **exatamente 1 osso animado** em cada estrutura: **Fornão** (`chamas`), **Manivela** (`eixo_roda`), **Gerador de Energia** (`roda`), **Carregador** (`engrenagem`), **Bombas de Suco / Água / Lava** (`liquido` subindo/descendo), **Suqueira** (`prensa`), **Decantador** (`agitador`), **Montadora de Golems** (`braco`), **Mineradora Inicial** (`broca`) e **Processador de Madeira** (`serra`).
 
 ## Perguntas em aberto (próximos passos)
 
-- **A2.** Na próxima leva (Etapa 26) completaremos as **20 estruturas restantes** (Mesa Avançada, Carregadores 2/4, Mineradoras Média/Avançada, Cultivador de Cérebros, Portal Dimensional, Montador da Golem Mãe, Eletrificador, Farm Aquática, Mobtrap, Transporte Distante, Prateleiras, 6 Estoques e Upgrade do Nether) + modelos customizados de blocos/controladores.
+- **A2.** As outras estruturas (Mesa Avançada, Carregadores 2/4, Mineradoras Média/Avançada, Cultivador de Cérebros, Portal Dimensional, Montador da Golem Mãe, Eletrificador, Farm Aquática, Mobtrap, Transporte Distante, Prateleiras, 6 Estoques e Upgrade do Nether) ainda não têm animação. Elas entram nas levas da reforma visual: o agente propõe a forma e o modelo de cada uma, e o autor aprova ([`PROJETO.md`](PROJETO.md) §9.1).

@@ -2,9 +2,14 @@
 
 Mod de golems modulares para **Minecraft 1.21.1** com **NeoForge**.
 
+**Dependência obrigatória:** [GeckoLib](https://modrinth.com/mod/geckolib) **4.9.3** ou mais nova, instalada junto com o Golemmancy (no cliente e no servidor). Ela anima as estruturas e a Golem Mãe.
+
 - **O que é o mod, estado atual e roteiro:** [docs/PROJETO.md](docs/PROJETO.md)
 - **Design detalhado de cada sistema:** [docs/PLANO.md](docs/PLANO.md)
-- **Perguntas de design em aberto:** [docs/DUVIDAS.md](docs/DUVIDAS.md)
+- **Perguntas de design em aberto:** [docs/DUVIDAS.md](docs/DUVIDAS.md) (respondidas em [docs/DUVIDAS-respondidas.md](docs/DUVIDAS-respondidas.md))
+- **O que testar no jogo, com espaço para observações:** [docs/TESTES-INGAME.md](docs/TESTES-INGAME.md)
+- **Animações com GeckoLib:** [docs/ANIMACOES.md](docs/ANIMACOES.md)
+- **Guia de modelagem no Blockbench:** [docs/GUIA-BLOCKBENCH.md](docs/GUIA-BLOCKBENCH.md)
 - **Como os agentes de IA trabalham aqui:** [AGENTS.md](AGENTS.md)
 
 ## Como testar no jogo
@@ -35,7 +40,17 @@ Projeto criado a partir do [modelo oficial do NeoForge](https://github.com/NeoFo
 .\gradlew.bat runGameTestServer
 ```
 
-Roda todos os testes do jogo (transporte, peças, estruturas, armazenamento, plantação, lenhador) e os testes de carga com 150 golems. No log, procure as linhas `[desempenho]`.
+Roda os 161 testes do jogo e os testes de carga com 150 golems. No log, procure as linhas `[desempenho]`. Os testes ficam em `src/main/java/com/golemmancy/gametest/`, um arquivo por tema:
+
+- golems, peças e transporte (`Parts`, `Transport`, `Logistics`, `AdvancedLogistics`, `ExtraParts`, `ControlAndLogistics`, `AdvancedPlacerAndSplit`);
+- estruturas e estações (`Structures`, `Station`, `Workshop`, `SpecializedStations`, `FinalStations`, `AnimatedStructure`);
+- armazenamento e estoques (`Storage`, `Stock`, `HabitatsAndDelivery`);
+- energia, líquidos e upgrades (`Energy`, `UpgradesAndEnergy`, `FluidAndCopper`);
+- plantação, árvores, animais e blocos no mundo (`Farm`, `Lumber`, `AnimalHusbandry`, `WorldBlockWork`);
+- mineração, pesquisa, programação, combate e Golem Mãe (`MiningAndGolems`, `ResearchAndBrains`, `Program`, `CombatAndPortal`, `MotherGolem`);
+- desempenho (`Performance`, lotes `perf_*`).
+
+O log, redirecionado pelo PowerShell, sai em UTF-16; veja como ler no [AGENTS.md](AGENTS.md) §5.
 
 Para gravar um perfil e descobrir onde o tempo vai (arquivo `run/profile.jfr`):
 

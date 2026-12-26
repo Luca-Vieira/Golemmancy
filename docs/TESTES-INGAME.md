@@ -7,7 +7,7 @@
 
 ## Etapa 7 — Energia (corda), Gerador, Engrenagens e Carregador
 
-### 7.1 Corda dos golems e desligamento (D110)
+### 7.1 Corda dos golems e desligamento (D113)
 - Crie ou use um golem trabalhando (transporte, plantação ou Fornão) e acompanhe a corda caindo na tela de peças (`agachado + mão vazia`).
 - Verifique se um golem parado no descanso **não** gasta corda.
 - Quando a corda zera, o golem deve **desligar parado** (cabeça baixa; golem de lã para inclinado no ar), sem morrer e sem soltar os itens que carrega.
@@ -587,7 +587,7 @@
 ### P.1 Livro de Golemancia (Guia em 10 Capítulos + Entrega Grátis)
 - Entre num **mundo novo** (ou com um jogador que ainda não recebeu o livro): confira que o **Livro de Golemancia** aparece automaticamente no inventário com uma mensagem dourada de boas-vindas no chat.
 - Clique direito no Livro:
-  - Confira a aba **`Guia do Mod`** com os **10 capítulos** no índice à esquerda (incluindo **`Primeiros Passos`** e **`Cérebros e Ordens`**), texto bem quebrado sem vazar, rolagem com a roda do mouse e botões **`▲`/`▼`**.
+  - Confira a aba **`Guia do Mod`** com os **12 capítulos** no índice à esquerda (incluindo **`Primeiros Passos`** e **`Cérebros e Ordens`**), texto bem quebrado sem vazar, rolagem com a roda do mouse e botões **`▲`/`▼`**.
   - Troque para a aba **`Pesquisa (X/24)`** e confira os **6 ramos** (`Plantações`, `Produção`, `Líquidos`, `Mineração`, `Logística`, `Combate`) × **4 projetos** = **24 nós**, com tooltips detalhados e a barra de **Bônus** no rodapé.
 
 **Observação:**

@@ -44,7 +44,7 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
    - líquidos ficam no balde ou tanque; quando enchem, o golem para.
 5. ✅ **Golems respeitam a área atribuída, mas não travam** em alvos que estão dentro dela e são inalcançáveis.
    - 🔨 Na plantação e no lenhador, o alvo inalcançável é pulado até a próxima olhada na área.
-   - 💡 Generalizar: marcar o alvo como "inalcançável" por um tempo e passar para o próximo. (D105)
+   - 🔨 Nos demais comportamentos (transporte, coleta do chão, animais, carregador de campo, blocos), o alvo sem caminho fica "inalcançável" por **30 segundos** e o golem passa para o próximo. (D105)
 6. ✅ **Toda estrutura depende de um golem atribuído** para funcionar.
 7. 🔨 **Golem sem ordens fica no posto** e não passeia.
 8. ✅ **Só golems abastecem as estruturas do mod.** Exceções:
@@ -72,7 +72,7 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 - 🔨 **Como nasce no mundo (manual):**
   - **Golem de Palha:** **chapéu de palha** sobre **2 fardos de feno** (acessível no começo do jogo).
   - **Demais materiais (Madeira, Lã, Argila e futuros):** exige consumir um **Coração de Despertar** (item caro: 4 ferros + 4 redstones + 1 ouro) sobre **2 blocos empilhados** do material (ou pelo ovo gerador). Usar o Chapéu de Palha nesses materiais avisa o jogador.
-- 🔨 Os golems seguintes de cada material saem **muito mais baratos** pela **Montadora de Golems** (§8.3), sem gastar Coração de Despertar, em formato de item pronto para despertar no chão — e podem sair com **buffs permanentes** usando catalisadores (e no futuro, **suco**).
+- 🔨 Os golems seguintes de cada material saem **muito mais baratos** pela **Montadora de Golems** (§8.3), sem gastar Coração de Despertar, em formato de item pronto para despertar no chão — e podem sair com **buffs permanentes** usando catalisadores ou **suco** (★ Supervigoroso, §9.1).
 
 **Golems que já existem** 🔨:
 
@@ -97,7 +97,8 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
   - ao morrer, o golem **solta todas as peças** e a carga;
   - **sem cérebro o golem fica inerte:** não anda, não obedece.
 - ✅ **Exceção do combate:** golems com peças de combate têm **dois encaixes de braço**, a **mão principal** e a **mão secundária**.
-- 💡 **Líquidos na tela de peças** (quando houver tanques e baldes): mostrar o nível e permitir esvaziar num balde ou descartar.
+- 🔨 A tela de peças mostra o **líquido** (e o RF do golem de lã) que o golem carrega.
+- 💡 Permitir esvaziar esse líquido num balde ou descartá-lo pela tela.
 
 ### 3.3 Cérebros
 
@@ -105,11 +106,11 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 |---|---|---|---|
 | **Chapéu de palha** (0) | 4 trigos | Tarefas de **um passo** com a peça certa: transportar, plantar e colher, derrubar árvores, operar estrutura | 🔨 |
 | **Cérebro simples** (1) | Cultivador de cérebros | Área 15×15 (raio 7) e filtros completos (aceito por todos os golems) | 🔨 |
-| **Cérebro avançado** (2) | Cultivador de cérebros | Tudo do simples; para golems de Madeira, Argila, Cobre, Pedra e Ferro (base para combate e programação futura) | 🔨 |
+| **Cérebro avançado** (2) | Cultivador de cérebros | Tudo do simples; para golems de Madeira, Argila, Cobre, Pedra e Ferro. Até 8 pontos por lado e **programação avançada** (§4.7) | 🔨 |
 
 - 🔨 O cérebro define o **tamanho máximo da área**: chapéu de palha = raio 4 (9 × 9); cérebros melhores = raio 7 (15 × 15).
 - ✅ Na pesquisa, os golems precisam de **cérebro** para usar os itens e fazer a pesquisa avançar.
-- 💡 Cada nível gasta **mais energia**; às vezes compensa um cérebro inferior num golem forte.
+- 🔨 Cada nível gasta **mais corda** ao andar (chapéu = 2/t, simples = 3/t, avançado = 4/t, §9.2); às vezes compensa um cérebro inferior num golem forte.
 
 ### 3.4 Peças de braço
 
@@ -146,7 +147,7 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 
 - **Coração:**
   - 🔨 **placa de armadura** (+4), **escudo de golem** (+6 armadura e −25% dano recebido);
-  - 🔨 **barril de carga** (+32 itens por viagem), **bateria de cobre** (+6.000 corda / +8.000 RF), **bateria avançada** (+18.000 corda / +24.000 RF no Golem de Lã; Mesa Avançada);
+  - 🔨 **barril de carga** (+32 itens por viagem), **bateria de cobre** (+6.000 corda / +8.000 RF), **bateria avançada** (+18.000 corda / +24.000 RF no Golem de Lã, que passa a levar 28.000 RF por viagem; Mesa Avançada);
   - 🔨 **tanque interno** (+4.000 mB de fluido; Suco 2× mais eficiente no Regador — 25 mB por área 3×3!);
   - 🔨 **núcleo de eficiência** (−40% gasto de corda e +20% velocidade ao operar estruturas);
   - 🔨 **motor a combustão** (+15% velocidade de movimento e queima combustível sólido na carga ou à mão para recarregar a própria corda);
@@ -168,15 +169,15 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
     - se um teto impede a subida, cruza logo abaixo dele; se uma parede bloqueia, sobe mais;
     - preso por muito tempo, desiste e tenta outro lugar.
   - Vários golems de lã na mesma rede dividem o serviço (§8.6).
+  - **Leva energia (RF)** entre Upgrades de Energia e Estoques de Energia: 4.000 RF por viagem; 12.000 com a Bateria de Cobre; 28.000 com a Bateria Avançada (§9.2).
+  - **Upgrades:** cesto (+8 itens) e baterias maiores.
 - ✅ Serve **só** para:
   - alimentar o **sistema de inventários** (§8.6);
   - **levar energia** entre os upgrades de energia, em quantidade considerável por viagem.
-- ✅ **Upgrades:** só para **carregar mais itens** e **baterias maiores**.
-- ✅ **Voo em altura de cruzeiro**, marcada para cada rede. Ele só desce para chegar nos conectores e desvia livremente quando não há caminho óbvio.
+- ✅ **Upgrades:** só para **carregar mais itens** e **baterias maiores** (os que existem estão acima).
+- 🔨 **Voo em altura de cruzeiro**, marcada para cada rede (modo Altura). Ele só desce para chegar nos conectores.
 - ✅ Deve aparecer **o mais cedo possível**, junto com o armazenamento. (D107)
-- Ainda falta:
-  - transportar energia (vem com as baterias);
-  - desviar de obstáculos complicados (hoje ele só sobe ou passa por baixo).
+- Ainda falta: desviar de obstáculos complicados (hoje ele só sobe ou passa por baixo).
 
 ### 3.7 Golem de madeira
 
@@ -194,7 +195,7 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 | **Cartão de configuração** | Salva as ordens de um golem (`Shift + clique`) para arquivar em baús e aplicar em outros (`clique`) | 🔨 |
 | **Cadeira de controle** (bloco) | Vincule um golem pela Batuta (modo Rota) e controle-o remotamente em até **64 blocos** (mover com WASD/setas, atacar a Golem Mãe/Blobs, acionar alavancas/botões/portas, chamar até aqui) | 🔨 |
 | **Detector de chunks** | Escaneia **3×3 chunks** de uma vez (mapa no chat + resumo) mostrando Suco, Lava e Rica em Minérios | 🔨 |
-| **Livro de Golemancia** | Entregue grátis ao entrar no mundo: **Guia em 10 capítulos** + **Árvore de Pesquisa (24 projetos em 6 ramos)** com bônus passivos | 🔨 |
+| **Livro de Golemancia** | Entregue grátis ao entrar no mundo: **Guia em 12 capítulos** + **Árvore de Pesquisa (24 projetos em 6 ramos)** com bônus passivos | 🔨 |
 
 ---
 
@@ -203,9 +204,9 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 ### 4.1 Comportamentos básicos
 
 - 🔨 **Transporte:** leva itens do ponto de coleta ao de entrega.
-- ✅ **Colocar e quebrar blocos** disponíveis logo no começo, numa versão simples.
-- ✅ **Interagir** inclui usar itens em blocos e mexer em alavancas, botões e portas.
-- ✅ Exemplo de comportamento avançado: usar um balde num bloco vazio onde está uma vaca enche o balde de leite.
+- 🔨 **Colocar e quebrar blocos** já no começo, numa versão simples: peças **Colocador** e **Quebrador** (§3.4).
+- 🔨 **Interagir** inclui usar itens em blocos e mexer em alavancas, botões e portas: a ação `Acionar Ponto #` da programação (§4.7) e a **Cadeira de Controle** (§3.8).
+- 🔨 Exemplo de comportamento avançado: o **Balde de Madeira** ordenha vacas e enche baldes de água (§6).
 
 ### 4.2 Pontos e distribuição
 
@@ -236,14 +237,13 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 - 🔨 **Já existe (versão simples):** no modo Filtro da Batuta, clique num ponto do golem para abrir o filtro dele.
   - Lista de permitidos ou de bloqueados; lista vazia = tudo passa.
   - Quantidade: livre, por viagem, "deixar X na origem" (na coleta) ou "manter X no destino" (na entrega).
-  - Por enquanto compara só o item.
+  - No modo simples, compara só o item. Os filtros avançados (abaixo) comparam mais coisas.
 - 🔨 **Transporte inteligente:**
   - o golem só pega o que o destino aceita e só quanto cabe lá (ex.: um Fornão fazendo ferro só recebe minério de ferro e combustível);
   - se a ordem mudar e a carga não servir mais ao destino, ele devolve à origem.
 - 🔨 **Filtros avançados (Cérebro Simples ou Avançado):** 4 botões adicionais na tela do filtro (**Enc** = encantamentos exatos, **Dur** = durabilidade/dano, **Nome** = nome customizado, **Tag** = qualquer item do mesmo grupo/tag, como tábuas, troncos ou lãs). Com Chapéu de Palha (3 espaços), ficam travados mantendo o modo simples.
 - ✅ Filtros valem para itens e líquidos.
-- ✅ Os **golems iniciais têm filtros simples**, com poucos itens na lista.
-- 💡 Golem sem cérebro usa 3 espaços da lista; com cérebro, 9.
+- 🔨 Os **golems iniciais têm filtros simples**, com poucos itens na lista: com o Chapéu de Palha, 3 espaços; com cérebro, 9.
 
 ### 4.4 Caminhos
 
@@ -263,7 +263,7 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 ### 4.6 Copiar e colar configurações 🔨
 
 - 🔨 **Modo Copiar na Batuta** (`Shift + clique` no golem copia; `clique` cola) e **Cartão de Configuração** (item para guardar em baús; `Shift + clique no ar` limpa).
-- 🔨 A configuração inclui: pontos de coleta e entrega, filtros (inclusive avançados), área, carregador, bloco de caminho, pontos de caminho, rede (golem de lã), modo de distribuição e **programa avançado** (copiado quando o destino tem Cérebro Avançado). Ao colar num golem com limite menor (ex.: chapéu de palha), aplica o que cabe e avisa o que foi ajustado.
+- 🔨 A configuração inclui: pontos de coleta e entrega, filtros (inclusive avançados), área, carregador, bloco de caminho, pontos de caminho, rede (golem de lã), modo de distribuição e **programa avançado** (copiado quando o destino tem Cérebro Avançado). Ao colar num golem com limite menor (ex.: chapéu de palha), aplica o que cabe e avisa o que foi ajustado. (D94)
 
 ### 4.7 Programação avançada 🔨
 
@@ -294,7 +294,7 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 | Área | Golem com **Cata-Insetos** passeia e pula ao redor do bloco |
 | Peça exigida | **Cata-insetos** |
 | Gasto | 8 cargas × 3 capturas = **24 borboletas** por Bloco de Açúcar, depois some para um Colocador repor |
-| Resultado | **4 tipos de borboleta** (Dourada, Celeste, Rubi, Esmeralda) conforme a cor predominante das flores, com **7 receitas de crafting no JEI** (Pedra Luminosa, Balde de Suco, Lápis, Redstone, Pó de Blaze, Farinha de Osso, Esmeralda) |
+| Resultado | **4 tipos de borboleta** (Dourada, Celeste, Rubi, Esmeralda) conforme a cor predominante das flores, com **7 receitas de crafting no JEI** (Pedra Luminosa, Balde de Suco, Lápis-lazúli, Redstone, Pó de Blaze, Farinha de Osso, Esmeralda) (D29) |
 | Visual | Apenas partículas coloridas (zero entidades de borboleta) |
 
 - 🔨 Se uma condição deixa de valer (flores quebradas ou mais de 1 Bloco de Açúcar na chunk), o golem **para e espera**.
@@ -309,7 +309,7 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
   2. **quebrar o bloco em itens** (**Peneira:** Cascalho, Areia, Terra, Areia das Almas e Argila rendem minérios/recursos sorteados levados ao ponto de entrega).
 - 🔨 **Transformações em sequência:** o filtro do ponto de entrega no Martelo define o estágio em que ele **para** (ex.: filtro = Areia → tritura Pedregulho → Cascalho → Areia e para!). Sem filtro, tritura até o fim da cadeia.
 - 🔨 **Desempenho:** 150 golems trabalhadores de blocos (Colocador, Quebrador, Regador, Martelo, Peneira) vigiando áreas vazias custam **~2,85 µs por golem por tick** (~0,43 ms para todos).
-- Balanceamento fino de chances fica aberto em (D30).
+- 🔨 Blocos aceitos e cadeias do Martelo aprovados (D30). Chances e tempos finos ficam para o balanceamento.
 
 ---
 
@@ -359,7 +359,7 @@ Plantador nos braços (golem de palha ou de madeira) + área marcada no **modo �
 ### 7.2 Machado (lenhador) 🔨
 
 Golem de madeira com o Machado + área marcada no modo Área + ponto de **entrega** (laranja).
-- Derruba a **árvore inteira** de uma vez: troncos e folhas.
+- Derruba a **árvore inteira** de uma vez: troncos e folhas. (D106)
 - Tudo o que sai (troncos, mudas, gravetos, maçãs) vai para o **inventário de árvores** (64 itens, separado da carga). Uma árvore comum vai numa viagem só.
 - **Árvore grande demais:** o resto fica **guardado no toco**, sem itens no chão, e o golem volta para buscar em mais viagens.
 - Só derruba **árvores de verdade:** tronco sobre terra com **folhas naturais** em cima. Pilares e casas de tronco, e folhas colocadas pelo jogador, ficam de pé.
@@ -386,7 +386,7 @@ Golem de madeira com o Machado + área marcada no modo Área + ponto de **entreg
 
 ### 8.0 Como as estruturas funcionam 🔨
 
-Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias).
+Vale para todas as estruturas do mod (§8.3). Muitas formas ainda são provisórias.
 
 - **A forma vem de um arquivo de dados:** `data/<mod>/golemmancy_multiblock/<nome>.json`. Dá para:
   - escrever um desenho em texto (camadas de baixo para cima);
@@ -419,10 +419,10 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
     - no arquivo da forma, coloque `"formed_model": true`.
   - O Minecraft só aceita modelos de até 3 blocos. Para máquinas maiores, faça em tamanho reduzido e use `"formed_model": {"model": "...", "scale": 2}`.
   - O modelo entra no desenho normal do mundo e não pesa a cada quadro.
-  - Exemplo: o modelo do Fornão (`block/formed/great_furnace`), desligado. Para ver, troque `"formed_model": false` por `true` em `data/golemmancy/golemmancy_multiblock/great_furnace.json`.
+  - Hoje 11 das 31 estruturas têm modelo montado, entre elas o Fornão (`block/formed/great_furnace`, ligado com `"formed_model": true`).
 - **Portos de golem:** entrada e saída dos itens. Só respondem a golems: funis e canos não põem nem tiram nada.
 - **Porto de rotação** 🔨: ponto exato onde a **Caixa de Engrenagens** (e no futuro a rotação do Create) entra e sai no **Gerador de Energia** e nas **Estações de Carregamento**. A casca e o controlador não transmitem rotação.
-- **Porto de upgrade** 🔨: já faz parte das formas dos multiblocos em quantidades específicas por estrutura (Fornão: 1 · Gerador: 1 · Carregador 1/2/4: 1/1/2 · Montadora: 2 · Mesa Avançada: 3), com posições gravadas no controlador; os upgrades adjacentes chegam na próxima etapa.
+- **Porto de upgrade** 🔨: já faz parte das formas dos multiblocos em quantidades específicas por estrutura (Fornão: 1 · Gerador: 1 · Carregador 1/2/4: 1/1/2 · Montadora: 2 · Mesa Avançada: 3), com posições gravadas no controlador; os upgrades encostados nele já funcionam (§9.1).
 - **Operador:** clique no controlador com a Batuta (modo Rota, golem selecionado) para atribuir; com Shift, remove.
   - O operador vai para a frente do controlador e fica ali.
   - A estrutura só trabalha com ele **no posto, com cérebro e com a peça certa** (no Fornão, as **luvas de forno**).
@@ -432,7 +432,8 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
   - usa as receitas da fornalha comum, com o dobro da velocidade;
   - **receita designada:** clique no espaço dourado com o item;
   - botão de **crafting livre**.
-- 💡 **Animações por estação e upgrade** com a GeckoLib. A parte parada continua no desenho normal do mundo; só a parte animada é desenhada a cada quadro, e só perto do jogador. Plano completo em [`ANIMACOES.md`](ANIMACOES.md).
+- 🔨 **Animações com a GeckoLib** (campo `animated_model` no arquivo da forma): 12 estruturas têm **1 peça animada** cada, e a Golem Mãe tem animações próprias. A parte parada continua no desenho normal do mundo; só a parte animada é desenhada a cada quadro, só perto do jogador e só quando está à vista. Detalhes em [`ANIMACOES.md`](ANIMACOES.md).
+  - A reforma visual decidida no [`PROJETO.md`](PROJETO.md) §9.1 vai refazer esses modelos e animações.
 
 ### 8.1 Chunks especiais
 
@@ -443,7 +444,7 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
 | **Rica em minérios** | Mineradoras | **4 de cada nível** |
 
 - ✅ Essas chunks **não podem ser raras** e **duram para sempre**. Uma chunk pode ser de **mais de um tipo**.
-- 🔨 O tipo é uma propriedade escondida, sorteada de forma determinística pela semente do mundo (~1 em 4 chunks para cada tipo; uma chunk pode acumular mais de um). O **Detector de Chunks** revela na hora o que existe na chunk. (D92)
+- 🔨 O tipo é uma propriedade escondida, sorteada de forma determinística pela semente do mundo (~1 em 4 chunks para cada tipo; uma chunk pode acumular mais de um). As chunks com lava saem na mesma frequência das outras. O **Detector de Chunks** revela na hora o que existe na chunk. (D92)
 - 🔨 A **Bomba d'Água** funciona em qualquer lugar sem limite; **Bomba de Suco** exige chunk com suco (máx. 1/chunk) e **Chave Inglesa**; **Bomba de Lava** exige chunk com lava (máx. 2/chunk). Todas funcionam com tela de nível, baldes e golems com Tanque de Líquido (Cobre +25% mais rápido).
 
 ### 8.2 Crafting nas estruturas
@@ -472,7 +473,7 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
 | **Mobtrap** 🔨 | Operador lutador (+ RF/Suco nos modos avançados) | Drops de Overworld, Nether e End/Raro | 5×4×5 (2 Portos + 2 Upgrades). Zero entidades reais (sem lag); Ferro +25% vel., Manivela +50% |
 | **Cultivador de cérebros** 🔨 | Itens + Suco (+ RF no Avançado) | Cérebro Simples e Avançado | 3×3×3 (2 Portos + 2 Upgrades). **+50% velocidade** ao lado de uma Bancada de Pesquisa |
 | **Mesa avançada** 🔨 | Itens (+ líquidos e energia via upgrades) | Resultado | Forma provisória 3×2×3. Grade 3×3 designada (+ JEI) ou crafting livre; operada com **Luvas de Couro** (Argila +25% rápido). Aceita upgrades de desempenho (ex.: Manivela) e upgrades de líquido e energia que **desbloqueiam novas receitas** consumindo líquidos e energia |
-| **Montadora de golems** 🔨 | Itens + catalisador opcional (suco depois) | Golems montados (mais baratos e com buffs), peças e receitas customizadas | Forma provisória 3×3×3. Receitas por dados (`golemmancy:golem_assembly`, aceita datapacks e KubeJS) + aba e botão `+` no JEI. Operada por **Argila com Mãos Hábeis** (e no futuro também Ferro). Catalisador (também via porto): **Redstone** = +50% velocidade; **Pó de Pedra Luminosa** = golem **Vigoroso** (+25% corda máxima, +20% vida). Futuro: **suco** dará buffs ainda maiores |
+| **Montadora de golems** 🔨 | Itens + catalisador opcional (+ Suco pelo Upgrade de Líquidos) | Golems montados (mais baratos e com buffs), peças e receitas customizadas | Forma provisória 3×3×3. Receitas por dados (`golemmancy:golem_assembly`, aceita datapacks e KubeJS) + aba e botão `+` no JEI. Operada por **Argila ou Ferro com Mãos Hábeis**. Catalisador (também via porto): **Redstone** = +50% velocidade; **Pó de Pedra Luminosa** = golem **Vigoroso** (+25% corda máxima, +20% vida). **Suco** (1.000 mB pelo Upgrade de Líquidos) = golem **★ Supervigoroso** (+50% corda, +40% vida, +15% velocidade) |
 | **Estações de carregamento** 🔨 | Rotação (pelo Porto de Rotação) + ingredientes de conserto | Golems recarregados **e consertados** | **3 estruturas diferentes** (para **1, 2 ou 4 golems** ao mesmo tempo, todas no jogo): 1 vaga (`3×2×3`, 2.400 rot, 1R+1U), Dupla (`5×2×3`, 4.800 rot, 1R+1U) e Quádrupla (`5×2×5`, 9.600 rot, 2R+2U). Cada golem ocupa sua própria vaga na frente. Conserta com material do golem (trigo, madeira, lã, argila/terracota) |
 | **Gerador de energia** 🔨 | Um golem terrestre **correndo na roda** | Rotação pelo **Porto de Rotação** (com reserva interna) | Forma provisória 3×3×3 (1 Porto de Rotação + 1 Porto de Upgrade). Golems leves/rápidos (palha) rendem mais (§9.2) |
 | **Estoques** 🔨 | Itens, líquidos ou energia (RF) | — | **6 multiblocos funcionais** (Pequeno e Grande para Itens, Líquidos e Energia/RF) — §8.7 |
@@ -483,7 +484,7 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
 ### 8.4 Portal dimensional 🔨
 
 - 🔨 Precisa de uma **arena limpa à frente** (`9×5×9`); se bloqueada, avisa `Arena obstruída`.
-- 🔨 Recebe **catalisador** (Carne Podre, Osso, Olho de Aranha, Pedra do Nether ou Creme de Magma) + upgrades opcionais e invoca **Blobs de Carne** de **3 níveis** escolhidos na tela — além do nível, cada Blob nasce com **tamanho aleatório (`0,72×` a `1,42×`)** que escala visual, sombra, hitbox e atributos (menores são mais ágeis; maiores são mais resistentes, batem mais forte e dropam `+1` Essência extra):
+- 🔨 Recebe **catalisador** (Carne Podre, Osso, Olho de Aranha, Pedra do Nether ou Creme de Magma) + upgrades opcionais e invoca **Blobs de Carne** de **3 níveis** escolhidos na tela (D47) — além do nível, cada Blob nasce com **tamanho aleatório (`0,72×` a `1,42×`)** que escala visual, sombra, hitbox e atributos (menores são mais ágeis; maiores são mais resistentes, batem mais forte e dropam `+1` Essência extra):
   - **Nível 1 (Menor, 20 HP):** 1 catalisador → dropa 1–2 **Essências de Blob**;
   - **Nível 2 (Voraz, 45 HP):** 1 catalisador + 250 mB Suco ou 1.000 RF → dropa 2–3 Essências + 35% **Núcleo de Blob**;
   - **Nível 3 (Abissal, 90 HP):** 1 catalisador + 500 mB Suco + 2.000 RF → dropa 3–5 Essências + 1–2 **Núcleos de Blob** garantidos.
@@ -500,12 +501,12 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
 
 ### 8.5 Estação de transporte distante 🔨
 
-- 🔨 **Modos Envio e Recebimento:** na tela você dá um **Nome** (endereço) à estação, escolhe o **Destino** (digitando ou ciclando estações registradas com `>`) e alterna entre **Envio** (exige operador) e **Recebimento** (puxa automaticamente para os 6 slots de carga sem exigir operador).
+- 🔨 **Modos Envio e Recebimento:** na tela você dá um **Nome** (endereço, D109) à estação, escolhe o **Destino** (digitando ou ciclando estações registradas com `>`) e alterna entre **Envio** (exige operador) e **Recebimento** (puxa automaticamente para os 6 slots de carga sem exigir operador).
 - 🔨 **Balões de Golem de Lã:** coloque de **1 a 4 Golems de Lã montados** no slot dourado; cada balão leva **16 itens por viagem** (até 64 itens) e acelera o despacho. O voo é leve por partículas de nuvem (zero entidades voando).
 - 🔨 **Correio global persistido (`DistantTransportSavedData`):** entregas chegam mesmo em **chunks descarregados** (limite de 27 pilhas pendentes por endereço — cheio = parar e esperar).
 - 🔨 **Entre dimensões:** ao enviar para uma estação em outra dimensão, exige **Upgrade de Energia** e consome **500 RF** por viagem.
-- ✅ Futuro: suporte extra para envio de líquidos e energia, e ligação pela Batuta (D109).
-- ✅ **Não é fim de jogo.** É lento, mas leva muitos itens de uma vez. Custo, tempo e era serão balanceados depois. (D56)
+- ✅ Futuro: suporte extra para envio de líquidos e energia, e ligação pela Batuta (D52).
+- 🔨 **Não é fim de jogo (era 5).** ~5 s por viagem (mais rápido com mais balões e upgrades), sem distância máxima e sem custo na mesma dimensão. O balanceamento fino fica para depois. (D56)
 
 ### 8.6 Armazenamento 🔨
 
@@ -589,10 +590,9 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
   - **Porto de Rotação e Caixa de Engrenagens** 🔨: a rotação só sai/entra pelos **Portos de Rotação** (diretamente porto com porto, ou ligada por linhas de Caixas de Engrenagens). A casca não transmite rotação.
   - **Desempenho:** 150 golems sem corda custam ~1,2–1,6 µs/tick (0,18–0,22 ms total); caixas de engrenagens não têm tick e a rede de rotação fica em cache até algum bloco mudar.
   - **Carregador de campo:** peça de braço que faz o golem vigiar uma área marcada e recarregar colegas com corda baixa ou desligados até 90% (pausando o retorno do colega durante a recarga). Desempenho: 150 carregadores vigiando custam ~2,3–3,5 µs/tick.
-  - **Logística aérea de RF (Golem de Lã) e Bateria de Cobre** 🔨: o **Gerador de Energia** carrega Upgrades de Energia acoplados e Estoques de Energia (via Porto de Rotação). Com a **Batuta (modo Rota)**, o **Golem de Lã** voa levando **4.000 RF** por viagem (ou **12.000 RF** com **Bateria de Cobre** no coração!) entre Upgrades de Energia e Portos de Estoques de Energia. Desempenho: 150 golems de lã (RF) ociosos custam ~1,2–1,4 µs/tick.
-- ✅ **Ainda falta nesta área:**
-  - compatibilidade direta das caixas de engrenagens / Portos de Rotação com a rotação do Create;
-  - **eletrificador** e **motor a combustão** no coração.
+  - **Logística aérea de RF (Golem de Lã) e Bateria de Cobre** 🔨: o **Gerador de Energia** carrega Upgrades de Energia acoplados e Estoques de Energia (via Porto de Rotação). Com a **Batuta (modo Rota)**, o **Golem de Lã** voa levando **4.000 RF** por viagem (**12.000 RF** com a **Bateria de Cobre** no coração; **28.000 RF** com a **Bateria Avançada**) entre Upgrades de Energia e Portos de Estoques de Energia. Desempenho: 150 golems de lã (RF) ociosos custam ~1,2–1,4 µs/tick.
+  - **Eletrificador** (estrutura, §8.3) e **motor a combustão** (peça de coração, §3.5) 🔨.
+- ✅ **Ainda falta nesta área:** compatibilidade direta das caixas de engrenagens / Portos de Rotação com a rotação do Create.
 - Em aberto:
   - se as integrações com a energia de outros mods continuam (D112).
 
@@ -615,7 +615,8 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
   - se todos os golems lutadores forem derrotados (10 s sem lutadores), ela **recua para o Montador** e **perde 25% do progresso** (volta ao estágio 3/4).
 - 🔨 **Lutadores limitados a 1–8 golems** posicionados na arena ao clicar em `Despertar a Golem Mãe`.
 - 🔨 **Recompensa:** ela deixa o troféu épico **"Amor pelos Filhos"** (não consumido; clicar direito num golem aplica **★ Supervigoroso** + cura e corda 100%). (D90)
-- ✅ **Apoio futuro:** sentar numa **cadeira de controle** (§3.8) durante a luta e refinar entradas das estações extras (Suqueira, Decantador, Eletrificador, Farm Aquática, Borboletas) conforme forem implementadas. (D91)
+- 🔨 **Cadeira de controle** (§3.8): o jogador pode controlar um golem durante a luta e atacar a Golem Mãe e os Blobs. (D89, D114)
+- ✅ **Apoio futuro:** refinar as entradas com as estações extras (Suqueira, Decantador, Eletrificador, Farm Aquática, Borboletas).
 
 ---
 
@@ -624,7 +625,7 @@ Já existe no jogo, com o **Fornão** e as **Prateleiras** (formas provisórias)
 ### 11.1 Como a pesquisa funciona
 
 1. 🔨 **Cada tecnologia é um projeto** que pede até **4 amostras** de itens (inclusive peças, Suco, Lingotes Eletrificados, Cérebros e Essências), entregues à mão ou por golems na **Bancada de Pesquisa**.
-2. 🔨 **Pesquisa em árvore:** **24 tecnologias em 6 ramos** com pré-requisitos, exibidas no **Livro de Golemancia** (entregue grátis ao entrar no mundo junto com o **Guia em 10 capítulos**; progresso salvo no mundo).
+2. 🔨 **Pesquisa em árvore:** **24 tecnologias em 6 ramos** com pré-requisitos, exibidas no **Livro de Golemancia** (entregue grátis ao entrar no mundo junto com o **Guia em 12 capítulos**; progresso salvo no mundo).
 3. 🔨 **Começo de jogo:** a **Bancada de Pesquisa** permite pesquisar manualmente (+10% por clique), incentivando golems pesquisadores com Pena e Tinteiro; o minigame entra quando a D102 for decidida.
 4. 🔨 **Cada ramo de pesquisa pede um golem específico** (com cérebro e **Pena e Tinteiro**) e concede **bônus passivos reais na fábrica** a cada projeto concluído:
 

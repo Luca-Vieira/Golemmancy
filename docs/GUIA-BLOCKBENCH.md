@@ -3,6 +3,9 @@
 Guia prático, feito para quem **modela e testa no jogo** (sem precisar programar).
 Cobre tudo o que o mod aceita hoje (modelos 3D sem lag) e como preparar **animações customizadas com GeckoLib**.
 
+> ⚠️ **Conteúdo provisório.** A reforma visual decidida em 2026-12-26 ([`PROJETO.md`](PROJETO.md) §9.1) vai refazer todos os modelos, texturas e animações. Este documento descreve **o que existe hoje** e será substituído pelas regras novas conforme as levas da reforma forem saindo.
+> Hoje o agente também trabalha direto no Blockbench pelo plugin **Blockbench MCP**, e os arquivos-fonte (`.bbmodel`) passam a ficar na pasta `art/` do repositório.
+
 ---
 
 ## 1. Qual formato criar no Blockbench?
@@ -59,7 +62,7 @@ Cada peça tem **2 arquivos** (o jogo já procura esses nomes automaticamente pe
 
 ### 3.2 Corpos de Golems (e Blobs / Golem Mãe)
 
-Os golems comuns são feitos de **6 arquivos separados** em `src/main/resources/assets/golemmancy/models/entity/<material>/` (`straw`, `wood`, `clay`, `copper`, `stone`, `iron`):
+Os golems comuns são feitos de **6 arquivos separados** em `src/main/resources/assets/golemmancy/models/entity/<golem>/` (`straw_golem`, `wood_golem`, `clay_golem`, `copper_golem`, `stone_golem`, `iron_golem`). O golem de lã (`wool_golem`) é diferente: `balloon.json` + os dois braços.
 
 | Arquivo | O que é | Dica de posicionamento |
 |---|---|---|
@@ -68,7 +71,7 @@ Os golems comuns são feitos de **6 arquivos separados** em `src/main/resources/
 | `left_arm.json` / `right_arm.json` | Braços | Giram pelo ombro (`armPivotY`) |
 | `left_leg.json` / `right_leg.json` | Pernas | Giram pelo quadril (`legPivotY`), base encostando em `Y = 0` |
 
-> **Dica fácil:** abra os arquivos atuais de `models/entity/straw/` ou `models/entity/iron/` no Blockbench para usar as medidas exatas como gabarito!
+> **Dica fácil:** abra os arquivos atuais de `models/entity/straw_golem/` ou `models/entity/iron_golem/` no Blockbench para usar as medidas exatas como gabarito!
 > Para o **Blob de Carne** (`models/entity/flesh_blob.json`) e a **Golem Mãe** (`models/entity/mother_golem.json`), é um arquivo único centrado em `X = 8, Z = 8, Y = 0`.
 
 ---
@@ -124,7 +127,7 @@ Você pode ajustar um cubo no Blockbench e ver no Minecraft em 2 segundos:
 
 Para partes que **se mexem com animação suave** (engrenagens girando, pistões batendo, chamas dançando, portas abrindo, braços da Golem Mãe atacando), o plano do mod (detalhado em [`ANIMACOES.md`](ANIMACOES.md)) usa a biblioteca **GeckoLib** no Blockbench.
 
-> **Pronto para usar:** a **GeckoLib 4.9.3** já está integrada no projeto! Todas as estruturas multibloco e upgrades já aceitam `"animated_model"` no JSON, e o **Fornão** (`geo/block/great_furnace.geo.json`) e a **Manivela** (`geo/block/crank_upgrade.geo.json`) já têm modelos e animações de referência que você pode abrir direto no Blockbench para editar ou usar como molde!
+> **Pronto para usar:** a **GeckoLib 4.9.3** já está integrada no projeto! Todas as estruturas multibloco e upgrades já aceitam `"animated_model"` no JSON, e 12 estruturas já têm modelo animado em `geo/block/` (ex.: Fornão `great_furnace.geo.json`, Manivela `crank_upgrade.geo.json`) que você pode abrir no Blockbench como molde. Cada uma tem **exatamente 1 osso animado** (veja [`ANIMACOES.md`](ANIMACOES.md) §4).
 
 ### 5.1 Preparando o Blockbench (1 vez só)
 1. Abra o Blockbench.
@@ -142,7 +145,7 @@ Para que bases gigantes com 50+ máquinas continuem rodando lisas:
 1. Crie um novo projeto em **GeckoLib Animated Model** (em **File → Project → Model Type**, escolha `Block/Item` para máquinas/upgrades ou `Entity` para a **Golem Mãe**).
 2. Centralize no bloco do controlador (`X = 0, Z = 0, Y = 0` no formato GeckoLib) e **frente para o Norte (`-Z`)**.
 3. **Crie Grupos (Ossos / Bones)** para cada parte móvel (tecla `Ctrl + G`):
-   - *Exemplo Fornão:* grupo `porta`, grupo `fogo`, grupo `fole`.
+   - *Exemplo Fornão:* um único grupo `chamas` (a regra hoje é **1 osso animado por estrutura**).
    - *Exemplo Golem Mãe:* `torso`, `cabeca`, `braco_esq`, `braco_dir`, `nucleo_peito`.
 4. **Ajuste o Pivô (Pivot Point)** de cada grupo (tecla `P` ou ferramenta Pivot):
    - O pivô é o "prego" onde a peça gira!
@@ -174,7 +177,7 @@ Para que bases gigantes com 50+ máquinas continuem rodando lisas:
 7. **Dicas de animação suave no Blockbench:**
    - Clique nos keyframes (losangos na linha do tempo) e troque a interpolação de `Linear` para **`Smooth` (Catmull-Rom)** ou **`Ease In/Out`** para movimentos bem mais naturais!
    - Para uma engrenagem girar sem parar: `0.0s` → rotação `0°`, `2.0s` → rotação `360°`, interpolação **Linear**, modo **Loop**.
-   - Evite criar ossos demais (tente ficar entre **3 e 12 ossos móveis** por máquina para manter o mod super leve).
+   - Nas estruturas, use **1 osso animado só** (regra de desempenho do [`ANIMACOES.md`](ANIMACOES.md) §4). A Golem Mãe, que é uma só no mundo, pode ter vários.
 
 ### 5.4 Onde exportar os 3 arquivos da GeckoLib
 No Blockbench (**File → Export**):

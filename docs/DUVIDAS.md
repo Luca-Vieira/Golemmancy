@@ -2,6 +2,7 @@
 
 Cada dúvida tem um número (**D29**, **D88**...), que aparece no [`PLANO.md`](PLANO.md) junto ao assunto.
 - As respostas já dadas estão aplicadas no plano e guardadas em [`DUVIDAS-respondidas.md`](DUVIDAS-respondidas.md).
+- O próximo número livre é o **D115**.
 
 **Como responder:**
 - Escreva a sua resposta depois de **Resposta:**.
@@ -10,14 +11,11 @@ Cada dúvida tem um número (**D29**, **D88**...), que aparece no [`PLANO.md`](P
 - ⭐ = mais importante: trava outras decisões.
 - 🕒 = você disse que fica para depois. Está aqui só para não ser esquecida.
 
+> **Revisão de 2026-12-26:** 12 dúvidas (D29, D30, D47, D56, D90, D92, D94, D96, D105, D106, D109, D111) já estavam no jogo com as sugestões do agente. Você aprovou todas; elas foram para o `DUVIDAS-respondidas.md` (Rodada 3).
+
 ---
 
 ## Novas
-
-### D90. "Amor pelos filhos"
-É só um troféu, ou tem algum uso (ex.: um upgrade final, ou deixa todos os golems mais fortes)?
-
-**Resposta:**
 
 ### D91. A Mãe é única
 É uma por **mundo**, ou uma por **jogador** (num servidor com várias pessoas)?
@@ -25,32 +23,8 @@ Cada dúvida tem um número (**D29**, **D88**...), que aparece no [`PLANO.md`](P
 
 **Resposta:**
 
-### D92. Chunk com lava
-A frequência das chunks com lava é a mesma das outras (1 em cada 3 a 4 chunks) ou mais rara?
-
-**Resposta:**
-
 ### D93. Combustível de suco
 O suco é ingrediente de um combustível. Que combustível é esse, e em qual estrutura é feito (suqueira, decantador...)?
-
-**Resposta:**
-
-### D94. Copiar e colar configurações
-- Com qual ferramenta:
-  - (a) um modo da **Batuta**;
-  - (b) um **cartão de configuração** (item) que guarda a configuração e pode ficar num baú;
-  - (c) os dois.
-- 💡 (c): a Batuta copia e cola na hora; o cartão serve para guardar.
-- Ao colar num golem que **não tem as mesmas peças**, o que acontece?
-  - 💡 Cola só o que o golem consegue usar e avisa o que ficou de fora.
-
-**Resposta:**
-
-### D96. Interface de entrega
-Entendi assim: é um bloco onde **você coloca itens à mão** e os golems de lã levam para o sistema. E quando você pede algo, eles entregam lá.
-- Está certo?
-- Serve para ter **pontos de acesso espalhados** pela base, longe da interface principal?
-- Golems comuns e máquinas também podem usar essa interface para jogar a produção no sistema?
 
 **Resposta:**
 
@@ -74,37 +48,10 @@ Cada caso novo precisaria de uma animação própria, o que dá trabalho.
 
 **Resposta:**
 
-### D105. Alvos inalcançáveis
-O golem respeita a área, mas não trava em algo inalcançável (ex.: um animal de outro curral).
-- 💡 Quando não acha caminho até um alvo, ele o marca como "inalcançável" por um tempo (ex.: 30 segundos) e passa para o próximo.
-
-**Resposta:**
-
-### D106. Machado derrubando a árvore inteira
-- As **folhas** também caem de uma vez, ou só os troncos?
-- As **mudas** e os galhos que caem ficam no inventário interno, ou no chão para o coletor?
-- 💡 Troncos vão para o inventário interno; as folhas somem aos poucos, como no jogo normal, e soltam mudas no chão para o coletor.
-
-**Resposta:**
-
 ### D107. Em que era entra o armazenamento
 Você disse que deve ser o mais cedo possível.
 - 💡 Prateleiras, interface, conectores, estoques e golem de lã na **era 2**.
 - Ou já na **era 1**, junto com a palha?
-
-**Resposta:**
-
-### D109. Ligar estações por endereço
-Como funciona o endereço?
-- (a) O jogador **dá um nome** à estação e escolhe o destino numa lista de nomes.
-- (b) Um **número** gerado sozinho.
-- 💡 (a): dar nome é mais fácil de lembrar.
-
-**Resposta:**
-
-### D111. Transporte pesado
-Quem leva cargas grandes nas linhas de produção, fora da rede de armazenamento? Qualquer golem com cesto ou barril, ou um material específico?
-- 💡 Qualquer golem com pernas e um barril no coração. Assim a vazão depende das peças, não do material.
 
 **Resposta:**
 
@@ -119,16 +66,6 @@ O primeiro rascunho previa estações que convertem a energia de outros mods (FE
 
 ## Pendentes da rodada 1
 
-### D29. 🕒 Craftings com borboletas
-Quais craftings usam borboletas? Fica para as fichas.
-
-**Resposta:**
-
-### D30. 🕒 Peneira e martelo
-Que blocos a peneira aceita, o que tira de cada um e quanto tempo leva. Fica para as fichas.
-
-**Resposta:**
-
 ### D38. ⭐ Operador de cada estrutura
 Para cada estrutura: qual material de golem e qual peça de braço.
 - 💡 Vai na **ficha** de cada estrutura, junto com a esquemática.
@@ -137,15 +74,6 @@ Para cada estrutura: qual material de golem e qual peça de braço.
 
 ### D40. 🕒 Mineradoras: balanceamento
 Que minérios entram em cada nível e com que chance.
-
-**Resposta:**
-
-### D47. 🕒 O que decide o nível do blob
-
-**Resposta:**
-
-### D56. 🕒 Transporte distante: custo e limites
-Quanto leva, quanto demora, se gasta energia ou suco, distância máxima e em que era aparece.
 
 **Resposta:**
 

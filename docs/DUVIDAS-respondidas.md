@@ -2,7 +2,7 @@
 
 > Arquivo histórico com as suas respostas. Tudo já foi aplicado no `PLANO.md`. As dúvidas abertas estão em `DUVIDAS.md`.
 >
-> A rodada 1 está logo abaixo; as respostas seguintes estão no fim do arquivo.
+> A rodada 1 está logo abaixo; as rodadas 2 e 3 estão no fim do arquivo.
 
 Cada dúvida tem um número (**D1**, **D2**...), que aparece no [`PLANO.md`](PLANO.md) junto ao assunto.
 
@@ -232,6 +232,8 @@ Quais craftings usam borboletas? (Pode ficar para quando fizermos as fichas.)
 
 **Resposta:**
 
+**Resposta final (2026-12-26):** aprovado o que já está no jogo. Ver a Rodada 3, no fim do arquivo.
+
 ---
 
 ## Processamento de bloco
@@ -242,6 +244,8 @@ Quais craftings usam borboletas? (Pode ficar para quando fizermos as fichas.)
 - (Pode ficar para as fichas.)
 
 **Resposta:**
+
+**Resposta final (2026-12-26):** aprovado o que já está no jogo. Ver a Rodada 3, no fim do arquivo.
 
 ---
 
@@ -383,6 +387,8 @@ O que entra no portal, os upgrades do portal, ou os dois?
 **Resposta:**
 pode ser discutido depois
 
+**Resposta final (2026-12-26):** aprovado o que já está no jogo. Ver a Rodada 3, no fim do arquivo.
+
 ### D48. Os blobs atacam os golems?
 Se atacarem, a armadura passa a importar e surge a necessidade de **consertar golems**.
 
@@ -452,6 +458,8 @@ Sim, com upgrades
 
 **Resposta:**
 pode ser discutido depois
+
+**Resposta final (2026-12-26):** aprovado o que já está no jogo. Ver a Rodada 3, no fim do arquivo.
 
 ### D57. O golem balão é um item?
 Ele precisa ser fabricado e colocado na estação (mais balões = mais viagens ao mesmo tempo)? Ou é só enfeite?
@@ -719,7 +727,9 @@ Vamos discutindo aos poucos
 
 **Resposta:** Pequeno estoque de rotação
 
-### D111. Cadeira de controle
+### D114. Cadeira de controle
+*(antes numerada D111 por engano; o D111 é o transporte pesado)*
+
 
 **Resposta:** vale para qualquer situação que você quer controlar seu golem, limite razoável, era avançada
 
@@ -731,7 +741,9 @@ Vamos discutindo aos poucos
 
 **Resposta:** qualquer golem terrestre; golems mais leves/rápidos (como palha) geram um pouco mais de rotação
 
-### D110. Quando a corda acaba
+### D113. Quando a corda acaba
+*(antes numerada D110 por engano; o D110 é a recarga do corredor do gerador)*
+
 
 **Resposta:** desliga parado onde estiver até o jogador (mão vazia ou Batuta) ou um golem carregador dar corda; não morre nem perde a carga
 
@@ -743,5 +755,56 @@ Vamos discutindo aos poucos
 
 **Resposta:** ok (bloco único encostado no Porto de Upgrade para Combustão, Energia e Líquidos; pequeno multibloco 2×2 para Manivela e Nether)
 
+---
 
+# Rodada 3 (2026-12-26): aprovação do que já estava no jogo
 
+Estas dúvidas foram implementadas pelas sugestões do agente antes de você responder. Na revisão de 26/12 você aprovou todas como estão.
+
+### D29. Craftings com borboletas
+
+**Resposta:** aprovado. 4 borboletas (Dourada, Celeste, Rubi, Esmeralda, conforme a cor das flores) e 7 receitas: Pedra Luminosa, Balde de Suco, Lápis-lazúli, Redstone, Pó de Blaze, Farinha de Osso e Esmeralda.
+
+### D30. Peneira e martelo
+
+**Resposta:** aprovado. A Peneira aceita Cascalho, Areia, Terra, Areia das Almas e Argila e tira recursos sorteados. O Martelo tritura no lugar (Pedra → Pedregulho → Cascalho → Areia → Argila, e outras cadeias) e para no estágio do filtro. Chances e tempos finos ficam para o balanceamento.
+
+### D47. O que decide o nível do blob
+
+**Resposta:** aprovado. O jogador escolhe o nível na tela do portal. O catalisador é o mesmo; o nível 2 pede também 250 mB de Suco ou 1.000 RF, e o nível 3 pede 500 mB de Suco + 2.000 RF (pelos upgrades).
+
+### D56. Transporte distante: custo e limites
+
+**Resposta:** aprovado. Cada balão (Golem de Lã) leva 16 itens, de 1 a 4 balões (até 64 por viagem); ~5 s por viagem, mais rápido com mais balões e upgrades; sem distância máxima nem custo na mesma dimensão; 500 RF por viagem entre dimensões; era 5.
+
+### D90. "Amor pelos filhos"
+
+**Resposta:** aprovado. O troféu não é gasto: clique direito num golem dá ★ Supervigoroso (+50% corda, +40% vida, +15% velocidade), cura e corda cheia.
+
+### D92. Chunk com lava
+
+**Resposta:** aprovado. Mesma frequência das outras chunks especiais (~1 em 4, pela semente do mundo), com até 2 Bombas de Lava por chunk.
+
+### D94. Copiar e colar configurações
+
+**Resposta:** aprovado (c). O modo Copiar da Batuta copia e cola na hora; o Cartão de Configuração guarda em baús. Ao colar num golem com cérebro menor, aplica o que cabe e avisa o que ajustou.
+
+### D96. Interface de entrega
+
+**Resposta:** aprovado. Bloco remoto ligado à Interface principal (até 32 blocos), com 9 espaços de Entrada, 6 pedidos contínuos (manter 16/32/64) e 9 de Saída. Jogadores e golems comuns põem e tiram itens.
+
+### D105. Alvos inalcançáveis
+
+**Resposta:** aprovado. Sem caminho até um alvo (ponto, item no chão, animal, colega a recarregar, bloco), o golem o pula por 30 segundos e passa ao próximo.
+
+### D106. Machado derrubando a árvore inteira
+
+**Resposta:** aprovado. Derruba troncos e folhas de uma vez; tudo (troncos, mudas, gravetos, maçãs) vai para o inventário de árvores (64 itens), nada fica no chão, e ele não replanta. (Diferente da sugestão antiga, em que as folhas sumiam aos poucos.)
+
+### D109. Ligar estações por endereço
+
+**Resposta:** aprovado (a). O jogador dá um nome à estação na tela; o destino é digitado ou escolhido entre os nomes registrados. Ligar pela Batuta (D52) continua como plano futuro.
+
+### D111. Transporte pesado
+
+**Resposta:** aprovado. O Barril de Carga no coração dá +32 itens por viagem a qualquer golem com encaixe de coração, sem material específico.
