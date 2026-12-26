@@ -1,54 +1,102 @@
 package com.golemmancy.client.screen;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.annotation.Nullable;
+
 import com.golemmancy.structure.StationStatus;
 import com.golemmancy.structure.upgrade.StructureUpgrades;
 import com.golemmancy.structure.wood.WoodProcessorBlockEntity;
 import com.golemmancy.structure.wood.WoodProcessorMenu;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** Tela do Processador de Madeira: alterna entre Tábuas (6×), Gravetos (12×), Descascado e Lajes (12×). */
+/** Tela do Processador de Madeira em tema Steampunk com menu suspenso de seleção de corte. */
 public class WoodProcessorScreen extends AbstractContainerScreen<WoodProcessorMenu> {
-    private static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");
-    private Button modeButton;
+    private SteampunkButton modeButton;
+    @Nullable private SteampunkDropdown dropdown;
 
     public WoodProcessorScreen(WoodProcessorMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageHeight = WoodProcessorMenu.INVENTORY_Y + 82;
+        this.imageWidth = 182;
+        this.imageHeight = WoodProcessorMenu.INVENTORY_Y + 86;
         this.inventoryLabelY = WoodProcessorMenu.INVENTORY_Y - 11;
     }
 
     @Override
     protected void init() {
         super.init();
-        modeButton = addRenderableWidget(SteampunkButton.brass(leftPos + 8, topPos + 18, 160, 16, modeLabel(), b -> {
-            if (minecraft != null && minecraft.gameMode != null) {
-                minecraft.gameMode.handleInventoryButtonClick(menu.containerId, WoodProcessorMenu.BUTTON_CYCLE_MODE);
-            }
-        }));
+        dropdown = null;
+        modeButton = addRenderableWidget(SteampunkButton.brass(leftPos + 8, topPos + 19, imageWidth - 16, 16,
+                modeLabel(), b -> toggleDropdown()));
+    }
+
+    private int currentMode() {
+        return Math.floorMod(menu.getData(WoodProcessorBlockEntity.DATA_MODE), WoodProcessorBlockEntity.MODE_COUNT);
     }
 
     private Component modeLabel() {
-        int m = Math.floorMod(menu.getData(WoodProcessorBlockEntity.DATA_MODE), WoodProcessorBlockEntity.MODE_COUNT);
-        return Component.translatable("golemmancy.screen.wood.mode_" + m);
+        return SteampunkDropdown.selectLabel(
+                Component.translatable("golemmancy.screen.wood.mode_" + currentMode()), dropdown != null);
+    }
+
+    private void toggleDropdown() {
+        if (dropdown != null) {
+            dropdown = null;
+            return;
+        }
+        int cur = currentMode();
+        List<SteampunkDropdown.Option> opts = new ArrayList<>();
+        for (int i = 0; i < WoodProcessorBlockEntity.MODE_COUNT; i++) {
+            opts.add(new SteampunkDropdown.Option(
+                    Component.translatable("golemmancy.screen.wood.mode_" + i), null));
+        }
+        dropdown = new SteampunkDropdown(leftPos + 8, topPos + 19, 16, imageWidth - 16,
+                width, height, opts, cur, target -> {
+                    dropdown = null;
+                    SteampunkDropdown.sendCycleClicks(minecraft, menu.containerId,
+                            WoodProcessorMenu.BUTTON_CYCLE_MODE, cur, target, WoodProcessorBlockEntity.MODE_COUNT);
+                });
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (dropdown != null) {
+            if (dropdown.mouseClicked(mouseX, mouseY, button)) return true;
+            dropdown = null;
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (dropdown != null && dropdown.mouseScrolled(mouseX, mouseY, scrollY)) return true;
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override
     protected void containerTick() {
         super.containerTick();
-        if (modeButton != null) modeButton.setMessage(modeLabel());
+        if (modeButton != null) {
+            modeButton.setSelected(dropdown != null);
+            modeButton.setMessage(modeLabel());
+        }
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
+        if (dropdown != null) {
+            dropdown.render(graphics, font, mouseX, mouseY);
+            return;
+        }
         renderTooltip(graphics, mouseX, mouseY);
     }
 
@@ -68,20 +116,14 @@ public class WoodProcessorScreen extends AbstractContainerScreen<WoodProcessorMe
             graphics.renderFakeItem(new ItemStack(Items.OAK_LOG), sx, sy);
             graphics.pose().pushPose();
             graphics.pose().translate(0, 0, 200);
-            graphics.fill(sx, sy, sx + 16, sy + 16, 0xA08B8B8B);
+            graphics.fill(sx, sy, sx + 16, sy + 16, 0x90201A17);
             graphics.pose().popPose();
         }
 
-        int bx = x + 54;
-        int by = y + WoodProcessorMenu.SLOTS_Y + 4;
-        int bw = 50;
-        int bh = 8;
-        graphics.fill(bx - 1, by - 1, bx + bw + 1, by + bh + 1, 0xFF5A3720);
-        graphics.fill(bx, by, bx + bw, by + bh, 0xFF606060);
         int progress = menu.getData(WoodProcessorBlockEntity.DATA_PROGRESS);
         int total = Math.max(1, menu.getData(WoodProcessorBlockEntity.DATA_TOTAL));
-        int fill = Math.clamp((int) ((long) progress * bw / total), 0, bw);
-        if (fill > 0) graphics.fill(bx, by, bx + fill, by + bh, 0xFF8D5A2B);
+        SteampunkUi.drawHorizontalBar(graphics, x + 54, y + WoodProcessorMenu.SLOTS_Y + 4, 50, 8,
+                (float) progress / total, 0xFFD99A4E, 0xFF8D5A2B);
     }
 
     @Override
@@ -94,19 +136,13 @@ public class WoodProcessorScreen extends AbstractContainerScreen<WoodProcessorMe
         int bx = imageWidth - 8;
         int mask = menu.getData(WoodProcessorBlockEntity.DATA_UPGRADES);
         if ((mask & StructureUpgrades.MASK_CRANK_ACTIVE) != 0) {
-            String tag = "+50%";
-            bx -= font.width(tag);
-            graphics.drawString(font, tag, bx, 70, SteampunkUi.TEXT_OK, false);
-            bx -= 4;
+            bx = SteampunkUi.drawBadgeRight(graphics, font, "+50%", bx, 69, SteampunkUi.TEXT_OK);
         }
         if ((mask & StructureUpgrades.MASK_ENERGY) != 0) {
-            String tag = "RF";
-            bx -= font.width(tag);
-            graphics.drawString(font, tag, bx, 70, SteampunkUi.TEXT_ERR, false);
-            bx -= 4;
+            bx = SteampunkUi.drawBadgeRight(graphics, font, "RF", bx, 69, SteampunkUi.TEXT_ERR);
         }
-        Component hint = Component.translatable("golemmancy.screen.wood.hint");
-        ScreenText.drawFitted(graphics, font, hint, 8, 70, Math.max(30, bx - 8), 0x5A3A1A, false);
+        ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.wood.hint"),
+                8, 69, Math.max(30, bx - 8), SteampunkUi.TEXT_MUTED, false);
     }
 
     @Override

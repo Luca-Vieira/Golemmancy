@@ -17,7 +17,8 @@ public class AquaticFarmScreen extends AbstractContainerScreen<AquaticFarmMenu> 
 
     public AquaticFarmScreen(AquaticFarmMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageHeight = AquaticFarmMenu.INVENTORY_Y + 82;
+        this.imageWidth = 182;
+        this.imageHeight = AquaticFarmMenu.INVENTORY_Y + 86;
         this.inventoryLabelY = AquaticFarmMenu.INVENTORY_Y - 11;
     }
 

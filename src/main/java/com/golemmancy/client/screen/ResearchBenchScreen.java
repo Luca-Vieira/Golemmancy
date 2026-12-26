@@ -1,38 +1,47 @@
 package com.golemmancy.client.screen;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+
+import javax.annotation.Nullable;
 
 import com.golemmancy.research.ResearchBenchBlockEntity;
 import com.golemmancy.research.ResearchBenchMenu;
 import com.golemmancy.research.ResearchNodes;
+import com.golemmancy.research.ResearchSavedData;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
-/** Tela da Bancada de Pesquisa: seletor de projeto, amostras exigidas, progresso e botão Pesquisar. */
+/** Tela da Bancada de Pesquisa em tema Steampunk com menu suspenso listando todos os 24 projetos. */
 public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMenu> {
-    private static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");
-
-    private Button researchButton;
+    private SteampunkButton projectSelectBtn;
+    private SteampunkButton researchButton;
+    @Nullable private SteampunkDropdown dropdown;
 
     public ResearchBenchScreen(ResearchBenchMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageHeight = ResearchBenchMenu.INVENTORY_Y + 82;
+        this.imageWidth = 182;
+        this.imageHeight = ResearchBenchMenu.INVENTORY_Y + 86;
         this.inventoryLabelY = ResearchBenchMenu.INVENTORY_Y - 11;
     }
 
     @Override
     protected void init() {
         super.init();
-        addRenderableWidget(SteampunkButton.brass(leftPos + 8, topPos + 18, 16, 16, Component.literal("<"), b -> press(ResearchBenchMenu.BUTTON_PREV)));
-        addRenderableWidget(SteampunkButton.brass(leftPos + 152, topPos + 18, 16, 16, Component.literal(">"), b -> press(ResearchBenchMenu.BUTTON_NEXT)));
-        researchButton = addRenderableWidget(SteampunkButton.brass(leftPos + 92, topPos + 57, 76, 18, 
-                        Component.translatable("golemmancy.screen.research.button"), b -> press(ResearchBenchMenu.BUTTON_RESEARCH)));
+        dropdown = null;
+        projectSelectBtn = addRenderableWidget(SteampunkButton.brass(leftPos + 8, topPos + 19, imageWidth - 16, 16,
+                currentNodeLabel(), b -> toggleDropdown()));
+        researchButton = addRenderableWidget(SteampunkButton.emerald(leftPos + 96, topPos + 57, 78, 18,
+                Component.translatable("golemmancy.screen.research.button"),
+                b -> {
+                    dropdown = null;
+                    press(ResearchBenchMenu.BUTTON_RESEARCH);
+                }));
     }
 
     private void press(int id) {
@@ -41,9 +50,59 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
         }
     }
 
+    private Component currentNodeLabel() {
+        ResearchNodes.Node node = ResearchNodes.byIndex(menu.getData(ResearchBenchBlockEntity.DATA_NODE));
+        Component lbl = node != null ? node.title() : Component.literal("?");
+        return SteampunkDropdown.selectLabel(lbl, dropdown != null);
+    }
+
+    private void toggleDropdown() {
+        if (dropdown != null) {
+            dropdown = null;
+            return;
+        }
+        List<ResearchNodes.Node> all = ResearchNodes.all();
+        Set<String> completed = ResearchSavedData.getClientCompleted();
+        int cur = Math.clamp(menu.getData(ResearchBenchBlockEntity.DATA_NODE), 0, Math.max(0, all.size() - 1));
+        List<SteampunkDropdown.Option> opts = new ArrayList<>(all.size());
+        for (ResearchNodes.Node n : all) {
+            boolean done = completed.contains(n.id());
+            boolean unlocked = n.isUnlockedBy(completed);
+            String prefix = done ? "✓ " : (unlocked ? "• " : "× ");
+            Component label = Component.literal(prefix).append(n.title());
+            Component desc = Component.empty().append(n.branch().label()).append(" — ").append(n.desc());
+            opts.add(new SteampunkDropdown.Option(label, desc));
+        }
+        dropdown = new SteampunkDropdown(leftPos + 8, topPos + 19, 16, imageWidth - 16,
+                width, height, opts, cur, target -> {
+                    dropdown = null;
+                    press(ResearchBenchMenu.BUTTON_SELECT_BASE + target);
+                });
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (dropdown != null) {
+            if (dropdown.mouseClicked(mouseX, mouseY, button)) return true;
+            dropdown = null;
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (dropdown != null && dropdown.mouseScrolled(mouseX, mouseY, scrollY)) return true;
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
     @Override
     protected void containerTick() {
         super.containerTick();
+        if (projectSelectBtn != null) {
+            projectSelectBtn.setSelected(dropdown != null);
+            projectSelectBtn.setMessage(currentNodeLabel());
+        }
         if (researchButton != null) {
             int state = menu.getData(ResearchBenchBlockEntity.DATA_STATE);
             researchButton.active = state == ResearchBenchBlockEntity.STATE_READY
@@ -54,6 +113,10 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
+        if (dropdown != null) {
+            dropdown.render(graphics, font, mouseX, mouseY);
+            return;
+        }
         renderTooltip(graphics, mouseX, mouseY);
     }
 
@@ -63,14 +126,10 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
         int y = topPos;
         SteampunkUi.drawPanel(graphics, x, y, imageWidth, imageHeight, 14);
 
-        // Caixa do projeto selecionado.
-        graphics.fill(x + 26, y + 18, x + 150, y + 34, 0xFF1A1513);
-
         for (var slot : menu.slots) {
             SteampunkUi.drawSlot(graphics, x + slot.x - 1, y + slot.y - 1);
         }
 
-        // Ícones fantasmas das até 4 amostras exigidas logo acima dos espaços de entrada.
         ResearchNodes.Node node = ResearchNodes.byIndex(menu.getData(ResearchBenchBlockEntity.DATA_NODE));
         if (node != null) {
             List<ResearchNodes.Sample> samples = node.samples();
@@ -83,21 +142,51 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
             }
         }
 
-        // Barra de progresso abaixo dos slots de amostras e botão.
-        int bx = x + 8;
-        int by = y + 80;
-        int bw = 160;
-        int bh = 8;
-        graphics.fill(bx - 1, by - 1, bx + bw + 1, by + bh + 1, 0xFF5A3720);
-        graphics.fill(bx, by, bx + bw, by + bh, 0xFF606060);
         int progress = menu.getData(ResearchBenchBlockEntity.DATA_PROGRESS);
         int total = Math.max(1, menu.getData(ResearchBenchBlockEntity.DATA_TOTAL));
-        int fill = Math.clamp((int) ((long) progress * bw / total), 0, bw);
-        if (fill > 0) {
-            int state = menu.getData(ResearchBenchBlockEntity.DATA_STATE);
-            int color = state == ResearchBenchBlockEntity.STATE_DONE ? 0xFF2E9E44 : 0xFF3E84D4;
-            graphics.fill(bx, by, bx + fill, by + bh, color);
+        int state = menu.getData(ResearchBenchBlockEntity.DATA_STATE);
+        int cTop = state == ResearchBenchBlockEntity.STATE_DONE ? 0xFF66E070 : 0xFF6BB8FF;
+        int cBot = state == ResearchBenchBlockEntity.STATE_DONE ? 0xFF2B8A38 : 0xFF2860A8;
+        SteampunkUi.drawHorizontalBar(graphics, x + 8, y + 81, imageWidth - 16, 8,
+                (float) progress / total, cTop, cBot);
+    }
+
+    @Override
+    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+        int state = menu.getData(ResearchBenchBlockEntity.DATA_STATE);
+        Component stateLabel = stateLabel(state);
+        int stateColor = stateColor(state);
+        String fittedState = ScreenText.fit(font, stateLabel.getString(), 78);
+        int stateX = imageWidth - 8 - font.width(fittedState);
+        ScreenText.drawFitted(graphics, font, title, titleLabelX, titleLabelY,
+                Math.max(40, stateX - titleLabelX - 4), SteampunkUi.TEXT_TITLE, true);
+        graphics.drawString(font, fittedState, stateX, titleLabelY, stateColor, false);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
+
+        ResearchNodes.Node node = ResearchNodes.byIndex(menu.getData(ResearchBenchBlockEntity.DATA_NODE));
+        if (node != null) {
+            ScreenText.drawFitted(graphics, font, node.branch().label(), 96, 43, 78, node.branch().color(), false);
         }
+    }
+
+    private static Component stateLabel(int state) {
+        return switch (state) {
+            case ResearchBenchBlockEntity.STATE_LOCKED -> Component.translatable("golemmancy.screen.research.state.locked");
+            case ResearchBenchBlockEntity.STATE_DONE -> Component.translatable("golemmancy.screen.research.state.done");
+            case ResearchBenchBlockEntity.STATE_NEED_SAMPLES -> Component.translatable("golemmancy.screen.research.state.samples");
+            case ResearchBenchBlockEntity.STATE_READY -> Component.translatable("golemmancy.screen.research.state.ready");
+            case ResearchBenchBlockEntity.STATE_GOLEM_WORKING -> Component.translatable("golemmancy.screen.research.state.golem");
+            default -> Component.translatable("golemmancy.screen.research.state.select");
+        };
+    }
+
+    private static int stateColor(int state) {
+        return switch (state) {
+            case ResearchBenchBlockEntity.STATE_LOCKED -> SteampunkUi.TEXT_ERR;
+            case ResearchBenchBlockEntity.STATE_DONE, ResearchBenchBlockEntity.STATE_GOLEM_WORKING -> SteampunkUi.TEXT_OK;
+            case ResearchBenchBlockEntity.STATE_NEED_SAMPLES -> SteampunkUi.TEXT_WARN;
+            default -> SteampunkUi.TEXT_INFO;
+        };
     }
 
     @Override
@@ -118,44 +207,5 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
             }
         }
         super.renderTooltip(graphics, mouseX, mouseY);
-    }
-
-    @Override
-    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        int state = menu.getData(ResearchBenchBlockEntity.DATA_STATE);
-        Component stateLabel = stateLabel(state);
-        int stateColor = stateColor(state);
-        String fittedState = ScreenText.fit(font, stateLabel.getString(), 78);
-        int stateX = imageWidth - 8 - font.width(fittedState);
-        ScreenText.drawFitted(graphics, font, title, titleLabelX, titleLabelY,
-                Math.max(40, stateX - titleLabelX - 4), SteampunkUi.TEXT_PRIMARY, false);
-        graphics.drawString(font, fittedState, stateX, titleLabelY, stateColor, false);
-        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
-
-        ResearchNodes.Node node = ResearchNodes.byIndex(menu.getData(ResearchBenchBlockEntity.DATA_NODE));
-        if (node != null) {
-            ScreenText.drawCenteredFitted(graphics, font, node.title(), 88, 22, 120, 0xFFFFFF, true);
-            ScreenText.drawFitted(graphics, font, node.branch().label(), 92, 41, 76, node.branch().color(), false);
-        }
-    }
-
-    private static Component stateLabel(int state) {
-        return switch (state) {
-            case ResearchBenchBlockEntity.STATE_LOCKED -> Component.translatable("golemmancy.screen.research.state.locked");
-            case ResearchBenchBlockEntity.STATE_DONE -> Component.translatable("golemmancy.screen.research.state.done");
-            case ResearchBenchBlockEntity.STATE_NEED_SAMPLES -> Component.translatable("golemmancy.screen.research.state.samples");
-            case ResearchBenchBlockEntity.STATE_READY -> Component.translatable("golemmancy.screen.research.state.ready");
-            case ResearchBenchBlockEntity.STATE_GOLEM_WORKING -> Component.translatable("golemmancy.screen.research.state.golem");
-            default -> Component.translatable("golemmancy.screen.research.state.select");
-        };
-    }
-
-    private static int stateColor(int state) {
-        return switch (state) {
-            case ResearchBenchBlockEntity.STATE_LOCKED -> 0xAA2222;
-            case ResearchBenchBlockEntity.STATE_DONE, ResearchBenchBlockEntity.STATE_GOLEM_WORKING -> SteampunkUi.TEXT_OK;
-            case ResearchBenchBlockEntity.STATE_NEED_SAMPLES -> 0x8A6D00;
-            default -> 0x2060A0;
-        };
     }
 }

@@ -12,17 +12,6 @@
       },
       "bones": [
         {
-          "name": "base_mancal",
-          "pivot": [0, 0, 0],
-          "cubes": [
-            {
-              "origin": [-4, 0, -4],
-              "size": [8, 3, 8],
-              "uv": [0, 0]
-            }
-          ]
-        },
-        {
           "name": "eixo_roda",
           "pivot": [0, 5, 0],
           "cubes": [

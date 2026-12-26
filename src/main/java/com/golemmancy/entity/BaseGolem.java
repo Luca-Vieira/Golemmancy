@@ -1841,7 +1841,7 @@ public abstract class BaseGolem extends PathfinderMob {
         return Component.translatable("golemmancy.message.points_count", points.size());
     }
 
-    private void openPartsMenu(Player player) {
+    public void openPartsMenu(Player player) {
         player.openMenu(new SimpleMenuProvider(
                 (containerId, inventory, p) -> new GolemPartsMenu(containerId, inventory, this),
                 getDisplayName()), buf -> GolemPartsMenu.writeOpenData(buf, this));

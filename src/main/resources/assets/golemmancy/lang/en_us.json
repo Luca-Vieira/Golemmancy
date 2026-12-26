@@ -1042,5 +1042,7 @@
   "golemmancy.jei.electrifier.diamond.title": "Compress: 4 Coal → 1 Diamond (6,000 RF)",
   "golemmancy.jei.electrifier.redstone.title": "Ionize: 2 Glowstone → 4 Redstone (2,000 RF)",
   "golemmancy.jei.electrifier.core.title": "Condense: 2 Essence → 1 Blob Core (5,000 RF)",
-  "golemmancy.jei.aquatic.rare.title": "Aquatic Farm: Rare Drops with Juice (2×)"
+  "golemmancy.jei.aquatic.rare.title": "Aquatic Farm: Rare Drops with Juice (2×)",
+  "golemmancy.screen.program.back": "◀ Back",
+  "golemmancy.screen.table.adv_btn": "RF/mB Recipe"
 }

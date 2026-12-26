@@ -1,13 +1,14 @@
 {
   "textures": {
-    "side": "minecraft:block/hay_block_side",
-    "top": "minecraft:block/hay_block_top",
-    "eye": "minecraft:block/black_concrete",
-    "particle": "minecraft:block/hay_block_side"
+    "body": "golemmancy:block/golem/straw_body",
+    "face": "golemmancy:block/golem/straw_face",
+    "trim": "golemmancy:block/golem/leather_dark",
+    "key": "golemmancy:block/golem/brass_key",
+    "particle": "golemmancy:block/golem/straw_body"
   },
   "elements": [
     {
-      "name": "head",
+      "name": "head_main",
       "from": [
         5,
         0,
@@ -20,88 +21,127 @@
       ],
       "faces": {
         "north": {
-          "texture": "#side"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#face"
         },
         "south": {
-          "texture": "#side"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
         },
         "east": {
-          "texture": "#side"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
         },
         "west": {
-          "texture": "#side"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
         },
         "up": {
-          "texture": "#top"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
         },
         "down": {
-          "texture": "#top"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
         }
       }
     },
     {
-      "name": "left_eye",
+      "name": "straw_tuft",
       "from": [
+        7.2,
         6,
-        3,
-        4.5
+        7.2
       ],
       "to": [
-        7,
-        4,
-        5
+        8.8,
+        7.2,
+        8.8
       ],
       "faces": {
         "north": {
-          "texture": "#eye"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
         },
         "south": {
-          "texture": "#eye"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
         },
         "east": {
-          "texture": "#eye"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
         },
         "west": {
-          "texture": "#eye"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
         },
         "up": {
-          "texture": "#eye"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
         },
         "down": {
-          "texture": "#eye"
-        }
-      }
-    },
-    {
-      "name": "right_eye",
-      "from": [
-        9,
-        3,
-        4.5
-      ],
-      "to": [
-        10,
-        4,
-        5
-      ],
-      "faces": {
-        "north": {
-          "texture": "#eye"
-        },
-        "south": {
-          "texture": "#eye"
-        },
-        "east": {
-          "texture": "#eye"
-        },
-        "west": {
-          "texture": "#eye"
-        },
-        "up": {
-          "texture": "#eye"
-        },
-        "down": {
-          "texture": "#eye"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
         }
       }
     }

@@ -923,3 +923,54 @@
     - **`Modo Distribuição`**, **`Seguir Caminho`**, **`Ir à Coleta #`**, **`Ir à Entrega #`**, **`Ir Recarregar`**, **`Patrulhar/Combate`**, **`Inimigos Perto`**, **`Se Chovendo`**, **`Vida < 50%`**, **`Com Carga` / `Carga Vazia`**.
 
 **Observação:**
+
+
+---
+
+## Etapa 27 — Polimento de Telas, Dropdowns em Todas as Máquinas, Sprites 16×16, Animação Única por Estrutura e Novos Modelos de Golems
+
+### 27.1 Tela de Programação (Botão `◀ Voltar` + Mais Espaço)
+- Abra um golem com **Cérebro Avançado** → clique em **`Prog`** para entrar na tela de Programação:
+  - Confira o novo botão **`◀ Voltar`** no canto superior esquerdo — ao clicar, ele deve retornar diretamente para a tela de **Peças do Golem** sem precisar fechar e reabrir!
+  - Confira que a tela está mais larga (`316 × 252`), com linhas mais folgadas e **nenhum texto sobrepondo botões, contadores ou slots**;
+  - Teste abrir os menus suspensos (`▾`) de Condição, Ação e Parâmetro para confirmar que não ficam cortados nem tampando fora da tela.
+
+**Observação:**
+
+### 27.2 Menus Suspensos (Select) em Todas as Máquinas e Telas Mais Folgadas
+- Abra as telas que antes tinham botões que trocavam opções "no escuro" e confira que **todas agora abrem uma lista completa (select)** onde você vê e clica direto na opção desejada:
+  - **Processador de Madeira** (Tábuas, Gravetos, Descascado, Lajes);
+  - **Mobtrap** (Overworld, Nether, End/Raro);
+  - **Suqueira** e **Decantador** (todas as receitas com descrição);
+  - **Cultivador de Cérebros** (Cérebro Simples / Cérebro Avançado);
+  - **Portal Dimensional** (Blob Nível 1 / 2 / 3);
+  - **Montadora de Golems** (lista de todas as receitas de golems e peças com seleção direta);
+  - **Bancada de Pesquisa** (lista dos 24 projetos com ícones `✓ / • / ×` e ramo);
+  - **Mesa Avançada** (menu de receitas especiais de Líquido/RF);
+  - **Interface de Entrega** (seletor `Manter: 16 / 32 / 64`);
+  - **Estoque de Energia (RF)** (modo `Entrada` / `Saída`);
+  - **Transporte Distante** (modo `Envio` / `Recebimento`);
+  - **Filtro de Ponto** (Permitir/Bloquear e Modo de Coleta/Entrega via select).
+- Confira também nas demais telas (**Peças do Golem**, **Fornão**, **Gerador**, **Carregador**, **Mineradoras**, **Eletrificador**, **Farm Aquática**, **Bombas**, **Estoques**, **Upgrades**, **Conector**, **Montador da Golem Mãe**) se as margens aumentadas deixaram todos os textos encaixados sem vazar ou encostar nas bordas.
+
+**Observação:**
+
+### 27.3 Sprites Pixel-Art 16×16 Nítidos em Todos os 70 Itens
+- Abra a **aba criativa do Golemmancy** e o **JEI** e passe o olho pelos **70 itens** (ferramentas, Batuta, Livro, peças de braço/perna/coração, borboletas e os **7 Golems Montados**):
+  - Confira que agora **todos são pixel-art nítidos em 16×16** (estilo vanilla do Minecraft, sem borrão, sem bordas cortadas nem aspecto de imagem de alta resolução reduzida).
+
+**Observação:**
+
+### 27.4 Estruturas Simplificadas (Exatamente 1 Componente Animado por Estrutura)
+- Monte e ligue (`LIT=true`) as estruturas animadas — especialmente o **Fornão** (`chamas` pulsando na boca), **Manivela** (`eixo_roda`), **Gerador** (`roda`), **Carregador** (`engrenagem`), **Bombas** (`liquido` subindo/descendo), **Suqueira** (`prensa`), **Decantador** (`agitador`), **Montadora** (`braco`), **Mineradora Inicial** (`broca`) e **Processador de Madeira** (`serra`):
+  - Confira o visual mais limpo e coerente (1 única peça principal animada por estrutura) e o FPS ainda mais liso.
+
+**Observação:**
+
+### 27.5 Novos Modelos 3D dos 7 Golems com Texturas Próprias 16×16
+- Coloque lado a lado os **7 golems** (**Palha**, **Madeira**, **Lã**, **Argila**, **Cobre**, **Pedra** e **Ferro**):
+  - Confira que todos agora usam **texturas pixel-art próprias 16×16** (rostos expressivos, troncos detalhados com cintos/núcleos, botas/ombreiras e **chave de corda dourada nas costas**!), em vez de blocos genéricos do Minecraft;
+  - Confira os detalhes únicos de cada material: **broto de folhas** no topo do Golem de Madeira, **cesto trançado + aro dourado** no balão do Golem de Lã, **antena de cobre** na cabeça do Golem de Cobre, **crista/visor** no Golem de Ferro e proporções distintas entre todos;
+  - Equipe peças (Chapéu, Cérebro, Espada, Machado, Rodas, etc.) e confirme que elas continuam encaixando bem no novo corpo.
+
+**Observação:**

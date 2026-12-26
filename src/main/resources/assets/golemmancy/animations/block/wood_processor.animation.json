@@ -5,7 +5,7 @@
       "loop": true,
       "animation_length": 2.0,
       "bones": {
-        "serra_circular": {
+        "serra": {
           "rotation": {
             "0.0": [
               0,
@@ -23,33 +23,19 @@
     },
     "working": {
       "loop": true,
-      "animation_length": 0.6,
+      "animation_length": 0.55,
       "bones": {
-        "serra_circular": {
+        "serra": {
           "rotation": {
             "0.0": [
               0,
               0,
               0
             ],
-            "0.6": [
+            "0.55": [
               360,
               0,
               0
-            ]
-          }
-        },
-        "engrenagem_serra": {
-          "rotation": {
-            "0.0": [
-              0,
-              0,
-              0
-            ],
-            "0.6": [
-              0,
-              0,
-              360
             ]
           }
         }
@@ -58,7 +44,7 @@
     "form": {
       "animation_length": 0.4,
       "bones": {
-        "serra_circular": {
+        "serra": {
           "position": {
             "0.0": [
               0,
@@ -77,7 +63,7 @@
     "done": {
       "animation_length": 0.25,
       "bones": {
-        "serra_circular": {
+        "serra": {
           "scale": {
             "0.0": [
               1,

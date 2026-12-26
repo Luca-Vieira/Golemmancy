@@ -20,6 +20,7 @@ public class ChargingStationScreen extends AbstractContainerScreen<ChargingStati
 
     public ChargingStationScreen(ChargingStationMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
+        this.imageWidth = 182;
         this.imageHeight = 166;
         this.inventoryLabelY = 72;
     }

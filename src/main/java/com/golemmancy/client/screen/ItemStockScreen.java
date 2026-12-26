@@ -23,6 +23,7 @@ public class ItemStockScreen extends AbstractContainerScreen<ItemStockMenu> {
 
     public ItemStockScreen(ItemStockMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
+        this.imageWidth = 182;
         this.imageHeight = 176;
         this.inventoryLabelY = 82;
     }

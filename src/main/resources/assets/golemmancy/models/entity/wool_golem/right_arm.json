@@ -1,39 +1,145 @@
 {
   "textures": {
-    "wool": "minecraft:block/white_wool",
-    "particle": "minecraft:block/white_wool"
+    "wood": "golemmancy:block/golem/wood_body",
+    "brass": "golemmancy:block/golem/brass_key",
+    "particle": "golemmancy:block/golem/wood_body"
   },
   "elements": [
     {
-      "name": "arm",
+      "name": "right_arm",
       "from": [
-        13,
-        4,
-        7
+        13.0,
+        4.5,
+        7.0
       ],
       "to": [
         14.5,
-        9,
-        9
+        9.5,
+        9.0
       ],
       "faces": {
         "north": {
-          "texture": "#wool"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#wood"
         },
         "south": {
-          "texture": "#wool"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#wood"
         },
         "east": {
-          "texture": "#wool"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#wood"
         },
         "west": {
-          "texture": "#wool"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#wood"
         },
         "up": {
-          "texture": "#wool"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#wood"
         },
         "down": {
-          "texture": "#wool"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "name": "right_arm_ring",
+      "from": [
+        12.85,
+        8.2,
+        6.85
+      ],
+      "to": [
+        14.65,
+        9.2,
+        9.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
         }
       }
     }

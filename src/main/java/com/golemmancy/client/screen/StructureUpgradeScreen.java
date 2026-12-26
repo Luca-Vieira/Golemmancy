@@ -20,6 +20,7 @@ public class StructureUpgradeScreen extends AbstractContainerScreen<StructureUpg
 
     public StructureUpgradeScreen(StructureUpgradeMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
+        this.imageWidth = 182;
         this.imageHeight = 166;
         this.inventoryLabelY = 72;
     }

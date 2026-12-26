@@ -1,53 +1,101 @@
 package com.golemmancy.client.screen;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.annotation.Nullable;
+
 import com.golemmancy.structure.StationStatus;
 import com.golemmancy.structure.juicer.JuicerBlockEntity;
 import com.golemmancy.structure.juicer.JuicerMenu;
 import com.golemmancy.structure.upgrade.StructureUpgrades;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
-/** Tela da Suqueira: escolhe a receita líquida, mostra fantasmas de entrada e o tanque de 16.000 mB. */
+/** Tela da Suqueira em tema Steampunk com menu suspenso para todas as receitas líquidas. */
 public class JuicerScreen extends AbstractContainerScreen<JuicerMenu> {
-    private static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");
-    private Button recipeButton;
+    private SteampunkButton recipeButton;
+    @Nullable private SteampunkDropdown dropdown;
 
     public JuicerScreen(JuicerMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageHeight = JuicerMenu.INVENTORY_Y + 82;
+        this.imageWidth = 182;
+        this.imageHeight = JuicerMenu.INVENTORY_Y + 86;
         this.inventoryLabelY = JuicerMenu.INVENTORY_Y - 11;
     }
 
     @Override
     protected void init() {
         super.init();
-        recipeButton = addRenderableWidget(SteampunkButton.brass(leftPos + 8, topPos + 18, 160, 16, recipeLabel(), b -> {
-            if (minecraft != null && minecraft.gameMode != null) {
-                minecraft.gameMode.handleInventoryButtonClick(menu.containerId, JuicerMenu.BUTTON_CYCLE_RECIPE);
-            }
-        }));
+        dropdown = null;
+        recipeButton = addRenderableWidget(SteampunkButton.brass(leftPos + 8, topPos + 19, imageWidth - 16, 16,
+                recipeLabel(), b -> toggleDropdown()));
+    }
+
+    private int currentRecipe() {
+        return Math.floorMod(menu.getData(JuicerBlockEntity.DATA_RECIPE), JuicerBlockEntity.RECIPE_COUNT);
     }
 
     private Component recipeLabel() {
-        int r = Math.floorMod(menu.getData(JuicerBlockEntity.DATA_RECIPE), JuicerBlockEntity.RECIPE_COUNT);
-        return Component.translatable("golemmancy.screen.juicer.recipe_" + r);
+        return SteampunkDropdown.selectLabel(
+                Component.translatable("golemmancy.screen.juicer.recipe_" + currentRecipe()), dropdown != null);
+    }
+
+    private void toggleDropdown() {
+        if (dropdown != null) {
+            dropdown = null;
+            return;
+        }
+        int cur = currentRecipe();
+        List<SteampunkDropdown.Option> opts = new ArrayList<>();
+        for (int i = 0; i < JuicerBlockEntity.RECIPE_COUNT; i++) {
+            opts.add(new SteampunkDropdown.Option(
+                    Component.translatable("golemmancy.screen.juicer.recipe_" + i), null));
+        }
+        dropdown = new SteampunkDropdown(leftPos + 8, topPos + 19, 16, imageWidth - 16,
+                width, height, opts, cur, target -> {
+                    dropdown = null;
+                    SteampunkDropdown.sendCycleClicks(minecraft, menu.containerId,
+                            JuicerMenu.BUTTON_CYCLE_RECIPE, cur, target, JuicerBlockEntity.RECIPE_COUNT);
+                });
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (dropdown != null) {
+            if (dropdown.mouseClicked(mouseX, mouseY, button)) return true;
+            dropdown = null;
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (dropdown != null && dropdown.mouseScrolled(mouseX, mouseY, scrollY)) return true;
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override
     protected void containerTick() {
         super.containerTick();
-        if (recipeButton != null) recipeButton.setMessage(recipeLabel());
+        if (recipeButton != null) {
+            recipeButton.setSelected(dropdown != null);
+            recipeButton.setMessage(recipeLabel());
+        }
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
+        if (dropdown != null) {
+            dropdown.render(graphics, font, mouseX, mouseY);
+            return;
+        }
         renderTooltip(graphics, mouseX, mouseY);
     }
 
@@ -61,37 +109,23 @@ public class JuicerScreen extends AbstractContainerScreen<JuicerMenu> {
             SteampunkUi.drawSlot(graphics, x + slot.x - 1, y + slot.y - 1);
         }
 
-        // Fantasma dos ingredientes da receita selecionada.
-        var r = JuicerBlockEntity.recipeFor(menu.getData(JuicerBlockEntity.DATA_RECIPE));
+        var r = JuicerBlockEntity.recipeFor(currentRecipe());
         drawGhost(graphics, 0, new ItemStack(r.itemA(), r.countA()), x + JuicerMenu.SLOT_A_X, y + JuicerMenu.SLOTS_Y);
         if (r.itemB() != null) {
             drawGhost(graphics, 1, new ItemStack(r.itemB(), r.countB()), x + JuicerMenu.SLOT_B_X, y + JuicerMenu.SLOTS_Y);
         }
 
-        // Barra de progresso.
-        int bx = x + 68;
-        int by = y + JuicerMenu.SLOTS_Y + 4;
-        int bw = 36;
-        int bh = 8;
-        graphics.fill(bx - 1, by - 1, bx + bw + 1, by + bh + 1, 0xFF5A3720);
-        graphics.fill(bx, by, bx + bw, by + bh, 0xFF555555);
         int progress = menu.getData(JuicerBlockEntity.DATA_PROGRESS);
         int total = Math.max(1, menu.getData(JuicerBlockEntity.DATA_TOTAL));
-        int fill = Math.clamp((int) ((long) progress * bw / total), 0, bw);
-        if (fill > 0) graphics.fill(bx, by, bx + fill, by + bh, 0xFF7CE842);
+        SteampunkUi.drawHorizontalBar(graphics, x + 68, y + JuicerMenu.SLOTS_Y + 4, 36, 8,
+                (float) progress / total, 0xFFB0F56A, 0xFF5FB828);
 
-        // Barra do tanque de saída (16.000 mB).
-        int tx = x + 110;
-        int ty = y + 40;
-        int tw = 56;
-        int th = 22;
-        graphics.fill(tx - 1, ty - 1, tx + tw + 1, ty + th + 1, 0xFF5A3720);
-        graphics.fill(tx, ty, tx + tw, ty + th, 0xFF303030);
         int mb = menu.getData(JuicerBlockEntity.DATA_FLUID_MB);
-        int tFill = Math.clamp((int) ((long) mb * tw / JuicerBlockEntity.TANK_CAPACITY), 0, tw);
         int kind = menu.getData(JuicerBlockEntity.DATA_FLUID_KIND);
-        int fColor = kind == 3 ? 0xFFE65100 : (kind == 2 ? 0xFF1E88E5 : 0xFF7CE842);
-        if (tFill > 0) graphics.fill(tx, ty, tx + tFill, ty + th, fColor);
+        int cTop = kind == 3 ? 0xFFFF9636 : (kind == 2 ? 0xFF56B4FF : 0xFFA6F25C);
+        int cBot = kind == 3 ? 0xFFC23608 : (kind == 2 ? 0xFF1A6AB8 : 0xFF4CA822);
+        SteampunkUi.drawHorizontalBar(graphics, x + 110, y + 40, 62, 22,
+                (float) mb / JuicerBlockEntity.TANK_CAPACITY, cTop, cBot);
     }
 
     private void drawGhost(GuiGraphics graphics, int slotIndex, ItemStack ghost, int sx, int sy) {
@@ -99,7 +133,7 @@ public class JuicerScreen extends AbstractContainerScreen<JuicerMenu> {
         graphics.renderFakeItem(ghost, sx, sy);
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, 200);
-        graphics.fill(sx, sy, sx + 16, sy + 16, 0xA08B8B8B);
+        graphics.fill(sx, sy, sx + 16, sy + 16, 0x90201A17);
         graphics.pose().popPose();
     }
 
@@ -111,24 +145,18 @@ public class JuicerScreen extends AbstractContainerScreen<JuicerMenu> {
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
 
         int mb = menu.getData(JuicerBlockEntity.DATA_FLUID_MB);
-        ScreenText.drawCenteredFitted(graphics, font, Component.literal(mb + " mB"), 138, 47, 52, 0xFFFFFF, true);
+        ScreenText.drawCenteredFitted(graphics, font, Component.literal(mb + " mB"), 141, 47, 58, 0xFFFFFF, true);
 
         int bx = imageWidth - 8;
         int mask = menu.getData(JuicerBlockEntity.DATA_UPGRADES);
         if ((mask & StructureUpgrades.MASK_CRANK_ACTIVE) != 0) {
-            String tag = "+50%";
-            bx -= font.width(tag);
-            graphics.drawString(font, tag, bx, 72, SteampunkUi.TEXT_OK, false);
-            bx -= 4;
+            bx = SteampunkUi.drawBadgeRight(graphics, font, "+50%", bx, 72, SteampunkUi.TEXT_OK);
         }
         if ((mask & StructureUpgrades.MASK_ENERGY) != 0) {
-            String tag = "RF";
-            bx -= font.width(tag);
-            graphics.drawString(font, tag, bx, 72, SteampunkUi.TEXT_ERR, false);
-            bx -= 4;
+            bx = SteampunkUi.drawBadgeRight(graphics, font, "RF", bx, 72, SteampunkUi.TEXT_ERR);
         }
-        Component hint = Component.translatable("golemmancy.screen.juicer.hint");
-        ScreenText.drawFitted(graphics, font, hint, 8, 72, Math.max(30, bx - 8), SteampunkUi.TEXT_OK, false);
+        ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.juicer.hint"),
+                8, 72, Math.max(30, bx - 8), SteampunkUi.TEXT_MUTED, false);
     }
 
     @Override

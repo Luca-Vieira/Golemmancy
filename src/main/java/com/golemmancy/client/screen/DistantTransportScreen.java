@@ -24,12 +24,13 @@ public class DistantTransportScreen extends AbstractContainerScreen<DistantTrans
 
     private EditBox nameBox;
     private EditBox targetBox;
-    private Button modeButton;
+    private SteampunkButton modeButton;
+    @javax.annotation.Nullable private SteampunkDropdown modeDropdown;
 
     public DistantTransportScreen(DistantTransportMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageWidth = 176;
-        this.imageHeight = DistantTransportMenu.INVENTORY_Y + 82;
+        this.imageWidth = 184;
+        this.imageHeight = DistantTransportMenu.INVENTORY_Y + 86;
         this.inventoryLabelY = DistantTransportMenu.INVENTORY_Y - 11;
     }
 
@@ -56,8 +57,7 @@ public class DistantTransportScreen extends AbstractContainerScreen<DistantTrans
         addRenderableWidget(SteampunkButton.brass(x + 133, y + 38, 36, 16, Component.literal(">"), b -> PacketDistributor.sendToServer(
                         new DistantTransportPayload(menu.containerId, DistantTransportPayload.ACTION_CYCLE_TARGET, "", ""))));
 
-        modeButton = addRenderableWidget(SteampunkButton.brass(x + 8, y + 57, 102, 16, modeLabel(), b -> PacketDistributor.sendToServer(
-                        new DistantTransportPayload(menu.containerId, DistantTransportPayload.ACTION_TOGGLE_MODE, "", ""))));
+        modeButton = addRenderableWidget(SteampunkButton.brass(x + 8, y + 57, 108, 16, modeLabel(), b -> toggleModeDropdown()));
 
         menu.setOnNamesSynced(() -> {
             if (nameBox != null && !nameBox.isFocused()) nameBox.setValue(menu.getSyncedStationName());
@@ -65,12 +65,31 @@ public class DistantTransportScreen extends AbstractContainerScreen<DistantTrans
         });
     }
 
+    private void toggleModeDropdown() {
+        if (modeDropdown != null) {
+            modeDropdown = null;
+            return;
+        }
+        int cur = menu.getData(DistantTransportBlockEntity.DATA_MODE) != 0 ? 1 : 0;
+        java.util.List<SteampunkDropdown.Option> opts = java.util.List.of(
+                new SteampunkDropdown.Option(Component.translatable("golemmancy.screen.distant.mode_send"), null),
+                new SteampunkDropdown.Option(Component.translatable("golemmancy.screen.distant.mode_receive"), null)
+        );
+        modeDropdown = new SteampunkDropdown(leftPos + 8, topPos + 57, 16, 128, width, height, opts, cur, target -> {
+            modeDropdown = null;
+            if (target != cur) {
+                PacketDistributor.sendToServer(
+                        new DistantTransportPayload(menu.containerId, DistantTransportPayload.ACTION_TOGGLE_MODE, "", ""));
+            }
+        });
+    }
+
     private Component modeLabel() {
         boolean receive = menu.getData(DistantTransportBlockEntity.DATA_MODE) != 0;
-        String text = Component.translatable(receive
+        Component lbl = Component.translatable(receive
                 ? "golemmancy.screen.distant.mode_receive"
-                : "golemmancy.screen.distant.mode_send").getString();
-        return Component.literal(ScreenText.fit(font, text, 94));
+                : "golemmancy.screen.distant.mode_send");
+        return SteampunkDropdown.selectLabel(lbl, modeDropdown != null);
     }
 
     private void sendSaveNames() {
@@ -82,7 +101,10 @@ public class DistantTransportScreen extends AbstractContainerScreen<DistantTrans
     @Override
     protected void containerTick() {
         super.containerTick();
-        if (modeButton != null) modeButton.setMessage(modeLabel());
+        if (modeButton != null) {
+            modeButton.setSelected(modeDropdown != null);
+            modeButton.setMessage(modeLabel());
+        }
     }
 
     @Override
@@ -110,6 +132,11 @@ public class DistantTransportScreen extends AbstractContainerScreen<DistantTrans
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (modeDropdown != null) {
+            if (modeDropdown.mouseClicked(mouseX, mouseY, button)) return true;
+            modeDropdown = null;
+            return true;
+        }
         boolean handled = super.mouseClicked(mouseX, mouseY, button);
         if (nameBox != null && !nameBox.isMouseOver(mouseX, mouseY)) nameBox.setFocused(false);
         if (targetBox != null && !targetBox.isMouseOver(mouseX, mouseY)) targetBox.setFocused(false);
@@ -182,7 +209,7 @@ public class DistantTransportScreen extends AbstractContainerScreen<DistantTrans
         Component info = crossDim
                 ? Component.translatable("golemmancy.screen.distant.cross_dim", DistantTransportBlockEntity.CROSS_DIM_RF)
                 : Component.translatable("golemmancy.screen.distant.batch", balloons, balloons * DistantTransportBlockEntity.ITEMS_PER_BALLOON);
-        ScreenText.drawFitted(graphics, font, info, 8, 108, imageWidth - 16, crossDim ? 0x6B2D8F : SteampunkUi.TEXT_MUTED, false);
+        ScreenText.drawFitted(graphics, font, info, 8, 108, imageWidth - 16, crossDim ? SteampunkUi.TEXT_ACCENT : SteampunkUi.TEXT_MUTED, false);
 
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
     }
@@ -190,6 +217,10 @@ public class DistantTransportScreen extends AbstractContainerScreen<DistantTrans
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
+        if (modeDropdown != null) {
+            modeDropdown.render(graphics, font, mouseX, mouseY);
+            return;
+        }
         renderTooltip(graphics, mouseX, mouseY);
     }
 

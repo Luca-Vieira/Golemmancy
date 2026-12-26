@@ -1,139 +1,561 @@
 {
   "textures": {
-    "wool": "minecraft:block/white_wool",
-    "particle": "minecraft:block/white_wool",
-    "eye": "minecraft:block/black_wool"
+    "wool": "golemmancy:block/golem/wool_body",
+    "face": "golemmancy:block/golem/wool_face",
+    "basket": "golemmancy:block/golem/wool_basket",
+    "brass": "golemmancy:block/golem/brass_key",
+    "particle": "golemmancy:block/golem/wool_body"
   },
   "elements": [
     {
-      "name": "balloon",
+      "name": "balloon_main",
       "from": [
         3,
-        4,
+        5,
         3
       ],
       "to": [
         13,
-        14,
+        15,
         13
       ],
       "faces": {
         "north": {
-          "texture": "#wool"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#face"
         },
         "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
           "texture": "#wool"
         },
         "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
           "texture": "#wool"
         },
         "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
           "texture": "#wool"
         },
         "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
           "texture": "#wool"
         },
         "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
           "texture": "#wool"
         }
       }
     },
     {
-      "name": "knot",
+      "name": "crown_ring",
       "from": [
-        7,
-        3,
-        7
+        5.5,
+        15,
+        5.5
       ],
       "to": [
-        9,
+        10.5,
+        15.8,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "knot_collar",
+      "from": [
+        6.5,
         4,
-        9
+        6.5
       ],
-      "faces": {
-        "north": {
-          "texture": "#wool"
-        },
-        "south": {
-          "texture": "#wool"
-        },
-        "east": {
-          "texture": "#wool"
-        },
-        "west": {
-          "texture": "#wool"
-        },
-        "up": {
-          "texture": "#wool"
-        },
-        "down": {
-          "texture": "#wool"
-        }
-      }
-    },
-    {
-      "name": "eye_left",
-      "from": [
+      "to": [
+        9.5,
         5,
-        9,
-        2.9
-      ],
-      "to": [
-        7,
-        11,
-        3
+        9.5
       ],
       "faces": {
         "north": {
-          "texture": "#eye"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
         },
         "south": {
-          "texture": "#eye"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
         },
         "east": {
-          "texture": "#eye"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
         },
         "west": {
-          "texture": "#eye"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
         },
         "up": {
-          "texture": "#eye"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
         },
         "down": {
-          "texture": "#eye"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
         }
       }
     },
     {
-      "name": "eye_right",
+      "name": "rope_fl",
       "from": [
-        9,
-        9,
-        2.9
+        6.2,
+        2.5,
+        6.2
       ],
       "to": [
-        11,
-        11,
-        3
+        6.8,
+        4.2,
+        6.8
       ],
       "faces": {
         "north": {
-          "texture": "#eye"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#basket"
         },
         "south": {
-          "texture": "#eye"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#basket"
         },
         "east": {
-          "texture": "#eye"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#basket"
         },
         "west": {
-          "texture": "#eye"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#basket"
         },
         "up": {
-          "texture": "#eye"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#basket"
         },
         "down": {
-          "texture": "#eye"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#basket"
+        }
+      }
+    },
+    {
+      "name": "rope_fr",
+      "from": [
+        9.2,
+        2.5,
+        6.2
+      ],
+      "to": [
+        9.8,
+        4.2,
+        6.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#basket"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#basket"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#basket"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#basket"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#basket"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#basket"
+        }
+      }
+    },
+    {
+      "name": "rope_bl",
+      "from": [
+        6.2,
+        2.5,
+        9.2
+      ],
+      "to": [
+        6.8,
+        4.2,
+        9.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#basket"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#basket"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#basket"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#basket"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#basket"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#basket"
+        }
+      }
+    },
+    {
+      "name": "rope_br",
+      "from": [
+        9.2,
+        2.5,
+        9.2
+      ],
+      "to": [
+        9.8,
+        4.2,
+        9.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#basket"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#basket"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#basket"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#basket"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#basket"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#basket"
+        }
+      }
+    },
+    {
+      "name": "basket_body",
+      "from": [
+        5.5,
+        0,
+        5.5
+      ],
+      "to": [
+        10.5,
+        2.8,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#basket"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#basket"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#basket"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#basket"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#basket"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#basket"
         }
       }
     }

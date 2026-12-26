@@ -1,20 +1,215 @@
 {
   "textures": {
-    "cobble": "minecraft:block/cobblestone",
-    "particle": "minecraft:block/cobblestone"
+    "body": "golemmancy:block/golem/stone_body",
+    "trim": "golemmancy:block/golem/brass_key",
+    "particle": "golemmancy:block/golem/stone_body"
   },
   "elements": [
     {
       "name": "right_arm",
-      "from": [13.5, 5.5, 5.5],
-      "to": [16, 14, 10.5],
+      "from": [
+        13.5,
+        5.5,
+        5.5
+      ],
+      "to": [
+        16,
+        14,
+        10.5
+      ],
       "faces": {
-        "north": {"texture": "#cobble"},
-        "south": {"texture": "#cobble"},
-        "east": {"texture": "#cobble"},
-        "west": {"texture": "#cobble"},
-        "up": {"texture": "#cobble"},
-        "down": {"texture": "#cobble"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
+        }
+      }
+    },
+    {
+      "name": "right_arm_cuff",
+      "from": [
+        13.25,
+        6.0,
+        5.25
+      ],
+      "to": [
+        16.25,
+        7.5,
+        10.75
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        }
+      }
+    },
+    {
+      "name": "right_arm_cap",
+      "from": [
+        13.25,
+        12.2,
+        5.25
+      ],
+      "to": [
+        16.25,
+        14.2,
+        10.75
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        }
       }
     }
   ]

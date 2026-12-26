@@ -1,12 +1,14 @@
 {
   "textures": {
-    "side": "minecraft:block/hay_block_side",
-    "top": "minecraft:block/hay_block_top",
-    "particle": "minecraft:block/hay_block_side"
+    "body": "golemmancy:block/golem/straw_body",
+    "torso": "golemmancy:block/golem/straw_torso",
+    "trim": "golemmancy:block/golem/leather_dark",
+    "key": "golemmancy:block/golem/brass_key",
+    "particle": "golemmancy:block/golem/straw_body"
   },
   "elements": [
     {
-      "name": "body",
+      "name": "torso_main",
       "from": [
         4,
         5,
@@ -19,22 +21,472 @@
       ],
       "faces": {
         "north": {
-          "texture": "#side"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#torso"
         },
         "south": {
-          "texture": "#side"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
         },
         "east": {
-          "texture": "#side"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
         },
         "west": {
-          "texture": "#side"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
         },
         "up": {
-          "texture": "#top"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
         },
         "down": {
-          "texture": "#top"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
+        }
+      }
+    },
+    {
+      "name": "scarf",
+      "from": [
+        3.8,
+        10.6,
+        4.7
+      ],
+      "to": [
+        12.2,
+        11.9,
+        11.3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        }
+      }
+    },
+    {
+      "name": "key_stem",
+      "from": [
+        7.4,
+        7.9,
+        11
+      ],
+      "to": [
+        8.6,
+        9.1,
+        13.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#key"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#key"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#key"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#key"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#key"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#key"
+        }
+      }
+    },
+    {
+      "name": "key_ring_top",
+      "from": [
+        6.2,
+        9.1,
+        12.4
+      ],
+      "to": [
+        9.8,
+        10.3,
+        13.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#key"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#key"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#key"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#key"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#key"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#key"
+        }
+      }
+    },
+    {
+      "name": "key_ring_bot",
+      "from": [
+        6.2,
+        6.7,
+        12.4
+      ],
+      "to": [
+        9.8,
+        7.9,
+        13.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#key"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#key"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#key"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#key"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#key"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#key"
+        }
+      }
+    },
+    {
+      "name": "key_ring_l",
+      "from": [
+        6.2,
+        7.9,
+        12.4
+      ],
+      "to": [
+        7.2,
+        9.1,
+        13.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#key"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#key"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#key"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#key"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#key"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#key"
+        }
+      }
+    },
+    {
+      "name": "key_ring_r",
+      "from": [
+        8.8,
+        7.9,
+        12.4
+      ],
+      "to": [
+        9.8,
+        9.1,
+        13.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#key"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#key"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#key"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#key"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#key"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#key"
         }
       }
     }

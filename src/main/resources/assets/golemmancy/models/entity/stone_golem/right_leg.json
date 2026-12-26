@@ -1,20 +1,146 @@
 {
   "textures": {
-    "stone": "minecraft:block/stone_bricks",
-    "particle": "minecraft:block/stone"
+    "body": "golemmancy:block/golem/stone_body",
+    "trim": "golemmancy:block/golem/brass_key",
+    "particle": "golemmancy:block/golem/stone_body"
   },
   "elements": [
     {
       "name": "right_leg",
-      "from": [8.5, 0, 5.5],
-      "to": [12.5, 5, 10.5],
+      "from": [
+        8.5,
+        1.2,
+        5.5
+      ],
+      "to": [
+        12.5,
+        5,
+        10.5
+      ],
       "faces": {
-        "north": {"texture": "#stone"},
-        "south": {"texture": "#stone"},
-        "east": {"texture": "#stone"},
-        "west": {"texture": "#stone"},
-        "up": {"texture": "#stone"},
-        "down": {"texture": "#stone"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
+        }
+      }
+    },
+    {
+      "name": "right_leg_boot",
+      "from": [
+        8.25,
+        0,
+        4.9
+      ],
+      "to": [
+        12.75,
+        1.5,
+        10.75
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        }
       }
     }
   ]

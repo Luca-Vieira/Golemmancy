@@ -3,21 +3,16 @@
   "animations": {
     "idle": {
       "loop": true,
-      "animation_length": 4.0,
+      "animation_length": 3.0,
       "bones": {
-        "roda_principal": {
+        "roda": {
           "rotation": {
             "0.0": [
               0,
               0,
               0
             ],
-            "2.0": [
-              4,
-              0,
-              0
-            ],
-            "4.0": [
+            "3.0": [
               0,
               0,
               0
@@ -30,7 +25,7 @@
       "loop": true,
       "animation_length": 1.6,
       "bones": {
-        "roda_principal": {
+        "roda": {
           "rotation": {
             "0.0": [
               0,
@@ -43,72 +38,44 @@
               0
             ]
           }
-        },
-        "engrenagem_traseira": {
-          "rotation": {
-            "0.0": [
-              0,
-              0,
-              0
-            ],
-            "1.6": [
-              0,
-              0,
-              -360
-            ]
-          }
         }
       }
     },
     "form": {
-      "animation_length": 0.5,
+      "animation_length": 0.45,
       "bones": {
-        "roda_principal": {
+        "roda": {
           "scale": {
             "0.0": [
               0.7,
               0.7,
               0.7
             ],
-            "0.5": [
+            "0.45": [
               1,
               1,
               1
-            ]
-          }
-        },
-        "engrenagem_traseira": {
-          "rotation": {
-            "0.0": [
-              0,
-              0,
-              -90
-            ],
-            "0.5": [
-              0,
-              0,
-              0
             ]
           }
         }
       }
     },
     "done": {
-      "animation_length": 0.35,
+      "animation_length": 0.3,
       "bones": {
-        "engrenagem_traseira": {
+        "roda": {
           "scale": {
             "0.0": [
               1,
               1,
               1
             ],
-            "0.18": [
-              1.12,
-              1.12,
-              1.12
+            "0.15": [
+              1.06,
+              1.06,
+              1.06
             ],
-            "0.35": [
+            "0.3": [
               1,
               1,
               1

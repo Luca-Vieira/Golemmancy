@@ -1,62 +1,217 @@
 {
   "textures": {
-    "copper": "minecraft:block/cut_copper",
-    "top": "minecraft:block/chiseled_copper",
-    "eye": "minecraft:block/oxidized_copper",
-    "rod": "minecraft:block/copper_block",
-    "particle": "minecraft:block/copper_block"
+    "body": "golemmancy:block/golem/copper_body",
+    "face": "golemmancy:block/golem/copper_face",
+    "trim": "golemmancy:block/golem/brass_key",
+    "key": "golemmancy:block/golem/brass_key",
+    "particle": "golemmancy:block/golem/copper_body"
   },
   "elements": [
     {
-      "name": "head",
-      "from": [5, 0, 5],
-      "to": [11, 5.5, 11],
+      "name": "head_main",
+      "from": [
+        5,
+        0,
+        5
+      ],
+      "to": [
+        11,
+        5.5,
+        11
+      ],
       "faces": {
-        "north": {"texture": "#copper"},
-        "south": {"texture": "#copper"},
-        "east": {"texture": "#copper"},
-        "west": {"texture": "#copper"},
-        "up": {"texture": "#top"},
-        "down": {"texture": "#top"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#face"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
+        }
       }
     },
     {
-      "name": "antenna",
-      "from": [7.5, 5.5, 7.5],
-      "to": [8.5, 8.5, 8.5],
+      "name": "antenna_rod",
+      "from": [
+        7.5,
+        5.5,
+        7.5
+      ],
+      "to": [
+        8.5,
+        8.4,
+        8.5
+      ],
       "faces": {
-        "north": {"texture": "#rod"},
-        "south": {"texture": "#rod"},
-        "east": {"texture": "#rod"},
-        "west": {"texture": "#rod"},
-        "up": {"texture": "#eye"},
-        "down": {"texture": "#rod"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        }
       }
     },
     {
-      "name": "left_eye",
-      "from": [6, 2.5, 4.5],
-      "to": [7, 3.5, 5],
+      "name": "antenna_tip",
+      "from": [
+        7.1,
+        8.2,
+        7.1
+      ],
+      "to": [
+        8.9,
+        9.8,
+        8.9
+      ],
       "faces": {
-        "north": {"texture": "#eye"},
-        "south": {"texture": "#eye"},
-        "east": {"texture": "#eye"},
-        "west": {"texture": "#eye"},
-        "up": {"texture": "#eye"},
-        "down": {"texture": "#eye"}
-      }
-    },
-    {
-      "name": "right_eye",
-      "from": [9, 2.5, 4.5],
-      "to": [10, 3.5, 5],
-      "faces": {
-        "north": {"texture": "#eye"},
-        "south": {"texture": "#eye"},
-        "east": {"texture": "#eye"},
-        "west": {"texture": "#eye"},
-        "up": {"texture": "#eye"},
-        "down": {"texture": "#eye"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#torso"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#torso"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#torso"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#torso"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#torso"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#torso"
+        }
       }
     }
   ]

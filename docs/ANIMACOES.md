@@ -2,7 +2,7 @@
 
 Legenda: ✅ decidido · 💡 sugestão minha, ainda não aprovada · 🔨 já existe no jogo
 
-> Situação: **🔨 integrado com otimização de oclusão e frustum culling para todas as estruturas multibloco, upgrades e para a chefe Golem Mãe!** A biblioteca **GeckoLib 4.9.3** (Minecraft 1.21.1 + NeoForge) já está no projeto, com **12 estruturas animadas** (Fornão, Manivela, Gerador de Energia, Carregador, 3 Bombas, Suqueira, Decantador, Montadora, Mineradora Inicial e Processador de Madeira) + **Golem Mãe**, além de **70 sprites pixel-art 32×32** para os itens do mod.
+> Situação: **🔨 integrado com otimização de oclusão e frustum culling para todas as estruturas multibloco, upgrades e para a chefe Golem Mãe!** A biblioteca **GeckoLib 4.9.3** (Minecraft 1.21.1 + NeoForge) já está no projeto, com **12 estruturas animadas simplificadas a exatamente 1 componente animado (osso) cada** (Fornão, Manivela, Gerador de Energia, Carregador, 3 Bombas, Suqueira, Decantador, Montadora, Mineradora Inicial e Processador de Madeira) + **Golem Mãe**, além de **70 sprites pixel-art 16×16 nítidos** para os itens do mod e **24 texturas próprias 16×16** para os 7 golems remodelados.
 
 ---
 
@@ -86,7 +86,7 @@ O jogo escolhe a animação pelo **estado da estrutura**. Basta dar estes nomes 
 ## 4. Regras de desempenho 🔨
 
 1. **Parte parada no Chunk Mesh (`formed_model`):** toda a carcaça de cada estrutura é desenhada pelo motor estático de chunks do Minecraft (**custo zero por quadro**).
-2. **Só as peças móveis na GeckoLib:** rodas, engrenagens, pistões, brocas, serras e colunas de líquido (6–14 cubos e texturas `64×64` compactas em `entityCutoutNoCull`, sem translucência cara).
+2. **Apenas 1 componente animado (osso) por estrutura na GeckoLib:** cada estrutura tem somente **1 peça móvel principal** (ex.: `chamas` no Fornão, `eixo_roda` na Manivela, `roda` no Gerador, `engrenagem` no Carregador, `liquido` nas 3 Bombas, `prensa` na Suqueira, `agitador` no Decantador, `braco` na Montadora, `broca` na Mineradora Inicial e `serra` no Processador de Madeira) — mínimo de cubos e máximo de FPS, em `entityCutoutNoCull`.
 3. **Frustum Culling apertado em cache:** cada controlador guarda sua `AABB` exata em cache (`getCachedAnimatedRenderBox`), sem alocar objetos por quadro.
 4. **Occlusion Culling leve em cache:** acima de `10` blocos de distância, estruturas completamente atrás de paredes sólidas (até 5 raios visuais cacheados por ~8–11 ticks ou até a câmera se mover > 1,5 bloco) **pulam 100% da renderização GeckoLib**.
 5. **Distância máxima (`max_distance`)** com cálculo em primitivas (zero alocações por quadro) e animação rodando só no cliente (zero peso no servidor).
@@ -107,7 +107,7 @@ O jogo escolhe a animação pelo **estado da estrutura**. Basta dar estes nomes 
 4. ✅ Testes automáticos (`AnimatedStructureGameTests`: Fornão, Manivela e estrutura sem animação) + todos os 146 testes passando sem piora de desempenho.
 5. ✅ Duas estruturas animadas prontas para teste e como molde no Blockbench: **Fornão** (`great_furnace`: portinha frontal, chamas pulsantes e aba da chaminé com `idle`/`working`/`form`/`done`) e **Manivela** (`crank_upgrade`: roda/alavanca girando em `working`).
 6. ✅ **Golem Mãe animada com GeckoLib** (`MotherGolem` implementa `GeoEntity`, `MotherGolemGeoModel` + `MotherGolemRenderer` com 5 animações: `idle`, `walk`, `attack`, `slam`, `summon`).
-7. ✅ **Otimização do renderizador + Leva 1 de 10 estruturas animadas (Etapa 25):** Occlusion Culling temporal em cache + Frustum Culling por AABB em cache + `formed_model` estático e `animated_model` GeckoLib para **Gerador de Energia** (roda grande + engrenagem), **Carregador** (engrenagem + bobinas), **Bombas de Suco / Água / Lava** (pistão + coluna de líquido subindo/descendo + engrenagem), **Suqueira** (prensa + suco na cuba + engrenagem), **Decantador** (agitador + líquido oscilando), **Montadora de Golems** (2 braços articulados + engrenagem + núcleo), **Mineradora Inicial** (broca girando/descendo + engrenagem) e **Processador de Madeira** (serra circular + engrenagem).
+7. ✅ **Otimização do renderizador + 12 estruturas simplificadas a 1 componente animado (Etapas 25–27):** Occlusion Culling temporal em cache + Frustum Culling por AABB em cache + `formed_model` estático e `animated_model` GeckoLib com **exatamente 1 osso animado** em cada estrutura: **Fornão** (`chamas`), **Manivela** (`eixo_roda`), **Gerador de Energia** (`roda`), **Carregador** (`engrenagem`), **Bombas de Suco / Água / Lava** (`liquido` subindo/descendo), **Suqueira** (`prensa`), **Decantador** (`agitador`), **Montadora de Golems** (`braco`), **Mineradora Inicial** (`broca`) e **Processador de Madeira** (`serra`).
 
 ## Perguntas em aberto (próximos passos)
 

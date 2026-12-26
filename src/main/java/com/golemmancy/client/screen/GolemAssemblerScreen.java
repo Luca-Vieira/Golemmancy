@@ -1,6 +1,9 @@
 package com.golemmancy.client.screen;
 
+import java.util.ArrayList;
 import java.util.List;
+
+import javax.annotation.Nullable;
 
 import com.golemmancy.structure.StationStatus;
 import com.golemmancy.structure.assembler.GolemAssemblerBlockEntity;
@@ -9,31 +12,36 @@ import com.golemmancy.structure.assembler.GolemAssemblerRecipes;
 import com.golemmancy.structure.assembler.GolemAssemblyRecipe;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 
-/** Tela da Montadora de Golems: seletor de receita (inclusive customizadas), catalisador, progresso e saídas. */
+/** Tela da Montadora de Golems em tema Steampunk com menu suspenso listando todas as receitas. */
 public class GolemAssemblerScreen extends AbstractContainerScreen<GolemAssemblerMenu> {
-    private static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");
+    private SteampunkButton recipeSelectBtn;
+    @Nullable private SteampunkDropdown dropdown;
 
     public GolemAssemblerScreen(GolemAssemblerMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageHeight = GolemAssemblerMenu.INVENTORY_Y + 82;
+        this.imageWidth = 182;
+        this.imageHeight = GolemAssemblerMenu.INVENTORY_Y + 86;
         this.inventoryLabelY = GolemAssemblerMenu.INVENTORY_Y - 11;
     }
 
     @Override
     protected void init() {
         super.init();
-        addRenderableWidget(SteampunkButton.brass(leftPos + 8, topPos + 18, 16, 16, Component.literal("<"), b -> press(GolemAssemblerMenu.BUTTON_PREV)));
-        addRenderableWidget(SteampunkButton.brass(leftPos + 134, topPos + 18, 16, 16, Component.literal(">"), b -> press(GolemAssemblerMenu.BUTTON_NEXT)));
-        addRenderableWidget(SteampunkButton.brass(leftPos + 152, topPos + 18, 16, 16, Component.literal("×"), b -> press(GolemAssemblerMenu.BUTTON_CLEAR)));
+        dropdown = null;
+        recipeSelectBtn = addRenderableWidget(SteampunkButton.brass(leftPos + 8, topPos + 19, imageWidth - 36, 16,
+                currentRecipeLabel(), b -> toggleDropdown()));
+        addRenderableWidget(SteampunkButton.copper(leftPos + imageWidth - 26, topPos + 19, 18, 16,
+                Component.literal("×"), b -> {
+                    dropdown = null;
+                    press(GolemAssemblerMenu.BUTTON_CLEAR);
+                }));
     }
 
     private void press(int id) {
@@ -49,9 +57,73 @@ public class GolemAssemblerScreen extends AbstractContainerScreen<GolemAssembler
         return holder == null ? null : holder.value();
     }
 
+    private Component currentRecipeLabel() {
+        GolemAssemblyRecipe r = selectedRecipe();
+        Component name = r == null ? Component.translatable("golemmancy.screen.assembler.none") : r.result().getHoverName();
+        return SteampunkDropdown.selectLabel(name, dropdown != null);
+    }
+
+    private void toggleDropdown() {
+        if (dropdown != null) {
+            dropdown = null;
+            return;
+        }
+        if (minecraft == null || minecraft.level == null) return;
+        List<RecipeHolder<GolemAssemblyRecipe>> all = GolemAssemblerRecipes.all(minecraft.level);
+        if (all.isEmpty()) return;
+        int cur = menu.getData(GolemAssemblerBlockEntity.DATA_RECIPE);
+        List<SteampunkDropdown.Option> opts = new ArrayList<>(all.size());
+        for (RecipeHolder<GolemAssemblyRecipe> h : all) {
+            GolemAssemblyRecipe r = h.value();
+            StringBuilder desc = new StringBuilder();
+            for (int i = 0; i < r.ingredients().size(); i++) {
+                ItemStack[] items = r.ingredients().get(i).getItems();
+                if (items.length == 0) continue;
+                if (!desc.isEmpty()) desc.append(" + ");
+                desc.append(r.ingredients().get(i).count()).append("× ").append(items[0].getHoverName().getString());
+            }
+            opts.add(new SteampunkDropdown.Option(r.result().getHoverName(),
+                    desc.isEmpty() ? null : Component.literal(desc.toString())));
+        }
+        dropdown = new SteampunkDropdown(leftPos + 8, topPos + 19, 16, imageWidth - 16,
+                width, height, opts, Math.clamp(cur, 0, all.size() - 1), target -> {
+                    dropdown = null;
+                    press(GolemAssemblerMenu.BUTTON_SELECT_BASE + target);
+                });
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (dropdown != null) {
+            if (dropdown.mouseClicked(mouseX, mouseY, button)) return true;
+            dropdown = null;
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (dropdown != null && dropdown.mouseScrolled(mouseX, mouseY, scrollY)) return true;
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        if (recipeSelectBtn != null) {
+            recipeSelectBtn.setSelected(dropdown != null);
+            recipeSelectBtn.setMessage(currentRecipeLabel());
+        }
+    }
+
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
+        if (dropdown != null) {
+            dropdown.render(graphics, font, mouseX, mouseY);
+            return;
+        }
         renderTooltip(graphics, mouseX, mouseY);
     }
 
@@ -61,20 +133,13 @@ public class GolemAssemblerScreen extends AbstractContainerScreen<GolemAssembler
         int y = topPos;
         SteampunkUi.drawPanel(graphics, x, y, imageWidth, imageHeight, 14);
 
-        // Caixa da receita selecionada.
-        graphics.fill(x + 26, y + 18, x + 132, y + 34, 0xFF1A1513);
-
         for (var slot : menu.slots) {
             SteampunkUi.drawSlot(graphics, x + slot.x - 1, y + slot.y - 1);
         }
-        // Borda dourada no espaço opcional de catalisador.
-        graphics.renderOutline(x + GolemAssemblerMenu.CATALYST_X - 2, y + GolemAssemblerMenu.CATALYST_Y - 2, 20, 20, 0xFFC8A040);
+        SteampunkUi.drawGoldSlot(graphics, x + GolemAssemblerMenu.CATALYST_X - 1, y + GolemAssemblerMenu.CATALYST_Y - 1);
 
         GolemAssemblyRecipe recipe = selectedRecipe();
         if (recipe != null) {
-            // Desenha o ícone do resultado e os ingredientes necessários acima dos 4 espaços de entrada.
-            ItemStack result = recipe.result();
-            graphics.renderFakeItem(result, x + 28, y + 18);
             List<SizedIngredient> reqs = recipe.ingredients();
             long cycle = minecraft != null && minecraft.level != null ? minecraft.level.getGameTime() / 20L : 0L;
             for (int i = 0; i < reqs.size() && i < GolemAssemblerBlockEntity.INPUT_COUNT; i++) {
@@ -88,19 +153,10 @@ public class GolemAssemblerScreen extends AbstractContainerScreen<GolemAssembler
             }
         }
 
-        // Barra horizontal de progresso entre entradas e saídas.
-        int bx = x + 94;
-        int by = y + GolemAssemblerMenu.INPUT_Y + 4;
-        int bw = 28;
-        int bh = 8;
-        graphics.fill(bx - 1, by - 1, bx + bw + 1, by + bh + 1, 0xFF5A3720);
-        graphics.fill(bx, by, bx + bw, by + bh, 0xFF1A1513);
         int progress = menu.getData(GolemAssemblerBlockEntity.DATA_PROGRESS);
         int total = Math.max(1, menu.getData(GolemAssemblerBlockEntity.DATA_TOTAL));
-        int fill = Math.clamp((int) ((long) progress * bw / total), 0, bw);
-        if (fill > 0) {
-            graphics.fill(bx, by, bx + fill, by + bh, 0xFF3FA656);
-        }
+        SteampunkUi.drawHorizontalBar(graphics, x + 94, y + GolemAssemblerMenu.INPUT_Y + 4, 28, 8,
+                (float) progress / total, 0xFF66E070, 0xFF2B8A38);
     }
 
     @Override
@@ -110,14 +166,8 @@ public class GolemAssemblerScreen extends AbstractContainerScreen<GolemAssembler
                 imageWidth, titleLabelX, titleLabelY);
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
 
-        GolemAssemblyRecipe recipe = selectedRecipe();
-        if (recipe == null) {
-            ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.assembler.none"),
-                    30, 22, 100, 0xE0E0E0, true);
-        } else {
-            ScreenText.drawFitted(graphics, font, recipe.result().getHoverName(),
-                    46, 22, 82, 0xFFFFFF, true);
-        }
+        ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.assembler.catalyst"),
+                GolemAssemblerMenu.CATALYST_X - 2, GolemAssemblerMenu.CATALYST_Y - 11, 56, SteampunkUi.TEXT_ACCENT, false);
     }
 
     @Override
@@ -125,14 +175,6 @@ public class GolemAssemblerScreen extends AbstractContainerScreen<GolemAssembler
         if (ScreenText.renderHeaderTooltipIfTruncated(graphics, font, title,
                 StationStatus.byId(menu.getData(GolemAssemblerBlockEntity.DATA_STATUS)),
                 leftPos, topPos, imageWidth, titleLabelX, titleLabelY, mouseX, mouseY)) {
-            return;
-        }
-        if (menu.getCarried().isEmpty() && hoveredSlot != null
-                && hoveredSlot.index == GolemAssemblerBlockEntity.CATALYST_SLOT && !hoveredSlot.hasItem()) {
-            graphics.renderComponentTooltip(font, List.of(
-                    Component.translatable("golemmancy.screen.assembler.catalyst"),
-                    Component.translatable("golemmancy.screen.assembler.catalyst.redstone"),
-                    Component.translatable("golemmancy.screen.assembler.catalyst.glowstone")), mouseX, mouseY);
             return;
         }
         super.renderTooltip(graphics, mouseX, mouseY);

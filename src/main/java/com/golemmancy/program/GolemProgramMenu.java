@@ -19,8 +19,9 @@ import net.minecraft.world.item.ItemStack;
  * waypoints, carregador e estrutura) para facilitar a escolha nos menus suspensos.
  */
 public class GolemProgramMenu extends AbstractContainerMenu {
-    public static final int PLAYER_INV_X = 62;
-    public static final int PLAYER_INV_Y = 158;
+    public static final int PLAYER_INV_X = 77;
+    public static final int PLAYER_INV_Y = 170;
+    public static final int BUTTON_BACK = 1;
 
     private final int golemEntityId;
     private final String golemName;
@@ -128,6 +129,15 @@ public class GolemProgramMenu extends AbstractContainerMenu {
 
     public void setClientProgram(GolemProgram program) {
         this.clientProgram = program;
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (id == BUTTON_BACK && golem != null && golem.isAlive()) {
+            golem.openPartsMenu(player);
+            return true;
+        }
+        return false;
     }
 
     @Override

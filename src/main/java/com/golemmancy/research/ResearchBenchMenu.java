@@ -77,9 +77,15 @@ public class ResearchBenchMenu extends AbstractContainerMenu {
         return data.get(index);
     }
 
+    public static final int BUTTON_SELECT_BASE = 100;
+
     @Override
     public boolean clickMenuButton(Player player, int id) {
         if (bench == null) return false;
+        if (id >= BUTTON_SELECT_BASE) {
+            bench.selectNode(id - BUTTON_SELECT_BASE);
+            return true;
+        }
         if (id == BUTTON_PREV) {
             bench.cycleNode(-1);
             return true;

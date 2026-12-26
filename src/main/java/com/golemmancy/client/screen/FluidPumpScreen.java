@@ -21,6 +21,7 @@ public class FluidPumpScreen extends AbstractContainerScreen<FluidPumpMenu> {
 
     public FluidPumpScreen(FluidPumpMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
+        this.imageWidth = 182;
         this.imageHeight = 166;
         this.inventoryLabelY = 72;
     }

@@ -1042,5 +1042,7 @@
   "golemmancy.jei.electrifier.diamond.title": "Comprimir: 4 Carvões → 1 Diamante (6.000 RF)",
   "golemmancy.jei.electrifier.redstone.title": "Ionizar: 2 Pedras Luminosas → 4 Redstones (2.000 RF)",
   "golemmancy.jei.electrifier.core.title": "Condensar: 2 Essências → 1 Núcleo de Blob (5.000 RF)",
-  "golemmancy.jei.aquatic.rare.title": "Farm Aquática: Drops Raros com Suco (2×)"
+  "golemmancy.jei.aquatic.rare.title": "Farm Aquática: Drops Raros com Suco (2×)",
+  "golemmancy.screen.program.back": "◀ Voltar",
+  "golemmancy.screen.table.adv_btn": "Receita RF/mB"
 }

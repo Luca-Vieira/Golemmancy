@@ -1,5 +1,9 @@
 package com.golemmancy.client.screen;
 
+import java.util.List;
+
+import javax.annotation.Nullable;
+
 import com.golemmancy.registry.ModItems;
 import com.golemmancy.structure.StationStatus;
 import com.golemmancy.structure.brain.BrainCultivatorBlockEntity;
@@ -7,51 +11,93 @@ import com.golemmancy.structure.brain.BrainCultivatorMenu;
 import com.golemmancy.structure.upgrade.StructureUpgrades;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** Tela do Cultivador de Cérebros: escolhe Cérebro Simples ou Avançado e mostra bônus de Pesquisa/Upgrades. */
+/** Tela do Cultivador de Cérebros em tema Steampunk com menu suspenso Simples / Avançado. */
 public class BrainCultivatorScreen extends AbstractContainerScreen<BrainCultivatorMenu> {
-    private static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");
-
-    private Button modeButton;
+    private SteampunkButton modeButton;
+    @Nullable private SteampunkDropdown dropdown;
 
     public BrainCultivatorScreen(BrainCultivatorMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageHeight = BrainCultivatorMenu.INVENTORY_Y + 82;
+        this.imageWidth = 182;
+        this.imageHeight = BrainCultivatorMenu.INVENTORY_Y + 86;
         this.inventoryLabelY = BrainCultivatorMenu.INVENTORY_Y - 11;
     }
 
     @Override
     protected void init() {
         super.init();
-        modeButton = addRenderableWidget(SteampunkButton.brass(leftPos + 8, topPos + 18, 160, 16, modeLabel(), b -> {
-            if (minecraft != null && minecraft.gameMode != null) {
-                minecraft.gameMode.handleInventoryButtonClick(menu.containerId, BrainCultivatorMenu.BUTTON_TOGGLE_MODE);
-            }
-        }));
+        dropdown = null;
+        modeButton = addRenderableWidget(SteampunkButton.brass(leftPos + 8, topPos + 19, imageWidth - 16, 16,
+                modeLabel(), b -> toggleDropdown()));
+    }
+
+    private int currentMode() {
+        return menu.getData(BrainCultivatorBlockEntity.DATA_MODE) == BrainCultivatorBlockEntity.MODE_ADVANCED ? 1 : 0;
     }
 
     private Component modeLabel() {
-        boolean adv = menu.getData(BrainCultivatorBlockEntity.DATA_MODE) == BrainCultivatorBlockEntity.MODE_ADVANCED;
-        return Component.translatable(adv ? "golemmancy.screen.brain.mode_advanced"
-                : "golemmancy.screen.brain.mode_simple");
+        boolean adv = currentMode() == 1;
+        return SteampunkDropdown.selectLabel(
+                Component.translatable(adv ? "golemmancy.screen.brain.mode_advanced"
+                        : "golemmancy.screen.brain.mode_simple"),
+                dropdown != null);
+    }
+
+    private void toggleDropdown() {
+        if (dropdown != null) {
+            dropdown = null;
+            return;
+        }
+        int cur = currentMode();
+        List<SteampunkDropdown.Option> opts = List.of(
+                new SteampunkDropdown.Option(
+                        Component.translatable("golemmancy.screen.brain.mode_simple"),
+                        Component.translatable("golemmancy.screen.brain.req_simple")),
+                new SteampunkDropdown.Option(
+                        Component.translatable("golemmancy.screen.brain.mode_advanced"),
+                        Component.translatable("golemmancy.screen.brain.req_advanced"))
+        );
+        dropdown = new SteampunkDropdown(leftPos + 8, topPos + 19, 16, imageWidth - 16,
+                width, height, opts, cur, target -> {
+                    dropdown = null;
+                    if (target != cur && minecraft != null && minecraft.gameMode != null) {
+                        minecraft.gameMode.handleInventoryButtonClick(menu.containerId, BrainCultivatorMenu.BUTTON_TOGGLE_MODE);
+                    }
+                });
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (dropdown != null) {
+            if (dropdown.mouseClicked(mouseX, mouseY, button)) return true;
+            dropdown = null;
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
     protected void containerTick() {
         super.containerTick();
-        if (modeButton != null) modeButton.setMessage(modeLabel());
+        if (modeButton != null) {
+            modeButton.setSelected(dropdown != null);
+            modeButton.setMessage(modeLabel());
+        }
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
+        if (dropdown != null) {
+            dropdown.render(graphics, font, mouseX, mouseY);
+            return;
+        }
         renderTooltip(graphics, mouseX, mouseY);
     }
 
@@ -65,8 +111,7 @@ public class BrainCultivatorScreen extends AbstractContainerScreen<BrainCultivat
             SteampunkUi.drawSlot(graphics, x + slot.x - 1, y + slot.y - 1);
         }
 
-        // Fantasma dos ingredientes quando o slot está vazio.
-        boolean adv = menu.getData(BrainCultivatorBlockEntity.DATA_MODE) == BrainCultivatorBlockEntity.MODE_ADVANCED;
+        boolean adv = currentMode() == 1;
         ItemStack[] ghosts = adv
                 ? new ItemStack[] {new ItemStack(ModItems.SIMPLE_BRAIN.get(), 1), new ItemStack(Items.DIAMOND, 2), new ItemStack(Items.GLOWSTONE_DUST, 4)}
                 : new ItemStack[] {new ItemStack(Items.PAPER, 4), new ItemStack(Items.REDSTONE, 4), new ItemStack(Items.GOLD_INGOT, 2)};
@@ -77,24 +122,16 @@ public class BrainCultivatorScreen extends AbstractContainerScreen<BrainCultivat
                 graphics.renderFakeItem(ghosts[i], sx, sy);
                 graphics.pose().pushPose();
                 graphics.pose().translate(0, 0, 200);
-                graphics.fill(sx, sy, sx + 16, sy + 16, 0xA08B8B8B);
+                graphics.fill(sx, sy, sx + 16, sy + 16, 0x90201A17);
                 graphics.pose().popPose();
             }
         }
 
-        // Barra de progresso entre entradas e saída.
-        int bx = x + 90;
-        int by = y + BrainCultivatorMenu.INPUT_Y + 4;
-        int bw = 38;
-        int bh = 8;
-        graphics.fill(bx - 1, by - 1, bx + bw + 1, by + bh + 1, 0xFF5A3720);
-        graphics.fill(bx, by, bx + bw, by + bh, 0xFF606060);
         int progress = menu.getData(BrainCultivatorBlockEntity.DATA_PROGRESS);
         int total = Math.max(1, menu.getData(BrainCultivatorBlockEntity.DATA_TOTAL));
-        int fill = Math.clamp((int) ((long) progress * bw / total), 0, bw);
-        if (fill > 0) {
-            graphics.fill(bx, by, bx + fill, by + bh, adv ? 0xFF9C4CD4 : 0xFF45A852);
-        }
+        SteampunkUi.drawHorizontalBar(graphics, x + 90, y + BrainCultivatorMenu.INPUT_Y + 4, 38, 8,
+                (float) progress / total,
+                adv ? 0xFFC878F2 : 0xFF6BE078, adv ? 0xFF7B2FB0 : 0xFF2B8A38);
     }
 
     @Override
@@ -104,26 +141,19 @@ public class BrainCultivatorScreen extends AbstractContainerScreen<BrainCultivat
                 imageWidth, titleLabelX, titleLabelY);
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
 
-        boolean adv = menu.getData(BrainCultivatorBlockEntity.DATA_MODE) == BrainCultivatorBlockEntity.MODE_ADVANCED;
+        boolean adv = currentMode() == 1;
         Component req = Component.translatable(adv ? "golemmancy.screen.brain.req_advanced"
                 : "golemmancy.screen.brain.req_simple");
 
-        // Selos à direita (Pesquisa +50%, Manivela +50%).
         int bx = imageWidth - 8;
         if (menu.getData(BrainCultivatorBlockEntity.DATA_BENCH_BONUS) != 0) {
-            String tag = "+50% Pesq";
-            bx -= font.width(tag);
-            graphics.drawString(font, tag, bx, 72, SteampunkUi.TEXT_OK, false);
-            bx -= 4;
+            bx = SteampunkUi.drawBadgeRight(graphics, font, "+50% Pesq", bx, 72, SteampunkUi.TEXT_OK);
         }
         int mask = menu.getData(BrainCultivatorBlockEntity.DATA_UPGRADES);
         if ((mask & StructureUpgrades.MASK_CRANK_ACTIVE) != 0) {
-            String tag = "+50%";
-            bx -= font.width(tag);
-            graphics.drawString(font, tag, bx, 72, SteampunkUi.TEXT_OK, false);
-            bx -= 4;
+            bx = SteampunkUi.drawBadgeRight(graphics, font, "+50%", bx, 72, SteampunkUi.TEXT_OK);
         }
-        ScreenText.drawFitted(graphics, font, req, 8, 72, Math.max(30, bx - 8), 0x1E5E8A, false);
+        ScreenText.drawFitted(graphics, font, req, 8, 72, Math.max(30, bx - 8), SteampunkUi.TEXT_INFO, false);
     }
 
     @Override

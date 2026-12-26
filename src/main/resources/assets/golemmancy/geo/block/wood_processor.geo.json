@@ -4,8 +4,8 @@
     {
       "description": {
         "identifier": "geometry.wood_processor",
-        "texture_width": 128,
-        "texture_height": 128,
+        "texture_width": 64,
+        "texture_height": 64,
         "visible_bounds_width": 4,
         "visible_bounds_height": 4,
         "visible_bounds_offset": [
@@ -16,7 +16,7 @@
       },
       "bones": [
         {
-          "name": "serra_circular",
+          "name": "serra",
           "pivot": [
             0,
             10,
@@ -67,65 +67,7 @@
                 22
               ],
               "uv": [
-                54,
-                0
-              ]
-            }
-          ]
-        },
-        {
-          "name": "engrenagem_serra",
-          "pivot": [
-            0,
-            8,
-            -20
-          ],
-          "cubes": [
-            {
-              "origin": [
-                -5,
-                3,
-                -22
-              ],
-              "size": [
-                10,
-                10,
-                2
-              ],
-              "uv": [
-                103,
-                0
-              ]
-            },
-            {
-              "origin": [
-                -7,
-                6,
-                -22
-              ],
-              "size": [
-                14,
-                4,
-                2
-              ],
-              "uv": [
                 0,
-                33
-              ]
-            },
-            {
-              "origin": [
-                -2,
-                1,
-                -22
-              ],
-              "size": [
-                4,
-                14,
-                2
-              ],
-              "uv": [
-                33,
                 33
               ]
             }

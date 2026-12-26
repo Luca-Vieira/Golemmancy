@@ -62,6 +62,7 @@ public class GolemPartsScreen extends AbstractContainerScreen<GolemPartsMenu> {
 
     public GolemPartsScreen(GolemPartsMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
+        this.imageWidth = 182;
         this.imageHeight = 221;
         this.inventoryLabelY = 125;
     }

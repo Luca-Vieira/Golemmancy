@@ -1,15 +1,15 @@
 {
   "textures": {
-    "side": "minecraft:block/hay_block_side",
-    "top": "minecraft:block/hay_block_top",
-    "particle": "minecraft:block/hay_block_side"
+    "body": "golemmancy:block/golem/straw_body",
+    "trim": "golemmancy:block/golem/leather_dark",
+    "particle": "golemmancy:block/golem/straw_body"
   },
   "elements": [
     {
-      "name": "leg",
+      "name": "left_leg",
       "from": [
         5,
-        0,
+        1.2,
         7
       ],
       "to": [
@@ -19,22 +19,127 @@
       ],
       "faces": {
         "north": {
-          "texture": "#side"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
         },
         "south": {
-          "texture": "#side"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
         },
         "east": {
-          "texture": "#side"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
         },
         "west": {
-          "texture": "#side"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
         },
         "up": {
-          "texture": "#top"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
         },
         "down": {
-          "texture": "#top"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
+        }
+      }
+    },
+    {
+      "name": "left_leg_boot",
+      "from": [
+        4.75,
+        0,
+        6.4
+      ],
+      "to": [
+        7.25,
+        1.5,
+        9.25
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#trim"
         }
       }
     }

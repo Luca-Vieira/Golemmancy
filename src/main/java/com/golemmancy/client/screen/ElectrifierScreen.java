@@ -17,7 +17,8 @@ public class ElectrifierScreen extends AbstractContainerScreen<ElectrifierMenu> 
 
     public ElectrifierScreen(ElectrifierMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageHeight = ElectrifierMenu.INVENTORY_Y + 82;
+        this.imageWidth = 182;
+        this.imageHeight = ElectrifierMenu.INVENTORY_Y + 86;
         this.inventoryLabelY = ElectrifierMenu.INVENTORY_Y - 11;
     }
 

@@ -3,32 +3,7 @@
   "animations": {
     "idle": {
       "loop": true,
-      "animation_length": 4.0,
-      "bones": {
-        "liquido_cuba": {
-          "scale": {
-            "0.0": [
-              1,
-              0.4,
-              1
-            ],
-            "2.0": [
-              1,
-              0.48,
-              1
-            ],
-            "4.0": [
-              1,
-              0.4,
-              1
-            ]
-          }
-        }
-      }
-    },
-    "working": {
-      "loop": true,
-      "animation_length": 1.6,
+      "animation_length": 2.0,
       "bones": {
         "agitador": {
           "rotation": {
@@ -37,50 +12,37 @@
               0,
               0
             ],
-            "1.6": [
+            "2.0": [
               0,
-              360,
+              0,
               0
             ]
           }
-        },
-        "engrenagem_cupula": {
+        }
+      }
+    },
+    "working": {
+      "loop": true,
+      "animation_length": 1.4,
+      "bones": {
+        "agitador": {
           "rotation": {
             "0.0": [
               0,
               0,
               0
             ],
-            "1.6": [
+            "1.4": [
               0,
-              -360,
+              360,
               0
-            ]
-          }
-        },
-        "liquido_cuba": {
-          "scale": {
-            "0.0": [
-              1,
-              0.55,
-              1
-            ],
-            "0.8": [
-              1,
-              1.0,
-              1
-            ],
-            "1.6": [
-              1,
-              0.55,
-              1
             ]
           }
         }
       }
     },
     "form": {
-      "animation_length": 0.5,
+      "animation_length": 0.4,
       "bones": {
         "agitador": {
           "rotation": {
@@ -89,7 +51,7 @@
               -180,
               0
             ],
-            "0.5": [
+            "0.4": [
               0,
               0,
               0
@@ -99,23 +61,23 @@
       }
     },
     "done": {
-      "animation_length": 0.35,
+      "animation_length": 0.3,
       "bones": {
-        "liquido_cuba": {
+        "agitador": {
           "scale": {
             "0.0": [
               1,
-              0.9,
+              1,
               1
             ],
-            "0.18": [
-              1.05,
+            "0.15": [
               1.08,
-              1.05
+              1.08,
+              1.08
             ],
-            "0.35": [
+            "0.3": [
               1,
-              0.75,
+              1,
               1
             ]
           }

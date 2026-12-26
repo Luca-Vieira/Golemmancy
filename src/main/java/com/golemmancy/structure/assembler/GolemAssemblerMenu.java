@@ -102,9 +102,15 @@ public class GolemAssemblerMenu extends AbstractContainerMenu {
         if (assembler != null) assembler.selectRecipe(id);
     }
 
+    public static final int BUTTON_SELECT_BASE = 100;
+
     @Override
     public boolean clickMenuButton(Player player, int id) {
         if (assembler == null) return false;
+        if (id >= BUTTON_SELECT_BASE) {
+            assembler.selectRecipe(id - BUTTON_SELECT_BASE);
+            return true;
+        }
         switch (id) {
             case BUTTON_PREV -> assembler.cycleRecipe(-1);
             case BUTTON_NEXT -> assembler.cycleRecipe(1);

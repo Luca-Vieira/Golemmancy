@@ -21,7 +21,8 @@ public class ConnectorScreen extends AbstractContainerScreen<ConnectorMenu> {
 
     public ConnectorScreen(ConnectorMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageHeight = ConnectorMenu.INVENTORY_Y + 82;
+        this.imageWidth = 182;
+        this.imageHeight = ConnectorMenu.INVENTORY_Y + 86;
         this.inventoryLabelY = ConnectorMenu.INVENTORY_Y - 11;
     }
 

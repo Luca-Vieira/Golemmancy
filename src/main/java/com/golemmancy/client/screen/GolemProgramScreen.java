@@ -28,8 +28,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 public class GolemProgramScreen extends AbstractContainerScreen<GolemProgramMenu> {
     private static final int VISIBLE_ROWS = 4;
-    private static final int LIST_Y = 44;
-    private static final int ROW_H = 22;
+    private static final int LIST_Y = 46;
+    private static final int ROW_H = 24;
 
     private int scrollOffset;
     @Nullable private SteampunkDropdown activeDropdown;
@@ -37,10 +37,10 @@ public class GolemProgramScreen extends AbstractContainerScreen<GolemProgramMenu
 
     public GolemProgramScreen(GolemProgramMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageWidth = 286;
-        this.imageHeight = 240;
+        this.imageWidth = 316;
+        this.imageHeight = 252;
         this.inventoryLabelX = GolemProgramMenu.PLAYER_INV_X;
-        this.inventoryLabelY = GolemProgramMenu.PLAYER_INV_Y - 11;
+        this.inventoryLabelY = GolemProgramMenu.PLAYER_INV_Y - 12;
     }
 
     @Override
@@ -79,18 +79,27 @@ public class GolemProgramScreen extends AbstractContainerScreen<GolemProgramMenu
         int maxScroll = Math.max(0, steps.size() - VISIBLE_ROWS);
         scrollOffset = Math.clamp(scrollOffset, 0, maxScroll);
 
-        // Cabeçalho Steampunk: Ativo/Pausado + Modo Simples/Runas
+        // Cabeçalho Steampunk: Voltar + Ativo/Pausado + Modo Simples/Runas
+        addRenderableWidget(SteampunkButton.brass(x + 6, y + 4, 48, 15,
+                Component.translatable("golemmancy.screen.program.back"),
+                b -> {
+                    closeDropdown();
+                    if (minecraft != null && minecraft.gameMode != null) {
+                        minecraft.gameMode.handleInventoryButtonClick(menu.containerId, GolemProgramMenu.BUTTON_BACK);
+                    }
+                }));
+
         SteampunkButton toggleBtn = program.isEnabled()
-                ? SteampunkButton.emerald(x + 150, y + 5, 62, 15,
+                ? SteampunkButton.emerald(x + 178, y + 4, 64, 15,
                         Component.translatable("golemmancy.screen.program.enabled"),
                         b -> { closeDropdown(); program.setEnabled(false); syncAndRebuild(); })
-                : SteampunkButton.copper(x + 150, y + 5, 62, 15,
+                : SteampunkButton.copper(x + 178, y + 4, 64, 15,
                         Component.translatable("golemmancy.screen.program.paused"),
                         b -> { closeDropdown(); program.setEnabled(true); syncAndRebuild(); });
         addRenderableWidget(toggleBtn);
 
         boolean runes = program.uiMode() == GolemProgram.UiMode.RUNES;
-        addRenderableWidget(SteampunkButton.brass(x + 215, y + 5, 64, 15,
+        addRenderableWidget(SteampunkButton.brass(x + 245, y + 4, 64, 15,
                         Component.translatable(runes
                                 ? "golemmancy.screen.program.mode.runes" : "golemmancy.screen.program.mode.simple"),
                         b -> {
@@ -101,7 +110,7 @@ public class GolemProgramScreen extends AbstractContainerScreen<GolemProgramMenu
                 .setSelected(runes)
                 .withTooltip(Component.translatable("golemmancy.screen.program.mode.tip")));
 
-        // Linhas visíveis de passos / runas (com selects reais!)
+        // Linhas visíveis de passos / runas (com selects reais e folga generosa!)
         for (int row = 0; row < VISIBLE_ROWS; row++) {
             int idx = scrollOffset + row;
             if (idx >= steps.size()) break;
@@ -109,39 +118,37 @@ public class GolemProgramScreen extends AbstractContainerScreen<GolemProgramMenu
             int ry = y + LIST_Y + row * ROW_H;
 
             if (runes) {
-                // [Condição ▾] -> [Ação ▾] [Parâmetro ▾ / Peça] [▲][▼][✕]
                 String condKey = "cond_" + idx;
                 boolean condOpen = condKey.equals(activeDropdownKey);
-                addRenderableWidget(SteampunkButton.brass(x + 22, ry + 3, 74, 16,
+                addRenderableWidget(SteampunkButton.brass(x + 24, ry + 4, 82, 16,
                                 SteampunkDropdown.selectLabel(step.condition().label(), condOpen),
-                                b -> openConditionDropdown(condKey, x + 22, ry + 3, 16, step))
+                                b -> openConditionDropdown(condKey, x + 24, ry + 4, 16, step))
                         .setSelected(condOpen)
                         .withTooltip(step.condition().description()));
 
                 String actKey = "act_" + idx;
                 boolean actOpen = actKey.equals(activeDropdownKey);
-                addRenderableWidget(SteampunkButton.brass(x + 106, ry + 3, 78, 16,
+                addRenderableWidget(SteampunkButton.brass(x + 118, ry + 4, 84, 16,
                                 SteampunkDropdown.selectLabel(step.action().label(), actOpen),
-                                b -> openActionDropdown(actKey, x + 106, ry + 3, 16, step))
+                                b -> openActionDropdown(actKey, x + 118, ry + 4, 16, step))
                         .setSelected(actOpen)
                         .withTooltip(step.action().description()));
 
-                addParamControl(x + 186, ry + 3, 46, idx, step);
+                addParamControl(x + 205, ry + 4, 54, idx, step);
             } else {
-                // Modo Simples: [Ação ▾] [Parâmetro ▾ / Peça] [▲][▼][✕]
                 String actKey = "act_" + idx;
                 boolean actOpen = actKey.equals(activeDropdownKey);
-                addRenderableWidget(SteampunkButton.brass(x + 22, ry + 3, 134, 16,
+                addRenderableWidget(SteampunkButton.brass(x + 24, ry + 4, 148, 16,
                                 SteampunkDropdown.selectLabel(step.action().label(), actOpen),
-                                b -> openActionDropdown(actKey, x + 22, ry + 3, 16, step))
+                                b -> openActionDropdown(actKey, x + 24, ry + 4, 16, step))
                         .setSelected(actOpen)
                         .withTooltip(step.action().description()));
 
-                addParamControl(x + 158, ry + 3, 74, idx, step);
+                addParamControl(x + 176, ry + 4, 83, idx, step);
             }
 
             final int moveIdx = idx;
-            SteampunkButton upBtn = SteampunkButton.brass(x + 234, ry + 3, 14, 16, Component.literal("▲"), b -> {
+            SteampunkButton upBtn = SteampunkButton.brass(x + 262, ry + 4, 15, 16, Component.literal("▲"), b -> {
                 if (moveIdx > 0) {
                     closeDropdown();
                     GolemProgram.Step s = steps.remove(moveIdx);
@@ -152,7 +159,7 @@ public class GolemProgramScreen extends AbstractContainerScreen<GolemProgramMenu
             upBtn.active = idx > 0;
             addRenderableWidget(upBtn);
 
-            SteampunkButton downBtn = SteampunkButton.brass(x + 249, ry + 3, 14, 16, Component.literal("▼"), b -> {
+            SteampunkButton downBtn = SteampunkButton.brass(x + 278, ry + 4, 15, 16, Component.literal("▼"), b -> {
                 if (moveIdx < steps.size() - 1) {
                     closeDropdown();
                     GolemProgram.Step s = steps.remove(moveIdx);
@@ -164,7 +171,7 @@ public class GolemProgramScreen extends AbstractContainerScreen<GolemProgramMenu
             addRenderableWidget(downBtn);
 
             final int removeIdx = idx;
-            addRenderableWidget(SteampunkButton.copper(x + 264, ry + 3, 15, 16, Component.literal("✕"), b -> {
+            addRenderableWidget(SteampunkButton.copper(x + 294, ry + 4, 15, 16, Component.literal("✕"), b -> {
                 closeDropdown();
                 steps.remove(removeIdx);
                 program.setCurrentStep(0);
@@ -174,7 +181,7 @@ public class GolemProgramScreen extends AbstractContainerScreen<GolemProgramMenu
 
         // Rodapé dos controles da lista
         int footY = y + LIST_Y + VISIBLE_ROWS * ROW_H + 5;
-        SteampunkButton addBtn = SteampunkButton.emerald(x + 8, footY, 64, 15,
+        SteampunkButton addBtn = SteampunkButton.emerald(x + 8, footY, 68, 15,
                 Component.translatable("golemmancy.screen.program.add"), b -> {
                     if (steps.size() < GolemProgram.MAX_STEPS) {
                         closeDropdown();
@@ -186,7 +193,7 @@ public class GolemProgramScreen extends AbstractContainerScreen<GolemProgramMenu
         addBtn.active = steps.size() < GolemProgram.MAX_STEPS;
         addRenderableWidget(addBtn);
 
-        SteampunkButton scrollUp = SteampunkButton.brass(x + 76, footY, 18, 15, Component.literal("▲"), b -> {
+        SteampunkButton scrollUp = SteampunkButton.brass(x + 80, footY, 18, 15, Component.literal("▲"), b -> {
             if (scrollOffset > 0) {
                 closeDropdown();
                 scrollOffset--;
@@ -196,7 +203,7 @@ public class GolemProgramScreen extends AbstractContainerScreen<GolemProgramMenu
         scrollUp.active = scrollOffset > 0;
         addRenderableWidget(scrollUp);
 
-        SteampunkButton scrollDown = SteampunkButton.brass(x + 96, footY, 18, 15, Component.literal("▼"), b -> {
+        SteampunkButton scrollDown = SteampunkButton.brass(x + 100, footY, 18, 15, Component.literal("▼"), b -> {
             if (scrollOffset < maxScroll) {
                 closeDropdown();
                 scrollOffset++;
@@ -206,7 +213,7 @@ public class GolemProgramScreen extends AbstractContainerScreen<GolemProgramMenu
         scrollDown.active = scrollOffset < maxScroll;
         addRenderableWidget(scrollDown);
 
-        addRenderableWidget(SteampunkButton.copper(x + 220, footY, 58, 15,
+        addRenderableWidget(SteampunkButton.copper(x + 248, footY, 60, 15,
                 Component.translatable("golemmancy.screen.program.clear"), b -> {
                     closeDropdown();
                     steps.clear();
@@ -337,7 +344,7 @@ public class GolemProgramScreen extends AbstractContainerScreen<GolemProgramMenu
     }
 
     private int partSlotX(boolean runes) {
-        return leftPos + (runes ? 200 : 186);
+        return leftPos + (runes ? 222 : 206);
     }
 
     @Override
@@ -415,15 +422,15 @@ public class GolemProgramScreen extends AbstractContainerScreen<GolemProgramMenu
 
             GolemProgram.Step step = program.steps().get(idx);
             if (step.action().usesPart()) {
-                SteampunkUi.drawGoldSlot(graphics, slotX, ry + 2);
+                SteampunkUi.drawGoldSlot(graphics, slotX, ry + 3);
                 if (!step.partItem().isEmpty()) {
-                    graphics.renderItem(step.partItem(), slotX + 1, ry + 3);
+                    graphics.renderItem(step.partItem(), slotX + 1, ry + 4);
                 }
             }
             if (runes) {
                 // Conector metálico dourado entre Condição → Ação
-                graphics.fill(x + 96, ry + 10, x + 106, ry + 12, SteampunkUi.BG_FRAME_HIGHLIGHT);
-                graphics.drawString(font, "▸", x + 100, ry + 7, SteampunkUi.TEXT_TITLE, false);
+                graphics.fill(x + 106, ry + 11, x + 118, ry + 13, SteampunkUi.BG_FRAME_HIGHLIGHT);
+                graphics.drawString(font, "▸", x + 111, ry + 8, SteampunkUi.TEXT_TITLE, false);
                 if (row + 1 < VISIBLE_ROWS && idx + 1 < program.steps().size()) {
                     graphics.fill(x + 14, ry + ROW_H - 1, x + 16, ry + ROW_H + 2, SteampunkUi.BG_FRAME_BRASS);
                 }
@@ -440,19 +447,19 @@ public class GolemProgramScreen extends AbstractContainerScreen<GolemProgramMenu
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         GolemProgram program = menu.getProgram();
         Component titleText = Component.translatable("golemmancy.screen.program.title", menu.getGolemName());
-        ScreenText.drawFitted(graphics, font, titleText, 8, 9, 138, SteampunkUi.TEXT_TITLE, true);
+        ScreenText.drawFitted(graphics, font, titleText, 58, 8, 116, SteampunkUi.TEXT_TITLE, true);
 
-        // Linha 2: Armário de Peças + resumo dos pontos atribuídos com a Batuta
+        // Linha 2: Armário de Peças + resumo dos pontos atribuídos com a Batuta (folga total!)
         BlockPos wardrobe = program.wardrobePos();
         Component wardrobeLine = wardrobe != null
                 ? Component.translatable("golemmancy.screen.program.wardrobe", wardrobe.toShortString())
                 : Component.translatable("golemmancy.screen.program.wardrobe_missing");
-        ScreenText.drawFitted(graphics, font, wardrobeLine, 8, 25, 162,
+        ScreenText.drawFitted(graphics, font, wardrobeLine, 8, 28, 186,
                 wardrobe != null ? SteampunkUi.TEXT_INFO : SteampunkUi.TEXT_WARN, false);
 
         Component summary = Component.translatable("golemmancy.screen.program.points_summary",
                 menu.getPickupCount(), menu.getDropoffCount(), menu.getWaypointCount());
-        ScreenText.drawFitted(graphics, font, summary, 174, 25, 104, SteampunkUi.TEXT_MUTED, false);
+        ScreenText.drawFitted(graphics, font, summary, 200, 28, 108, SteampunkUi.TEXT_MUTED, false);
 
         // Números dos passos (#1..#12)
         for (int row = 0; row < VISIBLE_ROWS; row++) {
@@ -461,18 +468,18 @@ public class GolemProgramScreen extends AbstractContainerScreen<GolemProgramMenu
             int ry = LIST_Y + row * ROW_H;
             int numColor = (program.isEnabled() && idx == program.currentStep())
                     ? SteampunkUi.TEXT_OK : SteampunkUi.TEXT_ACCENT;
-            graphics.drawString(font, (idx + 1) + ".", 9, ry + 7, numColor, false);
+            graphics.drawString(font, (idx + 1) + ".", 9, ry + 8, numColor, false);
         }
 
         if (program.steps().isEmpty()) {
             ScreenText.drawCenteredFitted(graphics, font,
                     Component.translatable("golemmancy.screen.program.empty"),
-                    imageWidth / 2, LIST_Y + 38, imageWidth - 28, SteampunkUi.TEXT_MUTED, false);
+                    imageWidth / 2, LIST_Y + 42, imageWidth - 28, SteampunkUi.TEXT_MUTED, false);
         }
 
-        int footY = LIST_Y + VISIBLE_ROWS * ROW_H + 8;
+        int footY = LIST_Y + VISIBLE_ROWS * ROW_H + 9;
         String countText = program.steps().size() + "/" + GolemProgram.MAX_STEPS;
-        graphics.drawString(font, countText, 120, footY, SteampunkUi.TEXT_MUTED, false);
+        graphics.drawString(font, countText, 124, footY, SteampunkUi.TEXT_MUTED, false);
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
     }
 

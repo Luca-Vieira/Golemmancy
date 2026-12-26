@@ -160,4 +160,17 @@ public final class SteampunkDropdown {
     public static Component selectLabel(Component current, boolean open) {
         return Component.empty().append(current).append(open ? " ▴" : " ▾");
     }
+
+    /**
+     * Envia ao servidor o número exato de cliques de ciclo necessários para ir diretamente de
+     * {@code currentIdx} até {@code targetIdx} em menus que expõem um botão cíclico.
+     */
+    public static void sendCycleClicks(net.minecraft.client.Minecraft mc, int containerId,
+                                       int cycleButtonId, int currentIdx, int targetIdx, int count) {
+        if (mc == null || mc.gameMode == null || count <= 1) return;
+        int steps = Math.floorMod(targetIdx - currentIdx, count);
+        for (int i = 0; i < steps; i++) {
+            mc.gameMode.handleInventoryButtonClick(containerId, cycleButtonId);
+        }
+    }
 }

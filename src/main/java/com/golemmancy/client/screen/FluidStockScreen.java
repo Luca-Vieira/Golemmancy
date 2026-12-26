@@ -20,6 +20,7 @@ public class FluidStockScreen extends AbstractContainerScreen<FluidStockMenu> {
 
     public FluidStockScreen(FluidStockMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
+        this.imageWidth = 182;
         this.imageHeight = 176;
         this.inventoryLabelY = 82;
     }
