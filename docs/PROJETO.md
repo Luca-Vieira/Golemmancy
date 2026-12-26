@@ -117,7 +117,7 @@ O autor decidiu refazer todas as artes e modelos. As regras abaixo valem para tu
 - Blockbench com o plugin **Blockbench MCP** (o agente cria e ajusta os modelos direto no Blockbench).
 - Os scripts que geram texturas e modelos ficam versionados em [`art/`](../art/README.md), com ferramentas de prévia. Nada de arte sem fonte.
 - **Piloto** 🔨 aprovado pelo autor (com a regra de só olhos simples): golem de palha, chapéu, cesto, plantador e 6 ícones. O corpo novo tem 58 faces (antes 114).
-- **Leva 2** 🔨 (aguardando avaliação no jogo): os outros 6 golems no padrão novo, cada um com um detalhe próprio (madeira: broto, galhinho e nó; argila: friso entalhado; cobre: antena, mostrador e rebites; pedra: punhos e musgo; ferro: placas rebitadas e crista; lã: aro dourado e gôndola de vime). O corpo **copia o bloco de origem** (✅ decidido 26/12; o cobre não oxida). Os corpos têm cerca de metade das faces de antes (ex.: madeira 126→57, ferro 120→56).
+- **Leva 2** 🔨 (aguardando avaliação no jogo): os outros 6 golems no padrão novo, cada um com um detalhe próprio (madeira: broto, galhinho e nó; argila: friso entalhado; cobre: antena, mostrador e rebites; pedra: punhos e musgo; ferro: máquina a vapor com peito de caldeira, fogo na grade, chaminés e antebraços grossos; lã: aro dourado e gôndola de vime). O corpo **copia o bloco de origem** (✅ decidido 26/12; o cobre não oxida). Os corpos têm cerca de metade das faces de antes (ex.: madeira 126→57, ferro 120→56).
 - Nada de imagens de IA reduzidas: pixel art desenhado pixel a pixel.
 
 ### 9.2 Como está hoje (provisório)

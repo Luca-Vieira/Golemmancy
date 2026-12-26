@@ -66,7 +66,7 @@ public final class ModEntities {
     /** Golem de ferro: robusto, 3 corações, +50% em estruturas e opera a Montadora. */
     public static final DeferredHolder<EntityType<?>, EntityType<IronGolem>> IRON_GOLEM =
             ENTITY_TYPES.register("iron_golem", () -> EntityType.Builder.of(IronGolem::new, MobCategory.MISC)
-                    .sized(0.85F, 1.8F)
+                    .sized(0.85F, 1.5F)
                     .clientTrackingRange(10)
                     .build("iron_golem"));
 

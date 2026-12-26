@@ -117,14 +117,27 @@ humanoid('stone_golem', textures('minecraft:block/stone', own='stone'),
          extras_head=[overlay('moss_head', (5, 0, 4.5), (11, 6, 10.5), 'up', 10, 0)],
          extras_arm=[mat('left_fist', (-0.5, 2, 6), (3.5, 5, 10), 13)])
 
-# ---- Ferro: grande, placas rebitadas e crista. Layout(8, 5.5, 19, 1.5, 19)
-humanoid('iron_golem', textures('minecraft:block/iron_block', own='iron'),
-         leg=(4, 3, 8, 3, 0), arm=(0, 3, 11, 3, 8),
-         torso=((3, 8, 5), (13, 19, 11)), head=((5, 0, 5), (11, 6, 11)),
-         extras_body=[overlay('plates', (3, 8, 5), (13, 19, 11), 'north', 6, 0)],
-         extras_head=[box('crest', (7.5, 6, 5), (8.5, 9, 11), {
-             'east': (X, 0, 0), 'west': (X, 0, 0, 'flip'), 'up': (X, 0, 0), 'north': (X, 0, 0), 'south': (X, 5, 0)})],
-         cyan=True)
+# ---- Ferro: máquina a vapor atarracada — peito de caldeira com fogo na grade, duas chaminés nas costas
+# e antebraços grossos (escolhido pelo autor entre duas propostas, versão simples). Layout(7, 5.5, 18, 1.5, 17)
+def iron_golem():
+    F, T = 'iron_golem', textures('minecraft:block/iron_block', own='iron')
+    pipe = (X, 0, 6)
+    leg = [mat('left_leg', (3.5, 0, 6), (7.5, 7, 10), 1)]
+    write('entity/%s/left_leg.json' % F, T, leg, NOTE)
+    write('entity/%s/right_leg.json' % F, T, mirror_x(leg), NOTE)
+    write('entity/%s/body.json' % F, T, [
+        mat('boiler', (3, 7, 4.5), (13, 18, 11.5), 4),
+        overlay('grate', (5, 10, 4.5), (11, 15, 11.5), 'north', 0, 0),
+        box('chimney_l', (3.5, 14, 11.5), (5.5, 22, 13.5), {'all': pipe, 'up': (X, 0, 9)}),
+        box('chimney_r', (10.5, 14, 11.5), (12.5, 22, 13.5), {'all': pipe, 'up': (X, 0, 9)}),
+    ] + wind_key(9, 11.5), NOTE)
+    arm = [mat('left_upper', (0, 12, 6.5), (3, 18, 9.5), 6), mat('left_forearm', (-1, 5, 6), (3.5, 12, 10), 7)]
+    write('entity/%s/left_arm.json' % F, T, arm, NOTE)
+    write('entity/%s/right_arm.json' % F, T, mirror_x(arm), NOTE)
+    write('entity/%s/head.json' % F, T, [mat('head', (5, 0, 5), (11, 6, 11), 9)] + eyes(6, 9, 2, 5, cyan=True), NOTE)
+
+
+iron_golem()
 
 # ---- Lã: balão com bracinhos, aro dourado e gôndola de vime. Renderizador próprio (WoolGolemRenderer):
 # braços giram em (3, 9, 8) e (13, 9, 8); a peça da cabeça fica em y=14.

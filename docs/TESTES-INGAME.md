@@ -1016,7 +1016,7 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
   - **argila:** robusta, friso entalhado na cintura;
   - **cobre:** pequeno, antena com bulbo, mostrador e rebites no peito, olhos ciano;
   - **pedra:** larga e baixa, punhos grandes, musgo nos ombros e na cabeça;
-  - **ferro:** grande, placas rebitadas no peito, crista na cabeça, olhos ciano;
+  - **ferro:** máquina a vapor atarracada, peito de caldeira com fogo na grade, duas chaminés nas costas, antebraços grossos, olhos ciano;
   - **lã:** balão com aro dourado e gôndola de vime pendurada por cordas.
 - Todos têm a **chave de corda** dourada nas costas.
 - Encaixe peças (cérebros, cesto, ferramentas) e veja se continuam no lugar certo.

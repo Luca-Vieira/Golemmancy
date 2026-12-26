@@ -7,10 +7,10 @@ import com.golemmancy.entity.IronGolem;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 
-/** Golem de ferro: robusto, alto e de ombros largos (textura de bloco de ferro e bigorna). */
+/** Golem de ferro: máquina a vapor atarracada, peito de caldeira e chaminés (modelos gerados por art/models/golems.py). */
 public class IronGolemRenderer extends HumanoidGolemRenderer<IronGolem> {
-    public static final Layout LAYOUT = new Layout("iron_golem", 8, 5.5F, 19, 1.5F, 19,
-            new float[] {0, 13.5F, -8.0F}, new float[] {0, 12.5F, -3.0F}, new float[] {14.5F, -0.5F, 15.0F, 0.2F}, 0.5F);
+    public static final Layout LAYOUT = new Layout("iron_golem", 7, 5.5F, 18, 1.5F, 17,
+            new float[] {0, 10.5F, -9.5F}, new float[] {0, 12.5F, -3.5F}, new float[] {12.0F, -2.5F, 13.0F, -2.0F}, 0.5F);
     public static final List<ModelResourceLocation> MODELS = LAYOUT.models();
 
     public IronGolemRenderer(EntityRendererProvider.Context context) {

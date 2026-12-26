@@ -5,7 +5,7 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LAYOUTS = [('straw_golem', '5,6,11,4,11'), ('wood_golem', '10,6,20,4,20'), ('clay_golem', '7,6,16,2.5,16'),
-           ('copper_golem', '6,6,13,3,13'), ('stone_golem', '4,5.5,12,1.5,11'), ('iron_golem', '8,5.5,19,1.5,19')]
+           ('copper_golem', '6,6,13,3,13'), ('stone_golem', '4,5.5,12,1.5,11'), ('iron_golem', '7,5.5,18,1.5,17')]
 out, args = sys.argv[1], sys.argv[2:]
 vanilla = args[args.index('--vanilla') + 1]
 tmp = tempfile.mkdtemp()

@@ -51,21 +51,10 @@ paint(img, 10, 0, ['abab.a', 'b.ab..', '..b..b', '.....a', 'a.....', 'b....a'], 
 paint(img, 0, 6, ['abab.bab.a', 'b.a...a..b', '..b......a', '.........b'], MOSS)                         # musgo escorrendo
 save(img, 'block/golem/stone_details.png')
 
-# ---------------------------------------------------------------- ferro: crista e placas
+# ---------------------------------------------------------------- ferro: grade com fogo e cano das chaminés
 img = canvas()
-paint(img, 0, 0, ['abbbbb', 'bbcccc', 'bccccd', 'cccddd', 'ccdddd', 'cddddd'],
-      {'a': '#f0f0f0', 'b': '#bdbdbd', 'c': '#939393', 'd': '#6b6b6b'})                     # crista
-paint(img, 6, 0, [
-    'r........r',
-    '..........',
-    '..........',
-    '..........',
-    'llllllllll',
-    'r........r',
-    '..........',
-    '..........',
-    '..........',
-    '..........',
-    'r........r',
-], {'r': '#4f4f4f', 'l': '#7d7d7d'})                                                       # placas do peito
+paint(img, 0, 0, ['kkkkkk', 'kokoko', 'kOkOkO', 'kokoko', 'kkkkkk'],
+      {'k': '#2b2b2b', 'o': '#e8742c', 'O': '#ffcf6a'})
+paint(img, 0, 6, ['dddddddddddddddd', 'cccccccccccccccc', 'cccccccccccccccc', 'eeeeeeeeeeeeeeee',
+                  'dddddddddddddddd', 'cccccccccccccccc'], {'c': '#5a5a5a', 'd': '#7a7a7a', 'e': '#3c3c3c'})
 save(img, 'block/golem/iron_details.png')
