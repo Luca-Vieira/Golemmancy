@@ -66,6 +66,11 @@ neoForge {
     runs {
         client {
             client()
+            // Golemmancy: ".\gradlew.bat runClient -Puishots" fotografa todas as telas e o JEI em run/screenshots/ui/ e fecha o jogo.
+            // "-Puishots=screen_" (ou "jei_", ou um nome) fotografa só o que começa com esse texto.
+            if (project.hasProperty('uishots')) {
+                systemProperty 'golemmancy.uishots', project.property('uishots').toString()
+            }
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }

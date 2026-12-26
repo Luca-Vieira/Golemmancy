@@ -46,17 +46,16 @@ public final class ScreenText {
      */
     public static void drawStationHeader(GuiGraphics graphics, Font font, Component title, StationStatus status,
                                          int imageWidth, int titleX, int titleY) {
-        int rightEdge = imageWidth - 8;
-        int maxStatusW = Math.min((imageWidth - 20) / 2 + 10, rightEdge - titleX - 42);
+        // Status num selo à direita da plaqueta (ponto colorido + texto); o título usa o resto da largura.
+        int rightEdge = imageWidth - 7;
+        int maxStatusW = Math.min((imageWidth - 20) / 2, rightEdge - titleX - 48);
         String statusText = fit(font, status.label().getString(), maxStatusW);
-        int statusW = font.width(statusText);
-        int statusX = rightEdge - statusW;
+        int color = brightenForDarkBg(status.color()) | 0xFF000000;
+        int badgeX = SteampunkUi.drawBadgeRight(graphics, font, statusText, rightEdge, titleY, color);
 
-        int maxTitleW = Math.max(24, statusX - titleX - 6);
+        int maxTitleW = Math.max(24, badgeX - titleX - 2);
         String titleText = fit(font, title.getString(), maxTitleW);
-
         graphics.drawString(font, titleText, titleX, titleY, SteampunkUi.TEXT_TITLE, true);
-        graphics.drawString(font, statusText, statusX, titleY, brightenForDarkBg(status.color()), true);
     }
 
     /** Clareia cores de status originalmente pensadas para fundo cinza claro, garantindo contraste no Steampunk escuro. */

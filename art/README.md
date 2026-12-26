@@ -17,6 +17,7 @@ Tudo o que é desenhado para o jogo tem a fonte aqui. Os PNGs e os JSONs em `src
 |---|---|
 | `textures/` | Scripts de pixel art. Cada desenho é um texto em que cada letra é uma cor (`pixelart.py`) |
 | `models/` | Scripts dos modelos (formato de bloco do Minecraft). `modelkit.py` calcula a UV 1:1 de cada face |
+| `ui/` | Telas: kit de desenho (`uikit.py`), estilos (`styles.py`), sprites das telas (`sprites.py`) e prévias de estilo |
 | `tools/` | Prévias sem abrir o jogo (`preview.py`, `golem_scene.py`, `all_golems.py`, `parts_sheet.py`, `icons.py`, `stack.py`) |
 
 ## Comandos

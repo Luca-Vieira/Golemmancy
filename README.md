@@ -58,6 +58,12 @@ Para gravar um perfil e descobrir onde o tempo vai (arquivo `run/profile.jfr`):
 .\gradlew.bat runGameTestServer -Pprofile
 ```
 
+Para fotografar todas as telas e as páginas do JEI sem jogar (o jogo abre, entra no mundo `modTest`, salva as fotos em `run/screenshots/ui/` e fecha). Apague as fotos depois de usar:
+
+```powershell
+.\gradlew.bat runClient -Puishots
+```
+
 ## Mods de ajuda no jogo de teste
 
 O `runClient` abre o jogo com alguns mods de ajuda, baixados do Modrinth para `run/mods` (versões em `gradle.properties`):

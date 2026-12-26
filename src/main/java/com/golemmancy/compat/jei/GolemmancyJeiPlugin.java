@@ -20,6 +20,7 @@ import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.runtime.IJeiRuntime;
 import mezz.jei.api.registration.IRecipeTransferRegistration;
 import mezz.jei.api.runtime.IClickableIngredient;
 import net.minecraft.client.Minecraft;
@@ -36,6 +37,18 @@ public class GolemmancyJeiPlugin implements IModPlugin {
     @Override
     public ResourceLocation getPluginUid() {
         return Golemmancy.id("jei_plugin");
+    }
+
+    private static IJeiRuntime runtime;
+
+    /** O JEI em funcionamento (usado pelas fotos automáticas de telas, client/dev/UiShots). */
+    public static IJeiRuntime runtime() {
+        return runtime;
+    }
+
+    @Override
+    public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
+        runtime = jeiRuntime;
     }
 
     @Override

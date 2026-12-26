@@ -16,10 +16,8 @@ import net.minecraft.world.inventory.Slot;
 
 /** Tela do Fornão: usa o fundo da fornalha do Minecraft, com espaços a mais desenhados por cima. */
 public class GreatFurnaceScreen extends AbstractContainerScreen<GreatFurnaceMenu> {
-    private static final ResourceLocation BACKGROUND = ResourceLocation.withDefaultNamespace("textures/gui/container/furnace.png");
-    private static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");
-    private static final ResourceLocation LIT_SPRITE = ResourceLocation.withDefaultNamespace("container/furnace/lit_progress");
-    private static final ResourceLocation BURN_SPRITE = ResourceLocation.withDefaultNamespace("container/furnace/burn_progress");
+    private static final ResourceLocation FLAME_EMPTY = com.golemmancy.Golemmancy.id("flame_empty");
+    private static final ResourceLocation FLAME_FULL = com.golemmancy.Golemmancy.id("flame_full");
 
     private Button freeButton;
 
@@ -58,31 +56,23 @@ public class GreatFurnaceScreen extends AbstractContainerScreen<GreatFurnaceMenu
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         int x = leftPos;
         int y = topPos;
-        graphics.blit(BACKGROUND, x, y, 0, 0, imageWidth, imageHeight);
-        // A fornalha comum só tem 1 entrada e 1 saída: desenha os espaços a mais.
-        for (int i = 0; i < 2; i++) {
-            int[] p = GreatFurnaceMenu.INPUT_POS[i];
-            SteampunkUi.drawSlot(graphics, x + p[0] - 1, y + p[1] - 1);
-        }
-        for (int i = 1; i < 3; i++) {
-            int[] p = GreatFurnaceMenu.OUTPUT_POS[i];
-            SteampunkUi.drawSlot(graphics, x + p[0] - 1, y + p[1] - 1);
+        SteampunkUi.drawPanel(graphics, x, y, imageWidth, imageHeight, 12);
+        for (var slot : menu.slots) {
+            SteampunkUi.drawSlot(graphics, x + slot.x - 1, y + slot.y - 1);
         }
         int[] r = GreatFurnaceMenu.RECIPE_POS;
-        SteampunkUi.drawSlot(graphics, x + r[0] - 1, y + r[1] - 1);
-        // Borda dourada no espaço da receita.
-        graphics.renderOutline(x + r[0] - 2, y + r[1] - 2, 20, 20, 0xFFC8A040);
+        SteampunkUi.drawGoldSlot(graphics, x + r[0] - 1, y + r[1] - 1);
 
         int burn = menu.getData(GreatFurnaceBlockEntity.DATA_BURN);
         int burnTotal = menu.getData(GreatFurnaceBlockEntity.DATA_BURN_TOTAL);
+        graphics.blitSprite(FLAME_EMPTY, x + 56, y + 36, 14, 14);
         if (burn > 0 && burnTotal > 0) {
             int h = Mth.ceil(burn / (float) burnTotal * 13.0F) + 1;
-            graphics.blitSprite(LIT_SPRITE, 14, 14, 0, 14 - h, x + 56, y + 36 + 14 - h, 14, h);
+            graphics.blitSprite(FLAME_FULL, 14, 14, 0, 14 - h, x + 56, y + 36 + 14 - h, 14, h);
         }
         int progress = menu.getData(GreatFurnaceBlockEntity.DATA_PROGRESS);
         int total = menu.getData(GreatFurnaceBlockEntity.DATA_TOTAL);
-        int w = total > 0 ? Mth.ceil(progress / (float) total * 24.0F) : 0;
-        graphics.blitSprite(BURN_SPRITE, 24, 16, 0, 0, x + 79, y + 34, w, 16);
+        SteampunkUi.drawArrow(graphics, x + 82, y + 34, total > 0 ? progress / (float) total : 0F);
     }
 
     @Override

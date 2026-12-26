@@ -58,6 +58,7 @@ Uma etapa só termina com algo **testável no jogo**.
 | Abrir o jogo de teste | `.\gradlew.bat runClient` (rodar em segundo plano; o autor joga) |
 | Todos os testes + desempenho | `.\gradlew.bat runGameTestServer` |
 | Perfil de desempenho | `.\gradlew.bat runGameTestServer -Pprofile` (grava `run/profile.jfr`) |
+| Fotos de todas as telas e do JEI | `.\gradlew.bat runClient -Puishots` (ou `-Puishots=screen_` / `jei_`). **Peça permissão antes**; apague `run/screenshots/ui` depois de usar |
 | Gerar o `.jar` | `.\gradlew.bat build` (sai em `build/libs/`) |
 
 - O log dos testes, redirecionado pelo PowerShell, sai em **UTF-16**. Converta antes de procurar:

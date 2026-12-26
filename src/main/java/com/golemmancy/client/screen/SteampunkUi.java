@@ -1,16 +1,33 @@
 package com.golemmancy.client.screen;
 
 import net.minecraft.client.gui.Font;
+import com.golemmancy.Golemmancy;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.chat.Component;
 
 /**
- * Paleta e primitivas de desenho <b>Steampunk 100% por código</b> (zero texturas PNG externas).
+ * Paleta e primitivas de desenho das telas do mod (estilo "ferro escuro e latão").
  *
- * <p>Mantém identidade visual coesa em todas as telas do mod (chapas metálicas escuras, molduras
- * duplas de cobre e latão dourado, rebites nos cantos, slots chanfrados e barras com régua).
+ * <p>Painel, plaqueta de título, espaços de item, caixas, selos, setas e botões são sprites de pixel art
+ * em {@code textures/gui/sprites/} (gerados por {@code art/ui/sprites.py}); os que esticam usam nine-slice.
+ * Só as barras coloridas (energia, líquidos, progresso) continuam pintadas por código.
  */
 public final class SteampunkUi {
+    public static final ResourceLocation PANEL = Golemmancy.id("panel");
+    public static final ResourceLocation HEADER = Golemmancy.id("header");
+    public static final ResourceLocation SLOT = Golemmancy.id("slot");
+    public static final ResourceLocation SLOT_GOLD = Golemmancy.id("slot_gold");
+    public static final ResourceLocation INSET = Golemmancy.id("inset");
+    public static final ResourceLocation BADGE = Golemmancy.id("badge");
+    public static final ResourceLocation DIVIDER = Golemmancy.id("divider");
+    public static final ResourceLocation RIVET = Golemmancy.id("rivet");
+    public static final ResourceLocation ARROW_EMPTY = Golemmancy.id("arrow_empty");
+    public static final ResourceLocation ARROW_FULL = Golemmancy.id("arrow_full");
+    public static final ResourceLocation BOOK = Golemmancy.id("book");
+    public static final int ARROW_W = 22;
+    public static final int ARROW_H = 15;
+
     // Paleta principal (chapa metálica quente + cobre + latão dourado)
     public static final int BG_OUTER = 0xFF171210;
     public static final int BG_FRAME_DARK = 0xFF5A3720;
@@ -50,98 +67,53 @@ public final class SteampunkUi {
         drawPanel(graphics, x, y, w, h, 20);
     }
 
-    /** Painel principal Steampunk com faixa de cabeçalho configurável (0 = sem faixa). */
+    /** Painel principal com plaqueta de título no topo (headerHeight 0 = sem plaqueta). */
     public static void drawPanel(GuiGraphics graphics, int x, int y, int w, int h, int headerHeight) {
-        // Sombra externa e moldura escura
-        graphics.fill(x - 1, y - 1, x + w + 1, y + h + 1, BG_OUTER);
-        // Moldura externa em cobre/bronze com destaque superior-esquerdo
-        graphics.fill(x, y, x + w, y + h, BG_FRAME_DARK);
-        graphics.fill(x, y, x + w, y + 1, BG_FRAME_HIGHLIGHT);
-        graphics.fill(x, y, x + 1, y + h, BG_FRAME_BRASS);
-        graphics.fill(x + 1, y + 1, x + w - 1, y + h - 1, BG_FRAME_BRASS);
-        graphics.fill(x + 2, y + 2, x + w - 2, y + h - 2, BG_FRAME_DARK);
-
-        // Chapa metálica interna com leve gradiente vertical
-        graphics.fillGradient(x + 3, y + 3, x + w - 3, y + h - 3, BG_PLATE_ALT, BG_PLATE);
-
-        // Faixa de cabeçalho gravada em bronze escuro
+        graphics.blitSprite(PANEL, x, y, w, h);
         if (headerHeight > 0 && headerHeight < h - 8) {
-            graphics.fillGradient(x + 3, y + 3, x + w - 3, y + 3 + headerHeight, 0xFF473324, BG_HEADER);
-            graphics.fill(x + 3, y + 3 + headerHeight, x + w - 3, y + 4 + headerHeight, BG_FRAME_BRASS);
-            graphics.fill(x + 3, y + 4 + headerHeight, x + w - 3, y + 5 + headerHeight, BG_OUTER);
+            graphics.blitSprite(HEADER, x + 4, y + 3, w - 8, Math.max(12, headerHeight));
         }
-
-        // 4 rebites dourados nos cantos da moldura
-        drawRivet(graphics, x + 3, y + 3);
-        drawRivet(graphics, x + w - 5, y + 3);
-        drawRivet(graphics, x + 3, y + h - 5);
-        drawRivet(graphics, x + w - 5, y + h - 5);
     }
 
-    /** Painel estilo livro aberto de pergaminho encadernado em couro e cantoneiras de latão. */
+    /** Painel do livro: pergaminho com capa de couro e cantoneiras de latão. */
     public static void drawBookPanel(GuiGraphics graphics, int x, int y, int w, int h) {
-        // Capa de couro escuro + moldura metálica de latão
-        graphics.fill(x - 2, y - 2, x + w + 2, y + h + 2, BG_OUTER);
-        graphics.fill(x - 1, y - 1, x + w + 1, y + h + 1, 0xFF4E331B);
-        graphics.fill(x, y, x + w, y + h, BG_FRAME_BRASS);
-        graphics.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0xFF5A3B1E);
-
-        // Folha de pergaminho quente com leve gradiente
-        graphics.fillGradient(x + 3, y + 3, x + w - 3, y + h - 3, PARCHMENT_BG, PARCHMENT_ALT);
-        // Faixa superior de abas em bronze escuro
-        graphics.fillGradient(x + 3, y + 3, x + w - 3, y + 25, 0xFF443020, 0xFF332317);
-        graphics.fill(x + 3, y + 25, x + w - 3, y + 26, BG_FRAME_HIGHLIGHT);
-        graphics.fill(x + 3, y + 26, x + w - 3, y + 27, 0xFF7B5B34);
-
-        // Cantoneiras douradas nos 4 cantos do livro
-        drawCornerBracket(graphics, x + 1, y + 1, 1, 1);
-        drawCornerBracket(graphics, x + w - 2, y + 1, -1, 1);
-        drawCornerBracket(graphics, x + 1, y + h - 2, 1, -1);
-        drawCornerBracket(graphics, x + w - 2, y + h - 2, -1, -1);
+        graphics.blitSprite(BOOK, x, y, w, h);
+        graphics.blitSprite(HEADER, x + 4, y + 4, w - 8, 21);
     }
 
-    private static void drawCornerBracket(GuiGraphics g, int cx, int cy, int dx, int dy) {
-        for (int i = 0; i < 6; i++) {
-            g.fill(cx + i * dx, cy, cx + i * dx + 1, cy + 1, BG_FRAME_HIGHLIGHT);
-            g.fill(cx, cy + i * dy, cx + 1, cy + i * dy + 1, BG_FRAME_HIGHLIGHT);
-        }
-        g.fill(cx + dx, cy + dy, cx + dx + 1, cy + dy + 1, RIVET_DARK);
-    }
 
-    /** Rebite metálico 2×2 (sombra + brilho). */
+    /** Rebite de latão 3×3. */
     public static void drawRivet(GuiGraphics graphics, int x, int y) {
-        graphics.fill(x, y, x + 2, y + 2, RIVET_DARK);
-        graphics.fill(x, y, x + 1, y + 1, RIVET_LIGHT);
+        graphics.blitSprite(RIVET, x, y, 3, 3);
     }
 
     /** Caixa rebaixada escura para listas, áreas de visualização ou grupos de controle. */
     public static void drawInsetBox(GuiGraphics graphics, int x, int y, int w, int h) {
-        graphics.fill(x, y, x + w, y + h, BG_INSET);
-        graphics.fill(x, y, x + w, y + 1, BG_SLOT_BORDER_DARK);
-        graphics.fill(x, y, x + 1, y + h, BG_SLOT_BORDER_DARK);
-        graphics.fill(x, y + h - 1, x + w, y + h, BG_SLOT_BORDER_LIGHT);
-        graphics.fill(x + w - 1, y, x + w, y + h, BG_SLOT_BORDER_LIGHT);
+        graphics.blitSprite(INSET, x, y, w, h);
     }
 
-    /** Slot de inventário 18×18 Steampunk por código (coordenada do canto superior esquerdo do slot, x-1 / y-1). */
+    /** Espaço de item 18×18 (coordenada do canto superior esquerdo do slot, x-1 / y-1). */
     public static void drawSlot(GuiGraphics graphics, int x, int y) {
-        graphics.fill(x, y, x + 18, y + 18, BG_SLOT);
-        graphics.fill(x, y, x + 18, y + 1, BG_SLOT_BORDER_DARK);
-        graphics.fill(x, y, x + 1, y + 18, BG_SLOT_BORDER_DARK);
-        graphics.fill(x + 1, y + 17, x + 18, y + 18, BG_SLOT_BORDER_LIGHT);
-        graphics.fill(x + 17, y + 1, x + 18, y + 18, BG_SLOT_BORDER_LIGHT);
+        graphics.blitSprite(SLOT, x, y, 18, 18);
     }
 
-    /** Slot especial com aro dourado (peças, catalisadores, grade fantasma). */
+    /** Espaço especial com aro de latão (peças, catalisadores, grade fantasma). */
     public static void drawGoldSlot(GuiGraphics graphics, int x, int y) {
-        drawSlot(graphics, x, y);
-        graphics.renderOutline(x, y, 18, 18, BG_FRAME_BRASS);
+        graphics.blitSprite(SLOT_GOLD, x, y, 18, 18);
     }
 
-    /** Linha divisória gravada horizontal (efeito relevo metálico). */
+    /** Seta de progresso de latão (22×15) que enche da esquerda para a direita. */
+    public static void drawArrow(GuiGraphics graphics, int x, int y, float ratio) {
+        graphics.blitSprite(ARROW_EMPTY, x, y, ARROW_W, ARROW_H);
+        int fill = Math.clamp(Math.round(ratio * ARROW_W), 0, ARROW_W);
+        if (fill > 0) {
+            graphics.blitSprite(ARROW_FULL, ARROW_W, ARROW_H, 0, 0, x, y, fill, ARROW_H);
+        }
+    }
+
+    /** Linha divisória gravada horizontal. */
     public static void drawDivider(GuiGraphics graphics, int x, int y, int w) {
-        graphics.fill(x, y, x + w, y + 1, BG_OUTER);
-        graphics.fill(x, y + 1, x + w, y + 2, 0xFF4D3B2C);
+        graphics.blitSprite(DIVIDER, x, y, w, 2);
     }
 
     /** Barra horizontal de progresso/energia com gradiente metálico e marcações de régua. */
@@ -180,12 +152,11 @@ public final class SteampunkUi {
         }
     }
 
-    /** Etiqueta/pílula de status pequena (ex.: upgrades RF, mB, +50%, Nether). */
+    /** Selo pequeno de status alinhado à direita (ex.: RF, +50%, Nether). Devolve o x livre à esquerda. */
     public static int drawBadgeRight(GuiGraphics graphics, Font font, String text, int rightX, int y, int accentColor) {
         int tw = font.width(text);
-        int bx = rightX - tw - 6;
-        graphics.fill(bx, y - 1, bx + tw + 6, y + 9, BG_OUTER);
-        graphics.fill(bx + 1, y, bx + tw + 5, y + 8, 0xFF332822);
+        int bx = rightX - tw - 7;
+        graphics.blitSprite(BADGE, bx, y - 1, tw + 7, 10);
         graphics.fill(bx + 1, y, bx + 2, y + 8, accentColor);
         graphics.drawString(font, text, bx + 4, y, accentColor, false);
         return bx - 3;

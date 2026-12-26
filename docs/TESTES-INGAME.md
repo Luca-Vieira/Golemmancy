@@ -1049,3 +1049,13 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 - A ferramenta deve ficar **na mão esquerda** do golem e balançar junto no golpe. Antes ela flutuava na frente do golem.
 
 **Observação:**
+
+## Reforma Visual — Telas (Base Nova)
+
+### T.1 Visual Novo das Telas
+- Abra várias estruturas e telas do golem: Grande Fornalha, Espremedor, Montadora, Cadeira de Controle, telas do golem (peças e programa) e o Livro.
+- Todas devem ter a chapa de ferro escuro com moldura de latão e rebites, a plaqueta de título com o status num selo à direita, e espaços e botões no mesmo estilo.
+- A **Grande Fornalha** não usa mais o fundo cinza da fornalha comum: tem chama e seta de latão próprias.
+- Ainda há textos cortados ("…") e alguns sobrepostos: serão arrumados tela por tela na próxima leva. Anote os que mais incomodam.
+
+**Observação:**
