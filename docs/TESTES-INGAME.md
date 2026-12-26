@@ -974,3 +974,35 @@
   - Equipe peças (Chapéu, Cérebro, Espada, Machado, Rodas, etc.) e confirme que elas continuam encaixando bem no novo corpo.
 
 **Observação:**
+
+---
+
+## Reforma Visual — Piloto: Golem de Palha
+
+Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo de feno do Minecraft; rosto, remendo, chave de corda, peças e ícones são pixel art próprio; 1 pixel da textura = 1 pixel do modelo. Se o piloto for aprovado, os outros golems, peças, ícones, blocos e estruturas seguem o mesmo padrão em levas.
+
+### P.1 Corpo do Golem de Palha
+- Use o **chapéu de palha** em dois fardos de feno empilhados para nascer um golem de palha.
+- Confira:
+  - cabeça grande e tronco fino, de **fardo de feno** (as amarras vermelhas do fardo caem na cintura, nos punhos e nos tornozelos);
+  - rosto de **olhos de botão** e **boca costurada**;
+  - **remendo vermelho** no peito, **franjas de palha** no lugar das mãos e **chave de corda dourada** nas costas;
+  - todos os pixels do mesmo tamanho (antes a textura era esticada e os pixels variavam).
+- Com um **pacote de texturas** que mude o fardo de feno, o corpo do golem deve mudar junto.
+
+**Observação:**
+
+### P.2 Chapéu, Cesto e Plantador no Golem
+- Veja o **chapéu de palha** trançado com fita vermelha na cabeça.
+- Encaixe o **Cesto** e depois o **Plantador** nos braços:
+  - o cesto de vime fica entre as mãos, com os braços esticados;
+  - o plantador são duas enxadinhas, uma em cada mão.
+- Ande com o golem e confira o balanço das pernas e dos braços.
+
+**Observação:**
+
+### P.3 Ícones Novos
+- Na aba criativa, compare estes 6 ícones redesenhados: **Chapéu de Palha**, **Cesto**, **Plantador**, **Batuta**, **Cérebro Simples** (pote com cérebro) e **Golem de Palha Montado**.
+- Diga se o estilo serve de modelo para os outros 64 ícones.
+
+**Observação:**

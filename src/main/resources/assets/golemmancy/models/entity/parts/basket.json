@@ -1,9 +1,8 @@
 {
+  "__comment": "Gerado por art/models/straw_golem.py; edite o script, n\u00e3o este arquivo.",
   "textures": {
-    "wall": "minecraft:block/stripped_bamboo_block",
-    "floor": "minecraft:block/bamboo_planks",
-    "rim": "minecraft:block/stripped_bamboo_block_top",
-    "particle": "minecraft:block/stripped_bamboo_block"
+    "basket": "golemmancy:block/part/basket",
+    "particle": "golemmancy:block/part/basket"
   },
   "elements": [
     {
@@ -11,31 +10,67 @@
       "from": [
         4,
         0,
-        6
+        5.5
       ],
       "to": [
         12,
         1,
-        10
+        10.5
       ],
       "faces": {
         "north": {
-          "texture": "#floor"
+          "uv": [
+            0.0,
+            14.0,
+            8.0,
+            15.0
+          ],
+          "texture": "#basket"
         },
         "south": {
-          "texture": "#floor"
+          "uv": [
+            0.0,
+            14.0,
+            8.0,
+            15.0
+          ],
+          "texture": "#basket"
         },
         "east": {
-          "texture": "#floor"
+          "uv": [
+            0.0,
+            14.0,
+            5.0,
+            15.0
+          ],
+          "texture": "#basket"
         },
         "west": {
-          "texture": "#floor"
+          "uv": [
+            0.0,
+            14.0,
+            5.0,
+            15.0
+          ],
+          "texture": "#basket"
         },
         "up": {
-          "texture": "#floor"
+          "uv": [
+            3.0,
+            5.0,
+            11.0,
+            10.0
+          ],
+          "texture": "#basket"
         },
         "down": {
-          "texture": "#floor"
+          "uv": [
+            0.0,
+            0.0,
+            8.0,
+            5.0
+          ],
+          "texture": "#basket"
         }
       }
     },
@@ -44,31 +79,67 @@
       "from": [
         4,
         1,
-        6
+        5.5
       ],
       "to": [
         12,
         4,
-        7
+        6.5
       ],
       "faces": {
         "north": {
-          "texture": "#wall"
+          "uv": [
+            0.0,
+            0.0,
+            8.0,
+            3.0
+          ],
+          "texture": "#basket"
         },
         "south": {
-          "texture": "#wall"
+          "uv": [
+            4.0,
+            4.0,
+            12.0,
+            7.0
+          ],
+          "texture": "#basket"
         },
         "east": {
-          "texture": "#wall"
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            3.0
+          ],
+          "texture": "#basket"
         },
         "west": {
-          "texture": "#wall"
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            3.0
+          ],
+          "texture": "#basket"
         },
         "up": {
-          "texture": "#rim"
+          "uv": [
+            0.0,
+            12.0,
+            8.0,
+            13.0
+          ],
+          "texture": "#basket"
         },
         "down": {
-          "texture": "#rim"
+          "uv": [
+            0.0,
+            0.0,
+            8.0,
+            1.0
+          ],
+          "texture": "#basket"
         }
       }
     },
@@ -77,31 +148,67 @@
       "from": [
         4,
         1,
-        9
+        9.5
       ],
       "to": [
         12,
         4,
-        10
+        10.5
       ],
       "faces": {
         "north": {
-          "texture": "#wall"
+          "uv": [
+            6.0,
+            6.0,
+            14.0,
+            9.0
+          ],
+          "texture": "#basket"
         },
         "south": {
-          "texture": "#wall"
+          "uv": [
+            2.0,
+            3.0,
+            10.0,
+            6.0
+          ],
+          "texture": "#basket"
         },
         "east": {
-          "texture": "#wall"
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            3.0
+          ],
+          "texture": "#basket"
         },
         "west": {
-          "texture": "#wall"
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            3.0
+          ],
+          "texture": "#basket"
         },
         "up": {
-          "texture": "#rim"
+          "uv": [
+            0.0,
+            12.0,
+            8.0,
+            13.0
+          ],
+          "texture": "#basket"
         },
         "down": {
-          "texture": "#rim"
+          "uv": [
+            0.0,
+            0.0,
+            8.0,
+            1.0
+          ],
+          "texture": "#basket"
         }
       }
     },
@@ -110,31 +217,67 @@
       "from": [
         4,
         1,
-        7
+        6.5
       ],
       "to": [
         5,
         4,
-        9
+        9.5
       ],
       "faces": {
         "north": {
-          "texture": "#wall"
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            3.0
+          ],
+          "texture": "#basket"
         },
         "south": {
-          "texture": "#wall"
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            3.0
+          ],
+          "texture": "#basket"
         },
         "east": {
-          "texture": "#wall"
+          "uv": [
+            8.0,
+            7.0,
+            11.0,
+            10.0
+          ],
+          "texture": "#basket"
         },
         "west": {
-          "texture": "#wall"
+          "uv": [
+            5.0,
+            1.0,
+            8.0,
+            4.0
+          ],
+          "texture": "#basket"
         },
         "up": {
-          "texture": "#rim"
+          "uv": [
+            1.0,
+            12.0,
+            2.0,
+            15.0
+          ],
+          "texture": "#basket"
         },
         "down": {
-          "texture": "#rim"
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            3.0
+          ],
+          "texture": "#basket"
         }
       }
     },
@@ -143,31 +286,67 @@
       "from": [
         11,
         1,
-        7
+        6.5
       ],
       "to": [
         12,
         4,
-        9
+        9.5
       ],
       "faces": {
         "north": {
-          "texture": "#wall"
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            3.0
+          ],
+          "texture": "#basket"
         },
         "south": {
-          "texture": "#wall"
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            3.0
+          ],
+          "texture": "#basket"
         },
         "east": {
-          "texture": "#wall"
+          "uv": [
+            9.0,
+            2.0,
+            12.0,
+            5.0
+          ],
+          "texture": "#basket"
         },
         "west": {
-          "texture": "#wall"
+          "uv": [
+            3.0,
+            8.0,
+            6.0,
+            11.0
+          ],
+          "texture": "#basket"
         },
         "up": {
-          "texture": "#rim"
+          "uv": [
+            1.0,
+            12.0,
+            2.0,
+            15.0
+          ],
+          "texture": "#basket"
         },
         "down": {
-          "texture": "#rim"
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            3.0
+          ],
+          "texture": "#basket"
         }
       }
     }

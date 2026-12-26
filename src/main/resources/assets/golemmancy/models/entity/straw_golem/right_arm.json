@@ -1,214 +1,130 @@
 {
+  "__comment": "Gerado por art/models/straw_golem.py; edite o script, n\u00e3o este arquivo.",
   "textures": {
-    "body": "golemmancy:block/golem/straw_body",
-    "trim": "golemmancy:block/golem/leather_dark",
-    "particle": "golemmancy:block/golem/straw_body"
+    "side": "minecraft:block/hay_block_side",
+    "end": "minecraft:block/hay_block_top",
+    "details": "golemmancy:block/golem/straw_details",
+    "key": "golemmancy:block/golem/wind_key",
+    "particle": "minecraft:block/hay_block_side"
   },
   "elements": [
     {
       "name": "right_arm",
       "from": [
-        12,
+        11,
         5,
         7
       ],
       "to": [
-        14,
-        12,
+        13,
+        11,
         9
       ],
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            14.0,
+            6.0,
+            16.0,
+            12.0
           ],
-          "texture": "#body"
+          "texture": "#side"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            10.0,
+            6.0,
+            12.0,
+            12.0
           ],
-          "texture": "#body"
+          "texture": "#side"
         },
         "east": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            3.0,
+            6.0,
+            5.0,
+            12.0
           ],
-          "texture": "#body"
+          "texture": "#side"
         },
         "west": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            8.0,
+            6.0,
+            10.0,
+            12.0
           ],
-          "texture": "#body"
+          "texture": "#side"
         },
         "up": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            2.0,
+            2.0,
+            4.0,
+            4.0
           ],
-          "texture": "#body"
+          "texture": "#end"
         },
         "down": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            10.0,
+            10.0,
+            12.0,
+            12.0
           ],
-          "texture": "#body"
+          "texture": "#end"
         }
       }
     },
     {
-      "name": "right_arm_cuff",
+      "name": "right_arm_fringe",
       "from": [
-        11.75,
-        5.5,
-        6.75
+        11,
+        3,
+        7
       ],
       "to": [
-        14.25,
-        7.0,
-        9.25
+        13,
+        5,
+        9
       ],
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            8.0,
+            2.0,
+            10.0
           ],
-          "texture": "#trim"
+          "texture": "#details"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            2.0,
+            8.0,
+            4.0,
+            10.0
           ],
-          "texture": "#trim"
+          "texture": "#details"
         },
         "east": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            1.0,
+            8.0,
+            3.0,
+            10.0
           ],
-          "texture": "#trim"
+          "texture": "#details"
         },
         "west": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            9.0,
+            2.0,
+            11.0
           ],
-          "texture": "#trim"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#trim"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#trim"
-        }
-      }
-    },
-    {
-      "name": "right_arm_cap",
-      "from": [
-        11.75,
-        10.2,
-        6.75
-      ],
-      "to": [
-        14.25,
-        12.2,
-        9.25
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#trim"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#trim"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#trim"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#trim"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#trim"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#trim"
+          "texture": "#details"
         }
       }
     }

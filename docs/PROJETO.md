@@ -115,13 +115,14 @@ O autor decidiu refazer todas as artes e modelos. As regras abaixo valem para tu
 
 **Ferramentas e reprodutibilidade:**
 - Blockbench com o plugin **Blockbench MCP** (o agente cria e ajusta os modelos direto no Blockbench).
-- Os arquivos-fonte (`.bbmodel`) e os scripts que geram as texturas ficam versionados no repositório (pasta `art/`). Nada de arte sem fonte.
+- Os scripts que geram texturas e modelos ficam versionados em [`art/`](../art/README.md), com ferramentas de prévia. Nada de arte sem fonte.
+- **Piloto feito** 🔨 (aguardando aprovação no jogo): golem de palha, chapéu, cesto, plantador e 6 ícones. O corpo novo tem 58 faces (antes 114).
 - Nada de imagens de IA reduzidas: pixel art desenhado pixel a pixel.
 
 ### 9.2 Como está hoje (provisório)
 
 - Estética **simples, mas bem cuidada**, com proporções bem diferentes entre os materiais. A palha é um espantalho pequeno, a madeira é alta e fina como um tronco com broto no topo, a lã é um balão com cesto trançado e aro dourado, o cobre tem antena e o ferro tem crista metálica.
-- **Golems:** modelos de peças de bloco com 24 texturas próprias 16×16 (`textures/block/golem/`). Cada face estica a textura inteira, por isso os pixels saem de tamanhos misturados.
+- **Golems:** modelos de peças de bloco com texturas próprias 16×16 (`textures/block/golem/`). Cada face estica a textura inteira, por isso os pixels saem de tamanhos misturados. Exceção: o golem de palha, já no padrão novo (piloto).
 - **Ícones:** 70 sprites 16×16 reduzidos de imagens 32×32 geradas por IA.
 - **Peças no golem, blocos e Blob:** texturas do Minecraft.
 - **Estruturas:** 11 de 31 têm modelo montado (`formed_model`); 12 têm 1 peça animada com GeckoLib 4.9.3, com frustum culling e occlusion culling. A **Golem Mãe** é animada com GeckoLib (`idle`, `walk`, `attack`, `slam`, `summon`). Detalhes em [`ANIMACOES.md`](ANIMACOES.md) e [`GUIA-BLOCKBENCH.md`](GUIA-BLOCKBENCH.md).

@@ -1,0 +1,48 @@
+# Fontes das artes
+
+Tudo o que é desenhado para o jogo tem a fonte aqui. Os PNGs e os JSONs em `src/main/resources` são **gerados**: para mudar uma arte, edite o script e rode de novo. A direção de arte está no [`docs/PROJETO.md`](../docs/PROJETO.md) §9.1.
+
+## Regras
+
+- **Corpo dos golems:** textura do bloco do material, do próprio Minecraft (ex.: `minecraft:block/hay_block_side`). Assim combina com pacotes de textura.
+- **Detalhes, peças, ícones e blocos do mod:** pixel art próprio 16×16 no estilo do Minecraft. A luz vem de cima, à esquerda, e o contorno é um tom escuro da própria cor, nunca preto puro.
+- **1 pixel da textura = 1 pixel do modelo.** Cada face recorta da textura um pedaço do mesmo tamanho dela, sem esticar.
+- **Nada de imagem de IA reduzida.** Tudo é desenhado pixel a pixel.
+
+## Pastas
+
+| Pasta | O que tem |
+|---|---|
+| `textures/` | Scripts de pixel art. Cada desenho é um texto em que cada letra é uma cor (`pixelart.py`) |
+| `models/` | Scripts dos modelos (formato de bloco do Minecraft). `modelkit.py` calcula a UV 1:1 de cada face |
+| `tools/` | Prévias sem abrir o jogo (`preview.py`, `golem_scene.py`, `icons.py`, `stack.py`) |
+
+## Comandos
+
+```powershell
+python art/textures/straw_pilot.py
+```
+
+```powershell
+python art/models/straw_golem.py
+```
+
+As prévias precisam das texturas do Minecraft. Elas vêm do jar do jogo que o Gradle já baixou: extraia `assets/minecraft/textures` de `%USERPROFILE%\.gradle\caches\neoformruntime\artifacts\minecraft_1.21.1_client.jar` para uma pasta temporária e passe essa pasta em `--vanilla`.
+
+```powershell
+python art/tools/golem_scene.py straw_golem cena.json --layout 5,6,11,4,11 --head straw_hat --arms basket
+```
+
+```powershell
+python art/tools/preview.py cena.json previa.png --vanilla <pasta>/assets/minecraft
+```
+
+- O `--layout` repete os números do `Layout` do renderizador do golem: quadril y, quadril x, ombro y, ombro x, pescoço y.
+- `--walk` mostra o golem andando.
+- O Blockbench (com o plugin Blockbench MCP) abre os JSONs gerados para revisar ou ajustar à mão. Se ajustar no Blockbench, passe a mudança para o script.
+
+## Estado
+
+| Leva | O que | Estado |
+|---|---|---|
+| Piloto | Golem de palha (corpo, rosto, remendo, franjas, chave de corda), chapéu, cesto, plantador e 6 ícones (chapéu, cesto, plantador, Batuta, cérebro simples, golem de palha montado) | 🔨 aguardando aprovação do autor no jogo |
