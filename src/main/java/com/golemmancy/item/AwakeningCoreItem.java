@@ -68,6 +68,8 @@ public class AwakeningCoreItem extends Item {
             BlockPos bottom = top.below();
             BaseGolem golem = type.create(serverLevel);
             if (golem == null) return InteractionResult.FAIL;
+            // O corpo copia o bloco de baixo (golem de bétula, balão de lã vermelha...).
+            golem.setMaterialBlock(level.getBlockState(bottom).getBlock());
 
             for (BlockPos pos : new BlockPos[] {top, bottom}) {
                 level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(level.getBlockState(pos)));

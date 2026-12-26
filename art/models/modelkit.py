@@ -62,3 +62,32 @@ def write(relpath, textures, elements, comment=None):
         json.dump(data, fp, indent=2)
         fp.write('\n')
     print('gravado', relpath)
+
+
+def mirror_x(elements):
+    """Espelha elementos no eixo x (lado esquerdo -> direito): x vira 16 - x e leste/oeste trocam."""
+    import copy
+    out = []
+    for e in elements:
+        m = copy.deepcopy(e)
+        f, t = e['from'], e['to']
+        m['from'] = [16 - t[0], f[1], f[2]]
+        m['to'] = [16 - f[0], t[1], t[2]]
+        faces = m['faces']
+        if 'east' in faces or 'west' in faces:
+            east, west = faces.pop('east', None), faces.pop('west', None)
+            if west:
+                faces['east'] = west
+            if east:
+                faces['west'] = east
+        for face in faces.values():
+            u0, v0, u1, v1 = face['uv']
+            face['uv'] = [u1, v0, u0, v1]   # espelha o desenho também
+        if 'rotation' in m:
+            r = m['rotation']
+            r['origin'] = [16 - r['origin'][0], r['origin'][1], r['origin'][2]]
+            if r['axis'] in ('y', 'z'):
+                r['angle'] = -r['angle']
+        m['name'] = e['name'].replace('left', 'right')
+        out.append(m)
+    return out

@@ -1,214 +1,80 @@
 {
+  "__comment": "Gerado por art/models/golems.py; edite o script, n\u00e3o este arquivo.",
   "textures": {
-    "body": "golemmancy:block/golem/clay_body",
-    "trim": "golemmancy:block/golem/brass_key",
-    "particle": "golemmancy:block/golem/clay_body"
+    "side": "minecraft:block/terracotta",
+    "end": "minecraft:block/terracotta",
+    "details": "golemmancy:block/golem/golem_details",
+    "key": "golemmancy:block/golem/wind_key",
+    "particle": "minecraft:block/terracotta",
+    "own": "golemmancy:block/golem/clay_details"
   },
   "elements": [
     {
       "name": "right_arm",
       "from": [
         12,
-        8,
+        7,
         6.5
       ],
       "to": [
-        14.5,
-        17,
+        15,
+        16,
         9.5
       ],
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            4.0,
+            2.0,
+            1.0,
+            11.0
           ],
-          "texture": "#body"
+          "texture": "#side"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            10.0,
+            0.0,
+            7.0,
+            9.0
           ],
-          "texture": "#body"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#body"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#body"
+          "texture": "#side"
         },
         "up": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            14.0,
+            0.0,
+            11.0,
+            3.0
           ],
-          "texture": "#body"
+          "texture": "#end"
         },
         "down": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            6.0,
+            6.0,
+            3.0,
+            9.0
           ],
-          "texture": "#body"
-        }
-      }
-    },
-    {
-      "name": "right_arm_cuff",
-      "from": [
-        11.75,
-        8.5,
-        6.25
-      ],
-      "to": [
-        14.75,
-        10.0,
-        9.75
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#trim"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#trim"
+          "texture": "#end"
         },
         "east": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            8.0,
+            4.0,
+            5.0,
+            13.0
           ],
-          "texture": "#trim"
+          "texture": "#side"
         },
         "west": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            16.0,
+            6.0,
+            13.0,
+            15.0
           ],
-          "texture": "#trim"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#trim"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#trim"
-        }
-      }
-    },
-    {
-      "name": "right_arm_cap",
-      "from": [
-        11.75,
-        15.2,
-        6.25
-      ],
-      "to": [
-        14.75,
-        17.2,
-        9.75
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#trim"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#trim"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#trim"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#trim"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#trim"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#trim"
+          "texture": "#side"
         }
       }
     }

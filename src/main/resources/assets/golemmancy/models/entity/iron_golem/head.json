@@ -1,147 +1,188 @@
 {
+  "__comment": "Gerado por art/models/golems.py; edite o script, n\u00e3o este arquivo.",
   "textures": {
-    "body": "golemmancy:block/golem/iron_body",
-    "face": "golemmancy:block/golem/iron_face",
-    "trim": "golemmancy:block/golem/brass_key",
-    "key": "golemmancy:block/golem/brass_key",
-    "particle": "golemmancy:block/golem/iron_body"
+    "side": "minecraft:block/iron_block",
+    "end": "minecraft:block/iron_block",
+    "details": "golemmancy:block/golem/golem_details",
+    "key": "golemmancy:block/golem/wind_key",
+    "particle": "minecraft:block/iron_block",
+    "own": "golemmancy:block/golem/iron_details"
   },
   "elements": [
     {
-      "name": "head_main",
+      "name": "head",
       "from": [
-        4.5,
+        5,
         0,
-        4.5
+        5
       ],
       "to": [
-        11.5,
-        6.5,
-        11.5
+        11,
+        6,
+        11
       ],
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            8.0,
+            0.0,
+            14.0,
+            6.0
           ],
-          "texture": "#face"
+          "texture": "#side"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            3.0,
+            6.0,
+            9.0,
+            12.0
           ],
-          "texture": "#body"
+          "texture": "#side"
         },
         "east": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            9.0,
+            1.0,
+            15.0,
+            7.0
           ],
-          "texture": "#body"
+          "texture": "#side"
         },
         "west": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            4.0,
+            7.0,
+            10.0,
+            13.0
           ],
-          "texture": "#body"
+          "texture": "#side"
         },
         "up": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            10.0,
+            2.0,
+            16.0,
+            8.0
           ],
-          "texture": "#body"
+          "texture": "#end"
         },
         "down": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            5.0,
+            8.0,
+            11.0,
+            14.0
           ],
-          "texture": "#body"
+          "texture": "#end"
         }
       }
     },
     {
-      "name": "helm_crest",
+      "name": "eye_l",
       "from": [
-        7.3,
-        6.5,
-        5.0
+        6,
+        2,
+        4.95
       ],
       "to": [
-        8.7,
-        8.2,
-        11.0
+        7,
+        4,
+        5
       ],
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            2.0,
+            0.0,
+            3.0,
+            2.0
           ],
-          "texture": "#trim"
+          "texture": "#details"
+        }
+      }
+    },
+    {
+      "name": "eye_r",
+      "from": [
+        9,
+        2,
+        4.95
+      ],
+      "to": [
+        10,
+        4,
+        5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.0,
+            0.0,
+            4.0,
+            2.0
+          ],
+          "texture": "#details"
+        }
+      }
+    },
+    {
+      "name": "crest",
+      "from": [
+        7.5,
+        6,
+        5
+      ],
+      "to": [
+        8.5,
+        9,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            3.0
+          ],
+          "texture": "#own"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            5.0,
+            0.0,
+            6.0,
+            3.0
           ],
-          "texture": "#trim"
+          "texture": "#own"
         },
         "east": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            6.0,
+            3.0
           ],
-          "texture": "#trim"
+          "texture": "#own"
         },
         "west": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            6.0,
+            0.0,
+            0.0,
+            3.0
           ],
-          "texture": "#trim"
+          "texture": "#own"
         },
         "up": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            1.0,
+            6.0
           ],
-          "texture": "#trim"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#trim"
+          "texture": "#own"
         }
       }
     }

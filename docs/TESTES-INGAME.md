@@ -1006,3 +1006,31 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 - Diga se o estilo serve de modelo para os outros 64 ícones.
 
 **Observação:**
+
+## Reforma Visual — Leva 2: os Outros 6 Golems
+
+### L2.1 Visual Novo dos Golems
+- Desperte (Coração de Despertar em 2 blocos empilhados) um golem de cada: **madeira**, **lã**, **argila** (terracota), **cobre**, **pedra** e **ferro**.
+- Confira os detalhes de cada um (rosto só com dois olhos):
+  - **madeira:** alta e fina, broto no topo, galhinho na cabeça e um nó no peito;
+  - **argila:** robusta, friso entalhado na cintura;
+  - **cobre:** pequeno, antena com bulbo, mostrador e rebites no peito, olhos ciano;
+  - **pedra:** larga e baixa, punhos grandes, musgo nos ombros e na cabeça;
+  - **ferro:** grande, placas rebitadas no peito, crista na cabeça, olhos ciano;
+  - **lã:** balão com aro dourado e gôndola de vime pendurada por cordas.
+- Todos têm a **chave de corda** dourada nas costas.
+- Encaixe peças (cérebros, cesto, ferramentas) e veja se continuam no lugar certo.
+
+**Observação:**
+
+### L2.2 O Corpo Copia o Bloco de Origem
+- Desperte golems de blocos diferentes e compare:
+  - **madeira** de bétula, abeto, cerejeira, mangue e caule do Nether;
+  - **lã** vermelha, azul e preta;
+  - **terracota** de cores diferentes;
+  - **pedra**, pedregulho, pedra lisa, tijolos de pedra e ardósia;
+  - **cobre** e cobre lapidado.
+- Salve, saia e volte ao mundo: cada golem deve manter o visual.
+- Empacote um golem e solte de novo: o visual continua o mesmo.
+
+**Observação:**

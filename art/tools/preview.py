@@ -28,7 +28,17 @@ def res_path(ref, kind, ext):
 
 def texture(ref):
     if ref not in _tex_cache:
-        _tex_cache[ref] = Image.open(res_path(ref, 'textures', '.png')).convert('RGBA')
+        try:
+            _tex_cache[ref] = Image.open(res_path(ref, 'textures', '.png')).convert('RGBA')
+        except FileNotFoundError:
+            # Textura faltando: xadrez roxo e preto, como no jogo.
+            img = Image.new('RGBA', (16, 16), (0, 0, 0, 255))
+            for y in range(16):
+                for x in range(16):
+                    if (x // 8 + y // 8) % 2 == 0:
+                        img.putpixel((x, y), (248, 0, 248, 255))
+            print('textura faltando:', ref)
+            _tex_cache[ref] = img
     return _tex_cache[ref]
 
 

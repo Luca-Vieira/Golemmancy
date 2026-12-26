@@ -116,13 +116,14 @@ O autor decidiu refazer todas as artes e modelos. As regras abaixo valem para tu
 **Ferramentas e reprodutibilidade:**
 - Blockbench com o plugin **Blockbench MCP** (o agente cria e ajusta os modelos direto no Blockbench).
 - Os scripts que geram texturas e modelos ficam versionados em [`art/`](../art/README.md), com ferramentas de prévia. Nada de arte sem fonte.
-- **Piloto feito** 🔨 (aguardando aprovação no jogo): golem de palha, chapéu, cesto, plantador e 6 ícones. O corpo novo tem 58 faces (antes 114).
+- **Piloto** 🔨 aprovado pelo autor (com a regra de só olhos simples): golem de palha, chapéu, cesto, plantador e 6 ícones. O corpo novo tem 58 faces (antes 114).
+- **Leva 2** 🔨 (aguardando avaliação no jogo): os outros 6 golems no padrão novo, cada um com um detalhe próprio (madeira: broto, galhinho e nó; argila: friso entalhado; cobre: antena, mostrador e rebites; pedra: punhos e musgo; ferro: placas rebitadas e crista; lã: aro dourado e gôndola de vime). O corpo **copia o bloco de origem** (✅ decidido 26/12; o cobre não oxida). Os corpos têm cerca de metade das faces de antes (ex.: madeira 126→57, ferro 120→56).
 - Nada de imagens de IA reduzidas: pixel art desenhado pixel a pixel.
 
 ### 9.2 Como está hoje (provisório)
 
 - Estética **simples, mas bem cuidada**, com proporções bem diferentes entre os materiais. A palha é um espantalho pequeno, a madeira é alta e fina como um tronco com broto no topo, a lã é um balão com cesto trançado e aro dourado, o cobre tem antena e o ferro tem crista metálica.
-- **Golems:** modelos de peças de bloco com texturas próprias 16×16 (`textures/block/golem/`). Cada face estica a textura inteira, por isso os pixels saem de tamanhos misturados. Exceção: o golem de palha, já no padrão novo (piloto).
+- **Golems:** os 7 já estão no padrão novo (seção 9.1). Faltam os ícones dos golems montados (exceto o de palha) e as peças no golem, que ainda usam blocos do Minecraft.
 - **Ícones:** 70 sprites 16×16 reduzidos de imagens 32×32 geradas por IA.
 - **Peças no golem, blocos e Blob:** texturas do Minecraft.
 - **Estruturas:** 11 de 31 têm modelo montado (`formed_model`); 12 têm 1 peça animada com GeckoLib 4.9.3, com frustum culling e occlusion culling. A **Golem Mãe** é animada com GeckoLib (`idle`, `walk`, `attack`, `slam`, `summon`). Detalhes em [`ANIMACOES.md`](ANIMACOES.md) e [`GUIA-BLOCKBENCH.md`](GUIA-BLOCKBENCH.md).

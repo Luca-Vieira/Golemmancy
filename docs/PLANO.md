@@ -72,6 +72,7 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 - 🔨 **Como nasce no mundo (manual):**
   - **Golem de Palha:** **chapéu de palha** sobre **2 fardos de feno** (acessível no começo do jogo).
   - **Demais materiais (Madeira, Lã, Argila e futuros):** exige consumir um **Coração de Despertar** (item caro: 4 ferros + 4 redstones + 1 ouro) sobre **2 blocos empilhados** do material (ou pelo ovo gerador). Usar o Chapéu de Palha nesses materiais avisa o jogador.
+  - 🔨 **O corpo copia o bloco de origem** (reforma visual, `PROJETO.md` §9.1): golem de bétula nasce com tronco de bétula, lã vermelha dá balão vermelho, ardósia dá golem de ardósia, terracota de cor dá golem daquela cor. O golem guarda o bloco e o mantém ao ser salvo ou empacotado. Os que saem da Montadora usam o visual padrão do material (carvalho, lã branca, terracota simples, bloco de cobre, pedra). O golem de cobre **não oxida**.
 - 🔨 Os golems seguintes de cada material saem **muito mais baratos** pela **Montadora de Golems** (§8.3), sem gastar Coração de Despertar, em formato de item pronto para despertar no chão — e podem sair com **buffs permanentes** usando catalisadores ou **suco** (★ Supervigoroso, §9.1).
 
 **Golems que já existem** 🔨:

@@ -51,10 +51,20 @@ public final class GolemPartModels {
 
     public static void render(PoseStack poseStack, VertexConsumer vertices, ModelResourceLocation location,
                               int light, int overlay) {
+        render(poseStack, vertices, quads(location), light, overlay);
+    }
+
+    public static void render(PoseStack poseStack, VertexConsumer vertices, List<BakedQuad> quads,
+                              int light, int overlay) {
         PoseStack.Pose pose = poseStack.last();
-        for (BakedQuad quad : QUADS.computeIfAbsent(location, GolemPartModels::collectQuads)) {
+        for (BakedQuad quad : quads) {
             vertices.putBulkData(pose, quad, 1.0F, 1.0F, 1.0F, 1.0F, light, overlay);
         }
+    }
+
+    /** As faces prontas do modelo (montadas uma vez e guardadas). */
+    public static List<BakedQuad> quads(ModelResourceLocation location) {
+        return QUADS.computeIfAbsent(location, GolemPartModels::collectQuads);
     }
 
     private static List<BakedQuad> collectQuads(ModelResourceLocation location) {
@@ -73,5 +83,6 @@ public final class GolemPartModels {
     /** Chamado quando os modelos são recarregados. */
     public static void onModelsBaked(ModelEvent.BakingCompleted event) {
         QUADS.clear();
+        MaterialSkin.clear();
     }
 }

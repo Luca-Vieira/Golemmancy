@@ -1,145 +1,80 @@
 {
+  "__comment": "Gerado por art/models/golems.py; edite o script, n\u00e3o este arquivo.",
   "textures": {
-    "body": "golemmancy:block/golem/wood_body",
-    "trim": "golemmancy:block/golem/leaf_sprout",
-    "particle": "golemmancy:block/golem/wood_body"
+    "side": "minecraft:block/oak_log",
+    "end": "minecraft:block/oak_log_top",
+    "details": "golemmancy:block/golem/golem_details",
+    "key": "golemmancy:block/golem/wind_key",
+    "particle": "minecraft:block/oak_log",
+    "own": "golemmancy:block/golem/wood_details"
   },
   "elements": [
     {
       "name": "left_leg",
       "from": [
         5,
-        1.2,
-        7
+        0,
+        7.0
       ],
       "to": [
         7,
         10,
-        9
+        9.0
       ],
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            5.0,
+            1.0,
+            7.0,
+            11.0
           ],
-          "texture": "#body"
+          "texture": "#side"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            11.0,
+            0.0,
+            13.0,
+            10.0
           ],
-          "texture": "#body"
+          "texture": "#side"
         },
         "east": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            2.0,
+            6.0,
+            4.0,
+            16.0
           ],
-          "texture": "#body"
+          "texture": "#side"
         },
         "west": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            8.0,
+            5.0,
+            10.0,
+            15.0
           ],
-          "texture": "#body"
+          "texture": "#side"
         },
         "up": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            14.0,
+            2.0,
+            16.0,
+            4.0
           ],
-          "texture": "#body"
+          "texture": "#end"
         },
         "down": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            5.0,
+            8.0,
+            7.0,
+            10.0
           ],
-          "texture": "#body"
-        }
-      }
-    },
-    {
-      "name": "left_leg_boot",
-      "from": [
-        4.75,
-        0,
-        6.4
-      ],
-      "to": [
-        7.25,
-        1.5,
-        9.25
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#trim"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#trim"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#trim"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#trim"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#trim"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#trim"
+          "texture": "#end"
         }
       }
     }

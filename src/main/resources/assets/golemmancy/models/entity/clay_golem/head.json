@@ -1,14 +1,16 @@
 {
+  "__comment": "Gerado por art/models/golems.py; edite o script, n\u00e3o este arquivo.",
   "textures": {
-    "body": "golemmancy:block/golem/clay_body",
-    "face": "golemmancy:block/golem/clay_face",
-    "trim": "golemmancy:block/golem/brass_key",
-    "key": "golemmancy:block/golem/brass_key",
-    "particle": "golemmancy:block/golem/clay_body"
+    "side": "minecraft:block/terracotta",
+    "end": "minecraft:block/terracotta",
+    "details": "golemmancy:block/golem/golem_details",
+    "key": "golemmancy:block/golem/wind_key",
+    "particle": "minecraft:block/terracotta",
+    "own": "golemmancy:block/golem/clay_details"
   },
   "elements": [
     {
-      "name": "head_main",
+      "name": "head",
       "from": [
         5,
         0,
@@ -22,126 +24,105 @@
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            8.0,
+            0.0,
+            14.0,
+            6.0
           ],
-          "texture": "#face"
+          "texture": "#side"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            3.0,
+            6.0,
+            9.0,
+            12.0
           ],
-          "texture": "#body"
+          "texture": "#side"
         },
         "east": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            9.0,
+            1.0,
+            15.0,
+            7.0
           ],
-          "texture": "#body"
+          "texture": "#side"
         },
         "west": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            4.0,
+            7.0,
+            10.0,
+            13.0
           ],
-          "texture": "#body"
+          "texture": "#side"
         },
         "up": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            10.0,
+            2.0,
+            16.0,
+            8.0
           ],
-          "texture": "#body"
+          "texture": "#end"
         },
         "down": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            5.0,
+            8.0,
+            11.0,
+            14.0
           ],
-          "texture": "#body"
+          "texture": "#end"
         }
       }
     },
     {
-      "name": "nose",
+      "name": "eye_l",
       "from": [
-        7.3,
-        1.4,
-        4.3
+        6,
+        2,
+        4.95
       ],
       "to": [
-        8.7,
-        3.4,
-        5.1
+        7,
+        4,
+        5
       ],
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            1.0,
+            2.0
           ],
-          "texture": "#body"
-        },
-        "south": {
+          "texture": "#details"
+        }
+      }
+    },
+    {
+      "name": "eye_r",
+      "from": [
+        9,
+        2,
+        4.95
+      ],
+      "to": [
+        10,
+        4,
+        5
+      ],
+      "faces": {
+        "north": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            0.0,
+            0.0,
+            1.0,
+            2.0
           ],
-          "texture": "#body"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#body"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#body"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#body"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#body"
+          "texture": "#details"
         }
       }
     }

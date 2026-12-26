@@ -11,6 +11,7 @@ import com.mojang.math.Axis;
 
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
@@ -22,10 +23,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 
 /**
  * Desenha o golem de lã: um balão de lã com bracinhos, balançando no ar.
- * Mesmo esquema do golem de palha: cada parte é um modelo de bloco (models/entity/wool_golem).
+ * Mesmo esquema do golem de palha: cada parte é um modelo de bloco (models/entity/wool_golem, gerados por
+ * art/models/golems.py), pintado com a lã de onde o golem nasceu.
  */
 public class WoolGolemRenderer extends EntityRenderer<WoolGolem> {
     public static final ModelResourceLocation BALLOON = part("wool_golem/balloon");
@@ -39,6 +42,8 @@ public class WoolGolemRenderer extends EntityRenderer<WoolGolem> {
     }
 
     private static final double ITEM_RENDER_DISTANCE_SQR = 32.0 * 32.0;
+    /** O balão e os braços copiam a cor da lã de onde o golem nasceu. */
+    private static final MaterialSkin SKIN = new MaterialSkin("minecraft:block/white_wool");
 
     private final ItemRenderer itemRenderer;
 
@@ -78,9 +83,10 @@ public class WoolGolemRenderer extends EntityRenderer<WoolGolem> {
         VertexConsumer vertices = buffers.getBuffer(Sheets.cutoutBlockSheet());
         int overlay = LivingEntityRenderer.getOverlayCoords(golem, 0.0F);
 
-        GolemPartModels.render(poseStack, vertices, BALLOON, packedLight, overlay);
-        renderArm(poseStack, vertices, LEFT_ARM, 3, arms, packedLight, overlay);
-        renderArm(poseStack, vertices, RIGHT_ARM, 13, arms, packedLight, overlay);
+        Block material = golem.getMaterialBlock();
+        GolemPartModels.render(poseStack, vertices, SKIN.quads(BALLOON, material), packedLight, overlay);
+        renderArm(poseStack, vertices, SKIN.quads(LEFT_ARM, material), 3, arms, packedLight, overlay);
+        renderArm(poseStack, vertices, SKIN.quads(RIGHT_ARM, material), 13, arms, packedLight, overlay);
 
         if (!armsPart.isEmpty()) {
             // O cesto fica pendurado embaixo do balão.
@@ -109,13 +115,13 @@ public class WoolGolemRenderer extends EntityRenderer<WoolGolem> {
     }
 
     /** Braço preso na lateral do balão, girando para frente (em pixels). */
-    private static void renderArm(PoseStack poseStack, VertexConsumer vertices, ModelResourceLocation model,
+    private static void renderArm(PoseStack poseStack, VertexConsumer vertices, List<BakedQuad> quads,
                                   float pivotX, float pitch, int light, int overlay) {
         poseStack.pushPose();
         poseStack.translate(pivotX / 16.0, 9.0 / 16.0, 8.0 / 16.0);
         poseStack.mulPose(Axis.XP.rotation(pitch));
         poseStack.translate(-pivotX / 16.0, -9.0 / 16.0, -8.0 / 16.0);
-        GolemPartModels.render(poseStack, vertices, model, light, overlay);
+        GolemPartModels.render(poseStack, vertices, quads, light, overlay);
         poseStack.popPose();
     }
 

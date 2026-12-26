@@ -4,7 +4,8 @@ Tudo o que é desenhado para o jogo tem a fonte aqui. Os PNGs e os JSONs em `src
 
 ## Regras
 
-- **Corpo dos golems:** textura do bloco do material, do próprio Minecraft (ex.: `minecraft:block/hay_block_side`). Assim combina com pacotes de textura.
+- **Corpo dos golems:** textura do bloco do material, do próprio Minecraft (ex.: `minecraft:block/hay_block_side`), nas texturas `#side` (laterais) e `#end` (topo e base). Assim combina com pacotes de textura. No jogo, o `MaterialSkin` troca essas texturas pelas do bloco de onde o golem nasceu (bétula, lã vermelha...).
+- **Detalhes por cima do material:** cores escuras ou neutras, que combinam com qualquer variante.
 - **Detalhes, peças, ícones e blocos do mod:** pixel art próprio 16×16 no estilo do Minecraft. A luz vem de cima, à esquerda, e o contorno é um tom escuro da própria cor, nunca preto puro.
 - **Rosto dos golems:** só dois olhos simples. Sem boca, sem expressão.
 - **1 pixel da textura = 1 pixel do modelo.** Cada face recorta da textura um pedaço do mesmo tamanho dela, sem esticar.
@@ -28,6 +29,14 @@ python art/textures/straw_pilot.py
 python art/models/straw_golem.py
 ```
 
+```powershell
+python art/textures/golem_details.py
+```
+
+```powershell
+python art/models/golems.py
+```
+
 As prévias precisam das texturas do Minecraft. Elas vêm do jar do jogo que o Gradle já baixou: extraia `assets/minecraft/textures` de `%USERPROFILE%\.gradle\caches\neoformruntime\artifacts\minecraft_1.21.1_client.jar` para uma pasta temporária e passe essa pasta em `--vanilla`.
 
 ```powershell
@@ -38,6 +47,10 @@ python art/tools/golem_scene.py straw_golem cena.json --layout 5,6,11,4,11 --hea
 python art/tools/preview.py cena.json previa.png --vanilla <pasta>/assets/minecraft
 ```
 
+```powershell
+python art/tools/all_golems.py todos.png --vanilla <pasta>/assets/minecraft
+```
+
 - O `--layout` repete os números do `Layout` do renderizador do golem: quadril y, quadril x, ombro y, ombro x, pescoço y.
 - `--walk` mostra o golem andando.
 - O Blockbench (com o plugin Blockbench MCP) abre os JSONs gerados para revisar ou ajustar à mão. Se ajustar no Blockbench, passe a mudança para o script.
@@ -46,4 +59,5 @@ python art/tools/preview.py cena.json previa.png --vanilla <pasta>/assets/minecr
 
 | Leva | O que | Estado |
 |---|---|---|
-| Piloto | Golem de palha (corpo, rosto, remendo, franjas, chave de corda), chapéu, cesto, plantador e 6 ícones (chapéu, cesto, plantador, Batuta, cérebro simples, golem de palha montado) | 🔨 aguardando aprovação do autor no jogo |
+| Piloto | Golem de palha (corpo, olhos, remendo, franjas, chave de corda), chapéu, cesto, plantador e 6 ícones (chapéu, cesto, plantador, Batuta, cérebro simples, golem de palha montado) | ✅ aprovado |
+| Leva 2 | Golems de madeira, argila, cobre, pedra, ferro e lã, com o corpo copiando o bloco de origem | 🔨 aguardando avaliação no jogo |

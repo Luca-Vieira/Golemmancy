@@ -144,6 +144,9 @@ public abstract class BaseGolem extends PathfinderMob {
     /** Armário de Peças da Programação Avançada (§4.7, sincronizado para destaque em magenta). */
     private static final EntityDataAccessor<Optional<BlockPos>> DATA_WARDROBE =
             SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
+    /** Bloco de onde o golem nasceu (ID; vazio = visual padrão do material). O cliente usa para pintar o corpo. */
+    private static final EntityDataAccessor<String> DATA_MATERIAL =
+            SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.STRING);
 
     /** Número máximo de pontos de caminho (Waypoints) por golem. */
     public static final int MAX_WAYPOINTS = 8;
@@ -883,6 +886,7 @@ public abstract class BaseGolem extends PathfinderMob {
         builder.define(DATA_PATH_BLOCK, "");
         builder.define(DATA_WAYPOINTS_SYNC, "");
         builder.define(DATA_WARDROBE, Optional.empty());
+        builder.define(DATA_MATERIAL, "");
         for (EntityDataAccessor<ItemStack> part : DATA_PARTS) {
             builder.define(part, ItemStack.EMPTY);
         }
@@ -890,6 +894,28 @@ public abstract class BaseGolem extends PathfinderMob {
 
     public ItemStack getCarried() {
         return this.entityData.get(DATA_CARRIED);
+    }
+
+    /** Guarda o bloco de origem (ex.: tora de bétula, lã vermelha): o corpo do golem copia a textura dele. */
+    public void setMaterialBlock(Block block) {
+        this.entityData.set(DATA_MATERIAL, BuiltInRegistries.BLOCK.getKey(block).toString());
+    }
+
+    /** Último ID lido e o bloco dele: o desenho pede o material a cada quadro, então não refaz a busca. */
+    private String materialIdCache = "";
+    @Nullable
+    private Block materialCache;
+
+    /** O bloco de origem, ou null para o visual padrão do material. */
+    @Nullable
+    public Block getMaterialBlock() {
+        String id = this.entityData.get(DATA_MATERIAL);
+        if (id != materialIdCache) {
+            materialIdCache = id;
+            ResourceLocation key = id.isEmpty() ? null : ResourceLocation.tryParse(id);
+            materialCache = key != null && BuiltInRegistries.BLOCK.containsKey(key) ? BuiltInRegistries.BLOCK.get(key) : null;
+        }
+        return materialCache;
     }
 
     public void setCarried(ItemStack stack) {
@@ -2030,6 +2056,7 @@ public abstract class BaseGolem extends PathfinderMob {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        if (!this.entityData.get(DATA_MATERIAL).isEmpty()) tag.putString("Material", this.entityData.get(DATA_MATERIAL));
         if (getPickupPos() != null) tag.putLong("PickupPos", getPickupPos().asLong());
         if (getDropoffPos() != null) tag.putLong("DropoffPos", getDropoffPos().asLong());
         if (pickupPositions.size() > 1) {
@@ -2103,6 +2130,7 @@ public abstract class BaseGolem extends PathfinderMob {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        if (tag.contains("Material", Tag.TAG_STRING)) this.entityData.set(DATA_MATERIAL, tag.getString("Material"));
         // Carrega as peças primeiro para que o limite de pontos do cérebro já esteja correto ao restaurar rotas múltiplas.
         if (tag.contains("Parts", Tag.TAG_LIST)) {
             for (int i = 0; i < PartSlot.TOTAL; i++) setPart(i, ItemStack.EMPTY);

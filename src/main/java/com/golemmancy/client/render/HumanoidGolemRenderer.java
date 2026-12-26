@@ -2,6 +2,8 @@ package com.golemmancy.client.render;
 
 import java.util.List;
 
+import javax.annotation.Nullable;
+
 import com.golemmancy.Golemmancy;
 import com.golemmancy.entity.BaseGolem;
 import com.golemmancy.entity.part.PartSlot;
@@ -11,6 +13,7 @@ import com.mojang.math.Axis;
 
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
@@ -22,12 +25,14 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 
 /**
  * Desenha um golem "de pé" (cabeça, corpo, dois braços e duas pernas): palha, madeira...
- * Cada parte do corpo é um modelo no formato de bloco do Minecraft (arquivos em models/entity/<golem>),
- * usando as texturas dos blocos do próprio jogo. Aqui cada parte é posicionada e animada; cada material
- * só diz as medidas dele ({@link Layout}).
+ * Cada parte do corpo é um modelo no formato de bloco do Minecraft (arquivos em models/entity/<golem>,
+ * gerados por art/models), usando a textura do bloco do material. Aqui cada parte é posicionada e animada;
+ * cada material só diz as medidas dele ({@link Layout}) e, se tiver variantes, o {@link MaterialSkin}
+ * que pinta o corpo com o bloco de onde o golem nasceu.
  * As peças encaixadas (cérebro, braços, coração) aparecem por cima do corpo.
  */
 public class HumanoidGolemRenderer<T extends BaseGolem> extends EntityRenderer<T> {
@@ -68,9 +73,17 @@ public class HumanoidGolemRenderer<T extends BaseGolem> extends EntityRenderer<T
     private static final double ITEM_RENDER_DISTANCE_SQR = 32.0 * 32.0;
 
     private final ItemRenderer itemRenderer;
+    /** Troca a textura do corpo pela do bloco de origem; null = material sem variantes (palha, ferro). */
+    @Nullable
+    private final MaterialSkin skin;
 
     public HumanoidGolemRenderer(EntityRendererProvider.Context context, Layout layout) {
+        this(context, layout, null);
+    }
+
+    public HumanoidGolemRenderer(EntityRendererProvider.Context context, Layout layout, @Nullable MaterialSkin skin) {
         super(context);
+        this.skin = skin;
         this.itemRenderer = context.getItemRenderer();
         this.layout = layout;
         this.shadowRadius = layout.shadow();
@@ -129,15 +142,16 @@ public class HumanoidGolemRenderer<T extends BaseGolem> extends EntityRenderer<T
         int overlay = LivingEntityRenderer.getOverlayCoords(golem, 0.0F);
 
         Layout l = layout;
+        Block material = skin != null ? golem.getMaterialBlock() : null;
         if (!legsPart.isEmpty()) {
             renderModel(poseStack, vertices, GolemPartModels.forPart(legsPart.getItem()), packedLight, overlay);
         } else {
-            renderPart(poseStack, vertices, leftLeg, l.leftLegX(), l.legPivotY(), 8, legSwing, 0, packedLight, overlay);
-            renderPart(poseStack, vertices, rightLeg, 16 - l.leftLegX(), l.legPivotY(), 8, -legSwing, 0, packedLight, overlay);
+            renderPart(poseStack, vertices, bodyQuads(leftLeg, material), l.leftLegX(), l.legPivotY(), 8, legSwing, 0, packedLight, overlay);
+            renderPart(poseStack, vertices, bodyQuads(rightLeg, material), 16 - l.leftLegX(), l.legPivotY(), 8, -legSwing, 0, packedLight, overlay);
         }
-        renderPart(poseStack, vertices, body, 8, 0, 8, 0, 0, packedLight, overlay);
-        renderPart(poseStack, vertices, leftArm, l.leftArmX(), l.armPivotY(), 8, leftArmSwing + useArm, 0, packedLight, overlay);
-        renderPart(poseStack, vertices, rightArm, 16 - l.leftArmX(), l.armPivotY(), 8, rightArmSwing + useArm, 0, packedLight, overlay);
+        renderPart(poseStack, vertices, bodyQuads(body, material), 8, 0, 8, 0, 0, packedLight, overlay);
+        renderPart(poseStack, vertices, bodyQuads(leftArm, material), l.leftArmX(), l.armPivotY(), 8, leftArmSwing + useArm, 0, packedLight, overlay);
+        renderPart(poseStack, vertices, bodyQuads(rightArm, material), 16 - l.leftArmX(), l.armPivotY(), 8, rightArmSwing + useArm, 0, packedLight, overlay);
 
         // Peças do corpo: os modelos delas têm o centro em x=8, z=8 e a base em y=0.
         if (holdsArmsPart) {
@@ -153,7 +167,7 @@ public class HumanoidGolemRenderer<T extends BaseGolem> extends EntityRenderer<T
         poseStack.pushPose();
         pivot(poseStack, 8, l.headY(), 8, -headPitch * Mth.DEG_TO_RAD, -headYaw * Mth.DEG_TO_RAD);
         poseStack.translate(0.0, l.headY() / 16.0, 0.0);
-        renderModel(poseStack, vertices, head, packedLight, overlay);
+        GolemPartModels.render(poseStack, vertices, bodyQuads(head, material), packedLight, overlay);
         if (!headPart.isEmpty()) {
             poseStack.translate(0.0, 6 / 16.0, 0.0);
             renderModel(poseStack, vertices, GolemPartModels.forPart(headPart.getItem()), packedLight, overlay);
@@ -175,13 +189,18 @@ public class HumanoidGolemRenderer<T extends BaseGolem> extends EntityRenderer<T
         super.render(golem, entityYaw, partialTick, poseStack, buffers, packedLight);
     }
 
+    /** As faces de uma parte do corpo, já pintadas com o bloco de origem quando houver. */
+    private List<BakedQuad> bodyQuads(ModelResourceLocation model, @Nullable Block material) {
+        return skin != null ? skin.quads(model, material) : GolemPartModels.quads(model);
+    }
+
     /** Desenha uma parte girando em volta do ponto de articulação (em pixels). */
-    private static void renderPart(PoseStack poseStack, VertexConsumer vertices, ModelResourceLocation model,
+    private static void renderPart(PoseStack poseStack, VertexConsumer vertices, List<BakedQuad> quads,
                                    float pivotX, float pivotY, float pivotZ, float pitch, float yaw,
                                    int light, int overlay) {
         poseStack.pushPose();
         pivot(poseStack, pivotX, pivotY, pivotZ, pitch, yaw);
-        renderModel(poseStack, vertices, model, light, overlay);
+        GolemPartModels.render(poseStack, vertices, quads, light, overlay);
         poseStack.popPose();
     }
 
