@@ -41,7 +41,7 @@
 5. **Cheio = parar e esperar.** Nada é derramado nem derrubado no chão para o golem continuar trabalhando.
 6. **Desempenho em primeiro lugar.** O mundo vai ter muitos golems ao mesmo tempo. Cada golem precisa ser barato para o servidor e para a tela (seção 10).
 7. **Definido por dados.** Estruturas, listas de plantas e outros conteúdos vêm de arquivos de dados, para modpacks e o KubeJS poderem mudar (seção 11).
-8. **Visual do próprio Minecraft.** Texturas do jogo sempre que der; quem usa pacote de texturas vê os golems combinando.
+8. **Visual no estilo do Minecraft.** O corpo dos golems usa a textura do bloco do material (combina com pacotes de textura); o resto é pixel art próprio no estilo do jogo (seção 9).
 
 ## 5. O que o mod é, e o que não é
 
@@ -102,11 +102,30 @@ A ordem das eras ainda está sendo ajustada (D87). Tabela completa no `PLANO.md`
 
 ## 9. Direção visual
 
+### 9.1 Reforma visual (decidida em 2026-12-26) ✅
+
+O autor decidiu refazer todas as artes e modelos. As regras abaixo valem para tudo o que for refeito; o que existe hoje (seção 9.2) é provisório.
+
+| Decisão | Como fica |
+|---|---|
+| **Texturas: misto** | O **corpo de cada golem usa a textura do bloco do material**: fardo de feno, tora, terracota, cobre, pedra, ferro, lã. Assim combina com pacotes de textura. **Rostos, detalhes, peças, ícones dos itens e blocos do mod** são **pixel art próprio 16×16 no estilo do Minecraft**: paleta parecida com a do jogo, **1 pixel da textura = 1 pixel do modelo**, contorno e luz padronizados (luz de cima à esquerda) |
+| **Golems: modelo de criatura** | Como os mobs do Minecraft: modelo de partes (cabeça, tronco, braços, pernas) com UV certa, feito no Blockbench, animado por código (leve com centenas de golems). As peças continuam aparecendo no corpo |
+| **Estruturas: o agente propõe, o autor aprova** | Para cada uma das 31 estruturas, o agente propõe a forma e o modelo montado com prévias renderizadas; o autor aprova ou pede ajustes |
+| **Ordem: piloto primeiro** | Primeiro o **golem de palha completo** (modelo, textura, chapéu e 2 peças) e ~6 ícones de item como amostra. Só depois de aprovado no jogo vêm as levas (golems e peças, ícones, blocos, estruturas) |
+
+**Ferramentas e reprodutibilidade:**
+- Blockbench com o plugin **Blockbench MCP** (o agente cria e ajusta os modelos direto no Blockbench).
+- Os arquivos-fonte (`.bbmodel`) e os scripts que geram as texturas ficam versionados no repositório (pasta `art/`). Nada de arte sem fonte.
+- Nada de imagens de IA reduzidas: pixel art desenhado pixel a pixel.
+
+### 9.2 Como está hoje (provisório)
+
 - Estética **simples, mas bem cuidada**, com proporções bem diferentes entre os materiais. A palha é um espantalho pequeno, a madeira é alta e fina como um tronco com broto no topo, a lã é um balão com cesto trançado e aro dourado, o cobre tem antena e o ferro tem crista metálica.
-- **Modelos 3D remodelados com texturas próprias 16×16** 🔨 (`textures/block/golem/*.png`, 24 texturas pixel-art) para todos os **7 golems**: rostos expressivos, cintos/núcleos no tronco, botas/ombreiras e **chave de corda dourada nas costas**.
-- **Sprites pixel-art 16×16 nítidos** 🔨 para **todos os 70 itens não-bloco** do mod (ferramentas, peças de cabeça/braço/perna/coração, borboletas, núcleos e os 7 golems montados).
-- Modelos no **Blockbench**. O agente cria os arquivos e o autor revisa no jogo. As estruturas montadas ganham modelos únicos (`formed_model`) na malha estática do mundo (custo zero por quadro).
-- Animações com **GeckoLib 4.9.3** 🔨 otimizadas com **Frustum Culling em cache**, **Occlusion Culling** (pula renderização atrás de paredes sólidas) e **exatamente 1 componente animado (osso) por estrutura**: **12 estruturas animadas** (Fornão, Manivela, Gerador, Carregador, 3 Bombas, Suqueira, Decantador, Montadora, Mineradora Inicial e Processador de Madeira) + **Golem Mãe** (`idle`, `walk`, `attack`, `slam`, `summon`); detalhes em [`ANIMACOES.md`](ANIMACOES.md) e [`GUIA-BLOCKBENCH.md`](GUIA-BLOCKBENCH.md).
+- **Golems:** modelos de peças de bloco com 24 texturas próprias 16×16 (`textures/block/golem/`). Cada face estica a textura inteira, por isso os pixels saem de tamanhos misturados.
+- **Ícones:** 70 sprites 16×16 reduzidos de imagens 32×32 geradas por IA.
+- **Peças no golem, blocos e Blob:** texturas do Minecraft.
+- **Estruturas:** 11 de 31 têm modelo montado (`formed_model`); 12 têm 1 peça animada com GeckoLib 4.9.3, com frustum culling e occlusion culling. A **Golem Mãe** é animada com GeckoLib (`idle`, `walk`, `attack`, `slam`, `summon`). Detalhes em [`ANIMACOES.md`](ANIMACOES.md) e [`GUIA-BLOCKBENCH.md`](GUIA-BLOCKBENCH.md).
+- **Telas:** tema steampunk desenhado por código (o Fornão ainda usa o fundo da fornalha do Minecraft).
 
 ## 10. Requisitos de desempenho
 
