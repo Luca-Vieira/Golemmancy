@@ -242,6 +242,7 @@ public class WorldBlockWorkGoal extends Goal {
         if (golem.isFisher()) {
             if (golem.getDropoffPos() == null) return false;
             if (golem.getLoadCount() >= FISHING_BATCH_DELIVER || golem.getLoadRoom() <= 0) return true;
+            if (!fishingOutputAllowed()) return golem.getLoadCount() > 0;
             targetBlock = findWaterForFishing();
             return targetBlock != null || golem.getLoadCount() > 0;
         }
@@ -864,9 +865,9 @@ public class WorldBlockWorkGoal extends Goal {
         if (!(golem.level() instanceof ServerLevel serverLevel)) return;
         BlockState cur = serverLevel.getBlockState(pos);
         if (!BlockProcessingRecipes.canSieve(cur.getBlock())) return;
+        if (!sieveOutputAllowed(cur.getBlock())) return;
+        // Tudo o que sai vai junto para a entrega, mesmo o que o filtro não pediu: nada some (D116).
         List<ItemStack> drops = BlockProcessingRecipes.rollSieve(cur.getBlock(), golem.getRandom());
-        PointFilter filter = golem.getFilter(true);
-        if (hasFilterList(filter)) drops.removeIf(d -> !filterMatches(filter, d));
         if (!roomFor(drops)) return;
         serverLevel.removeBlock(pos, false);
         for (ItemStack d : drops) golem.stowInLoad(d);
@@ -901,7 +902,23 @@ public class WorldBlockWorkGoal extends Goal {
     }
 
     private boolean isValidSieveBlock(BlockPos pos) {
-        return BlockProcessingRecipes.canSieve(golem.level().getBlockState(pos).getBlock());
+        Block block = golem.level().getBlockState(pos).getBlock();
+        return BlockProcessingRecipes.canSieve(block) && sieveOutputAllowed(block);
+    }
+
+    /**
+     * O filtro de entrega aceita algum produto que este bloco pode dar? Se não aceita nenhum, o golem
+     * não peneira o bloco (D116). Sem lista no filtro, tudo passa.
+     */
+    private boolean sieveOutputAllowed(Block block) {
+        PointFilter filter = golem.getFilter(true);
+        if (!hasFilterList(filter)) return true;
+        List<BlockProcessingRecipes.SieveDrop> outputs = BlockProcessingRecipes.allSieve().get(block);
+        if (outputs == null) return false;
+        for (BlockProcessingRecipes.SieveDrop drop : outputs) {
+            if (filterMatches(filter, new ItemStack(drop.item()))) return true;
+        }
+        return false;
     }
 
     // ---------------------------------------------------------------- 6. Pá de Golem (Terra, Areia, Cascalho, Argila...)
@@ -1007,7 +1024,14 @@ public class WorldBlockWorkGoal extends Goal {
             nothingToDo = true;
             return;
         }
-        if (golem.getLoadCount() >= FISHING_BATCH_DELIVER || shouldDeliver(() -> findWaterForFishing() == null)) {
+        // O filtro de entrega não aceita nada que a pesca dá: não pesca (D116). Entrega o que já tem.
+        boolean fishingAllowed = fishingOutputAllowed();
+        if (!fishingAllowed && golem.getLoadCount() == 0) {
+            nothingToDo = true;
+            return;
+        }
+        if (!fishingAllowed || golem.getLoadCount() >= FISHING_BATCH_DELIVER
+                || shouldDeliver(() -> findWaterForFishing() == null)) {
             if (moveNear(dropoff)) {
                 int moved = depositAllTo(dropoff);
                 if (moved == 0 && golem.getLoadCount() > 0) nothingToDo = true;
@@ -1035,11 +1059,8 @@ public class WorldBlockWorkGoal extends Goal {
                 }
                 if (fishingTicks >= FISHING_DURATION_TICKS) {
                     fishingTicks = 0;
-                    ItemStack catchItem = rollFishingCatch();
-                    PointFilter filter = golem.getFilter(true);
-                    if (!catchItem.isEmpty() && (!hasFilterList(filter) || filterMatches(filter, catchItem))) {
-                        golem.stowInLoad(catchItem);
-                    }
+                    // O que vier vai junto para a entrega, mesmo fora do filtro: nada some (D116).
+                    golem.stowInLoad(rollFishingCatch());
                     server.sendParticles(ParticleTypes.BUBBLE_POP,
                             targetBlock.getX() + 0.5, targetBlock.getY() + 1.0, targetBlock.getZ() + 0.5,
                             6, 0.2, 0.15, 0.2, 0.03);
@@ -1077,6 +1098,32 @@ public class WorldBlockWorkGoal extends Goal {
     private boolean isFishingWater(BlockPos pos) {
         return golem.level().getFluidState(pos).is(Fluids.WATER)
                 && golem.level().getBlockState(pos.above()).isAir();
+    }
+
+    /** Tudo o que a pesca pode dar (os mesmos itens de {@link #rollFishingCatch}). */
+    private static final List<net.minecraft.world.item.Item> FISHING_CATCHES = List.of(
+            Items.COD, Items.SALMON, Items.PUFFERFISH, Items.TROPICAL_FISH, Items.INK_SAC, Items.LEATHER,
+            Items.STRING, Items.NAUTILUS_SHELL, Items.NAME_TAG, Items.SADDLE);
+
+    private boolean fishingAllowed = true;
+    private long fishingAllowedCheckedAt = -1000L;
+
+    /** O filtro de entrega aceita algo da pesca? Conferido a cada 2 s (o filtro quase nunca muda). */
+    private boolean fishingOutputAllowed() {
+        long now = golem.level().getGameTime();
+        if (now - fishingAllowedCheckedAt < 40) return fishingAllowed;
+        fishingAllowedCheckedAt = now;
+        PointFilter filter = golem.getFilter(true);
+        fishingAllowed = !hasFilterList(filter);
+        if (!fishingAllowed) {
+            for (net.minecraft.world.item.Item item : FISHING_CATCHES) {
+                if (filterMatches(filter, new ItemStack(item))) {
+                    fishingAllowed = true;
+                    break;
+                }
+            }
+        }
+        return fishingAllowed;
     }
 
     private ItemStack rollFishingCatch() {

@@ -93,7 +93,12 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 
 - 🔨 **Cabeça** (cérebro), **braços** (um par igual: um encaixe só), **pernas** e **coração** (1 a 3, varia por material; o ferro chega a 3).
 - 🔨 O material define **quais encaixes** o golem tem, **quais peças** aceita e **quanto rende** com cada uma.
-  - Hoje uma peça de trabalho entra mesmo num golem que não sabe usá-la (ex.: o Machado só funciona no golem de madeira) e ele fica parado, sem aviso (D115).
+  - 🔨 ✅ **Peça que o golem não sabe usar não encaixa** (D115). A mensagem diz o motivo, e a dica da peça mostra "Só para: ...".
+    - Machado: só o golem de **madeira** (só ele corta árvores).
+    - Mãos Hábeis: só **argila** e **ferro** (só eles operam a Montadora).
+    - Pena e Tinteiro: todos menos o de **palha** (a pesquisa é por ramo de material).
+    - Golem de **lã**: nos braços, só o Cesto e a Pena e Tinteiro (ele voa pela rede de armazenamento).
+    - A lista de cada golem é a etiqueta `golemmancy:cannot_use/<golem>` (dá para mudar por pacote de dados). Peça nova serve em todos até entrar numa lista.
 - 🔨 **Como trocar peças:**
   - **agachar + clique com a mão vazia** no golem abre a **tela de peças**: o golem no meio, só os encaixes que ele tem e um resumo (cérebro, carga, armadura);
   - **clique com uma peça na mão** encaixa direto; a peça antiga volta para o inventário;
@@ -247,7 +252,12 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
   - se a ordem mudar e a carga não servir mais ao destino, ele devolve à origem.
 - 🔨 **Filtros avançados (Cérebro Simples ou Avançado):** 4 botões adicionais na tela do filtro (**Enc** = encantamentos exatos, **Dur** = durabilidade/dano, **Nome** = nome customizado, **Tag** = qualquer item do mesmo grupo/tag, como tábuas, troncos ou lãs). Com Chapéu de Palha (3 espaços), ficam travados mantendo o modo simples.
 - ✅ Filtros valem para itens e líquidos.
-- Produto que o filtro de entrega recusa (peneira, pesca, tosquia, abate): ainda sem regra única (D116).
+- 🔨 ✅ **Filtro de entrega nos trabalhos que produzem** (D116): o golem não faz o trabalho se o filtro recusa tudo o que ele daria.
+  - Tesoura: pula a ovelha cuja lã o filtro recusa.
+  - Peneira: pula o bloco que nunca dá nada aceito (ex.: só Redstone → peneira Areia, deixa o Cascalho).
+  - Vara de Pesca: não pesca se nada da pesca é aceito.
+  - Cutelo: não abate o animal que não deixa nada aceito.
+  - Quando vem misturado (peneira, pesca, abate), o que o filtro não pediu vai junto para o baú de entrega. Nada some, nada fica no chão.
 - 🔨 Os **golems iniciais têm filtros simples**, com poucos itens na lista: com o Chapéu de Palha, 3 espaços; com cérebro, 9.
 
 ### 4.4 Caminhos

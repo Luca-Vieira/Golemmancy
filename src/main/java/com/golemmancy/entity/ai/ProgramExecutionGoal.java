@@ -246,7 +246,8 @@ public class ProgramExecutionGoal extends Goal {
 
     private void tickEquipArm(GolemProgram program, GolemProgram.Step step) {
         ItemStack wanted = step.partItem();
-        if (wanted.isEmpty()) {
+        // Peça vazia, ou que este golem não sabe usar (D115): pula o passo em vez de encaixar à toa.
+        if (wanted.isEmpty() || !golem.canUsePart(wanted)) {
             program.advanceStep();
             finishedCurrentAction = true;
             return;

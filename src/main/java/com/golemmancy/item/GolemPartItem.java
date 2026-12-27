@@ -2,10 +2,14 @@ package com.golemmancy.item;
 
 import java.util.List;
 
+import com.golemmancy.entity.BaseGolem;
 import com.golemmancy.entity.part.PartSlot;
+import com.golemmancy.registry.ModEntities;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -60,6 +64,29 @@ public class GolemPartItem extends Item {
             // Ferramentas: uma linha dizendo o trabalho que a peça libera.
             tooltip.add(Component.translatable(getDescriptionId() + ".desc").withStyle(ChatFormatting.GRAY));
         }
+        // Peça que só alguns golems sabem usar: diz quais (D115). Em todos os outros ela não encaixa.
+        MutableComponent users = null;
+        boolean restricted = false;
+        for (EntityType<?> type : golemTypes()) {
+            if (stack.is(BaseGolem.cannotUseTag(type))) {
+                restricted = true;
+                continue;
+            }
+            Component name = type.getDescription();
+            users = users == null ? name.copy() : users.append(", ").append(name);
+        }
+        if (restricted) {
+            tooltip.add(users == null
+                    ? Component.translatable("golemmancy.part.used_by_none").withStyle(ChatFormatting.RED)
+                    : Component.translatable("golemmancy.part.used_by", users).withStyle(ChatFormatting.YELLOW));
+        }
+    }
+
+    /** Os golems que o jogador monta, na ordem das eras. */
+    private static List<EntityType<?>> golemTypes() {
+        return List.of(ModEntities.STRAW_GOLEM.get(), ModEntities.WOOD_GOLEM.get(), ModEntities.WOOL_GOLEM.get(),
+                ModEntities.CLAY_GOLEM.get(), ModEntities.COPPER_GOLEM.get(), ModEntities.STONE_GOLEM.get(),
+                ModEntities.IRON_GOLEM.get());
     }
 
     /**

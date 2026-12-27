@@ -31,6 +31,7 @@ import com.golemmancy.research.ResearchSavedData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.LongArrayTag;
@@ -43,6 +44,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -688,7 +690,25 @@ public abstract class BaseGolem extends PathfinderMob {
         if (index < 0 || index >= PartSlot.TOTAL || !isSlotAvailable(index)) return false;
         if (!(stack.getItem() instanceof GolemPartItem part)) return false;
         if (part.getSlot() != PartSlot.ofIndex(index)) return false;
+        if (!canUsePart(stack)) return false;
         return !part.isBrain() || part.getStats().brainTier() <= getMaxBrainTier();
+    }
+
+    /**
+     * Este golem sabe usar a peça? Cada tipo de golem tem a etiqueta {@code golemmancy:cannot_use/<golem>}
+     * com as peças que não servem para ele (ex.: o Machado fora do golem de madeira). Peça nova vale para
+     * todos até alguém pôr na etiqueta (dá para mudar por pacote de dados ou KubeJS). (D115)
+     */
+    public boolean canUsePart(ItemStack stack) {
+        return stack.isEmpty() || !stack.is(cannotUseTag(getType()));
+    }
+
+    private static final java.util.Map<EntityType<?>, TagKey<Item>> CANNOT_USE_TAGS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** A etiqueta das peças que o golem deste tipo não usa ({@code golemmancy:cannot_use/<nome do golem>}). */
+    public static TagKey<Item> cannotUseTag(EntityType<?> type) {
+        return CANNOT_USE_TAGS.computeIfAbsent(type, t -> TagKey.create(Registries.ITEM,
+                Golemmancy.id("cannot_use/" + EntityType.getKey(t).getPath())));
     }
 
     public ItemStack getPart(int index) {
@@ -1904,7 +1924,9 @@ public abstract class BaseGolem extends PathfinderMob {
         int index = findSlotFor(held);
         if (index < 0) {
             if (!level().isClientSide) {
-                player.displayClientMessage(Component.translatable("golemmancy.message.cannot_equip", getDisplayName()), true);
+                // Diz o motivo quando é o golem que não sabe usar a peça (D115).
+                String key = canUsePart(held) ? "golemmancy.message.cannot_equip" : "golemmancy.message.cannot_use_part";
+                player.displayClientMessage(Component.translatable(key, getDisplayName()), true);
             }
             return InteractionResult.sidedSuccess(level().isClientSide);
         }

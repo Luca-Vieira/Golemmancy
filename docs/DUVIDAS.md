@@ -11,6 +11,8 @@ Cada dúvida tem um número (**D29**, **D88**...), que aparece no [`PLANO.md`](P
 - ⭐ = mais importante: trava outras decisões.
 - 🕒 = você disse que fica para depois. Está aqui só para não ser esquecida.
 
+> **2026-12-27:** D115 e D116 respondidas e aplicadas no jogo; estão no `DUVIDAS-respondidas.md` (Rodada 4).
+>
 > **Revisão de 2026-12-26:** 12 dúvidas (D29, D30, D47, D56, D90, D92, D94, D96, D105, D106, D109, D111) já estavam no jogo com as sugestões do agente. Você aprovou todas; elas foram para o `DUVIDAS-respondidas.md` (Rodada 3).
 
 ---
@@ -59,24 +61,6 @@ Você disse que deve ser o mais cedo possível.
 O primeiro rascunho previa estações que convertem a energia de outros mods (FE/RF, rotação do Create, Source do Ars Nouveau) em corda. O plano novo fala só das engrenagens compatíveis com o Create.
 - Essas integrações continuam no plano?
 - Se sim, em que era?
-
-**Resposta:**
-
-### D115. Peça de trabalho que o golem não usa
-Hoje dá para encaixar uma peça num golem que não sabe usá-la, e nada avisa. Ex.: o **Machado** só funciona no golem de **madeira** (só ele corta árvores); num golem de pedra ou de barro ele fica parado.
-- 💡 **Recusar o encaixe**: a peça não entra, e a dica da peça diz quais golems a usam.
-- Encaixar, mas mostrar um aviso no golem ("esta peça não faz nada aqui").
-- Liberar: qualquer golem usa qualquer peça de trabalho (o Machado passa a funcionar em todos).
-
-**Resposta:**
-
-### D116. Produto que o filtro de entrega recusa
-Com um filtro no ponto de entrega, alguns produtos não passam. Hoje cada trabalho trata isso de um jeito:
-- Peneira, pesca e tosquia: o produto recusado **some**.
-- Abate (Cutelo): o produto recusado **fica no chão**.
-- 💡 **Não fazer o trabalho** que daria um produto recusado (não tosquiar, não pescar). Se vier misturado (peneira, abate), o recusado vai junto para o baú de entrega.
-- Deixar o recusado no chão, para o golem de coleta ou o jogador.
-- Manter como está (o filtro também serve de "lixeira").
 
 **Resposta:**
 

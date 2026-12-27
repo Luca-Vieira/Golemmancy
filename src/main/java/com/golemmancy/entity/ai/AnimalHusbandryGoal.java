@@ -4,6 +4,8 @@ import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.UUID;
 
 import javax.annotation.Nullable;
@@ -15,6 +17,7 @@ import com.golemmancy.logistics.PointFilter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -31,6 +34,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
@@ -266,13 +273,11 @@ public class AnimalHusbandryGoal extends Goal {
 
         if (moveNearEntity(targetAnimal)) {
             Sheep s = (Sheep) targetAnimal;
-            if (s.readyForShearing()) {
+            // Só tosquia se o filtro de entrega aceitar a lã desta cor (D116): nada some.
+            if (s.readyForShearing() && woolAllowed(s)) {
                 s.setSheared(true);
                 int count = 1 + golem.getRandom().nextInt(3);
-                ItemStack wool = new ItemStack(woolForColor(s.getColor()), count);
-                if (filterAllows(true, wool)) {
-                    golem.stowInLoad(wool); // já saiu da ovelha: fica com ele mesmo passando um pouco da carga
-                }
+                golem.stowInLoad(new ItemStack(woolForColor(s.getColor()), count)); // já saiu da ovelha: fica com ele mesmo passando um pouco da carga
                 golem.level().playSound(null, s.blockPosition(), SoundEvents.SHEEP_SHEAR, SoundSource.NEUTRAL, 0.9F, 1.0F);
                 golem.swing(InteractionHand.MAIN_HAND);
                 golem.drainWind(2);
@@ -290,7 +295,7 @@ public class AnimalHusbandryGoal extends Goal {
         Sheep best = null;
         double bestDist = Double.MAX_VALUE;
         for (Sheep s : golem.level().getEntitiesOfClass(Sheep.class, box)) {
-            if (!s.isAlive() || !s.readyForShearing()) continue;
+            if (!s.isAlive() || !s.readyForShearing() || !woolAllowed(s)) continue;
             if (isUnreachable(s.getUUID()) || isReservedByOther(s.getUUID())) continue;
             double d = golem.distanceToSqr(s);
             if (d < bestDist) {
@@ -680,7 +685,7 @@ public class AnimalHusbandryGoal extends Goal {
 
         if (moveNearEntity(targetAnimal)) {
             Animal victim = targetAnimal;
-            if (isEligibleForButcher(victim) && hasSurplusOf(victim.getType())) {
+            if (isEligibleForButcher(victim) && hasSurplusOf(victim.getType()) && butcherProductAllowed(victim)) {
                 Vec3 dropCenter = victim.position();
                 victim.hurt(golem.damageSources().mobAttack(golem), 100.0F);
                 golem.swing(InteractionHand.MAIN_HAND);
@@ -741,6 +746,7 @@ public class AnimalHusbandryGoal extends Goal {
         for (Animal a : all) {
             if (!isEligibleForButcher(a)) continue;
             if (adultCounts.getOrDefault(a.getType(), 0) <= minKeep) continue;
+            if (!butcherProductAllowed(a)) continue;
             if (isUnreachable(a.getUUID()) || isReservedByOther(a.getUUID())) continue;
             double d = golem.distanceToSqr(a);
             if (d < bestDist) {
@@ -756,8 +762,9 @@ public class AnimalHusbandryGoal extends Goal {
         for (ItemEntity itemEntity : golem.level().getEntitiesOfClass(ItemEntity.class, pickupBox)) {
             if (!itemEntity.isAlive()) continue;
             ItemStack stack = itemEntity.getItem();
-            if (stack.isEmpty() || !filterAllows(true, stack)) continue;
-            // Tudo o que o animal deixou vai junto (mesmo passando um pouco da carga): nada fica no chão.
+            if (stack.isEmpty()) continue;
+            // Tudo o que o animal deixou vai junto (mesmo passando um pouco da carga e mesmo o que o filtro
+            // não pediu): nada fica no chão (D116).
             golem.stowInLoad(stack);
             itemEntity.discard();
         }
@@ -770,6 +777,56 @@ public class AnimalHusbandryGoal extends Goal {
         BoundingBox bb = golem.getWorkArea();
         if (bb == null) return null;
         return new AABB(bb.minX(), bb.minY(), bb.minZ(), bb.maxX() + 1, bb.maxY() + 2, bb.maxZ() + 1);
+    }
+
+    private boolean woolAllowed(Sheep sheep) {
+        return filterAllows(true, new ItemStack(woolForColor(sheep.getColor())));
+    }
+
+    /**
+     * O que cada animal pode deixar, por tabela de saque: algumas amostras da tabela, guardadas na primeira
+     * vez (a ovelha de cada cor tem a sua). Limpo ao fechar o servidor, porque os dados podem mudar.
+     */
+    private static final Map<ResourceKey<LootTable>, Set<Item>> BUTCHER_PRODUCTS = new ConcurrentHashMap<>();
+    private static final int LOOT_SAMPLES = 8;
+
+    /** O filtro de entrega aceita algum produto deste animal? Se não aceita nenhum, não abate (D116). */
+    private boolean butcherProductAllowed(Animal animal) {
+        PointFilter filter = golem.getFilter(true);
+        if (!hasFilterList(filter)) return true;
+        if (!(golem.level() instanceof ServerLevel server)) return false;
+        ResourceKey<LootTable> key = animal.getLootTable();
+        Set<Item> products = BUTCHER_PRODUCTS.computeIfAbsent(key, k -> sampleLoot(server, animal, k));
+        for (Item item : products) {
+            if (filter.matches(new ItemStack(item), golem.getFilterSize())) return true;
+        }
+        return false;
+    }
+
+    private Set<Item> sampleLoot(ServerLevel server, Animal animal, ResourceKey<LootTable> key) {
+        LootTable table = server.getServer().reloadableRegistries().getLootTable(key);
+        LootParams params = new LootParams.Builder(server)
+                .withParameter(LootContextParams.THIS_ENTITY, animal)
+                .withParameter(LootContextParams.ORIGIN, animal.position())
+                .withParameter(LootContextParams.DAMAGE_SOURCE, golem.damageSources().mobAttack(golem))
+                .withOptionalParameter(LootContextParams.ATTACKING_ENTITY, golem)
+                .withOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY, golem)
+                .create(LootContextParamSets.ENTITY);
+        Set<Item> items = new java.util.HashSet<>();
+        for (int i = 0; i < LOOT_SAMPLES; i++) {
+            for (ItemStack stack : table.getRandomItems(params)) {
+                if (!stack.isEmpty()) items.add(stack.getItem());
+            }
+        }
+        return Set.copyOf(items);
+    }
+
+    private boolean hasFilterList(PointFilter filter) {
+        int slots = golem.getFilterSize();
+        for (int i = 0; i < slots; i++) {
+            if (!filter.getItem(i).isEmpty()) return true;
+        }
+        return false;
     }
 
     private boolean filterAllows(boolean dropoff, ItemStack stack) {
@@ -839,6 +896,7 @@ public class AnimalHusbandryGoal extends Goal {
     public static void clearReservations() {
         ANIMAL_RESERVATIONS.clear();
         MILKED_UNTIL.clear();
+        BUTCHER_PRODUCTS.clear();
         lastCleanupTick = 0L;
     }
 

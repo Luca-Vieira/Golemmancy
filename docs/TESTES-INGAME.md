@@ -1114,3 +1114,19 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 - Anote os ícones que ficaram difíceis de reconhecer no tamanho real do inventário.
 
 **Observação:**
+
+### R.6 Peça que o golem não sabe usar (D115)
+- Tente pôr o **Machado** num golem de pedra, argila ou palha (clique com a peça na mão e pela tela de peças). Ela não deve encaixar, e aparece "... não sabe usar esta peça".
+- Passe o mouse no Machado, nas **Mãos Hábeis** e na **Pena e Tinteiro**: a dica mostra "Só para: ...".
+- No golem de **lã**, só o Cesto e a Pena e Tinteiro encaixam nos braços.
+- Golem que já tinha uma peça dessas encaixada (mundo antigo) fica com ela; dá para tirar normalmente.
+
+**Observação:**
+
+### R.7 Filtro de entrega nos trabalhos (D116)
+- **Tesoura:** ovelhas de duas cores e filtro de entrega só com lã azul. Só a azul é tosquiada.
+- **Peneira:** área com Cascalho e Areia, filtro só com Redstone. A Areia é peneirada (tudo o que sai vai para o baú); o Cascalho fica.
+- **Vara de Pesca:** filtro só com Terra. O golem não pesca.
+- **Cutelo:** vacas sobrando e filtro só com Pena. Nenhuma vaca é abatida. Com Couro no filtro, ele abate e leva couro **e** carne.
+
+**Observação:**

@@ -2,7 +2,7 @@
 
 > Arquivo histórico com as suas respostas. Tudo já foi aplicado no `PLANO.md`. As dúvidas abertas estão em `DUVIDAS.md`.
 >
-> A rodada 1 está logo abaixo; as rodadas 2 e 3 estão no fim do arquivo.
+> A rodada 1 está logo abaixo; as rodadas 2, 3 e 4 estão no fim do arquivo.
 
 Cada dúvida tem um número (**D1**, **D2**...), que aparece no [`PLANO.md`](PLANO.md) junto ao assunto.
 
@@ -808,3 +808,17 @@ Estas dúvidas foram implementadas pelas sugestões do agente antes de você res
 ### D111. Transporte pesado
 
 **Resposta:** aprovado. O Barril de Carga no coração dá +32 itens por viagem a qualquer golem com encaixe de coração, sem material específico.
+
+---
+
+# Rodada 4 (2026-12-27): revisão de mecânicas
+
+### D115. Peça de trabalho que o golem não usa
+Dava para encaixar uma peça num golem que não sabe usá-la (ex.: o Machado num golem de pedra), e ele ficava parado sem aviso.
+
+**Resposta:** recusar a peça (a sugestão). A peça não encaixa; a mensagem diz que aquele golem não sabe usá-la, e a dica da peça mostra para quais golems ela serve.
+
+### D116. Produto que o filtro de entrega recusa
+O produto recusado pelo filtro sumia (peneira, pesca, tosquia) ou ficava no chão (abate).
+
+**Resposta:** não fazer o trabalho (a sugestão). O golem não peneira, não pesca, não tosquia e não abate se o filtro de entrega recusa tudo o que aquilo daria. Quando vem misturado (peneira, pesca, abate), o que o filtro não pediu vai junto para o baú de entrega. Nada some e nada cai no chão.
