@@ -383,6 +383,14 @@ public class GolemPartsScreen extends AbstractContainerScreen<GolemPartsMenu> {
             ), mouseX, mouseY);
             return;
         }
+        // Peça na mão que este golem não sabe usar (D115): o encaixe recusa, e aqui a tela diz por quê.
+        ItemStack held = this.menu.getCarried();
+        if (golem != null && !held.isEmpty() && this.hoveredSlot instanceof GolemPartsMenu.PartSlotSlot
+                && !golem.canUsePart(held)) {
+            graphics.renderTooltip(this.font, Component.translatable("golemmancy.message.cannot_use_part",
+                    golem.getDisplayName()).withStyle(ChatFormatting.RED), mouseX, mouseY);
+            return;
+        }
         if (this.menu.getCarried().isEmpty() && this.hoveredSlot instanceof GolemPartsMenu.PartSlotSlot partSlot
                 && !partSlot.hasItem()) {
             graphics.renderTooltip(this.font, partSlot.getPartSlot().displayName(), mouseX, mouseY);

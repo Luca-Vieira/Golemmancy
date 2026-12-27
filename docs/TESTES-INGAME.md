@@ -1119,6 +1119,7 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 - Tente pôr o **Machado** num golem de pedra, argila ou palha (clique com a peça na mão e pela tela de peças). Ela não deve encaixar, e aparece "... não sabe usar esta peça".
 - Passe o mouse no Machado, nas **Mãos Hábeis** e na **Pena e Tinteiro**: a dica mostra "Só para: ...".
 - No golem de **lã**, só o Cesto e a Pena e Tinteiro encaixam nos braços.
+- Na tela de peças, segure a peça com o mouse sobre um encaixe: a dica vermelha diz que o golem não sabe usá-la.
 - Golem que já tinha uma peça dessas encaixada (mundo antigo) fica com ela; dá para tirar normalmente.
 
 **Observação:**
