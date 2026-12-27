@@ -42,6 +42,15 @@ python art/models/golems.py
 python art/textures/part_materials.py
 ```
 
+Ícones dos itens (16×16), com o kit `iconkit.py` (desenho em texto + contorno automático na cor do material):
+
+```
+python art/textures/icon_golems.py   # golems montados
+python art/textures/icons_tools.py   # ferramentas e armas
+python art/textures/icons_parts.py   # peças do corpo
+python art/textures/icons_misc.py    # itens soltos
+```
+
 ```powershell
 python art/models/parts.py
 ```

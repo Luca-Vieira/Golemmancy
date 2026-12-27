@@ -1104,3 +1104,13 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 - Volte ao primeiro mundo: o bônus deve estar de volta.
 
 **Observação:**
+
+
+## Reforma Visual — Ícones dos Itens
+
+### I.1 Ícones novos
+- Abra a aba criativa do Golemmancy: os 70 ícones foram redesenhados no mesmo estilo (contorno na cor do material, luz de cima).
+- Golems montados: só olhos, cantos arredondados; o de ferro é a caldeira com fogo na grade.
+- Anote os ícones que ficaram difíceis de reconhecer no tamanho real do inventário.
+
+**Observação:**
