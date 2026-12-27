@@ -76,9 +76,28 @@ public class ResearchSavedData extends SavedData {
     public static ResearchSavedData get(ServerLevel level) {
         ServerLevel overworld = level.getServer().overworld();
         ResearchSavedData data = overworld.getDataStorage().computeIfAbsent(
-                new Factory<>(ResearchSavedData::new, ResearchSavedData::load, null),
+                new Factory<>(ResearchSavedData::createEmpty, ResearchSavedData::load, null),
                 FILE_NAME);
         return data;
+    }
+
+    /** Mundo sem pesquisa salva: começa do zero (e o cache de bônus também). */
+    private static ResearchSavedData createEmpty() {
+        serverBonuses = Bonuses.NONE;
+        return new ResearchSavedData();
+    }
+
+    /**
+     * Ao abrir um mundo: carrega a pesquisa dele já no começo. O cache de bônus é estático; sem isto, um
+     * mundo novo aberto depois de outro (no mesmo jogo) herdava os bônus do mundo anterior.
+     */
+    public static void onServerStarted(MinecraftServer server) {
+        serverBonuses = Bonuses.compute(get(server.overworld()).completed);
+    }
+
+    /** Ao fechar o mundo: zera o cache para não vazar para o próximo. */
+    public static void onServerStopped() {
+        serverBonuses = Bonuses.NONE;
     }
 
     public static Bonuses getBonuses(Level level) {

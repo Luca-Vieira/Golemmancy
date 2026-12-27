@@ -81,6 +81,11 @@ public class AnimalHusbandryGoal extends Goal {
     private int pauseSteps;
     private boolean nothingToDo;
     private boolean fetchingSupplies;
+    /**
+     * Já decidiu ir entregar (carga cheia ou nada mais a fazer na área). Mantido até a entrega acabar,
+     * para não procurar animais e fontes a cada passo enquanto anda até o baú (AGENTS.md §6).
+     */
+    private boolean deliverFirst;
 
     @Nullable private Animal targetAnimal;
     @Nullable private BlockPos targetWater;
@@ -138,6 +143,7 @@ public class AnimalHusbandryGoal extends Goal {
         targetLava = null;
         pathTarget = null;
         fetchingSupplies = false;
+        deliverFirst = false;
     }
 
     @Override
@@ -239,7 +245,7 @@ public class AnimalHusbandryGoal extends Goal {
             nothingToDo = true;
             return;
         }
-        if (golem.getLoadRoom() <= 0 || (golem.getLoadCount() > 0 && targetAnimal == null && findShearableSheep() == null)) {
+        if (shouldDeliver(golem.getLoadCount() > 0, () -> targetAnimal == null && findShearableSheep() == null)) {
             if (moveNearBlock(dropoff)) {
                 int moved = depositAllTo(dropoff, false);
                 if (moved == 0 && golem.getLoadCount() > 0) nothingToDo = true;
@@ -265,7 +271,7 @@ public class AnimalHusbandryGoal extends Goal {
                 int count = 1 + golem.getRandom().nextInt(3);
                 ItemStack wool = new ItemStack(woolForColor(s.getColor()), count);
                 if (filterAllows(true, wool)) {
-                    golem.addToLoad(wool);
+                    golem.stowInLoad(wool); // já saiu da ovelha: fica com ele mesmo passando um pouco da carga
                 }
                 golem.level().playSound(null, s.blockPosition(), SoundEvents.SHEEP_SHEAR, SoundSource.NEUTRAL, 0.9F, 1.0F);
                 golem.swing(InteractionHand.MAIN_HAND);
@@ -325,7 +331,7 @@ public class AnimalHusbandryGoal extends Goal {
             return;
         }
 
-        if (hasDeliverableProduct() && (golem.getLoadRoom() <= 0 || !hasEmptyBucket()
+        if (shouldDeliver(hasDeliverableProduct(), () -> !hasEmptyBucket()
                 || (targetLava == null && targetAnimal == null && targetWater == null
                 && (!golem.isIronBucketWorker() || findLavaSourceInArea() == null)
                 && findMilkableCow() == null && findWaterSourceInArea() == null))) {
@@ -653,7 +659,7 @@ public class AnimalHusbandryGoal extends Goal {
             nothingToDo = true;
             return;
         }
-        if (golem.getLoadRoom() <= 0 || (golem.getLoadCount() > 0 && targetAnimal == null && findButcherTarget() == null)) {
+        if (shouldDeliver(golem.getLoadCount() > 0, () -> targetAnimal == null && findButcherTarget() == null)) {
             if (moveNearBlock(dropoff)) {
                 int moved = depositAllTo(dropoff, false);
                 if (moved == 0 && golem.getLoadCount() > 0) nothingToDo = true;
@@ -748,15 +754,12 @@ public class AnimalHusbandryGoal extends Goal {
     private void collectNearbyDrops(Vec3 center) {
         AABB pickupBox = AABB.ofSize(center, 5.0, 3.0, 5.0);
         for (ItemEntity itemEntity : golem.level().getEntitiesOfClass(ItemEntity.class, pickupBox)) {
-            if (!itemEntity.isAlive() || golem.getLoadRoom() <= 0) continue;
+            if (!itemEntity.isAlive()) continue;
             ItemStack stack = itemEntity.getItem();
             if (stack.isEmpty() || !filterAllows(true, stack)) continue;
-            ItemStack leftover = golem.addToLoad(stack);
-            if (leftover.isEmpty()) {
-                itemEntity.discard();
-            } else {
-                itemEntity.setItem(leftover);
-            }
+            // Tudo o que o animal deixou vai junto (mesmo passando um pouco da carga): nada fica no chão.
+            golem.stowInLoad(stack);
+            itemEntity.discard();
         }
     }
 
@@ -810,13 +813,33 @@ public class AnimalHusbandryGoal extends Goal {
             ItemStack rem = ItemHandlerHelper.insertItemStacked(handler, s.copy(), false);
             int inserted = before - rem.getCount();
             if (inserted > 0) {
-                var item = s.getItem();
-                golem.takeFromLoad(st -> st.is(item), inserted);
+                golem.takeFromLoad(st -> ItemStack.isSameItemSameComponents(st, s), inserted);
                 totalMoved += inserted;
             }
         }
         if (totalMoved > 0) golem.swing(InteractionHand.MAIN_HAND);
         return totalMoved;
+    }
+
+    /**
+     * Já é hora de entregar? Sim com a carga cheia ou quando não sobrou trabalho ({@code workDone} é
+     * consultado uma vez só; a decisão vale até o produto acabar).
+     */
+    private boolean shouldDeliver(boolean hasProduct, java.util.function.BooleanSupplier workDone) {
+        if (!hasProduct) {
+            deliverFirst = false;
+            return false;
+        }
+        if (deliverFirst || golem.getLoadRoom() <= 0) return true;
+        if (workDone.getAsBoolean()) deliverFirst = true;
+        return deliverFirst;
+    }
+
+    /** Esquece reservas e ordenhas (o servidor fechou: a próxima partida pode ser outro mundo). */
+    public static void clearReservations() {
+        ANIMAL_RESERVATIONS.clear();
+        MILKED_UNTIL.clear();
+        lastCleanupTick = 0L;
     }
 
     private boolean moveNearBlock(BlockPos target) {

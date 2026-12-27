@@ -12,6 +12,9 @@ import com.golemmancy.entity.StoneGolem;
 import com.golemmancy.entity.StrawGolem;
 import com.golemmancy.entity.WoodGolem;
 import com.golemmancy.entity.WoolGolem;
+import com.golemmancy.entity.ai.AnimalHusbandryGoal;
+import com.golemmancy.entity.ai.CollectGroundItemsGoal;
+import com.golemmancy.entity.ai.WorldBlockWorkGoal;
 import com.golemmancy.network.ModNetwork;
 import com.golemmancy.registry.ModBlockEntities;
 import com.golemmancy.registry.ModBlocks;
@@ -22,6 +25,7 @@ import com.golemmancy.registry.ModFluids;
 import com.golemmancy.registry.ModItems;
 import com.golemmancy.registry.ModMenus;
 import com.golemmancy.registry.ModRecipes;
+import com.golemmancy.research.ResearchSavedData;
 import com.golemmancy.structure.MultiblockDefinitions;
 import com.mojang.logging.LogUtils;
 
@@ -38,6 +42,8 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 /**
  * Ponto de entrada do mod. O NeoForge cria esta classe quando o jogo carrega o Golemmancy.
@@ -74,6 +80,15 @@ public class Golemmancy {
         });
         // Entrega grátis o Livro Guia e de Pesquisa na primeira vez que o jogador entra no mundo.
         NeoForge.EVENT_BUS.addListener(Golemmancy::giveStarterGuideBook);
+        // Caches estáticos do servidor: carregados ao abrir o mundo e zerados ao fechar. No jogo de um
+        // jogador só, o mesmo programa abre vários mundos; nada de um mundo pode vazar para o outro.
+        NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> ResearchSavedData.onServerStarted(event.getServer()));
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
+            ResearchSavedData.onServerStopped();
+            WorldBlockWorkGoal.clearReservations();
+            CollectGroundItemsGoal.clearReservations();
+            AnimalHusbandryGoal.clearReservations();
+        });
     }
 
     private static final String STARTER_BOOK_TAG = "golemmancy_received_guide";

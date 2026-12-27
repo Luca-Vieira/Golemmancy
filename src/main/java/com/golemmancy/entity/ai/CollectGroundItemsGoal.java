@@ -337,6 +337,12 @@ public class CollectGroundItemsGoal extends Goal {
         }
     }
 
+    /** Esquece as reservas de itens (o servidor fechou: a próxima partida pode ser outro mundo). */
+    public static void clearReservations() {
+        RESERVATIONS.clear();
+        lastCleanupTick = 0L;
+    }
+
     private void cleanupExpiredReservations() {
         long now = golem.level().getGameTime();
         if (now - lastCleanupTick < 100L || RESERVATIONS.isEmpty()) return;

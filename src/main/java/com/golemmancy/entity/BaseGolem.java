@@ -961,18 +961,45 @@ public abstract class BaseGolem extends PathfinderMob {
         int room = getLoadRoom();
         if (room <= 0) return stack.copy();
         int amount = Math.min(room, stack.getCount());
+        putInLoad(stack, amount);
+        return stack.copyWithCount(stack.getCount() - amount);
+    }
+
+    /**
+     * Guarda na carga um produto que já saiu do mundo (colheita, bloco quebrado, lã tosquiada...),
+     * <b>inteiro</b>, mesmo que passe da capacidade. Regra "cheio = parar e esperar": nada vai para o
+     * chão nem some. A carga fica cheia, e o golem vai entregar antes de trabalhar de novo.
+     * Use só quando o item não pode voltar para onde estava; para pegar de um baú, use {@link #addToLoad}.
+     */
+    public void stowInLoad(ItemStack stack) {
+        if (stack.isEmpty()) return;
+        putInLoad(stack, stack.getCount());
+    }
+
+    /**
+     * Junta {@code amount} itens iguais a {@code stack} na carga, sem passar do tamanho de pilha do item.
+     * Uma pilha de mais de 99 não pode ser salva (o jogo trava ao gravar o golem), e baldes cheios ou
+     * ferramentas não empilham; por isso a carga guarda pilhas normais, como um baú.
+     */
+    private void putInLoad(ItemStack stack, int amount) {
+        if (amount <= 0) return;
         List<ItemStack> load = getLoad();
-        boolean merged = false;
+        int max = Math.max(1, stack.getMaxStackSize());
+        int left = amount;
         for (ItemStack held : load) {
-            if (ItemStack.isSameItemSameComponents(held, stack)) {
-                held.grow(amount);
-                merged = true;
-                break;
+            if (left <= 0) break;
+            if (held.getCount() < max && ItemStack.isSameItemSameComponents(held, stack)) {
+                int add = Math.min(left, max - held.getCount());
+                held.grow(add);
+                left -= add;
             }
         }
-        if (!merged) load.add(stack.copyWithCount(amount));
+        while (left > 0) {
+            int n = Math.min(left, max);
+            load.add(stack.copyWithCount(n));
+            left -= n;
+        }
         setLoad(load);
-        return stack.copyWithCount(stack.getCount() - amount);
     }
 
     /** Tira da carga até {@code max} itens do primeiro tipo que passa no teste. */

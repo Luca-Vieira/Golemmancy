@@ -36,6 +36,8 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 1. ✅ **Cheio = parar e esperar.** Quando o inventário, o tanque, o destino ou a estrutura enche, o golem **para e espera**. 🔨 Já vale para itens: com o destino cheio, o golem nem sai para buscar.
    - **Líquidos nunca são derramados.**
    - Itens nunca são derrubados para o golem continuar trabalhando.
+   - 🔨 Antes de quebrar, escavar, peneirar ou tosquiar, o golem confere se o produto cabe na carga. Se não couber, ele entrega primeiro e volta depois. O que já saiu do mundo (uma colheita maior que a carga vazia) fica com ele, nunca no chão.
+   - 🔨 A carga guarda pilhas normais, como um baú (64 pedregulhos por pilha, baldes cheios um por um).
 2. ✅ **O modo simples está sempre disponível em tudo:** filtros, caminhos, ordens e distribuição. O modo complexo é um extra; o simples nunca some e nunca exige upgrade.
 3. ✅ **Comportamento com mais de um passo, ou mais avançado, exige cérebro** (simples ou avançado). Só com o chapéu de palha + peça, o golem faz tarefas de um passo.
 4. ✅ **Para onde vai o que o golem produz:**
@@ -91,6 +93,7 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 
 - 🔨 **Cabeça** (cérebro), **braços** (um par igual: um encaixe só), **pernas** e **coração** (1 a 3, varia por material; o ferro chega a 3).
 - 🔨 O material define **quais encaixes** o golem tem, **quais peças** aceita e **quanto rende** com cada uma.
+  - Hoje uma peça de trabalho entra mesmo num golem que não sabe usá-la (ex.: o Machado só funciona no golem de madeira) e ele fica parado, sem aviso (D115).
 - 🔨 **Como trocar peças:**
   - **agachar + clique com a mão vazia** no golem abre a **tela de peças**: o golem no meio, só os encaixes que ele tem e um resumo (cérebro, carga, armadura);
   - **clique com uma peça na mão** encaixa direto; a peça antiga volta para o inventário;
@@ -121,9 +124,9 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 | **Luvas de forno** | Operar o Fornão | 🔨 |
 | **Plantador** (= a antiga enxada) | Ara, planta e colhe plantas, cana, cacto, mudas e outros cultiváveis (§7) | 🔨 |
 | **Machado** | Derruba a **árvore inteira** de uma vez. **Não replanta** (D106) | 🔨 |
-| **Colocador de blocos** | Coloca blocos do ponto de coleta na área marcada; se ocupado, devolve e espera | 🔨 |
+| **Colocador de blocos** | Coloca blocos do ponto de coleta na área marcada; se ocupado, devolve e espera. Não põe um bloco onde ele não para (muda em cima de pedra) | 🔨 |
 | **Colocador avançado** | Coloca blocos em posições escolhidas (Batuta modo **Caminho**, com filtro da coleta mapeado por índice) ou mudas em grade 3×3 espaçada | 🔨 |
-| **Quebrador de blocos** | Quebra blocos na área (protege estruturas/chão; respeita filtro) e leva ao destino | 🔨 |
+| **Quebrador de blocos** | Quebra blocos na área (protege estruturas/chão e não quebra baús, barris nem máquinas com itens; respeita filtro) e leva ao destino | 🔨 |
 | **Regador** | Acelera crescimento com Farinha de Osso (1 bloco) ou Suco (50 mB → área 3×3!) | 🔨 |
 | **Tesoura** | Tosquia ovelhas na Área marcada e entrega lã no ponto de entrega | 🔨 |
 | **Balde de madeira** | Busca baldes vazios, ordenha vacas/coguvacas (ou coleta água) e entrega baldes cheios | 🔨 |
@@ -244,6 +247,7 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
   - se a ordem mudar e a carga não servir mais ao destino, ele devolve à origem.
 - 🔨 **Filtros avançados (Cérebro Simples ou Avançado):** 4 botões adicionais na tela do filtro (**Enc** = encantamentos exatos, **Dur** = durabilidade/dano, **Nome** = nome customizado, **Tag** = qualquer item do mesmo grupo/tag, como tábuas, troncos ou lãs). Com Chapéu de Palha (3 espaços), ficam travados mantendo o modo simples.
 - ✅ Filtros valem para itens e líquidos.
+- Produto que o filtro de entrega recusa (peneira, pesca, tosquia, abate): ainda sem regra única (D116).
 - 🔨 Os **golems iniciais têm filtros simples**, com poucos itens na lista: com o Chapéu de Palha, 3 espaços; com cérebro, 9.
 
 ### 4.4 Caminhos
@@ -350,7 +354,7 @@ Plantador nos braços (golem de palha ou de madeira) + área marcada no **modo �
 | Planta | Colhe | Deixa |
 |---|---|---|
 | Trigo, cenoura, batata, beterraba | Madura | Replanta |
-| Cana, cacto, bambu | Os blocos de cima | A base |
+| Cana, cacto, bambu | Os blocos de cima, de cima para baixo, só o que cabe na carga (o resto fica de pé para a próxima viagem) | A base |
 | Melancia, abóbora | O fruto | O caule |
 | Arbustos de frutas | As frutas | O arbusto |
 | Fungo do Nether, cacau | Maduro | Replanta |

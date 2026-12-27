@@ -1070,3 +1070,37 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 - **Estruturas:** a estrutura aparece montada em 3D e gira sozinha. Arraste para girar; ▲▼ mostra uma camada de cada vez. Embaixo ficam os blocos com a quantidade; a peça do operador fica no espaço dourado.
 
 **Observação:**
+
+## Revisão de Mecânicas (correções)
+
+### R.1 Cheio = parar e esperar nos trabalhos de bloco e de animais
+- Golem de palha com **Quebrador de Blocos**, **Pá** ou **Peneira**, área marcada e ponto de entrega: deixe-o trabalhar até encher a carga.
+- Nada deve cair no chão. Com a carga cheia, ele leva tudo ao baú e volta.
+- Faça o mesmo com a **Tesoura** (ovelhas) e o **Cutelo** (animais em excesso).
+
+**Observação:**
+
+### R.2 Bambu, cana e cacto altos
+- Deixe um bambu crescer bem alto (10 blocos ou mais) numa plantação de golem de palha com o **Plantador**.
+- Ele corta de cima para baixo só o que cabe na carga (8), entrega e volta para o resto. A base fica. Nenhum bambu no chão.
+
+**Observação:**
+
+### R.3 Carga grande salva sem travar
+- Golem de ferro com **3 Barris** no coração, carregando pedregulho de um baú com muita pedra para outro.
+- No meio do caminho, salve e saia do mundo, e entre de novo. Embale o golem com a **Varinha de Recolher** e solte de novo.
+- O mundo deve abrir normalmente e o golem continuar com a mesma carga. Na tela de peças, a carga aparece em pilhas de até 64.
+
+**Observação:**
+
+### R.4 Quebrador não quebra baús; Colocador não põe muda na pedra
+- Marque uma área com um baú cheio dentro e dê ao golem o **Quebrador de Blocos**. Ele quebra o resto e deixa o baú de pé, com os itens.
+- Dê ao **Colocador de Blocos** mudas num baú de coleta e marque uma área de pedra. Ele não coloca as mudas ali (antes elas ficavam soltas e quebravam).
+
+**Observação:**
+
+### R.5 Pesquisa de um mundo não passa para outro
+- Num mundo com pesquisas concluídas (ex.: +2 de carga), saia e crie um **mundo novo**. Lá os golems não devem ter o bônus.
+- Volte ao primeiro mundo: o bônus deve estar de volta.
+
+**Observação:**

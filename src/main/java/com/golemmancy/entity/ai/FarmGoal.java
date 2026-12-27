@@ -259,7 +259,8 @@ public class FarmGoal extends Goal {
         switch (current) {
             case HARVEST -> {
                 if (harvestAt(pos)) {
-                    harvest.remove(pos);
+                    // Uma planta alta cortada só em parte continua na lista (volta depois de entregar).
+                    if (!isHarvestable(golem.level().getBlockState(pos), pos)) harvest.remove(pos);
                     golem.swing(InteractionHand.MAIN_HAND);
                 }
             }
@@ -347,12 +348,22 @@ public class FarmGoal extends Goal {
         List<ItemStack> drops = new ArrayList<>();
         List<BlockPos> stalk = new ArrayList<>();
         if (isTallPlant(block)) {
-            // De cima para baixo, para os blocos de cima não caírem como item.
+            // De cima para baixo, para os blocos de cima não caírem como item. Corta só o que cabe na
+            // carga: um bambu de 16 blocos num golem de palha (8 itens) fica com o resto de pé para a
+            // próxima viagem, em vez de derrubar itens no chão (cheio = parar e esperar).
             BlockPos top = pos.above();
             while (level.getBlockState(top.above()).is(block)) top = top.above();
+            int room = golem.getLoadRoom();
+            int taken = 0;
             for (BlockPos p = top; p.getY() > pos.getY(); p = p.below()) {
+                List<ItemStack> piece = Block.getDrops(level.getBlockState(p), level, p, null, golem, ItemStack.EMPTY);
+                int pieceCount = 0;
+                for (ItemStack drop : piece) pieceCount += drop.getCount();
+                // O primeiro pedaço sempre vai (a carga vazia aguenta pelo menos um bloco de planta).
+                if (!stalk.isEmpty() && taken + pieceCount > room) break;
                 stalk.add(p);
-                drops.addAll(Block.getDrops(level.getBlockState(p), level, p, null, golem, ItemStack.EMPTY));
+                drops.addAll(piece);
+                taken += pieceCount;
             }
         } else if (block instanceof SweetBerryBushBlock) {
             int age = state.getValue(SweetBerryBushBlock.AGE);
@@ -391,11 +402,9 @@ public class FarmGoal extends Goal {
             }
             level.levelEvent(2001, pos, Block.getId(state)); // partículas e som de quebrar
         }
-        for (ItemStack drop : drops) {
-            ItemStack rest = golem.addToLoad(drop);
-            // Não coube (só quando a colheita sozinha é maior que a carga): cai no chão ao lado do golem.
-            if (!rest.isEmpty()) golem.spawnAtLocation(rest);
-        }
+        // Se a colheita sozinha for maior que a carga vazia, o excesso fica com ele mesmo assim (nunca no
+        // chão): a carga fica cheia e ele vai entregar antes de colher de novo.
+        for (ItemStack drop : drops) golem.stowInLoad(drop);
         return true;
     }
 

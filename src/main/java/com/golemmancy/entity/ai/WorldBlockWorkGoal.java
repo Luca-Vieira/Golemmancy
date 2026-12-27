@@ -84,6 +84,12 @@ public class WorldBlockWorkGoal extends Goal {
     private boolean nothingToDo;
     private boolean returningItems;
     private boolean fetchingSupplies;
+    /**
+     * Hora de entregar: a carga encheu, o próximo produto não cabe ou não sobrou trabalho na área.
+     * Decidido uma vez e mantido até a carga esvaziar, para não reler a área inteira a cada passo
+     * enquanto o golem anda até a entrega (AGENTS.md §6).
+     */
+    private boolean deliverFirst;
 
     @Nullable private BlockPos targetBlock;
     @Nullable private BlockPos pathTarget;
@@ -142,6 +148,7 @@ public class WorldBlockWorkGoal extends Goal {
         pathTarget = null;
         returningItems = false;
         fetchingSupplies = false;
+        deliverFirst = false;
     }
 
     @Override
@@ -352,9 +359,13 @@ public class WorldBlockWorkGoal extends Goal {
         ItemStack chosen = chooseCarriedBlockFor(pos);
         if (chosen.isEmpty() || !(chosen.getItem() instanceof BlockItem bi)) return;
         BlockState state = bi.getBlock().defaultBlockState();
+        if (!state.canSurvive(golem.level(), pos)) {
+            // Muda na pedra, tocha no ar...: cairia como item no primeiro vizinho que mudasse. Pula o lugar.
+            unreachable.put(pos.immutable(), golem.level().getGameTime() + UNREACHABLE_TICKS);
+            return;
+        }
         if (golem.level().setBlockAndUpdate(pos, state)) {
-            var item = chosen.getItem();
-            golem.takeFromLoad(st -> st.is(item), 1);
+            golem.takeFromLoad(st -> ItemStack.isSameItemSameComponents(st, chosen), 1);
             SoundType sound = state.getSoundType(golem.level(), pos, golem);
             golem.level().playSound(null, pos, sound.getPlaceSound(), SoundSource.BLOCKS, 0.8F, 1.0F);
             golem.swing(InteractionHand.MAIN_HAND);
@@ -466,7 +477,7 @@ public class WorldBlockWorkGoal extends Goal {
             nothingToDo = true;
             return;
         }
-        if (golem.getLoadRoom() <= 0 || (golem.getLoadCount() > 0 && targetBlock == null && findBreakableBlock() == null)) {
+        if (shouldDeliver(() -> findBreakableBlock() == null)) {
             if (moveNear(dropoff)) {
                 int moved = depositAllTo(dropoff);
                 if (moved == 0 && golem.getLoadCount() > 0) {
@@ -503,10 +514,9 @@ public class WorldBlockWorkGoal extends Goal {
         if (!isBreakableBlock(pos)) return;
         List<ItemStack> drops = Block.getDrops(state, serverLevel, pos, serverLevel.getBlockEntity(pos),
                 golem, new ItemStack(Items.IRON_PICKAXE));
+        if (!roomFor(drops)) return;
         serverLevel.destroyBlock(pos, false, golem);
-        for (ItemStack drop : drops) {
-            if (!drop.isEmpty()) golem.addToLoad(drop);
-        }
+        for (ItemStack drop : drops) golem.stowInLoad(drop);
         golem.swing(InteractionHand.MAIN_HAND);
         golem.drainWind(3);
     }
@@ -548,6 +558,10 @@ public class WorldBlockWorkGoal extends Goal {
             return false;
         }
         if (golem.hasPickupPos(pos) || golem.hasDropoffPos(pos)) return false;
+        // Baús, barris, fornalhas e outros inventários ficam de pé: quebrá-los espalharia o conteúdo no chão.
+        if (level.getBlockEntity(pos) != null && level.getCapability(Capabilities.ItemHandler.BLOCK, pos, null) != null) {
+            return false;
+        }
 
         PointFilter filter = golem.getFilter(true);
         if (hasFilterList(filter)) {
@@ -816,7 +830,7 @@ public class WorldBlockWorkGoal extends Goal {
             nothingToDo = true;
             return;
         }
-        if (golem.getLoadRoom() <= 0 || (golem.getLoadCount() > 0 && targetBlock == null && findSieveBlock() == null)) {
+        if (shouldDeliver(() -> findSieveBlock() == null)) {
             if (moveNear(dropoff)) {
                 int moved = depositAllTo(dropoff);
                 if (moved == 0 && golem.getLoadCount() > 0) {
@@ -851,13 +865,11 @@ public class WorldBlockWorkGoal extends Goal {
         BlockState cur = serverLevel.getBlockState(pos);
         if (!BlockProcessingRecipes.canSieve(cur.getBlock())) return;
         List<ItemStack> drops = BlockProcessingRecipes.rollSieve(cur.getBlock(), golem.getRandom());
-        serverLevel.removeBlock(pos, false);
         PointFilter filter = golem.getFilter(true);
-        for (ItemStack d : drops) {
-            if (!d.isEmpty() && (!hasFilterList(filter) || filterMatches(filter, d))) {
-                golem.addToLoad(d);
-            }
-        }
+        if (hasFilterList(filter)) drops.removeIf(d -> !filterMatches(filter, d));
+        if (!roomFor(drops)) return;
+        serverLevel.removeBlock(pos, false);
+        for (ItemStack d : drops) golem.stowInLoad(d);
         serverLevel.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, cur),
                 pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 10, 0.3, 0.25, 0.3, 0.04);
         serverLevel.playSound(null, pos, SoundEvents.SAND_BREAK, SoundSource.BLOCKS, 0.7F, 1.2F);
@@ -900,7 +912,7 @@ public class WorldBlockWorkGoal extends Goal {
             nothingToDo = true;
             return;
         }
-        if (golem.getLoadRoom() <= 0 || (golem.getLoadCount() > 0 && targetBlock == null && findShovelBlock() == null)) {
+        if (shouldDeliver(() -> findShovelBlock() == null)) {
             if (moveNear(dropoff)) {
                 int moved = depositAllTo(dropoff);
                 if (moved == 0 && golem.getLoadCount() > 0) nothingToDo = true;
@@ -933,10 +945,9 @@ public class WorldBlockWorkGoal extends Goal {
         if (!isShovelableBlock(pos)) return;
         List<ItemStack> drops = Block.getDrops(state, serverLevel, pos, serverLevel.getBlockEntity(pos),
                 golem, new ItemStack(Items.IRON_SHOVEL));
+        if (!roomFor(drops)) return;
         serverLevel.destroyBlock(pos, false, golem);
-        for (ItemStack drop : drops) {
-            if (!drop.isEmpty()) golem.addToLoad(drop);
-        }
+        for (ItemStack drop : drops) golem.stowInLoad(drop);
         golem.swing(InteractionHand.MAIN_HAND);
         golem.drainWind(2);
     }
@@ -996,8 +1007,7 @@ public class WorldBlockWorkGoal extends Goal {
             nothingToDo = true;
             return;
         }
-        if (golem.getLoadRoom() <= 0 || golem.getLoadCount() >= FISHING_BATCH_DELIVER
-                || (golem.getLoadCount() > 0 && targetBlock == null && findWaterForFishing() == null)) {
+        if (golem.getLoadCount() >= FISHING_BATCH_DELIVER || shouldDeliver(() -> findWaterForFishing() == null)) {
             if (moveNear(dropoff)) {
                 int moved = depositAllTo(dropoff);
                 if (moved == 0 && golem.getLoadCount() > 0) nothingToDo = true;
@@ -1028,7 +1038,7 @@ public class WorldBlockWorkGoal extends Goal {
                     ItemStack catchItem = rollFishingCatch();
                     PointFilter filter = golem.getFilter(true);
                     if (!catchItem.isEmpty() && (!hasFilterList(filter) || filterMatches(filter, catchItem))) {
-                        golem.addToLoad(catchItem);
+                        golem.stowInLoad(catchItem);
                     }
                     server.sendParticles(ParticleTypes.BUBBLE_POP,
                             targetBlock.getX() + 0.5, targetBlock.getY() + 1.0, targetBlock.getZ() + 0.5,
@@ -1114,13 +1124,46 @@ public class WorldBlockWorkGoal extends Goal {
             ItemStack rem = ItemHandlerHelper.insertItemStacked(handler, s.copy(), false);
             int inserted = before - rem.getCount();
             if (inserted > 0) {
-                var item = s.getItem();
-                golem.takeFromLoad(st -> st.is(item), inserted);
+                golem.takeFromLoad(st -> ItemStack.isSameItemSameComponents(st, s), inserted);
                 totalMoved += inserted;
             }
         }
         if (totalMoved > 0) golem.swing(InteractionHand.MAIN_HAND);
+        if (golem.getLoadCount() == 0) deliverFirst = false;
         return totalMoved;
+    }
+
+    /**
+     * Já é hora de ir entregar? Sim com a carga cheia, depois que um produto não coube, ou quando não
+     * sobrou trabalho na área ({@code areaDone} só é consultado uma vez: a resposta vale até esvaziar).
+     */
+    private boolean shouldDeliver(java.util.function.BooleanSupplier areaDone) {
+        if (golem.getLoadCount() <= 0) {
+            deliverFirst = false;
+            return false;
+        }
+        if (deliverFirst || golem.getLoadRoom() <= 0) return true;
+        if (targetBlock == null && areaDone.getAsBoolean()) deliverFirst = true;
+        return deliverFirst;
+    }
+
+    /**
+     * O produto cabe na carga? Se não couber e o golem já leva algo, ele entrega antes e o bloco fica
+     * intacto (cheio = parar e esperar). Com a carga vazia, o produto vai inteiro mesmo que passe um
+     * pouco da capacidade: assim nada cai no chão e nenhum bloco fica para sempre sem ser trabalhado.
+     */
+    private boolean roomFor(List<ItemStack> drops) {
+        int total = 0;
+        for (ItemStack drop : drops) total += drop.getCount();
+        if (total <= golem.getLoadRoom() || golem.getLoadCount() == 0) return true;
+        deliverFirst = true;
+        return false;
+    }
+
+    /** Esquece as reservas de blocos (o servidor fechou: a próxima partida pode ser outro mundo). */
+    public static void clearReservations() {
+        RESERVATIONS.clear();
+        lastCleanupTick = 0L;
     }
 
     private boolean isUnreachable(BlockPos pos) {
