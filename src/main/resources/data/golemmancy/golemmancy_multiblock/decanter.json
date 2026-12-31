@@ -1,6 +1,10 @@
 {
   "_comentario": "Forma PROVISÓRIA de Decantador. Troque por \"schematic\": \"golemmancy:decanter\" quando a esquemática do Create estiver pronta.",
   "controller": "golemmancy:decanter",
+  "settings": {
+    "work_ticks": 90,
+    "energy_boost_rf": 300
+  },
   "formed_model": true,
   "pattern": [
     [

@@ -158,7 +158,7 @@ public class ElectrifierBlockEntity extends StationControllerBlockEntity impleme
                         new AABB(top).inflate(16.0));
                 if (!bolts.isEmpty()) {
                     lastLightningTick = server.getGameTime();
-                    addCharge(LIGHTNING_BONUS_RF);
+                    addCharge(setting("lightning_rf", LIGHTNING_BONUS_RF));
                     server.sendParticles(ParticleTypes.ELECTRIC_SPARK, top.getX() + 0.5, top.getY() + 0.5,
                             top.getZ() + 0.5, 24, 0.5, 0.5, 0.5, 0.15);
                 }
@@ -209,7 +209,7 @@ public class ElectrifierBlockEntity extends StationControllerBlockEntity impleme
 
         float speed = (op == null ? 1.0F : op.getStationSpeedMultiplier()) * getUpgradeSpeedMultiplier();
         if (op != null) speed *= com.golemmancy.registry.ModDataMaps.stationSpeed(op.getType(), getBlockState().getBlock());
-        workTotal = Math.max(15, Math.round(BASE_TICKS / speed));
+        workTotal = Math.max(15, Math.round(setting("work_ticks", BASE_TICKS) / speed));
         setLit(true);
 
         if (++progress >= workTotal) {

@@ -282,7 +282,11 @@ public class BrainCultivatorBlockEntity extends StationControllerBlockEntity imp
         int fromTank = tank.getFluidAmount();
         if (!hasUpgrade(StructureUpgradeBlock.Kind.FLUID)) return fromTank;
         // Pergunta à reserva só o que falta para a receita mais cara, para não varrer o upgrade à toa.
-        int need = Math.max(0, ADVANCED_JUICE_MB - fromTank);
+        int most = 0;
+        for (var r : com.golemmancy.structure.MachineRecipes.of(level, com.golemmancy.structure.MachineRecipe.Kind.BRAIN_CULTIVATION)) {
+            most = Math.max(most, r.fluid().getAmount());
+        }
+        int need = Math.max(0, most - fromTank);
         return need == 0 || !hasUpgradeFluid(ModFluids.JUICE.get(), need) ? fromTank : fromTank + need;
     }
 

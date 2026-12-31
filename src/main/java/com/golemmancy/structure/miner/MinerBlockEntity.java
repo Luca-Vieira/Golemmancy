@@ -162,9 +162,9 @@ public class MinerBlockEntity extends StationControllerBlockEntity implements Me
             op.drainWind(1);
         }
 
-        boolean energyBoost = hasUpgradeEnergy(ENERGY_BOOST_RF);
-        boolean juiceDouble = hasUpgradeFluid(ModFluids.JUICE.get(), FLUID_BOOST_MB);
-        boolean waterSpeed = !juiceDouble && hasUpgradeFluid(Fluids.WATER, FLUID_BOOST_MB);
+        boolean energyBoost = hasUpgradeEnergy(setting("energy_boost_rf", ENERGY_BOOST_RF));
+        boolean juiceDouble = hasUpgradeFluid(ModFluids.JUICE.get(), setting("fluid_boost_mb", FLUID_BOOST_MB));
+        boolean waterSpeed = !juiceDouble && hasUpgradeFluid(Fluids.WATER, setting("fluid_boost_mb", FLUID_BOOST_MB));
 
         float speed = (op == null ? 1.0F : op.getMinerSpeedMultiplier()) * getUpgradeSpeedMultiplier()
                 * (1.0F + ResearchSavedData.getBonuses(level).miningSpeedBonus());
@@ -188,9 +188,9 @@ public class MinerBlockEntity extends StationControllerBlockEntity implements Me
                 return StationStatus.OUTPUT_FULL;
             }
             progress = 0;
-            if (energyBoost) consumeUpgradeEnergy(ENERGY_BOOST_RF);
-            if (juiceDouble) consumeUpgradeFluid(ModFluids.JUICE.get(), FLUID_BOOST_MB);
-            else if (waterSpeed) consumeUpgradeFluid(Fluids.WATER, FLUID_BOOST_MB);
+            if (energyBoost) consumeUpgradeEnergy(setting("energy_boost_rf", ENERGY_BOOST_RF));
+            if (juiceDouble) consumeUpgradeFluid(ModFluids.JUICE.get(), setting("fluid_boost_mb", FLUID_BOOST_MB));
+            else if (waterSpeed) consumeUpgradeFluid(Fluids.WATER, setting("fluid_boost_mb", FLUID_BOOST_MB));
             ItemHandlerHelper.insertItemStacked(outputs, drop, false);
             setChanged();
         }

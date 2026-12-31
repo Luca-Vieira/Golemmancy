@@ -154,17 +154,17 @@ public class DecanterBlockEntity extends StationControllerBlockEntity implements
 
         float speed = op == null ? 1.0F : Math.max(op.getStationSpeedMultiplier(), op.getFluidStationSpeedMultiplier());
         speed *= getUpgradeSpeedMultiplier() * getFluidResearchMultiplier();
-        boolean rfBoost = hasUpgrade(StructureUpgradeBlock.Kind.ENERGY) && hasUpgradeEnergy(ENERGY_BOOST_RF);
+        boolean rfBoost = hasUpgrade(StructureUpgradeBlock.Kind.ENERGY) && hasUpgradeEnergy(setting("energy_boost_rf", ENERGY_BOOST_RF));
         if (rfBoost) speed *= 1.5F;
 
-        workTotal = Math.max(15, Math.round(BASE_TICKS / speed));
+        workTotal = Math.max(15, Math.round(setting("work_ticks", BASE_TICKS) / speed));
         setLit(true);
 
         if (++progress >= workTotal) {
             progress = 0;
             consumeInputs(r);
             if (needsFluid) consumeUpgradeFluid(r.fluid().getFluid(), r.fluid().getAmount());
-            if (rfBoost) consumeUpgradeEnergy(ENERGY_BOOST_RF);
+            if (rfBoost) consumeUpgradeEnergy(setting("energy_boost_rf", ENERGY_BOOST_RF));
             ItemHandlerHelper.insertItemStacked(outputs, out, false);
             setChanged();
         }

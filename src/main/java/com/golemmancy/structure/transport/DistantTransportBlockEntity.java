@@ -285,7 +285,7 @@ public class DistantTransportBlockEntity extends StationControllerBlockEntity im
                 setLit(false);
                 return StationStatus.MISSING_UPGRADE;
             }
-            if (!hasUpgradeEnergy(CROSS_DIM_RF)) {
+            if (!hasUpgradeEnergy(setting("cross_dim_rf", CROSS_DIM_RF))) {
                 setLit(false);
                 return StationStatus.NO_ENERGY;
             }
@@ -303,7 +303,7 @@ public class DistantTransportBlockEntity extends StationControllerBlockEntity im
 
         float balloonSpeed = 1.0F + 0.25F * (balloons - 1);
         float opSpeed = op == null ? 1.0F : op.getStationSpeedMultiplier();
-        workTotal = Math.max(25, Math.round(BASE_TICKS / (balloonSpeed * opSpeed * getUpgradeSpeedMultiplier())));
+        workTotal = Math.max(25, Math.round(setting("work_ticks", BASE_TICKS) / (balloonSpeed * opSpeed * getUpgradeSpeedMultiplier())));
         setLit(true);
 
         if (++progress >= workTotal) {
@@ -311,7 +311,7 @@ public class DistantTransportBlockEntity extends StationControllerBlockEntity im
             int budget = balloons * ITEMS_PER_BALLOON;
             int dispatched = dispatchCargo(saved, targetName, budget);
             if (dispatched > 0) {
-                if (crossDim) consumeUpgradeEnergy(CROSS_DIM_RF);
+                if (crossDim) consumeUpgradeEnergy(setting("cross_dim_rf", CROSS_DIM_RF));
                 spawnBalloonParticles(serverLevel);
                 cachedMailCount = saved.getPendingItemCount(targetName);
                 setChanged();

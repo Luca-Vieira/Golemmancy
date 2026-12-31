@@ -844,6 +844,9 @@ Cada linha mostra **quem faz o quê**. As setas (→) são transporte feito por 
   | Estágios da Montadora da Golem Mãe (2 itens + líquido ou RF), na ordem dos arquivos | receitas `recipe/mother_stage/` (quantos arquivos, tantos estágios) |
   | Que item conserta que golem, e quanto | `data_maps/entity_type/golem_repair.json` |
   | Catalisadores do Portal Dimensional | etiqueta `tags/item/portal_catalysts.json` |
+  | O que os Blobs de carne soltam (por nível, mais o extra dos Blobs grandes) | tabelas de saque `loot_table/entities/flesh_blob/tier_1..3.json` e `big_bonus.json` |
+  | Catalisadores da Montadora (acelerar; deixar Vigoroso) | etiquetas `tags/item/assembler/speed_catalysts.json` e `vigor_catalysts.json` |
+  | Tempo de trabalho e gastos dos bônus de cada estrutura (RF, mB; níveis do Portal; RF entre dimensões; Nether e End da Armadilha; raio do Eletrificador) | campo `"settings"` do arquivo da forma, em `golemmancy_multiblock/<estrutura>.json` (ex.: `"work_ticks": 90`, `"energy_boost_rf": 300`, `"tier2_rf": 1000`) |
 
   - Os ramos, projetos e objetivos vão do servidor para o cliente ao entrar no mundo e a cada `/reload` (o Livro e a Bancada mostram o que está nos dados).
   - A trava de uma estrutura ou golem fica no projeto que a libera (`"unlocks": {"structures": [...], "golems": [...]}`).

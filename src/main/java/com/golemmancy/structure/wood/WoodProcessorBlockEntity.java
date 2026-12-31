@@ -208,16 +208,16 @@ public class WoodProcessorBlockEntity extends StationControllerBlockEntity imple
         float speed = op == null ? 1.0F : op.getStationSpeedMultiplier();
         if (op != null) speed *= com.golemmancy.registry.ModDataMaps.stationSpeed(op.getType(), getBlockState().getBlock());
         speed *= getUpgradeSpeedMultiplier();
-        boolean rfBoost = hasUpgrade(StructureUpgradeBlock.Kind.ENERGY) && hasUpgradeEnergy(ENERGY_BOOST_RF);
+        boolean rfBoost = hasUpgrade(StructureUpgradeBlock.Kind.ENERGY) && hasUpgradeEnergy(setting("energy_boost_rf", ENERGY_BOOST_RF));
         if (rfBoost) speed *= 1.5F;
 
-        workTotal = Math.max(10, Math.round(BASE_TICKS / speed));
+        workTotal = Math.max(10, Math.round(setting("work_ticks", BASE_TICKS) / speed));
         setLit(true);
 
         if (++progress >= workTotal) {
             progress = 0;
             items.extractItem(INPUT_SLOT, need, false);
-            if (rfBoost) consumeUpgradeEnergy(ENERGY_BOOST_RF);
+            if (rfBoost) consumeUpgradeEnergy(setting("energy_boost_rf", ENERGY_BOOST_RF));
             ItemHandlerHelper.insertItemStacked(outputs, mainOut, false);
             ItemStack bonus = recipe.bonus().isEmpty() || level.random.nextFloat() >= recipe.bonusChance()
                     ? ItemStack.EMPTY : recipe.bonus().copy();

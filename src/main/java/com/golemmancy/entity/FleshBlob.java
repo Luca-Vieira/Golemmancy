@@ -273,23 +273,25 @@ public class FleshBlob extends PathfinderMob {
         discard();
     }
 
+    private void rollLoot(ServerLevel level, DamageSource source, String path) {
+        var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
+                com.golemmancy.Golemmancy.id(path));
+        var table = level.getServer().reloadableRegistries().getLootTable(key);
+        var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY, this)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, position())
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.DAMAGE_SOURCE, source)
+                .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.ENTITY);
+        table.getRandomItems(params, this::spawnAtLocation);
+    }
+
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, source, recentlyHit);
-        int tier = getTier();
-        int essenceCount = switch (tier) {
-            case 3 -> 3 + random.nextInt(3);
-            case 2 -> 2 + random.nextInt(2);
-            default -> 1 + random.nextInt(2);
-        };
-        if (getSizeFactor() >= 1.20F) essenceCount++;
-        spawnAtLocation(new ItemStack(ModItems.BLOB_ESSENCE.get(), essenceCount));
-
-        if (tier >= 3) {
-            spawnAtLocation(new ItemStack(ModItems.BLOB_CORE.get(), 1 + random.nextInt(2)));
-        } else if (tier == 2 && random.nextFloat() < 0.35F) {
-            spawnAtLocation(new ItemStack(ModItems.BLOB_CORE.get(), 1));
-        }
+        // O que cai vem das tabelas de saque (dados): uma por nível, mais um extra para os Blobs grandes.
+        int tier = Math.clamp(getTier(), 1, 3);
+        rollLoot(level, source, "entities/flesh_blob/tier_" + tier);
+        if (getSizeFactor() >= 1.20F) rollLoot(level, source, "entities/flesh_blob/big_bonus");
 
         // Notifica o Portal Dimensional dono deste blob (para estatísticas na tela).
         if (portalPos != null && level.getBlockEntity(portalPos) instanceof com.golemmancy.structure.portal.DimensionalPortalBlockEntity portal) {

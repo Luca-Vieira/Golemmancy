@@ -137,7 +137,7 @@ public class MobTrapBlockEntity extends StationControllerBlockEntity implements 
                 setLit(false);
                 return StationStatus.MISSING_UPGRADE;
             }
-            boolean okE = hasE && hasUpgradeEnergy(NETHER_RF);
+            boolean okE = hasE && hasUpgradeEnergy(setting("nether_rf", NETHER_RF));
             boolean okF = hasF && hasUpgradeFluid(ModFluids.JUICE.get(), NETHER_JUICE);
             if (!okE && !okF) {
                 setLit(false);
@@ -149,7 +149,7 @@ public class MobTrapBlockEntity extends StationControllerBlockEntity implements 
                 setLit(false);
                 return StationStatus.MISSING_UPGRADE;
             }
-            if (!hasUpgradeEnergy(END_RF)) {
+            if (!hasUpgradeEnergy(setting("end_rf", END_RF))) {
                 setLit(false);
                 return StationStatus.NO_ENERGY;
             }
@@ -164,16 +164,16 @@ public class MobTrapBlockEntity extends StationControllerBlockEntity implements 
 
         float speed = getUpgradeSpeedMultiplier();
         if (op != null) speed *= com.golemmancy.registry.ModDataMaps.stationSpeed(op.getType(), getBlockState().getBlock());
-        workTotal = Math.max(20, Math.round(BASE_TICKS / speed));
+        workTotal = Math.max(20, Math.round(setting("work_ticks", BASE_TICKS) / speed));
         setLit(true);
 
         if (++progress >= workTotal) {
             progress = 0;
             if (mode == MODE_NETHER) {
-                if (hasUpgradeEnergy(NETHER_RF)) consumeUpgradeEnergy(NETHER_RF);
+                if (hasUpgradeEnergy(setting("nether_rf", NETHER_RF))) consumeUpgradeEnergy(setting("nether_rf", NETHER_RF));
                 else consumeUpgradeFluid(ModFluids.JUICE.get(), NETHER_JUICE);
             } else if (mode == MODE_END) {
-                consumeUpgradeEnergy(END_RF);
+                consumeUpgradeEnergy(setting("end_rf", END_RF));
                 consumeUpgradeFluid(ModFluids.JUICE.get(), END_JUICE);
             }
             ItemStack drop = rollDrop(level.random, mode);

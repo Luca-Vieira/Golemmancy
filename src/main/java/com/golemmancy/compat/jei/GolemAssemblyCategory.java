@@ -82,9 +82,8 @@ public class GolemAssemblyCategory implements IRecipeCategory<GolemAssemblyCateg
             builder.addSlot(RecipeIngredientRole.INPUT, 2 + i * 18, 9)
                     .setStandardSlotBackground().addItemStacks(Arrays.asList(inputs.get(i).getItems()));
         }
-        List<ItemStack> catalysts = recipe.allowVigor()
-                ? List.of(new ItemStack(Items.REDSTONE), new ItemStack(Items.GLOWSTONE_DUST))
-                : List.of(new ItemStack(Items.REDSTONE));
+        List<ItemStack> catalysts = new java.util.ArrayList<>(JeiText.tagStacks(com.golemmancy.structure.assembler.GolemAssemblerBlockEntity.SPEED_CATALYSTS));
+        if (recipe.allowVigor()) catalysts.addAll(JeiText.tagStacks(com.golemmancy.structure.assembler.GolemAssemblerBlockEntity.VIGOR_CATALYSTS));
         builder.addSlot(RecipeIngredientRole.CATALYST, 77, 9).addItemStacks(catalysts);
         builder.addSlot(RecipeIngredientRole.OUTPUT, 125, 9).setStandardSlotBackground()
                 .addItemStack(recipe.result().copy());

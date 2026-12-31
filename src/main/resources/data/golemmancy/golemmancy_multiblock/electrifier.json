@@ -1,6 +1,10 @@
 {
   "_comentario": "Forma PROVISÓRIA de Eletrificador. Troque por \"schematic\": \"golemmancy:electrifier\" quando a esquemática do Create estiver pronta.",
   "controller": "golemmancy:electrifier",
+  "settings": {
+    "work_ticks": 80,
+    "lightning_rf": 15000
+  },
   "formed_model": true,
   "pattern": [
     [

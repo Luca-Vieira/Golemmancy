@@ -132,7 +132,18 @@ public final class MultiblockDefinitions extends SimpleJsonResourceReloadListene
         AnimatedModel animatedModel = readAnimatedModel(id, json, blocks.keySet(), formedModel);
         var operatorAnimation = com.golemmancy.entity.GolemWorkAnimation.byId(
                 GsonHelper.getAsString(json, "operator_animation", "none"));
-        return new MultiblockDefinition(id, controller, entries, formedModel, animatedModel, operatorPart, operatorAnimation);
+        MultiblockDefinition def = new MultiblockDefinition(id, controller, entries, formedModel, animatedModel, operatorPart,
+                operatorAnimation);
+        if (json.has("settings") && json.get("settings").isJsonObject()) {
+            java.util.Map<String, Integer> settings = new java.util.LinkedHashMap<>();
+            for (var e : json.getAsJsonObject("settings").entrySet()) {
+                if (e.getValue().isJsonPrimitive() && e.getValue().getAsJsonPrimitive().isNumber()) {
+                    settings.put(e.getKey(), e.getValue().getAsInt());
+                }
+            }
+            def.setSettings(settings);
+        }
+        return def;
     }
 
     /**

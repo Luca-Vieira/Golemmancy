@@ -274,6 +274,12 @@ public abstract class StationControllerBlockEntity extends BlockEntity implement
         return state.hasProperty(StationControllerBlock.LIT) && state.getValue(StationControllerBlock.LIT);
     }
 
+    /** Número de ajuste desta estrutura, lido do campo {@code settings} da forma (sem ele, {@code fallback}). */
+    protected int setting(String key, int fallback) {
+        MultiblockDefinition d = getDefinition();
+        return d == null ? fallback : d.setting(key, fallback);
+    }
+
     public MultiblockDefinition getDefinition() {
         return MultiblockDefinitions.forController(getBlockState().getBlock());
     }

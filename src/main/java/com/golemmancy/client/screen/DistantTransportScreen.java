@@ -207,7 +207,7 @@ public class DistantTransportScreen extends AbstractContainerScreen<DistantTrans
         boolean crossDim = menu.getData(DistantTransportBlockEntity.DATA_CROSS_DIM) != 0;
         int balloons = menu.getData(DistantTransportBlockEntity.DATA_BALLOONS);
         Component info = crossDim
-                ? Component.translatable("golemmancy.screen.distant.cross_dim", DistantTransportBlockEntity.CROSS_DIM_RF)
+                ? Component.translatable("golemmancy.screen.distant.cross_dim", crossDimRf())
                 : Component.translatable("golemmancy.screen.distant.batch", balloons, balloons * DistantTransportBlockEntity.ITEMS_PER_BALLOON);
         ScreenText.drawFitted(graphics, font, info, 8, 108, imageWidth - 16, crossDim ? SteampunkUi.TEXT_ACCENT : SteampunkUi.TEXT_MUTED, false);
 
@@ -232,5 +232,10 @@ public class DistantTransportScreen extends AbstractContainerScreen<DistantTrans
             return;
         }
         super.renderTooltip(graphics, mouseX, mouseY);
+    }
+
+    private static int crossDimRf() {
+        var def = com.golemmancy.structure.MultiblockDefinitions.forController(com.golemmancy.registry.ModBlocks.DISTANT_TRANSPORT.get());
+        return def == null ? DistantTransportBlockEntity.CROSS_DIM_RF : def.setting("cross_dim_rf", DistantTransportBlockEntity.CROSS_DIM_RF);
     }
 }

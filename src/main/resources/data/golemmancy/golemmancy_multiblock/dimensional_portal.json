@@ -1,6 +1,13 @@
 {
   "_comentario": "Forma PROVISÓRIA de Portal Dimensional. Troque por \"schematic\": \"golemmancy:dimensional_portal\" quando a esquemática do Create estiver pronta.",
   "controller": "golemmancy:dimensional_portal",
+  "settings": {
+    "work_ticks": 100,
+    "tier2_juice_mb": 250,
+    "tier2_rf": 1000,
+    "tier3_juice_mb": 500,
+    "tier3_rf": 2000
+  },
   "formed_model": true,
   "pattern": [
     [

@@ -39,6 +39,34 @@ public class DataDrivenGameTests {
      * Martelo, Peneira, pesca, conserto, Portal, estágios da Mãe e borboletas saem dos dados, com os números
      * de sempre.
      */
+    /** Saques do Blob vêm das tabelas de saque; custos das estruturas e catalisadores da Montadora, dos dados. */
+    @GameTest(template = SMALL)
+    public static void blobLootAndStructureSettingsFromData(GameTestHelper helper) {
+        var portal = com.golemmancy.structure.MultiblockDefinitions.forController(com.golemmancy.registry.ModBlocks.DIMENSIONAL_PORTAL.get());
+        helper.assertTrue(portal != null && portal.setting("tier2_rf", -1) == 1000 && portal.setting("tier3_juice_mb", -1) == 500,
+                "custos do Portal não vieram do arquivo");
+        var transport = com.golemmancy.structure.MultiblockDefinitions.forController(com.golemmancy.registry.ModBlocks.DISTANT_TRANSPORT.get());
+        helper.assertTrue(transport != null && transport.setting("cross_dim_rf", -1) == 500, "RF entre dimensões não veio do arquivo");
+        helper.assertTrue(com.golemmancy.structure.assembler.GolemAssemblerBlockEntity.isCatalyst(
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GLOWSTONE_DUST)), "pó de pedra luminosa não é catalisador");
+        helper.assertTrue(!com.golemmancy.structure.assembler.GolemAssemblerBlockEntity.isCatalyst(
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SUGAR)), "açúcar virou catalisador");
+        // Blob nível 3 morre e deixa Essências (3+) e Núcleo (1+), como antes.
+        var blob = helper.spawn(com.golemmancy.registry.ModEntities.FLESH_BLOB.get(), new net.minecraft.core.BlockPos(3, 1, 3));
+        blob.setTier(3);
+        blob.kill();
+        helper.runAfterDelay(2, () -> {
+            int essence = 0, core = 0;
+            for (var e : helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(helper.absolutePos(new net.minecraft.core.BlockPos(3, 1, 3))).inflate(4))) {
+                if (e.getItem().is(com.golemmancy.registry.ModItems.BLOB_ESSENCE.get())) essence += e.getItem().getCount();
+                if (e.getItem().is(com.golemmancy.registry.ModItems.BLOB_CORE.get())) core += e.getItem().getCount();
+            }
+            helper.assertTrue(essence >= 3 && core >= 1, "Blob nível 3 deixou " + essence + " essências e " + core + " núcleos");
+            helper.succeed();
+        });
+    }
+
     @GameTest(template = SMALL)
     public static void worldWorkAndBossDataFromFiles(GameTestHelper helper) {
         var level = helper.getLevel();

@@ -1441,3 +1441,9 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 
 **Observação:**
 
+### DEV.7 Saques dos Blobs e custos das estruturas em dados
+- Mate Blobs de carne dos 3 níveis: devem soltar o mesmo de antes (nível 3: 3 a 5 Essências e 1 a 2 Núcleos).
+- Abra `data/golemmancy/golemmancy_multiblock/juicer.json` num datapack de teste, mude `"work_ticks"` de 90 para 20, use `/reload` e veja a Suqueira trabalhar bem mais rápido.
+
+**Observação:**
+

@@ -1,6 +1,9 @@
 {
   "_comentario": "Forma PROVISÓRIA da Mesa Avançada (3x2x3 de tábuas, pedra lisa, bancada no centro e 2 portos). Troque por \"schematic\" quando a esquemática do Create estiver pronta.",
   "controller": "golemmancy:advanced_table",
+  "settings": {
+    "work_ticks": 40
+  },
   "operator_part": "golemmancy:leather_gloves",
   "formed_model": true,
   "pattern": [

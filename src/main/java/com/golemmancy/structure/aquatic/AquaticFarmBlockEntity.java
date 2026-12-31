@@ -109,7 +109,7 @@ public class AquaticFarmBlockEntity extends StationControllerBlockEntity impleme
         float speed = (op == null ? 1.0F : op.getFluidStationSpeedMultiplier())
                 * getUpgradeSpeedMultiplier() * getFluidResearchMultiplier();
         if (waterBoost) speed *= 1.5F;
-        workTotal = Math.max(20, Math.round(BASE_TICKS / speed));
+        workTotal = Math.max(20, Math.round(setting("work_ticks", BASE_TICKS) / speed));
         setLit(true);
 
         if (++progress >= workTotal) {

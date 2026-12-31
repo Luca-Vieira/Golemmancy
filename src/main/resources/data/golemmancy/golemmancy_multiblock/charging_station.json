@@ -1,6 +1,9 @@
 {
   "_comentario": "Forma PROVISÓRIA da Estação de Carregamento (3x2x3 de tijolos de pedra, tábuas e portos de golem). Troque por \"schematic\": \"golemmancy:charging_station\" quando a esquemática do Create estiver pronta.",
   "controller": "golemmancy:charging_station",
+  "settings": {
+    "energy_boost_rf": 10
+  },
   "formed_model": true,
   "pattern": [
     [

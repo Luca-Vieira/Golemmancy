@@ -412,7 +412,7 @@ public class AdvancedTableBlockEntity extends StationControllerBlockEntity imple
             operator.drainWind(1);
         }
 
-        int base = useFree ? BASE_CRAFT_TICKS * 5 / 4 : BASE_CRAFT_TICKS;
+        int base = useFree ? setting("work_ticks", BASE_CRAFT_TICKS) * 5 / 4 : setting("work_ticks", BASE_CRAFT_TICKS);
         float speed = (operator != null ? operator.getStationSpeedMultiplier() : 1.0F) * getUpgradeSpeedMultiplier();
         craftTotal = Math.max(1, Math.round(base / speed));
         setLit(true);

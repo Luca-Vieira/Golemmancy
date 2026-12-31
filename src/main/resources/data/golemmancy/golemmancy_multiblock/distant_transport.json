@@ -1,6 +1,10 @@
 {
   "_comentario": "Forma PROVISÓRIA de Estação de Transporte Distante. Troque por \"schematic\": \"golemmancy:distant_transport\" quando a esquemática do Create estiver pronta.",
   "controller": "golemmancy:distant_transport",
+  "settings": {
+    "work_ticks": 100,
+    "cross_dim_rf": 500
+  },
   "formed_model": true,
   "pattern": [
     [

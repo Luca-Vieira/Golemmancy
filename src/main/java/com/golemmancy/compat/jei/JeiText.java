@@ -140,4 +140,11 @@ final class JeiText {
     }
 
     record LineSpec(Component text, int color, int maxLines) {}
+
+    /** Os itens de uma etiqueta, para mostrar num espaço do JEI (vazio se a etiqueta não tem nada). */
+    public static java.util.List<net.minecraft.world.item.ItemStack> tagStacks(net.minecraft.tags.TagKey<net.minecraft.world.item.Item> tag) {
+        java.util.List<net.minecraft.world.item.ItemStack> out = new java.util.ArrayList<>();
+        for (var h : net.minecraft.core.registries.BuiltInRegistries.ITEM.getTagOrEmpty(tag)) out.add(new net.minecraft.world.item.ItemStack(h));
+        return out;
+    }
 }

@@ -49,6 +49,11 @@ import net.neoforged.neoforge.items.wrapper.RangedWrapper;
 public class GolemAssemblerBlockEntity extends StationControllerBlockEntity implements MenuProvider {
     /** RF gasto por golem montado com o Upgrade de Energia (+50% de velocidade). */
     public static final int ENERGY_BOOST_RF = 400;
+    /** Catalisadores (etiquetas de dados): acelera a montagem; deixa o golem Vigoroso. */
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> SPEED_CATALYSTS = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.ITEM, com.golemmancy.Golemmancy.id("assembler/speed_catalysts"));
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> VIGOR_CATALYSTS = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.ITEM, com.golemmancy.Golemmancy.id("assembler/vigor_catalysts"));
 
     public static final int INPUT_START = 0;
     public static final int INPUT_COUNT = 4;
@@ -182,7 +187,7 @@ public class GolemAssemblerBlockEntity extends StationControllerBlockEntity impl
 
     /** Itens avançados aceitos como catalisador na Montadora (abastecível também pelos portos). */
     public static boolean isCatalyst(ItemStack stack) {
-        return stack.is(Items.REDSTONE) || stack.is(Items.GLOWSTONE_DUST);
+        return stack.is(SPEED_CATALYSTS) || stack.is(VIGOR_CATALYSTS);
     }
 
     /** Quem opera vem da etiqueta {@code golemmancy:operates/golem_assembler} (padrão: argila e ferro). */
@@ -206,9 +211,9 @@ public class GolemAssemblerBlockEntity extends StationControllerBlockEntity impl
         }
         ItemStack result = recipe.result().copy();
         ItemStack catalyst = items.getStackInSlot(CATALYST_SLOT);
-        boolean speedBoost = catalyst.is(Items.REDSTONE);
-        boolean juiceSuperBoost = recipe.allowVigor() && hasUpgradeFluid(ModFluids.JUICE.get(), JUICE_BOOST_MB);
-        boolean vigorBoost = !juiceSuperBoost && catalyst.is(Items.GLOWSTONE_DUST) && recipe.allowVigor();
+        boolean speedBoost = catalyst.is(SPEED_CATALYSTS);
+        boolean juiceSuperBoost = recipe.allowVigor() && hasUpgradeFluid(ModFluids.JUICE.get(), setting("juice_boost_mb", JUICE_BOOST_MB));
+        boolean vigorBoost = !juiceSuperBoost && catalyst.is(VIGOR_CATALYSTS) && recipe.allowVigor();
         if (juiceSuperBoost) {
             result.set(ModDataComponents.GOLEM_BOOST.get(), 2);
         } else if (vigorBoost) {
@@ -226,7 +231,7 @@ public class GolemAssemblerBlockEntity extends StationControllerBlockEntity impl
         float speed = (operator != null ? operator.getStationSpeedMultiplier() : 1.0F) * getUpgradeSpeedMultiplier();
         if (speedBoost) speed *= 1.5F;
         // Upgrade de Energia: +50% de velocidade gastando RF (papel fixo do upgrade, §9.1).
-        boolean rfBoost = hasUpgrade(StructureUpgradeBlock.Kind.ENERGY) && hasUpgradeEnergy(ENERGY_BOOST_RF);
+        boolean rfBoost = hasUpgrade(StructureUpgradeBlock.Kind.ENERGY) && hasUpgradeEnergy(setting("energy_boost_rf", ENERGY_BOOST_RF));
         if (rfBoost) speed *= 1.5F;
         workTotal = Math.max(1, Math.round(recipe.ticks() / speed));
         setLit(true);
@@ -235,12 +240,12 @@ public class GolemAssemblerBlockEntity extends StationControllerBlockEntity impl
             progress = 0;
             consumeIngredients(recipe);
             if (juiceSuperBoost) {
-                consumeUpgradeFluid(ModFluids.JUICE.get(), JUICE_BOOST_MB);
+                consumeUpgradeFluid(ModFluids.JUICE.get(), setting("juice_boost_mb", JUICE_BOOST_MB));
             }
             if (speedBoost || vigorBoost) {
                 items.extractItem(CATALYST_SLOT, 1, false);
             }
-            if (rfBoost) consumeUpgradeEnergy(ENERGY_BOOST_RF);
+            if (rfBoost) consumeUpgradeEnergy(setting("energy_boost_rf", ENERGY_BOOST_RF));
             ItemHandlerHelper.insertItemStacked(outputs, result.copy(), false);
             setChanged();
         }

@@ -233,8 +233,8 @@ public class DimensionalPortalBlockEntity extends StationControllerBlockEntity i
                 setLit(false);
                 return StationStatus.MISSING_UPGRADE;
             }
-            boolean juiceOk = hasFluidUpg && hasUpgradeFluid(ModFluids.JUICE.get(), TIER2_JUICE_MB);
-            boolean rfOk = hasEnergyUpg && hasUpgradeEnergy(TIER2_RF);
+            boolean juiceOk = hasFluidUpg && hasUpgradeFluid(ModFluids.JUICE.get(), setting("tier2_juice_mb", TIER2_JUICE_MB));
+            boolean rfOk = hasEnergyUpg && hasUpgradeEnergy(setting("tier2_rf", TIER2_RF));
             if (!juiceOk && !rfOk) {
                 setLit(false);
                 return hasFluidUpg ? StationStatus.NO_FLUID : StationStatus.NO_ENERGY;
@@ -245,18 +245,18 @@ public class DimensionalPortalBlockEntity extends StationControllerBlockEntity i
                 setLit(false);
                 return StationStatus.MISSING_UPGRADE;
             }
-            if (!hasUpgradeFluid(ModFluids.JUICE.get(), TIER3_JUICE_MB)) {
+            if (!hasUpgradeFluid(ModFluids.JUICE.get(), setting("tier3_juice_mb", TIER3_JUICE_MB))) {
                 setLit(false);
                 return StationStatus.NO_FLUID;
             }
-            if (!hasUpgradeEnergy(TIER3_RF)) {
+            if (!hasUpgradeEnergy(setting("tier3_rf", TIER3_RF))) {
                 setLit(false);
                 return StationStatus.NO_ENERGY;
             }
         }
 
         float speed = getUpgradeSpeedMultiplier();
-        workTotal = Math.max(20, Math.round(BASE_SUMMON_TICKS / speed));
+        workTotal = Math.max(20, Math.round(setting("work_ticks", BASE_SUMMON_TICKS) / speed));
         setLit(true);
 
         if (++progress >= workTotal) {
@@ -264,14 +264,14 @@ public class DimensionalPortalBlockEntity extends StationControllerBlockEntity i
             if (summonBlob(server)) {
                 items.extractItem(INPUT_SLOT, 1, false);
                 if (targetTier == 2) {
-                    if (hasUpgradeFluid(ModFluids.JUICE.get(), TIER2_JUICE_MB)) {
-                        consumeUpgradeFluid(ModFluids.JUICE.get(), TIER2_JUICE_MB);
+                    if (hasUpgradeFluid(ModFluids.JUICE.get(), setting("tier2_juice_mb", TIER2_JUICE_MB))) {
+                        consumeUpgradeFluid(ModFluids.JUICE.get(), setting("tier2_juice_mb", TIER2_JUICE_MB));
                     } else {
-                        consumeUpgradeEnergy(TIER2_RF);
+                        consumeUpgradeEnergy(setting("tier2_rf", TIER2_RF));
                     }
                 } else if (targetTier == 3) {
-                    consumeUpgradeFluid(ModFluids.JUICE.get(), TIER3_JUICE_MB);
-                    consumeUpgradeEnergy(TIER3_RF);
+                    consumeUpgradeFluid(ModFluids.JUICE.get(), setting("tier3_juice_mb", TIER3_JUICE_MB));
+                    consumeUpgradeEnergy(setting("tier3_rf", TIER3_RF));
                 }
                 activeBlobs++;
                 setChanged();

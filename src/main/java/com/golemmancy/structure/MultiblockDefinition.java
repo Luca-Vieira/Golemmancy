@@ -49,6 +49,7 @@ public final class MultiblockDefinition {
     @Nullable private final AnimatedModel animatedModel;
     @Nullable private final Item operatorPart;
     private final com.golemmancy.entity.GolemWorkAnimation operatorAnimation;
+    private java.util.Map<String, Integer> settings = java.util.Map.of();
 
     MultiblockDefinition(ResourceLocation id, Block controller, List<Entry> entries, @Nullable FormedModel formedModel,
                          @Nullable AnimatedModel animatedModel, @Nullable Item operatorPart) {
@@ -94,6 +95,23 @@ public final class MultiblockDefinition {
     @Nullable
     public AnimatedModel animatedModel() {
         return animatedModel;
+    }
+
+    void setSettings(java.util.Map<String, Integer> settings) {
+        this.settings = java.util.Map.copyOf(settings);
+    }
+
+    /**
+     * Número de ajuste da estrutura (campo {@code settings} do arquivo da forma): tempo de trabalho, RF e mB
+     * gastos pelos bônus... Sem o campo, vale o padrão do código.
+     */
+    public int setting(String key, int fallback) {
+        Integer v = settings.get(key);
+        return v == null ? fallback : v;
+    }
+
+    public java.util.Map<String, Integer> settings() {
+        return settings;
     }
 
     /** Como o operador se mexe enquanto a estrutura trabalha (campo {@code operator_animation}, D104). */
