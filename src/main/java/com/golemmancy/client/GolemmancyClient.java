@@ -139,6 +139,7 @@ public class GolemmancyClient {
         event.registerBlockEntityRenderer(ModBlockEntities.POWER_GENERATOR.get(), AnimatedStructureRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CHARGING_STATION.get(), AnimatedStructureRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ADVANCED_TABLE.get(), AnimatedStructureRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.RESEARCH_BENCH.get(), AnimatedStructureRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.GOLEM_ASSEMBLER.get(), AnimatedStructureRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.FLUID_PUMP.get(), AnimatedStructureRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.FLUID_STOCK.get(), AnimatedStructureRenderer::new);

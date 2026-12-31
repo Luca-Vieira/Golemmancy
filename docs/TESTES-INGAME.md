@@ -1217,10 +1217,10 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 
 **Observação:**
 
-### R.11 Minigame do 1º projeto do ramo (D102)
-- Na Bancada de Pesquisa, escolha **Fundamentos da Colheita** (ou o 1º projeto de outro ramo) e ponha as amostras.
+### R.11 Minigame do 1º projeto do ramo (D102, destrave)
+- Na Bancada montada, ponha **Fundamentos da Colheita** na fila (clique no nó do grafo).
 - O botão vira **Resolver**: clique e gire as peças até ligar a entrada à saída. O caminho ligado acende em ciano.
-- Um golem com Pena e Tinteiro ao lado não deve pesquisar esse projeto; o 2º projeto do ramo ele pesquisa sozinho.
+- Ligado o circuito, a pesquisa **não** fecha sozinha: o golem com Pena e Tinteiro do ramo anda a barra até o fim.
 
 **Observação:**
 
@@ -1370,5 +1370,41 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 ### E.3 Gerador → Create
 - Encoste um eixo do Create no Porto de Rotação do Gerador e ponha um golem para correr.
 - O eixo deve girar (32 RPM) e mover máquinas do Create. Quando o golem para, o eixo para.
+
+**Observação:**
+
+## Bancada de Pesquisa nova (31/12)
+
+### PQ.1 Estrutura 2×1 com livro animado
+- Coloque a Bancada e uma **Estante de livros** ao lado (o holograma mostra onde). Use a Batuta para girar a forma antes de montar.
+- Clique na Bancada para montar: deve virar uma mesa com estante, tinteiro e livro aberto.
+- Com um golem pesquisando, o livro vira as páginas. Sem a Estante, a Bancada não abre nem pesquisa.
+
+**Observação:**
+
+### PQ.2 Fila no grafo
+- Abra a Bancada montada: à esquerda o grafo (uma linha por ramo), à direita a fila.
+- Clique num projeto travado: ele entra na fila junto com o que falta antes dele. Clique de novo para tirar.
+- A fila aceita até 5. Quando o 1º termina, a Bancada passa sozinha para o próximo.
+- Confira se algum texto aparece cortado ou por cima de outro.
+
+**Observação:**
+
+### PQ.3 Só golems entregam e pesquisam
+- A tela não tem espaços para o jogador pôr itens. Ponha um golem de Transporte levando as amostras do baú até a Bancada.
+- Cada amostra mostra quanto já chegou (ex.: `40/128`).
+- Com tudo entregue e sem golem pesquisador, o status fica **Sem pesquisador** e a barra não anda.
+- Os custos dobraram: confira se o ritmo ficou bom.
+
+**Observação:**
+
+### PQ.4 Suco só da Bomba de Suco
+- A Suqueira não faz mais Suco (só Água de algas e Lava de magma). A receita de Balde de Suco de açúcar e a de borboletas saíram.
+- O Suco agora só vem da Bomba de Suco num Chunk de Suco.
+
+**Observação:**
+
+### PQ.5 Comando para liberar todas as pesquisas
+- Com cheats ligados: `/golemmancy dev research all` conclui as 36 pesquisas; `/golemmancy dev research reset` apaga todas.
 
 **Observação:**

@@ -10,17 +10,17 @@
   "samples": [
     {
       "item": "minecraft:moss_block",
-      "count": 16
+      "count": 32
     },
     {
       "item": "minecraft:sugar_cane",
-      "count": 32
+      "count": 64
     },
     {
       "item": "golemmancy:feed_basket",
       "count": 1
     }
   ],
-  "work_ticks": 220,
-  "juice_mb": 1000
+  "work_ticks": 440,
+  "juice_mb": 2000
 }

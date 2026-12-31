@@ -11,22 +11,22 @@
   "samples": [
     {
       "item": "golemmancy:advanced_brain",
-      "count": 2
+      "count": 4
     },
     {
       "item": "minecraft:ancient_debris",
-      "count": 4
-    },
-    {
-      "item": "golemmancy:blob_core",
       "count": 8
     },
     {
+      "item": "golemmancy:blob_core",
+      "count": 16
+    },
+    {
       "item": "minecraft:diamond_block",
-      "count": 4
+      "count": 8
     }
   ],
-  "work_ticks": 360,
+  "work_ticks": 720,
   "bonus": {
     "combat_damage": 0.08
   },

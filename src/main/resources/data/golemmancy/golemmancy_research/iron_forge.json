@@ -9,18 +9,18 @@
   "samples": [
     {
       "item": "minecraft:iron_ingot",
-      "count": 32
+      "count": 64
     },
     {
       "item": "minecraft:smooth_stone",
-      "count": 32
+      "count": 64
     },
     {
       "item": "minecraft:leather",
-      "count": 16
+      "count": 32
     }
   ],
-  "work_ticks": 160,
+  "work_ticks": 320,
   "bonus": {
     "combat_damage": 0.08
   },

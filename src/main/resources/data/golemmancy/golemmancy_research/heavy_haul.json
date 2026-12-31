@@ -9,11 +9,11 @@
   "samples": [
     {
       "item": "minecraft:barrel",
-      "count": 16
+      "count": 32
     },
     {
       "item": "minecraft:leather",
-      "count": 16
+      "count": 32
     },
     {
       "item": "golemmancy:barrel_core",
@@ -24,7 +24,7 @@
       "count": 1
     }
   ],
-  "work_ticks": 240,
+  "work_ticks": 480,
   "bonus": {
     "carry": 2
   },

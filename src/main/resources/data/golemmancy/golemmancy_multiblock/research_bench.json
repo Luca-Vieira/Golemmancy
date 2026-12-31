@@ -1,0 +1,19 @@
+{
+  "_comentario": "Bancada de Pesquisa: a Bancada (controlador) com uma Estante de livros ao lado. Montada, vira uma mesa com livro aberto que vira as páginas enquanto um golem pesquisa.",
+  "controller": "golemmancy:research_bench",
+  "formed_model": true,
+  "pattern": [
+    [
+      "CB"
+    ]
+  ],
+  "key": {
+    "C": "golemmancy:research_bench",
+    "B": "minecraft:bookshelf"
+  },
+  "animated_model": {
+    "model": "golemmancy:research_bench",
+    "scale": 1,
+    "max_distance": 32
+  }
+}

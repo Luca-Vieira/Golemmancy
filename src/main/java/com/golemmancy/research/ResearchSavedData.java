@@ -114,6 +114,31 @@ public class ResearchSavedData extends SavedData {
         return true;
     }
 
+    /** Comando de dev: conclui todos os projetos de uma vez (uma sincronização só). Devolve quantos eram novos. */
+    public int completeAll(MinecraftServer server) {
+        int added = 0;
+        for (ResearchNodes.Node node : ResearchNodes.all()) {
+            if (completed.add(node.id())) added++;
+        }
+        if (added > 0) {
+            com.golemmancy.progress.ProgressSavedData.trigger(server.overworld(), "research");
+            serverBonuses = Bonuses.compute(completed);
+            setDirty();
+            syncToAll(server);
+        }
+        return added;
+    }
+
+    /** Comando de dev: apaga toda a pesquisa feita. Devolve quantos projetos estavam concluídos. */
+    public int resetAll(MinecraftServer server) {
+        int n = completed.size();
+        completed.clear();
+        serverBonuses = Bonuses.compute(completed);
+        setDirty();
+        syncToAll(server);
+        return n;
+    }
+
     /** Remove um nó concluído (útil em testes para não vazar bônus para outros cenários). */
     public void uncompleteForTest(MinecraftServer server, String id) {
         if (completed.remove(id)) {

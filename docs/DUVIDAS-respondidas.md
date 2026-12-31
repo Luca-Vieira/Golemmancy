@@ -847,6 +847,7 @@ Quanto cabe no inventário interno das peças que mexem com itens?
 
 ### D102. Minigame da pesquisa
 **Resposta:** só no 1º projeto de cada ramo (a sugestão). O primeiro projeto de cada ramo pede um minigame curto na Bancada; depois os golems pesquisam sozinhos aquele ramo.
+**Atualização (31/12/2026):** a barra da pesquisa passou a andar só com golem. O minigame virou o **destrave**: ligar o circuito libera o 1º projeto do ramo para começar, e o golem pesquisa até o fim, como nos outros.
 
 ### D104. Animações dos habitats e da Armadilha
 **Resposta:** conjunto genérico por dados (a sugestão). Cinco animações prontas (nenhuma, bater, mexer as mãos, girar, andar e pular); cada estrutura escolhe uma no arquivo da forma (`operator_animation`).

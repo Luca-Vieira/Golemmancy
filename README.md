@@ -72,7 +72,7 @@ Para fotografar todas as telas e as páginas do JEI sem jogar (o jogo abre, entr
 
 ## Interface de desenvolvedor
 
-No jogo, com cheats ligados (ou como operador), digite `/golemmancy dev` para ajustar valores (vida, carga e corda dos golems, velocidade das estruturas, tempo das pesquisas), criar receitas e editar a progressão (pesquisas, objetivos do Livro, números das peças e multiplicadores dos golems). Tudo fica em `config/golemmancy/` e vale para todos os mundos. Detalhes no `docs/PLANO.md` §13. Para testar os Carregadores sem esperar a corda acabar: `/golemmancy dev wind 10` põe a corda dos golems num raio de 16 blocos em 10%.
+No jogo, com cheats ligados (ou como operador), digite `/golemmancy dev` para ajustar valores (vida, carga e corda dos golems, velocidade das estruturas, tempo das pesquisas), criar receitas e editar a progressão (pesquisas, objetivos do Livro, números das peças e multiplicadores dos golems). Tudo fica em `config/golemmancy/` e vale para todos os mundos. Detalhes no `docs/PLANO.md` §13. Para testar os Carregadores sem esperar a corda acabar: `/golemmancy dev wind 10` põe a corda dos golems num raio de 16 blocos em 10%. `/golemmancy dev research all` libera todas as pesquisas e `/golemmancy dev research reset` apaga.
 
 ## Mods de ajuda no jogo de teste
 

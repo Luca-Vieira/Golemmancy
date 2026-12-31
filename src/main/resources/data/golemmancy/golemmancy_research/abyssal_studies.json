@@ -10,10 +10,10 @@
   "samples": [
     {
       "item": "golemmancy:blob_essence",
-      "count": 16
+      "count": 32
     }
   ],
-  "work_ticks": 4,
+  "work_ticks": 8,
   "bonus": {
     "combat_damage": 0.08
   }

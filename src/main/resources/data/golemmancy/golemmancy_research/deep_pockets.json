@@ -10,16 +10,16 @@
   "samples": [
     {
       "item": "minecraft:hopper",
-      "count": 8
+      "count": 16
     },
     {
       "item": "minecraft:leather",
-      "count": 24
+      "count": 48
     },
     {
       "item": "golemmancy:barrel_core",
       "count": 1
     }
   ],
-  "work_ticks": 240
+  "work_ticks": 480
 }

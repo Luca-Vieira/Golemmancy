@@ -9,18 +9,18 @@
   "samples": [
     {
       "item": "minecraft:copper_ingot",
-      "count": 32
+      "count": 64
     },
     {
       "item": "minecraft:glass",
-      "count": 32
+      "count": 64
     },
     {
       "item": "minecraft:bucket",
-      "count": 4
+      "count": 8
     }
   ],
-  "work_ticks": 140,
+  "work_ticks": 280,
   "bonus": {
     "fluid_speed": 0.08
   },

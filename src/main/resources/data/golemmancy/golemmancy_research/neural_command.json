@@ -10,11 +10,11 @@
   "samples": [
     {
       "item": "golemmancy:simple_brain",
-      "count": 2
+      "count": 4
     },
     {
       "item": "minecraft:diamond",
-      "count": 8
+      "count": 16
     },
     {
       "item": "golemmancy:golem_sword",
@@ -25,7 +25,7 @@
       "count": 1
     }
   ],
-  "work_ticks": 220,
+  "work_ticks": 440,
   "bonus": {
     "combat_damage": 0.08
   },

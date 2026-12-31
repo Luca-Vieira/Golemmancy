@@ -10,16 +10,16 @@
   "samples": [
     {
       "item": "minecraft:iron_block",
-      "count": 8
+      "count": 16
     },
     {
       "item": "minecraft:redstone_block",
-      "count": 4
+      "count": 8
     },
     {
       "item": "golemmancy:awakening_core",
-      "count": 2
+      "count": 4
     }
   ],
-  "work_ticks": 260
+  "work_ticks": 520
 }

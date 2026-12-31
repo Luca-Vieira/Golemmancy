@@ -316,7 +316,7 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 | Área | Golem com **Cata-Insetos** passeia e pula ao redor do bloco |
 | Peça exigida | **Cata-insetos** |
 | Gasto | 8 cargas × 3 capturas = **24 borboletas** por Bloco de Açúcar, depois some para um Colocador repor |
-| Resultado | **4 tipos de borboleta** (Dourada, Celeste, Rubi, Esmeralda) conforme a cor predominante das flores, com **7 receitas de crafting no JEI** (Pedra Luminosa, Balde de Suco, Lápis-lazúli, Redstone, Pó de Blaze, Farinha de Osso, Esmeralda) (D29) |
+| Resultado | **4 tipos de borboleta** (Dourada, Celeste, Rubi, Esmeralda) conforme a cor predominante das flores, com **7 receitas de crafting no JEI** (Pedra Luminosa, Lápis-lazúli, Redstone, Pó de Blaze, Farinha de Osso, Esmeralda) (D29) |
 | Visual | Apenas partículas coloridas (zero entidades de borboleta) |
 
 - 🔨 Se uma condição deixa de valer (flores quebradas ou mais de 1 Bloco de Açúcar na chunk), o golem **para e espera**.
@@ -489,7 +489,7 @@ Vale para todas as estruturas do mod (§8.3). Muitas formas ainda são provisór
 | **Mineradora média** 🔨 | Upgrades opcionais (RF / Água / Suco) | Minérios médios | 3×4×3 (2 Portos + 2 Upgrades). Exige Picareta de Ferro+. RF +50% vel., Água +25% vel., Suco 2× drops |
 | **Mineradora avançada** 🔨 | Upgrades opcionais + Upgrade do Nether | Minérios avançados (ou Nether) | 5×4×5 (2 Portos + 3 Upgrades). Exige Picareta de Diamante. **Upgrade do Nether (`2×2×2`)** troca para recursos do Nether (Quartzo, Pedra Luminosa, Ouro, Magma, Detritos Ancestrais) |
 | **Farm aquática** 🔨 | Água / Suco (opcionais) | Recursos do mar (Alga, Peixes, Tinta, Prismarinho, Náutilo, Coração do Mar) | 5×3×5 (2 Portos + 2 Upgrades). Água +50% vel., Suco 2× drops, Cobre +25%, Manivela +50% |
-| **Suqueira** 🔨 | 1 ou 2 itens (+ Água opcional) | Sempre 1 líquido (tanque 16.000 mB) | 3×3×3 (2 Portos + 2 Upgrades). 4 receitas (Suco de plantações, Suco concentrado, Água de algas, Lava de magma). Drenável por balde ou golem com Tanque; Cobre +25%, RF +50%, Manivela +50% |
+| **Suqueira** 🔨 | 1 ou 2 itens (+ Água opcional) | Sempre 1 líquido (tanque 16.000 mB) | 3×3×3 (2 Portos + 2 Upgrades). Receitas: Água de algas e Lava de magma. **Não faz Suco** (✅ 31/12/2026: o Suco só sai da Bomba de Suco, num Chunk de Suco). Drenável por balde ou golem com Tanque; Cobre +25%, RF +50%, Manivela +50% |
 | **Decantador** 🔨 | **Líquido (Upgrade) + 1 ou 2 itens** | Sempre 1 item | 3×3×3 (2 Portos + 2 Upgrades). 5 receitas (Terra+Água→8 Argila, Areia+Suco→4 Glowstone, Pedregulho+Lava→2 Obsidiana, Essência+Quartzo+Suco→Núcleo Blob, 8 Sementes+250 mB de Suco→Óleo de Semente, D93). Cobre/Argila +25%, RF +50%, Manivela +50% |
 | **Eletrificador** 🔨 | Itens + carga (RF, chuva ou raios) | Lingote Eletrificado, Diamante, Redstone, Núcleo de Blob | 3×4×3 com para-raios no topo (2 Portos + 2 Upgrades). Acumula RF do Upgrade, chuva (+25/t), tempestade (+120/t) e raios (+15.000 RF). Cobre +25% |
 | **Processador de madeira** 🔨 | Troncos | 6 Tábuas (+Papel), 12 Gravetos, Descascado (+Graveto) ou 12 Lajes | 3×2×3 (2 Portos + 1 Upgrade). 50% mais rendimento que bancada; Madeira +30% vel., RF +50%, Manivela +50% |
@@ -678,11 +678,15 @@ Cada upgrade tem **o mesmo papel em todo lugar**. A tela de cada estrutura tem u
 
 ### 11.1 Como a pesquisa funciona
 
-1. 🔨 **Cada tecnologia é um projeto** que pede até **4 amostras** de itens (inclusive peças, Lingotes Eletrificados, Cérebros e Essências), entregues à mão ou por golems na **Bancada de Pesquisa**.
-   - 🔨 **Suco em mB** (✅ 31/12/2026): os projetos que pediam Balde de Suco agora pedem **1.000 mB de suco** no tanque da Bancada (4.000 mB). Entra por golem com **Tanque de Líquido** (rota até a Bancada) ou com um **Balde de Suco** na mão do jogador. A tela mostra a barra laranja do suco. Projetos: Agro Indústria, Alquimia Suco e Mestria Fluida.
+1. 🔨 **Cada tecnologia é um projeto** que pede até **4 amostras** de itens (inclusive peças, Lingotes Eletrificados, Cérebros e Essências), entregues **só por golems** na **Bancada de Pesquisa** (✅ 31/12/2026: o jogador não põe mais nada; a Bancada guarda quanto já chegou de cada amostra).
+   - 🔨 **Custos dobrados** (✅ 31/12/2026): todos os 36 projetos pedem o dobro de amostras (peças únicas, como o Machado, continuam 1), o dobro de suco e o dobro de tempo de trabalho do golem. Tudo nos arquivos de `golemmancy_research/`.
+   - 🔨 **Suco em mB** (✅ 31/12/2026): os projetos com suco pedem **2.000 mB** no tanque da Bancada (4.000 mB). Entra só por golem com **Tanque de Líquido** (rota até a Bancada). A tela mostra a barra laranja do suco. Projetos: Agro Indústria, Alquimia Suco, Mestria Fluida, Solo Vivo e Síntese Doce.
+   - 🔨 **Bancada é uma estrutura 2×1** (✅ 31/12/2026): a Bancada (controlador) + **1 Estante de livros** ao lado. Gira com a Batuta antes de montar; a forma está em `golemmancy_multiblock/research_bench.json`. Montada, vira uma mesa com estante, tinteiro e um **livro aberto que vira as páginas enquanto um golem pesquisa**. Sem montar, não pesquisa (Bancadas antigas param até ganharem a Estante; as amostras guardadas viram contadores).
+   - 🔨 **Fila no grafo** (✅ 31/12/2026): a tela mostra o grafo dos 36 projetos (uma linha por ramo). Clicar num projeto põe na fila (até **5**); clicar de novo tira. Pôr um projeto travado põe antes o que falta para ele. Quando o 1º da fila fica pronto, a Bancada passa sozinha para o próximo e os golems passam a trazer as amostras dele.
+   - 🔨 **A barra só anda com um golem pesquisando** (golem do ramo com Pena e Tinteiro ao lado). Não existe mais o "+10% por clique".
 2. 🔨 **Pesquisa em árvore:** **24 tecnologias em 6 ramos** com pré-requisitos, exibidas no **Livro de Golemancia** (entregue grátis ao entrar no mundo junto com o **Guia em 12 capítulos**; progresso salvo no mundo).
-3. 🔨 **Começo de jogo:** a **Bancada de Pesquisa** permite pesquisar manualmente (+10% por clique), incentivando golems pesquisadores com Pena e Tinteiro.
-   - 🔨 **Minigame do 1º projeto de cada ramo (D102):** com as amostras na Bancada, o botão vira **Resolver** e abre um painel 4×4 de canos. Cada clique gira uma peça 90°; o caminho ligado à entrada acende em ciano. Ligou a entrada (esquerda) à saída (direita), a pesquisa fecha. Os golems não pesquisam esse projeto; depois dele, pesquisam sozinhos o resto do ramo.
+3. 🔨 **Começo de jogo:** a pesquisa sempre precisa de golems com Pena e Tinteiro; o jogador escolhe a fila e liga os circuitos.
+   - 🔨 **Minigame do 1º projeto de cada ramo (D102, virou destrave em 31/12/2026):** quando esse projeto chega ao 1º lugar da fila, o botão **Resolver** abre um painel 4×4 de canos. Cada clique gira uma peça 90°; o caminho ligado à entrada acende em ciano. Ligar a entrada (esquerda) à saída (direita) **destrava** o projeto; daí em diante é o golem quem anda a barra, como nos outros.
    - Qual projeto pede o minigame fica nos dados (`"minigame": true` no arquivo do projeto; também na página Progressão do `/golemmancy dev`).
 4. 🔨 **Cada ramo de pesquisa pede um golem específico** (com cérebro e **Pena e Tinteiro**) e concede **bônus passivos reais na fábrica** a cada projeto concluído:
 
@@ -705,7 +709,7 @@ Cada upgrade tem **o mesmo papel em todo lugar**. A tela de cada estrutura tem u
 | Produção | **Série** (Cultivo de Cérebros) | 2 Luvas de couro · 2 Luvas de forno (qualquer lã) · 2 Mãos Hábeis (+1.000 RF) |
 | Produção | **Fundição** (Série + Indústria) | 3 Corações de Despertar (+500 mB suco, 4.000 RF) · 2 Placas de armadura (+2.000 RF) |
 | Líquidos | **Vasos** (Alquimia Suco) | 2 Tanques de líquido · 2 Tanques internos |
-| Líquidos | **Síntese Doce** (Vasos + Profundezas) | Balde de Suco de açúcar e água · Regador barato |
+| Líquidos | **Síntese Doce** (Vasos + Profundezas) | Regador barato |
 | Mineração | **Têmpera** (Veios Fundos) | Picareta de ferro com 5 ferros (lava) · 2 Picaretas de pedra |
 | Mineração | **Malha Diamante** (Têmpera + Perfuração) | Picareta de diamante com 5 diamantes (lava + 4.000 RF) |
 | Logística | **Granel** (Redes Inteligentes) | 8 Conectores · 3 Portos de Golem |

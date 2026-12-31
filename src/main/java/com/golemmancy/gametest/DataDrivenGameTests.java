@@ -81,7 +81,7 @@ public class DataDrivenGameTests {
         helper.assertTrue(ResearchNodes.indexOf("harvest_basics") == 0 && ResearchNodes.indexOf("reactive_plating") == 35,
                 "ordem dos projetos mudou (a Bancada guarda o número)");
         helper.assertTrue("fluids".equals(ResearchNodes.byId("juice_alchemy").branch().id()), "ramo do suco");
-        helper.assertTrue(ResearchNodes.byId("juice_alchemy").juiceMb() == 1000, "suco pedido");
+        helper.assertTrue(ResearchNodes.byId("juice_alchemy").juiceMb() == 2000, "suco pedido");
         helper.assertTrue(ResearchNodes.byId("forestry_mastery").samples().size() == 4, "amostras");
         helper.assertTrue(!ResearchNodes.byId("seed_vault").givesBonus(), "projeto de receita com bônus");
         var b = ResearchSavedData.Bonuses.compute(java.util.Set.of("harvest_basics", "workshop_foundations", "route_basics"));

@@ -48,6 +48,9 @@ public final class DevAccess {
                             return 1;
                         }))
                         // Para testar Carregadores sem esperar a corda acabar andando.
+                        .then(Commands.literal("research")
+                                .then(Commands.literal("all").executes(ctx -> researchCommand(ctx.getSource(), true)))
+                                .then(Commands.literal("reset").executes(ctx -> researchCommand(ctx.getSource(), false))))
                         .then(Commands.literal("wind")
                                 .then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
                                         .executes(ctx -> windCommand(ctx.getSource(),
@@ -56,6 +59,15 @@ public final class DevAccess {
                                                 .executes(ctx -> windCommand(ctx.getSource(),
                                                         IntegerArgumentType.getInteger(ctx, "percent"),
                                                         IntegerArgumentType.getInteger(ctx, "radius"))))))));
+    }
+
+    /** {@code /golemmancy dev research all|reset}: libera ou apaga todas as pesquisas do mundo. */
+    private static int researchCommand(CommandSourceStack src, boolean all) {
+        var data = com.golemmancy.research.ResearchSavedData.get(src.getLevel());
+        int n = all ? data.completeAll(src.getServer()) : data.resetAll(src.getServer());
+        String key = all ? "golemmancy.dev.research_all" : "golemmancy.dev.research_reset";
+        src.sendSuccess(() -> Component.translatable(key, n), true);
+        return Math.max(1, n);
     }
 
     private static int windCommand(CommandSourceStack src, int percent, int radius) {

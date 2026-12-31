@@ -7,18 +7,18 @@
   "samples": [
     {
       "item": "minecraft:white_wool",
-      "count": 32
+      "count": 64
     },
     {
       "item": "minecraft:chest",
-      "count": 16
+      "count": 32
     },
     {
       "item": "minecraft:redstone",
-      "count": 16
+      "count": 32
     }
   ],
-  "work_ticks": 120,
+  "work_ticks": 240,
   "bonus": {
     "carry": 2
   },

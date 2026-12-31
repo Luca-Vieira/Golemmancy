@@ -9,22 +9,22 @@
   "samples": [
     {
       "item": "minecraft:obsidian",
-      "count": 16
+      "count": 32
     },
     {
       "item": "minecraft:diamond",
-      "count": 12
+      "count": 24
     },
     {
       "item": "minecraft:redstone",
-      "count": 32
+      "count": 64
     },
     {
       "item": "golemmancy:diamond_pickaxe_part",
       "count": 1
     }
   ],
-  "work_ticks": 260,
+  "work_ticks": 520,
   "bonus": {
     "mining_speed": 0.08
   },

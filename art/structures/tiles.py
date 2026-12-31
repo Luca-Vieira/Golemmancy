@@ -227,7 +227,46 @@ def bubble():
     return img
 
 
+def bookshelf():
+    """Lombadas de livros coloridas entre duas prateleiras de madeira."""
+    img = M.MATERIALS['oak_planks']()
+    colors = ['#8a2f2a', '#2f5a8a', '#3f7a3a', '#8a6a2a', '#5a3a7a', '#a0502a', '#2a6a6a']
+    for shelf_y in (1, 9):
+        x = 1
+        k = shelf_y
+        while x < 15:
+            w = 1 + (hsh(x, shelf_y, 5) % 2)
+            c = colors[(x + k) % len(colors)]
+            h = 6 - (hsh(x, shelf_y, 9) % 2)
+            for dx in range(w):
+                for dy in range(h):
+                    if x + dx < 15:
+                        img.putpixel((x + dx, shelf_y + 6 - h + dy), hexc(c if dy else '#e0c890'))
+            x += w + (1 if hsh(x, k, 3) % 4 == 0 else 0)
+    return img
+
+
+def paper():
+    """Página de livro: creme com linhas de escrita."""
+    img = plate('#efe3c2', var=2, seed=11)
+    for y in range(3, 15, 3):
+        for x in range(2, 14):
+            if hsh(x, y, 2) % 5:
+                img.putpixel((x, y), hexc('#9a8a70'))
+    return img
+
+
+def book_cover():
+    img = plate('#6a2a22', var=4, seed=13)
+    frame(img, '#8a3a2e', '#6a2a22', '#3e1814')
+    for x in range(5, 11):
+        img.putpixel((x, 7), hexc('#d4a243'))
+        img.putpixel((x, 8), hexc('#d4a243'))
+    return img
+
+
 TILES = {
+    'bookshelf': bookshelf, 'paper': paper, 'book_cover': book_cover,
     'iron_bars': iron_bars, 'wool': wool, 'gold': gold, 'portal': portal, 'bubble': bubble,
     'barrel_side': barrel_side, 'barrel_top': barrel_top, 'amethyst': amethyst, 'redstone': redstone,
     'crafting': crafting, 'brain': brain,

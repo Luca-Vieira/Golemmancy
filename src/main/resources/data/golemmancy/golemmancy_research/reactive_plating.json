@@ -10,8 +10,8 @@
   "samples": [
     {
       "item": "minecraft:packed_ice",
-      "count": 32
+      "count": 64
     }
   ],
-  "work_ticks": 8
+  "work_ticks": 16
 }

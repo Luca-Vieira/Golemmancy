@@ -296,6 +296,31 @@ def advanced_table():
     return s, bones, glow_pulse('grade', 0.0, 1.0)
 
 
+def research_bench():
+    """Mesa de pesquisa (Bancada à esquerda, Estante à direita): livro aberto que vira as páginas."""
+    # Forma 2×1: x de -8 a 24 (Bancada de -8 a 8, Estante de 8 a 24), y de 0 a 16, frente em z = 0.
+    s = [B(-7, 11, 1, 9, 13, 15, 'spruce_planks')]                                  # tampo
+    s += [B(x, 0, z, x + 2, 11, z + 2, 'oak_log') for x in (-7, 7) for z in (1, 13)]  # pernas
+    s += [B(-6, 4, 2, 8, 5, 14, 'spruce_planks')]                                     # prateleira de baixo
+    s += [B(-7, 13, 1, 9, 13.5, 2, BRASS)]                                            # friso de latão na frente
+    s += [B(9, 0, 1, 23, 16, 15, {'side': 'bookshelf', 'top': 'oak_planks', 'bottom': 'oak_planks'})]
+    s += [B(9, 15.5, 0.5, 23, 16, 15.5, BRASS)]
+    # Livro aberto: capa, páginas da esquerda e da direita.
+    s += [B(-5, 13, 4, 7, 13.5, 12, 'book_cover'), B(-4.5, 13.5, 4.5, 1, 14, 11.5, 'paper'),
+          B(1, 13.5, 4.5, 6.5, 14, 11.5, 'paper')]
+    # Tinteiro com pena e uma pilha de papéis.
+    s += [B(-6.5, 13, 12, -4.5, 15, 14, DARK), B(-5.75, 15, 12.75, -5.25, 19, 13.25, 'paper')]
+    s += [B(3, 13, 12, 8, 13.6, 14.5, 'paper')]
+    bones = [('pagina', (1, 14, 8), [B(1, 14, 4.75, 6.25, 14.2, 11.25, 'paper')])]
+    anims = {
+        'idle': {'pagina': {'rotation': kf((0, (0, 0, 0)), (2, (0, 0, 0)))}},
+        'working': {'pagina': {'rotation': kf((0, (0, 0, 0)), (0.7, (0, 0, 180)), (0.71, (0, 0, 0)), (1.4, (0, 0, 0)))}},
+        'form': {'pagina': {'rotation': kf((0, (0, 0, 90)), (0.4, (0, 0, 0)))}},
+        'done': {'pagina': {'rotation': kf((0, (0, 0, 0)), (0.3, (0, 0, 0)))}},
+    }
+    return s, bones, anims
+
+
 def brain_cultivator():
     s = [B(-15, -16, -15, 31, -4, 31, 'smooth_stone')] + band(-4)
     s += [B(-12, -3, -12, 28, 19, 28, 'glass'), B(-11, -3, -11, 27, 1, 27, 'juice')]
@@ -622,7 +647,7 @@ STRUCTURES = {
     'water_pump': lambda: pump('cobblestone', 'oak_planks', 'water', 'water_pump', 'glass'),
     'juice_pump': lambda: pump('stone_bricks', 'cut_copper', 'juice', 'juice_pump', 'glass'),
     'lava_pump': lambda: pump('deepslate_bricks', 'polished_deepslate', 'lava', 'lava_pump', 'obsidian'),
-    'advanced_table': advanced_table, 'brain_cultivator': brain_cultivator,
+    'advanced_table': advanced_table, 'brain_cultivator': brain_cultivator, 'research_bench': research_bench,
     'small_item_stock': small_item_stock, 'large_item_stock': large_item_stock,
     'small_fluid_stock': small_fluid_stock, 'large_fluid_stock': large_fluid_stock,
     'small_energy_stock': small_energy_stock, 'large_energy_stock': large_energy_stock,
@@ -634,7 +659,7 @@ STRUCTURES = {
 }
 
 # Pose de cada parte animada na prévia (rotação extra, para mostrar o movimento)
-PREVIEW_POSE = {'power_generator': [('z', 20, (8, 8, 8))], 'water_pump': [('x', 9, (8, 21.5, 24))],
+PREVIEW_POSE = {'research_bench': [('z', 90, (1, 14, 8))], 'power_generator': [('z', 20, (8, 8, 8))], 'water_pump': [('x', 9, (8, 21.5, 24))],
                 'juice_pump': [('x', 9, (8, 21.5, 24))], 'lava_pump': [('x', 9, (8, 21.5, 24))]}
 
 
@@ -662,7 +687,7 @@ PORT_HOUSE = {'great_furnace': 'bricks', 'juicer': 'cut_copper', 'decanter': 'te
               'juice_pump': 'cut_copper', 'lava_pump': 'polished_deepslate', 'advanced_table': 'oak_planks',
               'brain_cultivator': 'smooth_stone', 'small_item_stock': 'oak_planks', 'large_item_stock': 'spruce_planks',
               'small_fluid_stock': 'smooth_stone', 'large_fluid_stock': 'cut_copper', 'small_energy_stock': 'copper',
-              'large_energy_stock': 'copper', 'nether_upgrade': 'nether_bricks', 'medium_miner': 'smooth_stone',
+              'large_energy_stock': 'copper', 'nether_upgrade': 'nether_bricks', 'research_bench': 'oak_planks', 'medium_miner': 'smooth_stone',
               'electrifier': 'copper', 'charging_station_2': 'oak_planks', 'charging_station_4': 'oak_planks',
               'aquatic_farm': 'stone_bricks', 'dimensional_portal': 'obsidian', 'advanced_miner': 'polished_deepslate',
               'distant_transport': 'oak_planks', 'mob_trap': 'deepslate_bricks', 'mother_assembler': 'deepslate_bricks'}

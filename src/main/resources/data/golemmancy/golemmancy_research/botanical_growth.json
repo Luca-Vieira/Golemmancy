@@ -9,22 +9,22 @@
   "samples": [
     {
       "item": "minecraft:bone_meal",
-      "count": 48
+      "count": 96
     },
     {
       "item": "minecraft:sugar_cane",
-      "count": 32
+      "count": 64
     },
     {
       "item": "minecraft:kelp",
-      "count": 16
+      "count": 32
     },
     {
       "item": "golemmancy:planter",
       "count": 1
     }
   ],
-  "work_ticks": 220,
+  "work_ticks": 440,
   "bonus": {
     "station_speed": 0.05
   },

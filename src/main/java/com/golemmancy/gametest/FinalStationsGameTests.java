@@ -56,9 +56,9 @@ public class FinalStationsGameTests {
         return player;
     }
 
-    /** Suqueira transforma 4 Trigo + 4 Cana-de-Açúcar em 500 mB de Suco drenável pelo Porto de Golem. */
+    /** Suqueira transforma 4 Algas em 1.000 mB de Água drenável pelo Porto de Golem; trigo e cana não viram mais suco. */
     @GameTest(template = MEDIUM, timeoutTicks = 200)
-    public static void juicerProducesJuiceFromCrops(GameTestHelper helper) {
+    public static void juicerProducesWaterFromKelp(GameTestHelper helper) {
         resetArena(helper);
         Player creative = makeCreativePlayer(helper);
 
@@ -75,19 +75,18 @@ public class FinalStationsGameTests {
 
         IItemHandler portItems = juicer.getPortItemHandler();
         helper.assertTrue(portItems != null, "Suqueira devia expor inventário nos portos");
-        portItems.insertItem(JuicerBlockEntity.SLOT_A, new ItemStack(Items.WHEAT, 8), false);
-        portItems.insertItem(JuicerBlockEntity.SLOT_B, new ItemStack(Items.SUGAR_CANE, 8), false);
+        portItems.insertItem(JuicerBlockEntity.SLOT_A, new ItemStack(Items.KELP, 8), false);
 
         helper.succeedWhen(() -> {
             FluidStack tank = juicer.getOutputTank().getFluid();
-            helper.assertTrue(!tank.isEmpty() && tank.getFluid().isSame(ModFluids.JUICE.get()) && tank.getAmount() >= 500,
-                    "Suqueira devia produzir >= 500 mB de Suco, tem " + tank.getAmount());
+            helper.assertTrue(!tank.isEmpty() && tank.getFluid().isSame(net.minecraft.world.level.material.Fluids.WATER) && tank.getAmount() >= 1000,
+                    "Suqueira devia produzir >= 1000 mB de Água, tem " + tank.getAmount());
             IFluidHandler portFluid = juicer.getPortFluidHandler();
             helper.assertTrue(portFluid != null, "Suqueira devia expor tanque drenável nos portos");
             FluidStack drained = portFluid.drain(250, IFluidHandler.FluidAction.SIMULATE);
-            helper.assertTrue(drained.getAmount() == 250 && drained.getFluid().isSame(ModFluids.JUICE.get()),
-                    "Porto de fluido devia drenar 250 mB de Suco");
-            Golemmancy.LOGGER.info("[teste] Suqueira produziu {} mB de Suco e drena via porto OK", tank.getAmount());
+            helper.assertTrue(drained.getAmount() == 250 && drained.getFluid().isSame(net.minecraft.world.level.material.Fluids.WATER),
+                    "Porto de fluido devia drenar 250 mB de Água");
+            Golemmancy.LOGGER.info("[teste] Suqueira produziu {} mB de Água e drena via porto OK", tank.getAmount());
         });
     }
 

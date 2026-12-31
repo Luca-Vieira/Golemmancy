@@ -1,6 +1,10 @@
 package com.golemmancy.research;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import javax.annotation.Nullable;
@@ -9,11 +13,16 @@ import com.golemmancy.entity.BaseGolem;
 import com.golemmancy.entity.part.PartSlot;
 import com.golemmancy.registry.ModBlockEntities;
 import com.golemmancy.registry.ModItems;
+import com.golemmancy.structure.StationControllerBlockEntity;
+import com.golemmancy.structure.StationStatus;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -25,55 +34,58 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
 
 /**
- * Bancada de Pesquisa (§11.1): consome amostras de itens para concluir projetos da árvore de pesquisa.
- *
+ * Bancada de Pesquisa (§11.1), estrutura 2×1 (Bancada + Estante de livros; forma nos dados).
  * <ul>
- *   <li><b>Modo manual (começo de jogo):</b> o jogador clica no botão "Pesquisar" na tela para avançar +20% por clique.</li>
- *   <li><b>Modo automático por golem:</b> se um golem do material do ramo (Madeira, Argila, Cobre ou Ferro)
- *       com cérebro e <b>Pena e Tinteiro</b> estiver perto (até 3 blocos), a pesquisa avança sozinha.</li>
- *   <li><b>Bônus ao Cultivador de Cérebros:</b> ter uma Bancada de Pesquisa a até 4 blocos de um Cultivador
- *       acelera o cultivo em +50%!</li>
+ *   <li><b>Fila:</b> o jogador escolhe no grafo da tela até {@link #QUEUE_MAX} projetos. A Bancada pesquisa o
+ *       primeiro e passa sozinha ao próximo. Pôr um projeto travado na fila põe antes o que falta para ele.</li>
+ *   <li><b>Só golems:</b> as amostras e o suco só entram pelos golems (o jogador não põe nada). A Bancada
+ *       guarda quanto já chegou de cada amostra (contadores, sem limite de pilha).</li>
+ *   <li><b>A barra só anda com um golem pesquisando:</b> golem com Pena e Tinteiro do ramo ao lado.</li>
+ *   <li><b>Minigame (D102):</b> o projeto marcado com {@code "minigame"} nos dados só começa depois que o
+ *       jogador liga o circuito; daí em diante também é o golem quem pesquisa.</li>
  * </ul>
  */
-public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvider {
-    public static final int SAMPLE_SLOTS = 4;
+public class ResearchBenchBlockEntity extends StationControllerBlockEntity implements MenuProvider {
+    public static final int QUEUE_MAX = 5;
+    public static final int MAX_SAMPLES = 4;
     private static final int RESEARCHER_SCAN_INTERVAL = 20;
+    /** Tanque de suco da Bancada (as pesquisas pedem até 2.000 mB). */
+    public static final int TANK_CAPACITY = 4000;
 
     public static final int DATA_NODE = 0;
     public static final int DATA_PROGRESS = 1;
     public static final int DATA_TOTAL = 2;
     public static final int DATA_STATE = 3;
     public static final int DATA_JUICE = 4;
-    /** Minigame (D102): 4 números com as casas do painel e 1 com entrada/saída. */
+    /** Minigame: 4 números com as casas do painel e 1 com entrada/saída. */
     public static final int DATA_PUZZLE_ROW0 = 5;
     public static final int DATA_PUZZLE_META = 9;
-    public static final int DATA_COUNT = 10;
-    /** Tanque de suco da Bancada (as pesquisas pedem até 1.000 mB). */
-    public static final int TANK_CAPACITY = 4000;
+    /** Fila: índice do projeto + 1 (0 = vazio). */
+    public static final int DATA_QUEUE0 = 10;
+    /** Quanto já chegou de cada amostra do 1º da fila. */
+    public static final int DATA_DELIVERED0 = DATA_QUEUE0 + QUEUE_MAX;
+    public static final int DATA_COUNT = DATA_DELIVERED0 + MAX_SAMPLES;
 
     public static final int STATE_SELECT = 0;
     public static final int STATE_LOCKED = 1;
     public static final int STATE_DONE = 2;
     public static final int STATE_NEED_SAMPLES = 3;
+    /** Amostras prontas: esperando um golem pesquisador ao lado. */
     public static final int STATE_READY = 4;
     public static final int STATE_GOLEM_WORKING = 5;
-    /** Projeto com minigame: o jogador precisa ligar o circuito (os golems não pesquisam este). */
+    /** Projeto com minigame: o jogador precisa ligar o circuito antes de o golem começar. */
     public static final int STATE_PUZZLE = 6;
 
-    private final ItemStackHandler samples = new ItemStackHandler(SAMPLE_SLOTS) {
-        @Override
-        protected void onContentsChanged(int slot) {
-            setChanged();
-        }
-    };
+    private final List<String> queue = new ArrayList<>();
+    /** Amostras entregues, por projeto (o que chegou fica guardado mesmo trocando a fila). */
+    private final Map<String, int[]> delivered = new HashMap<>();
+    /** Projetos com minigame cujo circuito já foi ligado nesta Bancada. */
+    private final Set<String> puzzlesSolved = new HashSet<>();
     private final IItemHandler portHandler = new SamplePortHandler();
     private final net.neoforged.neoforge.fluids.capability.templates.FluidTank tank =
             new net.neoforged.neoforge.fluids.capability.templates.FluidTank(TANK_CAPACITY,
@@ -83,7 +95,7 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
                     setChanged();
                 }
             };
-    /** O que os golems com tanque e os baldes enxergam: só entra suco, nada sai (cheio = recusa). */
+    /** O que os golems com tanque enxergam: só entra suco, nada sai (cheio = recusa). */
     private final net.neoforged.neoforge.fluids.capability.IFluidHandler fillOnly =
             new net.neoforged.neoforge.fluids.capability.IFluidHandler() {
                 @Override
@@ -122,23 +134,32 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
                 }
             };
 
-    private int selectedIndex = 0;
     private int progress;
-    /** Painel do minigame do projeto escolhido (nulo = projeto sem minigame ou ainda não gerado). */
-    @Nullable
-    private CircuitPuzzle puzzle;
-    /** Projeto para o qual o painel foi gerado. */
-    private String puzzleFor = "";
+    /** Projeto ao qual {@link #progress} pertence (trocou o 1º da fila, a barra recomeça). */
+    private String progressFor = "";
     private int uiState = STATE_SELECT;
     private int scanCooldown;
     private boolean hasResearcherNearby;
+    @Nullable
+    private CircuitPuzzle puzzle;
+    private String puzzleFor = "";
 
     private final ContainerData data = new ContainerData() {
         @Override
         public int get(int index) {
             ResearchNodes.Node node = getSelectedNode();
+            if (index >= DATA_QUEUE0 && index < DATA_QUEUE0 + QUEUE_MAX) {
+                int i = index - DATA_QUEUE0;
+                return i < queue.size() ? ResearchNodes.indexOf(queue.get(i)) + 1 : 0;
+            }
+            if (index >= DATA_DELIVERED0 && index < DATA_DELIVERED0 + MAX_SAMPLES) {
+                if (node == null) return 0;
+                int[] got = delivered.get(node.id());
+                int i = index - DATA_DELIVERED0;
+                return got != null && i < got.length ? got[i] : 0;
+            }
             return switch (index) {
-                case DATA_NODE -> selectedIndex;
+                case DATA_NODE -> node == null ? -1 : ResearchNodes.indexOf(node.id());
                 case DATA_PROGRESS -> progress;
                 case DATA_TOTAL -> node == null ? 100 : workTicks(node);
                 case DATA_STATE -> uiState;
@@ -164,82 +185,102 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
         super(ModBlockEntities.RESEARCH_BENCH.get(), pos, state);
     }
 
-    public ItemStackHandler getSamples() {
-        return samples;
+    @Override
+    public boolean needsOperator() {
+        return false;
     }
 
     public net.neoforged.neoforge.fluids.capability.IFluidHandler getFluidHandler() {
         return fillOnly;
     }
 
-    public int getJuice() {
-        return tank.getFluidAmount();
+    @Override
+    public net.neoforged.neoforge.fluids.capability.IFluidHandler getPortFluidHandler() {
+        return fillOnly;
     }
 
+    @Override
     public IItemHandler getPortItemHandler() {
         return portHandler;
+    }
+
+    public int getJuice() {
+        return tank.getFluidAmount();
     }
 
     public ContainerData getData() {
         return data;
     }
 
+    public List<String> getQueue() {
+        return List.copyOf(queue);
+    }
+
+    /** Quanto já chegou da amostra {@code i} do projeto. */
+    public int getDelivered(String nodeId, int i) {
+        int[] got = delivered.get(nodeId);
+        return got != null && i >= 0 && i < got.length ? got[i] : 0;
+    }
+
+    /** O projeto que está sendo pesquisado agora (o 1º da fila). */
     @Nullable
     public ResearchNodes.Node getSelectedNode() {
-        return ResearchNodes.byIndex(selectedIndex);
+        return queue.isEmpty() ? null : ResearchNodes.byId(queue.getFirst());
     }
 
-    public void selectNode(int index) {
-        int size = ResearchNodes.all().size();
-        if (size == 0) return;
-        this.selectedIndex = Math.floorMod(index, size);
-        this.progress = 0;
-        this.puzzle = null;
-        this.puzzleFor = "";
-        setChanged();
-    }
+    // ---------------------------------------------------------------- fila
 
-    public void selectNodeById(String id) {
-        int idx = ResearchNodes.indexOf(id);
-        if (idx >= 0) selectNode(idx);
-    }
-
-    public void cycleNode(int delta) {
-        selectNode(selectedIndex + delta);
-    }
-
-    /** Pesquisa manual (botão na tela): avança +10% por clique se as amostras estiverem presentes. */
-    public boolean manualResearchStep(Player player) {
-        if (!(level instanceof ServerLevel serverLevel)) return false;
-        ResearchNodes.Node node = getSelectedNode();
-        if (node == null) return false;
-        ResearchSavedData saved = ResearchSavedData.get(serverLevel);
-        if (saved.isCompleted(node.id()) || !node.isUnlockedBy(saved.getCompleted())) return false;
-        if (!hasAllSamples(node)) return false;
-        // Projeto com minigame: o botão só abre o painel (na tela); a pesquisa fecha ao ligar o circuito.
-        if (node.minigame()) return false;
-
-        int step = Math.max(10, workTicks(node) / 10);
-        progress += step;
-        serverLevel.playSound(null, worldPosition, SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 0.7F, 1.1F);
-        if (progress >= workTicks(node)) {
-            finishResearch(serverLevel, saved, node, player);
+    /**
+     * Clique num nó do grafo: tira da fila se já está nela; senão põe no fim, junto com o que falta antes
+     * dele (na ordem certa). Recusa se passar de {@link #QUEUE_MAX} ou se o projeto já foi feito.
+     */
+    public boolean toggleQueue(int nodeIndex) {
+        ResearchNodes.Node node = ResearchNodes.byIndex(nodeIndex);
+        if (node == null || !(level instanceof ServerLevel serverLevel)) return false;
+        if (queue.remove(node.id())) {
+            setChanged();
+            return true;
         }
+        Set<String> completed = ResearchSavedData.get(serverLevel).getCompleted();
+        if (completed.contains(node.id())) return false;
+        List<String> chain = new ArrayList<>();
+        collectMissing(node, completed, chain, new HashSet<>());
+        if (queue.size() + chain.size() > QUEUE_MAX) return false;
+        queue.addAll(chain);
         setChanged();
         return true;
     }
 
-    /** Um clique numa casa do painel (gira 90°). Liga o circuito com as amostras prontas = pesquisa feita. */
-    public boolean rotatePuzzleTile(Player player, int cell) {
-        if (!(level instanceof ServerLevel serverLevel) || puzzle == null) return false;
+    /** O que falta (pré-requisitos ainda não feitos nem na fila), antes, e o próprio projeto, depois. */
+    private void collectMissing(ResearchNodes.Node node, Set<String> completed, List<String> out, Set<String> seen) {
+        if (!seen.add(node.id())) return;
+        for (String pre : node.prereqs()) {
+            ResearchNodes.Node p = ResearchNodes.byId(pre);
+            if (p != null && !completed.contains(pre) && !queue.contains(pre)) collectMissing(p, completed, out, seen);
+        }
+        if (!out.contains(node.id()) && !queue.contains(node.id())) out.add(node.id());
+    }
+
+    /** Para os testes e comandos: a fila passa a ser só este projeto. */
+    public void selectNodeById(String id) {
+        if (ResearchNodes.byId(id) == null) return;
+        queue.clear();
+        queue.add(id);
+        setChanged();
+    }
+
+    // ---------------------------------------------------------------- minigame
+
+    /** Um clique numa casa do painel (gira 90°). Circuito ligado = o projeto pode começar. */
+    public boolean rotatePuzzleTile(@Nullable Player player, int cell) {
+        if (!(level instanceof ServerLevel serverLevel) || puzzle == null || !isFormed()) return false;
         ResearchNodes.Node node = getSelectedNode();
-        if (node == null || !node.minigame() || !node.id().equals(puzzleFor)) return false;
-        ResearchSavedData saved = ResearchSavedData.get(serverLevel);
-        if (saved.isCompleted(node.id()) || !node.isUnlockedBy(saved.getCompleted())) return false;
+        if (node == null || !node.minigame() || !node.id().equals(puzzleFor) || puzzlesSolved.contains(node.id())) return false;
         puzzle.rotate(cell);
         serverLevel.playSound(null, worldPosition, SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.BLOCKS, 0.3F, 1.6F);
-        if (puzzle.isSolved() && hasAllSamples(node)) {
-            finishResearch(serverLevel, saved, node, player);
+        if (puzzle.isSolved()) {
+            puzzlesSolved.add(node.id());
+            serverLevel.playSound(null, worldPosition, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.5F, 1.6F);
         }
         setChanged();
         return true;
@@ -250,55 +291,65 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
         return puzzle;
     }
 
-    public static void serverTick(Level level, BlockPos pos, BlockState state, ResearchBenchBlockEntity bench) {
-        if (!(level instanceof ServerLevel serverLevel)) return;
-        ResearchNodes.Node node = bench.getSelectedNode();
-        if (node == null) {
-            bench.uiState = STATE_SELECT;
-            return;
-        }
+    public boolean isPuzzleSolved(String nodeId) {
+        return puzzlesSolved.contains(nodeId);
+    }
+
+    // ---------------------------------------------------------------- trabalho
+
+    /** Montada: anda a pesquisa e acende (o livro vira as páginas) enquanto um golem pesquisa. */
+    @Override
+    protected StationStatus work() {
+        if (!(level instanceof ServerLevel serverLevel)) return StationStatus.READY;
+        researchTick(serverLevel);
+        boolean busy = uiState == STATE_GOLEM_WORKING;
+        setLit(busy);
+        return busy ? StationStatus.WORKING : StationStatus.READY;
+    }
+
+    private void researchTick(ServerLevel serverLevel) {
         ResearchSavedData saved = ResearchSavedData.get(serverLevel);
         Set<String> completed = saved.getCompleted();
-        if (completed.contains(node.id())) {
-            bench.uiState = STATE_DONE;
-            bench.progress = workTicks(node);
+        // Projetos que já foram feitos (aqui ou em outra Bancada) saem da fila.
+        if (queue.removeIf(id -> completed.contains(id) || ResearchNodes.byId(id) == null)) setChanged();
+        ResearchNodes.Node node = getSelectedNode();
+        if (node == null) {
+            uiState = STATE_SELECT;
+            progress = 0;
             return;
+        }
+        if (!node.id().equals(progressFor)) {
+            progressFor = node.id();
+            progress = 0;
         }
         if (!node.isUnlockedBy(completed)) {
-            bench.uiState = STATE_LOCKED;
-            bench.progress = 0;
+            uiState = STATE_LOCKED;
             return;
         }
-        if (node.minigame() && (bench.puzzle == null || !node.id().equals(bench.puzzleFor))) {
-            bench.puzzle = CircuitPuzzle.generate(serverLevel.random);
-            bench.puzzleFor = node.id();
-            bench.setChanged();
-        }
-        if (!bench.hasAllSamples(node)) {
-            bench.uiState = STATE_NEED_SAMPLES;
+        if (node.minigame() && !puzzlesSolved.contains(node.id())) {
+            if (puzzle == null || !node.id().equals(puzzleFor)) {
+                puzzle = CircuitPuzzle.generate(serverLevel.random);
+                puzzleFor = node.id();
+                setChanged();
+            }
+            uiState = STATE_PUZZLE;
             return;
         }
-        if (node.minigame()) {
-            // O 1º projeto do ramo é do jogador: os golems só pesquisam sozinhos depois dele (D102).
-            bench.uiState = STATE_PUZZLE;
+        if (!hasAllSamples(node)) {
+            uiState = STATE_NEED_SAMPLES;
             return;
         }
-
-        if (--bench.scanCooldown <= 0) {
-            bench.scanCooldown = RESEARCHER_SCAN_INTERVAL;
-            bench.hasResearcherNearby = bench.findResearcher(serverLevel, node.branch()) != null;
+        if (--scanCooldown <= 0) {
+            scanCooldown = RESEARCHER_SCAN_INTERVAL;
+            hasResearcherNearby = findResearcher(serverLevel, node.branch()) != null;
         }
-
-        if (!bench.hasResearcherNearby) {
-            bench.uiState = STATE_READY;
+        if (!hasResearcherNearby) {
+            uiState = STATE_READY;
             return;
         }
-
-        bench.uiState = STATE_GOLEM_WORKING;
-        bench.progress++;
-        if (bench.progress >= workTicks(node)) {
-            bench.finishResearch(serverLevel, saved, node, null);
-        }
+        uiState = STATE_GOLEM_WORKING;
+        progress++;
+        if (progress >= workTicks(node)) finishResearch(serverLevel, saved, node);
     }
 
     @Nullable
@@ -311,61 +362,64 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
         return nearby.isEmpty() ? null : nearby.getFirst();
     }
 
-    private void finishResearch(ServerLevel serverLevel, ResearchSavedData saved, ResearchNodes.Node node,
-                                @Nullable Player trigger) {
-        consumeAllSamples(node);
-        progress = workTicks(node);
+    private void finishResearch(ServerLevel serverLevel, ResearchSavedData saved, ResearchNodes.Node node) {
+        if (node.juiceMb() > 0) tank.drain(node.juiceMb(), net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+        int[] got = delivered.remove(node.id());
+        // O que passou do pedido (só acontece com Bancadas antigas) continua guardado para devolver.
+        if (got != null) {
+            List<ResearchNodes.Sample> samples = node.samples();
+            for (int i = 0; i < got.length && i < samples.size(); i++) got[i] = Math.max(0, got[i] - samples.get(i).count());
+            for (int v : got) {
+                if (v > 0) {
+                    delivered.put(node.id(), got);
+                    break;
+                }
+            }
+        }
+        queue.remove(node.id());
+        progress = 0;
+        progressFor = "";
         saved.complete(serverLevel.getServer(), node.id());
         serverLevel.playSound(null, worldPosition, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.8F, 1.2F);
         Component msg = Component.translatable("golemmancy.message.research_completed", node.title())
                 .withStyle(ChatFormatting.GREEN);
-        if (trigger != null) {
-            trigger.sendSystemMessage(msg);
-        } else {
-            for (Player p : serverLevel.players()) {
-                if (p.distanceToSqr(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ()) < 64 * 64) {
-                    p.sendSystemMessage(msg);
-                }
+        for (Player p : serverLevel.players()) {
+            if (p.distanceToSqr(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ()) < 64 * 64) {
+                p.sendSystemMessage(msg);
             }
         }
         setChanged();
     }
 
     private boolean hasAllSamples(ResearchNodes.Node node) {
-        for (ResearchNodes.Sample sample : node.samples()) {
-            int count = 0;
-            for (int i = 0; i < SAMPLE_SLOTS; i++) {
-                ItemStack s = samples.getStackInSlot(i);
-                if (!s.isEmpty() && s.is(sample.item())) count += s.getCount();
-            }
-            if (count < sample.count()) return false;
+        List<ResearchNodes.Sample> samples = node.samples();
+        for (int i = 0; i < samples.size(); i++) {
+            if (getDelivered(node.id(), i) < samples.get(i).count()) return false;
         }
         return tank.getFluidAmount() >= node.juiceMb();
     }
 
-    private void consumeAllSamples(ResearchNodes.Node node) {
-        if (node.juiceMb() > 0) tank.drain(node.juiceMb(), net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
-        for (ResearchNodes.Sample sample : node.samples()) {
-            int remaining = sample.count();
-            for (int i = 0; i < SAMPLE_SLOTS && remaining > 0; i++) {
-                ItemStack s = samples.getStackInSlot(i);
-                if (s.isEmpty() || !s.is(sample.item())) continue;
-                int take = Math.min(remaining, s.getCount());
-                samples.extractItem(i, take, false);
-                remaining -= take;
-            }
-        }
-    }
-
+    /** Desmontou ou quebrou: devolve ao mundo as amostras guardadas (nada some). */
+    @Override
     public void dropContents() {
         if (level == null) return;
-        for (int i = 0; i < SAMPLE_SLOTS; i++) {
-            ItemStack s = samples.getStackInSlot(i);
-            if (!s.isEmpty()) {
-                Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), s);
-                samples.setStackInSlot(i, ItemStack.EMPTY);
+        for (Map.Entry<String, int[]> e : delivered.entrySet()) {
+            ResearchNodes.Node node = ResearchNodes.byId(e.getKey());
+            if (node == null) continue;
+            for (int i = 0; i < e.getValue().length && i < node.samples().size(); i++) {
+                int left = e.getValue()[i];
+                ItemStack proto = node.samples().get(i).asStack();
+                int max = Math.max(1, proto.getMaxStackSize());
+                while (left > 0) {
+                    int n = Math.min(left, max);
+                    Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(),
+                            proto.copyWithCount(n));
+                    left -= n;
+                }
             }
         }
+        delivered.clear();
+        setChanged();
     }
 
     @Override
@@ -379,13 +433,23 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
         return new ResearchBenchMenu(containerId, inventory, this);
     }
 
+    // ---------------------------------------------------------------- salvar
+
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.put("Samples", samples.serializeNBT(registries));
         tag.put("Tank", tank.writeToNBT(registries, new CompoundTag()));
-        tag.putInt("Selected", selectedIndex);
+        ListTag q = new ListTag();
+        for (String id : queue) q.add(StringTag.valueOf(id));
+        tag.put("Queue", q);
+        CompoundTag got = new CompoundTag();
+        delivered.forEach((id, counts) -> got.putIntArray(id, counts));
+        tag.put("Delivered", got);
+        ListTag solved = new ListTag();
+        for (String id : puzzlesSolved) solved.add(StringTag.valueOf(id));
+        tag.put("PuzzlesSolved", solved);
         tag.putInt("Progress", progress);
+        tag.putString("ProgressFor", progressFor);
         if (puzzle != null) {
             CompoundTag p = puzzle.save();
             p.putString("For", puzzleFor);
@@ -396,10 +460,16 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        if (tag.contains("Samples")) samples.deserializeNBT(registries, tag.getCompound("Samples"));
         if (tag.contains("Tank")) tank.readFromNBT(registries, tag.getCompound("Tank"));
-        selectedIndex = Math.clamp(tag.getInt("Selected"), 0, Math.max(0, ResearchNodes.all().size() - 1));
+        queue.clear();
+        for (Tag t : tag.getList("Queue", Tag.TAG_STRING)) queue.add(t.getAsString());
+        delivered.clear();
+        CompoundTag got = tag.getCompound("Delivered");
+        for (String id : got.getAllKeys()) delivered.put(id, got.getIntArray(id));
+        puzzlesSolved.clear();
+        for (Tag t : tag.getList("PuzzlesSolved", Tag.TAG_STRING)) puzzlesSolved.add(t.getAsString());
         progress = tag.getInt("Progress");
+        progressFor = tag.getString("ProgressFor");
         puzzle = null;
         puzzleFor = "";
         if (tag.contains("Puzzle")) {
@@ -407,23 +477,63 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
             puzzle = CircuitPuzzle.load(p);
             puzzleFor = puzzle != null ? p.getString("For") : "";
         }
+        // Bancada de antes da fila: o projeto escolhido vira a fila e as amostras dos espaços viram contadores.
+        if (tag.contains("Selected") && !tag.contains("Queue")) {
+            ResearchNodes.Node old = ResearchNodes.byIndex(tag.getInt("Selected"));
+            if (old != null) {
+                queue.add(old.id());
+                if (tag.contains("Samples")) {
+                    var handler = new net.neoforged.neoforge.items.ItemStackHandler(4);
+                    handler.deserializeNBT(registries, tag.getCompound("Samples"));
+                    int[] counts = new int[old.samples().size()];
+                    for (int s = 0; s < handler.getSlots(); s++) {
+                        ItemStack stack = handler.getStackInSlot(s);
+                        for (int i = 0; i < counts.length; i++) {
+                            if (!stack.isEmpty() && stack.is(old.samples().get(i).item())) {
+                                counts[i] += stack.getCount();
+                                break;
+                            }
+                        }
+                    }
+                    delivered.put(old.id(), counts);
+                }
+            }
+        }
     }
 
-    /** Golems entregam apenas as amostras pedidas pelo projeto selecionado. */
+    /** Golems entregam só as amostras que faltam para o 1º da fila; cada espaço é uma amostra. */
     private class SamplePortHandler implements IItemHandler {
         @Override
         public int getSlots() {
-            return SAMPLE_SLOTS;
+            ResearchNodes.Node node = getSelectedNode();
+            return node == null ? 0 : Math.min(MAX_SAMPLES, node.samples().size());
         }
 
         @Override
         public ItemStack getStackInSlot(int slot) {
-            return samples.getStackInSlot(slot);
+            // Os contadores não são pilhas: o golem pergunta quanto cabe tentando pôr (simulado).
+            return ItemStack.EMPTY;
         }
 
         @Override
         public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            return isItemValid(slot, stack) ? samples.insertItem(slot, stack, simulate) : stack;
+            ResearchNodes.Node node = getSelectedNode();
+            if (stack.isEmpty() || node == null || slot < 0 || slot >= node.samples().size()) return stack;
+            ResearchNodes.Sample sample = node.samples().get(slot);
+            if (!stack.is(sample.item())) return stack;
+            int room = sample.count() - getDelivered(node.id(), slot);
+            if (room <= 0) return stack;
+            int take = Math.min(room, stack.getCount());
+            if (!simulate) {
+                int[] got = delivered.computeIfAbsent(node.id(), k -> new int[node.samples().size()]);
+                if (got.length < node.samples().size()) {
+                    got = java.util.Arrays.copyOf(got, node.samples().size());
+                    delivered.put(node.id(), got);
+                }
+                got[slot] += take;
+                setChanged();
+            }
+            return stack.copyWithCount(stack.getCount() - take);
         }
 
         @Override
@@ -433,19 +543,19 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
 
         @Override
         public int getSlotLimit(int slot) {
-            return samples.getSlotLimit(slot);
+            ResearchNodes.Node node = getSelectedNode();
+            return node == null || slot >= node.samples().size() ? 0 : node.samples().get(slot).count();
         }
 
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             ResearchNodes.Node node = getSelectedNode();
-            if (node == null || slot < 0 || slot >= node.samples().size()) return false;
-            return stack.is(node.samples().get(slot).item());
+            return node != null && slot >= 0 && slot < node.samples().size() && stack.is(node.samples().get(slot).item());
         }
     }
 
     /** Tempo do projeto, com o ajuste da interface de desenvolvedor. */
-    private static int workTicks(ResearchNodes.Node node) {
+    public static int workTicks(ResearchNodes.Node node) {
         return Math.max(1, Math.round(node.workTicks() * com.golemmancy.dev.DevValues.getFloat("research.work", 1.0F)));
     }
 }

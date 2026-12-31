@@ -10,17 +10,17 @@
   "samples": [
     {
       "item": "golemmancy:sugar_block",
-      "count": 8
+      "count": 16
     },
     {
       "item": "minecraft:honey_bottle",
-      "count": 8
+      "count": 16
     },
     {
       "item": "golemmancy:watering_can",
       "count": 1
     }
   ],
-  "work_ticks": 240,
-  "juice_mb": 1000
+  "work_ticks": 480,
+  "juice_mb": 2000
 }
