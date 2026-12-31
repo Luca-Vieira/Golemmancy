@@ -281,6 +281,8 @@ public final class ModItems {
     public static final DeferredItem<Item> BLOB_ESSENCE = ITEMS.registerSimpleItem("blob_essence");
     public static final DeferredItem<Item> BLOB_CORE = ITEMS.registerSimpleItem("blob_core");
     public static final DeferredItem<Item> ELECTRIFIED_INGOT = ITEMS.registerSimpleItem("electrified_ingot");
+    /** Combustível feito no Decantador com suco e sementes (D93); o tempo de queima vem dos dados (furnace_fuels). */
+    public static final DeferredItem<com.golemmancy.item.DescribedItem> SEED_OIL = ITEMS.registerItem("seed_oil", com.golemmancy.item.DescribedItem::new);
 
     // ---- blocos das estruturas
     public static final DeferredItem<BlockItem> GOLEM_PORT = ITEMS.registerSimpleBlockItem(ModBlocks.GOLEM_PORT);

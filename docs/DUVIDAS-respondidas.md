@@ -822,3 +822,25 @@ Dava para encaixar uma peça num golem que não sabe usá-la (ex.: o Machado num
 O produto recusado pelo filtro sumia (peneira, pesca, tosquia) ou ficava no chão (abate).
 
 **Resposta:** não fazer o trabalho (a sugestão). O golem não peneira, não pesca, não tosquia e não abate se o filtro de entrega recusa tudo o que aquilo daria. Quando vem misturado (peneira, pesca, abate), o que o filtro não pediu vai junto para o baú de entrega. Nada some e nada cai no chão.
+
+---
+
+# Rodada 5 (2026-12-31): progressão e combustível
+
+### D91. A Mãe é única
+É uma por mundo ou uma por jogador?
+
+**Resposta:** uma por jogador (a sugestão). Cada jogador só tem uma Golem Mãe acordada por vez; depois de vencê-la (ou se ela sumir), pode acordar outra.
+
+### D93. Combustível de suco
+Que combustível o suco vira, e onde?
+
+**Resposta:** Óleo de Semente no Decantador (a sugestão). 250 mB de suco + 8 sementes dão 1 Óleo de Semente, que queima o dobro do carvão no Motor a Combustão, no Upgrade de Combustão e nas fornalhas.
+
+### D99. Inventário interno das peças
+Quanto cabe no inventário interno das peças que mexem com itens?
+
+**Resposta:** 1 pilha, e o Barril aumenta (a sugestão). As peças de trabalho que colhem, cavam ou pegam itens no mundo dão +64 de espaço; o Barril de Carga no coração continua dando +32.
+
+### D107. Em que era entra o armazenamento
+**Resposta:** era 2 (a sugestão), logo depois da palha. Já era assim nos objetivos do Livro (Prateleira e golem de lã na segunda era).

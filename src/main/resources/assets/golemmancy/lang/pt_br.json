@@ -1354,5 +1354,11 @@
   "golemmancy.dev.data.field.miner.tip": "Multiplicador nas Mineradoras.",
   "golemmancy.dev.data.field.combat": "Combate",
   "golemmancy.dev.data.field.combat.tip": "Multiplicador de dano em combate.",
-  "golemmancy.dev.data.search": "Buscar…"
+  "golemmancy.dev.data.search": "Buscar…",
+  "golemmancy.message.mother_already_awake": "Você já tem uma Golem Mãe acordada. Vença-a antes de acordar outra.",
+  "item.golemmancy.seed_oil": "Óleo de Semente",
+  "item.golemmancy.seed_oil.desc": "Combustível: queima o dobro do carvão no Motor a Combustão, no Upgrade de Combustão e nas fornalhas.",
+  "golemmancy.part.inventory": "Inventário interno: +%s itens",
+  "golemmancy.dev.data.field.inventory": "Inventário interno",
+  "golemmancy.dev.data.field.inventory.tip": "Espaço a mais para o que a própria peça colhe, cava ou pega no mundo (1 pilha = 64)."
 }

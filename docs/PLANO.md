@@ -41,7 +41,7 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 2. ✅ **O modo simples está sempre disponível em tudo:** filtros, caminhos, ordens e distribuição. O modo complexo é um extra; o simples nunca some e nunca exige upgrade.
 3. ✅ **Comportamento com mais de um passo, ou mais avançado, exige cérebro** (simples ou avançado). Só com o chapéu de palha + peça, o golem faz tarefas de um passo.
 4. ✅ **Para onde vai o que o golem produz:**
-   - a maioria das peças que mexem com itens tem um **pequeno inventário interno** (D99);
+   - 🔨 as peças de trabalho que colhem, cavam ou pegam itens no mundo têm um **inventário interno de 1 pilha** (+64 de espaço; o Barril de Carga no coração dá mais +32). O valor fica nos dados das peças (`inventory` em `part_stats.json`). (D99)
    - os **golems coletores** continuam existindo para o que cai no chão;
    - líquidos ficam no balde ou tanque; quando enchem, o golem para.
 5. ✅ **Golems respeitam a área atribuída, mas não travam** em alvos que estão dentro dela e são inalcançáveis.
@@ -159,7 +159,7 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
   - 🔨 **barril de carga** (+32 itens por viagem), **bateria de cobre** (+6.000 corda / +8.000 RF), **bateria avançada** (+18.000 corda / +24.000 RF no Golem de Lã, que passa a levar 28.000 RF por viagem; Mesa Avançada);
   - 🔨 **tanque interno** (+4.000 mB de fluido; Suco 2× mais eficiente no Regador — 25 mB por área 3×3!);
   - 🔨 **núcleo de eficiência** (−40% gasto de corda e +20% velocidade ao operar estruturas);
-  - 🔨 **motor a combustão** (+15% velocidade de movimento e queima combustível sólido na carga ou à mão para recarregar a própria corda);
+  - 🔨 **motor a combustão** (+15% velocidade de movimento e queima combustível sólido na carga ou à mão para recarregar a própria corda; o **Óleo de Semente** queima o dobro do carvão, D93);
   - 🔨 **aspirador de pó:** puxa itens até o golem (4,5 blocos) e **aumenta a área de coleta (+2 raio)**;
   - 🔨 **explosão de gelo:** abaixo de 35% de vida ou sob fogo/lava, apaga chamas, solidifica lava (obsidiana/pedregulho) e congela inimigos próximos (Lentidão III + 4 dano de gelo; recarga 15 s).
 - 🔨 **Pernas:**
@@ -185,7 +185,7 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
   - **levar energia** entre os upgrades de energia, em quantidade considerável por viagem.
 - ✅ **Upgrades:** só para **carregar mais itens** e **baterias maiores** (os que existem estão acima).
 - 🔨 **Voo em altura de cruzeiro**, marcada para cada rede (modo Altura). Ele só desce para chegar nos conectores.
-- ✅ Deve aparecer **o mais cedo possível**, junto com o armazenamento. (D107)
+- ✅ Deve aparecer **o mais cedo possível**, junto com o armazenamento, na **era 2** (logo depois da palha). (D107)
 - Ainda falta: desviar de obstáculos complicados (hoje ele só sobe ou passa por baixo).
 
 ### 3.7 Golem de madeira
@@ -483,7 +483,7 @@ Vale para todas as estruturas do mod (§8.3). Muitas formas ainda são provisór
 | **Mineradora avançada** 🔨 | Upgrades opcionais + Upgrade do Nether | Minérios avançados (ou Nether) | 5×4×5 (2 Portos + 3 Upgrades). Exige Picareta de Diamante. **Upgrade do Nether (`2×2×2`)** troca para recursos do Nether (Quartzo, Pedra Luminosa, Ouro, Magma, Detritos Ancestrais) |
 | **Farm aquática** 🔨 | Água / Suco (opcionais) | Recursos do mar (Alga, Peixes, Tinta, Prismarinho, Náutilo, Coração do Mar) | 5×3×5 (2 Portos + 2 Upgrades). Água +50% vel., Suco 2× drops, Cobre +25%, Manivela +50% |
 | **Suqueira** 🔨 | 1 ou 2 itens (+ Água opcional) | Sempre 1 líquido (tanque 16.000 mB) | 3×3×3 (2 Portos + 2 Upgrades). 4 receitas (Suco de plantações, Suco concentrado, Água de algas, Lava de magma). Drenável por balde ou golem com Tanque; Cobre +25%, RF +50%, Manivela +50% |
-| **Decantador** 🔨 | **Líquido (Upgrade) + 1 ou 2 itens** | Sempre 1 item | 3×3×3 (2 Portos + 2 Upgrades). 4 receitas (Terra+Água→8 Argila, Areia+Suco→4 Glowstone, Pedregulho+Lava→2 Obsidiana, Essência+Quartzo+Suco→Núcleo Blob). Cobre/Argila +25%, RF +50%, Manivela +50% |
+| **Decantador** 🔨 | **Líquido (Upgrade) + 1 ou 2 itens** | Sempre 1 item | 3×3×3 (2 Portos + 2 Upgrades). 5 receitas (Terra+Água→8 Argila, Areia+Suco→4 Glowstone, Pedregulho+Lava→2 Obsidiana, Essência+Quartzo+Suco→Núcleo Blob, 8 Sementes+250 mB de Suco→Óleo de Semente, D93). Cobre/Argila +25%, RF +50%, Manivela +50% |
 | **Eletrificador** 🔨 | Itens + carga (RF, chuva ou raios) | Lingote Eletrificado, Diamante, Redstone, Núcleo de Blob | 3×4×3 com para-raios no topo (2 Portos + 2 Upgrades). Acumula RF do Upgrade, chuva (+25/t), tempestade (+120/t) e raios (+15.000 RF). Cobre +25% |
 | **Processador de madeira** 🔨 | Troncos | 6 Tábuas (+Papel), 12 Gravetos, Descascado (+Graveto) ou 12 Lajes | 3×2×3 (2 Portos + 1 Upgrade). 50% mais rendimento que bancada; Madeira +30% vel., RF +50%, Manivela +50% |
 | **Mobtrap** 🔨 | Operador lutador (+ RF/Suco nos modos avançados) | Drops de Overworld, Nether e End/Raro | 5×4×5 (2 Portos + 2 Upgrades). Zero entidades reais (sem lag); Ferro +25% vel., Manivela +50% |
@@ -655,6 +655,7 @@ Cada upgrade tem **o mesmo papel em todo lugar**. A tela de cada estrutura tem u
   - **Estágio 2 (25–50%):** 8 Diamantes + 8 Detritos Ancestrais + 10.000 RF;
   - **Estágio 3 (50–75%):** 2 Cérebros Avançados + 4 Baterias de Cobre + 4.000 mB de Suco;
   - **Estágio 4 (75–100%):** 8 Núcleos de Blob + 16 Essências de Blob + 20.000 RF.
+- 🔨 **Uma Mãe acordada por jogador** (D91): quem já tem uma acordada recebe o aviso "Você já tem uma Golem Mãe acordada". Depois de vencê-la (ou se ela sumir), pode acordar outra.
 - 🔨 **A luta final (500 HP, 10 armadura, barra de boss roxa):**
   - **só golems podem matá-la** (ataques de jogadores são bloqueados com aviso);
   - **ataca todas as criaturas por perto** (golpe pesado, onda de choque em área e invoca 2 Blobs Vorazes ao cair abaixo de 50% de vida);

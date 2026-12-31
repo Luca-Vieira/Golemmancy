@@ -65,7 +65,10 @@ public class GolemPartItem extends Item {
         if (getStats().windBonus() != 0) {
             tooltip.add(Component.translatable("golemmancy.part.wind", getStats().windBonus()).withStyle(ChatFormatting.BLUE));
         }
-        if (getStats().equals(Stats.NONE)) {
+        if (getStats().inventory() != 0) {
+            tooltip.add(Component.translatable("golemmancy.part.inventory", getStats().inventory()).withStyle(ChatFormatting.BLUE));
+        }
+        if (getStats().onlyWork()) {
             // Ferramentas: uma linha dizendo o trabalho que a peça libera.
             tooltip.add(Component.translatable(getDescriptionId() + ".desc").withStyle(ChatFormatting.GRAY));
         }
@@ -102,9 +105,22 @@ public class GolemPartItem extends Item {
      * @param armor      pontos de armadura
      * @param windBonus  corda máxima extra (baterias no encaixe de coração)
      */
-    public record Stats(int brainTier, int carryBonus, int armor, int windBonus) {
+    /**
+     * Números da peça. {@code inventory}: inventário interno (D99, 31/12/2026) — espaço a mais para o que a
+     * própria peça colhe, cava ou pega no mundo (1 pilha = 64 nas peças de trabalho).
+     */
+    public record Stats(int brainTier, int carryBonus, int armor, int windBonus, int inventory) {
         /** Peça que não muda os números do golem (ex.: ferramentas que só liberam um trabalho). */
-        public static final Stats NONE = new Stats(NOT_A_BRAIN, 0, 0, 0);
+        public static final Stats NONE = new Stats(NOT_A_BRAIN, 0, 0, 0, 0);
+
+        public Stats(int brainTier, int carryBonus, int armor, int windBonus) {
+            this(brainTier, carryBonus, armor, windBonus, 0);
+        }
+
+        /** Só libera um trabalho (sem cérebro, carga, armadura nem corda): a dica mostra a linha do trabalho. */
+        public boolean onlyWork() {
+            return brainTier == NOT_A_BRAIN && carryBonus == 0 && armor == 0 && windBonus == 0;
+        }
 
         public static Stats brain(int tier) {
             return new Stats(tier, 0, 0, 0);

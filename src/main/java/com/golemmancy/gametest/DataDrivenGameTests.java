@@ -106,4 +106,50 @@ public class DataDrivenGameTests {
                 && sent.getOrDefault(ProgressMilestones.FOLDER, 0) == 33, "o que vai ao cliente: " + sent);
         helper.succeed();
     }
+
+    /** D93: Óleo de Semente sai do Decantador (suco + sementes) e queima o dobro do carvão. */
+    @GameTest(template = SMALL)
+    public static void seedOilIsMadeAndBurns(GameTestHelper helper) {
+        var oil = new net.minecraft.world.item.ItemStack(ModItems.SEED_OIL.get());
+        helper.assertTrue(oil.getBurnTime(net.minecraft.world.item.crafting.RecipeType.SMELTING) == 3200,
+                "tempo de queima: " + oil.getBurnTime(net.minecraft.world.item.crafting.RecipeType.SMELTING));
+        boolean found = false;
+        for (var r : com.golemmancy.structure.MachineRecipes.of(helper.getLevel(), com.golemmancy.structure.MachineRecipe.Kind.DECANTING)) {
+            if (r.result().is(ModItems.SEED_OIL.get())
+                    && r.ingredient(0).ingredient().test(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WHEAT_SEEDS))) {
+                found = true;
+            }
+        }
+        helper.assertTrue(found, "Decantador sem a receita do Óleo de Semente");
+        helper.succeed();
+    }
+
+    /** D99: peça de trabalho dá inventário interno de 64; o Cesto continua dando +8. */
+    @GameTest(template = SMALL)
+    public static void workPartsHaveInternalInventory(GameTestHelper helper) {
+        helper.assertTrue(ModItems.PLANTER.get().getStats().inventory() == 64, "Plantador sem inventário interno");
+        helper.assertTrue(ModItems.GOLEM_SHOVEL.get().getStats().inventory() == 64, "Pá sem inventário interno");
+        helper.assertTrue(ModItems.BASKET.get().getStats().inventory() == 0, "Cesto ganhou inventário");
+        var golem = helper.spawn(ModEntities.STRAW_GOLEM.get(), 3, 1, 3);
+        int before = golem.getCarryCapacity();
+        golem.setPart(com.golemmancy.entity.part.PartSlot.ARMS_INDEX, new net.minecraft.world.item.ItemStack(ModItems.PLANTER.get()));
+        helper.assertTrue(golem.getCarryCapacity() == before + 64, "carga " + before + " → " + golem.getCarryCapacity());
+        helper.succeed();
+    }
+
+    /** D91: cada jogador tem uma Mãe acordada por vez; quando ela some, ele pode acordar outra. */
+    @GameTest(template = SMALL)
+    public static void oneMotherPerPlayer(GameTestHelper helper) {
+        var owners = com.golemmancy.structure.mother.MotherOwners.get(helper.getLevel());
+        java.util.UUID player = java.util.UUID.randomUUID();
+        java.util.UUID other = java.util.UUID.randomUUID();
+        var mother = ModEntities.MOTHER_GOLEM.get().create(helper.getLevel());
+        mother.setOwner(player);
+        owners.set(player, mother.getUUID());
+        helper.assertTrue(mother.getUUID().equals(owners.motherOf(player)), "Mãe do jogador não registrada");
+        helper.assertTrue(owners.motherOf(other) == null, "outro jogador apareceu com Mãe");
+        mother.discard();
+        helper.assertTrue(owners.motherOf(player) == null, "Mãe sumiu mas o jogador continua preso a ela");
+        helper.succeed();
+    }
 }

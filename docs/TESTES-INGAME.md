@@ -1199,6 +1199,24 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 
 **Observação:**
 
+### R.8 Óleo de Semente (D93)
+- Ponha 8 sementes e suco no Decantador (com Upgrade de Líquidos) e escolha a receita do Óleo de Semente.
+- Coloque o Óleo de Semente numa fornalha, no Upgrade de Combustão ou na carga de um golem com Motor a Combustão: deve durar o dobro do carvão.
+
+**Observação:**
+
+### R.9 Inventário interno das peças (D99)
+- Passe o mouse no Plantador, na Pá, na Peneira ou numa Picareta: deve mostrar "Inventário interno: +64 itens".
+- Um golem com uma dessas peças deve trabalhar mais tempo antes de ir entregar.
+
+**Observação:**
+
+### R.10 Uma Golem Mãe por jogador (D91)
+- Acorde uma Golem Mãe e, com ela viva, tente acordar outra num segundo Montador: deve aparecer o aviso em vermelho.
+- Depois de vencê-la, a segunda deve acordar normalmente.
+
+**Observação:**
+
 ### DEV.5 Página Progressão do editor
 - `/golemmancy dev` → **Progressão** (canto de cima).
 - Aba **Números das peças**: escolha o Cesto, troque a Carga para 20, salve. A dica do Cesto deve mostrar +20. Depois **Restaurar**.

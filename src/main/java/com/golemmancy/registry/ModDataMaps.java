@@ -28,7 +28,8 @@ public final class ModDataMaps {
             Codec.INT.optionalFieldOf("brain_tier", GolemPartItem.NOT_A_BRAIN).forGetter(GolemPartItem.Stats::brainTier),
             Codec.INT.optionalFieldOf("carry", 0).forGetter(GolemPartItem.Stats::carryBonus),
             Codec.INT.optionalFieldOf("armor", 0).forGetter(GolemPartItem.Stats::armor),
-            Codec.INT.optionalFieldOf("wind", 0).forGetter(GolemPartItem.Stats::windBonus)
+            Codec.INT.optionalFieldOf("wind", 0).forGetter(GolemPartItem.Stats::windBonus),
+            Codec.INT.optionalFieldOf("inventory", 0).forGetter(GolemPartItem.Stats::inventory)
     ).apply(i, GolemPartItem.Stats::new));
 
     public static final DataMapType<Item, GolemPartItem.Stats> PART_STATS = DataMapType

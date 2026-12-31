@@ -76,6 +76,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.BLOB_ESSENCE.get());
                         output.accept(ModItems.BLOB_CORE.get());
                         output.accept(ModItems.ELECTRIFIED_INGOT.get());
+                        output.accept(ModItems.SEED_OIL.get());
                         output.accept(ModItems.LOVE_FOR_CHILDREN.get());
                         output.accept(ModItems.COMMAND_BATON.get());
                         output.accept(ModItems.RECALL_WAND.get());

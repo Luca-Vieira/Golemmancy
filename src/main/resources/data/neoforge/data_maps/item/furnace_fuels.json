@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": {
+    "golemmancy:seed_oil": {
+      "burn_time": 3200
+    }
+  }
+}

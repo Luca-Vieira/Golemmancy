@@ -85,6 +85,8 @@ public class MotherGolem extends PathfinderMob implements GeoEntity {
             BossEvent.BossBarOverlay.NOTCHED_10);
 
     @Nullable private BlockPos assemblerPos;
+    /** Quem acordou esta Mãe (cada jogador só tem uma acordada por vez, D91). */
+    @Nullable private java.util.UUID owner;
     private boolean spawnedReinforcements;
     private int noFightersTicks;
     private int shockwaveCooldown = 100;
@@ -311,10 +313,29 @@ public class MotherGolem extends PathfinderMob implements GeoEntity {
         return SoundEvents.IRON_GOLEM_DEATH;
     }
 
+    public void setOwner(@Nullable java.util.UUID owner) {
+        this.owner = owner;
+    }
+
+    @Nullable
+    public java.util.UUID getOwner() {
+        return owner;
+    }
+
+    /** Morreu ou sumiu de vez: o dono pode acordar outra Mãe. */
+    @Override
+    public void remove(RemovalReason reason) {
+        if (reason.shouldDestroy() && owner != null && level() instanceof ServerLevel server) {
+            com.golemmancy.structure.mother.MotherOwners.get(server).release(owner, getUUID());
+        }
+        super.remove(reason);
+    }
+
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         if (assemblerPos != null) tag.putLong("AssemblerPos", assemblerPos.asLong());
+        if (owner != null) tag.putUUID("Owner", owner);
         tag.putBoolean("SpawnedReinforcements", spawnedReinforcements);
         tag.putInt("NoFightersTicks", noFightersTicks);
     }
@@ -323,6 +344,7 @@ public class MotherGolem extends PathfinderMob implements GeoEntity {
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         assemblerPos = tag.contains("AssemblerPos") ? BlockPos.of(tag.getLong("AssemblerPos")) : null;
+        owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
         spawnedReinforcements = tag.getBoolean("SpawnedReinforcements");
         noFightersTicks = tag.getInt("NoFightersTicks");
         if (spawnedReinforcements) this.entityData.set(DATA_AWAKENED, true);

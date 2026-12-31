@@ -904,7 +904,8 @@ public abstract class BaseGolem extends PathfinderMob {
         for (int i = 0; i < PartSlot.TOTAL; i++) {
             ItemStack partStack = getPart(i);
             if (!(partStack.getItem() instanceof GolemPartItem part)) continue;
-            carry += part.getStats().carryBonus();
+            // Inventário interno das peças de trabalho (D99): espaço a mais para o que elas produzem.
+            carry += part.getStats().carryBonus() + part.getStats().inventory();
             armor += part.getStats().armor();
             windBonus += part.getStats().windBonus();
             if (partStack.is(ModItems.VACUUM_CORE.get())) vacuum = true;

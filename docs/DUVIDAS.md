@@ -19,23 +19,6 @@ Cada dúvida tem um número (**D29**, **D88**...), que aparece no [`PLANO.md`](P
 
 ## Novas
 
-### D91. A Mãe é única
-É uma por **mundo**, ou uma por **jogador** (num servidor com várias pessoas)?
-- 💡 Uma por jogador. Assim cada um tem o seu objetivo final.
-
-**Resposta:**
-
-### D93. Combustível de suco
-O suco é ingrediente de um combustível. Que combustível é esse, e em qual estrutura é feito (suqueira, decantador...)?
-
-**Resposta:**
-
-### D99. Inventário interno das peças
-A maioria das peças que mexem com itens terá um pequeno inventário interno. Quanto cabe?
-- 💡 1 pilha (64 itens) nas peças simples. O **barril** de coração aumenta.
-
-**Resposta:**
-
 ### D102. Pesquisa no começo de jogo
 - Que tipo de **minigame**? Ex.: ligar símbolos, encaixar peças, montar um padrão.
 - O minigame aparece **só** na bancada simples (começo de jogo), ou em toda pesquisa?
@@ -47,13 +30,6 @@ A maioria das peças que mexem com itens terá um pequeno inventário interno. Q
 Cada caso novo precisaria de uma animação própria, o que dá trabalho.
 - 💡 Ter um **conjunto de animações genéricas** (andar e pular, ficar parado batendo, mexer as mãos, girar) que cada receita escolhe por dados.
 - Casos especiais ganham animação própria só quando valer a pena.
-
-**Resposta:**
-
-### D107. Em que era entra o armazenamento
-Você disse que deve ser o mais cedo possível.
-- 💡 Prateleiras, interface, conectores, estoques e golem de lã na **era 2**.
-- Ou já na **era 1**, junto com a palha?
 
 **Resposta:**
 

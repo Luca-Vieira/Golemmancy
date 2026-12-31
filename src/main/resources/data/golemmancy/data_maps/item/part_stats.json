@@ -34,33 +34,63 @@
     "golemmancy:piston_legs": {},
     "golemmancy:float_legs": {},
     "golemmancy:oven_gloves": {},
-    "golemmancy:planter": {},
+    "golemmancy:planter": {
+      "inventory": 64
+    },
     "golemmancy:golem_axe": {},
     "golemmancy:leather_gloves": {},
     "golemmancy:nimble_hands": {},
     "golemmancy:field_charger": {},
     "golemmancy:wrench": {},
     "golemmancy:fluid_tank_part": {},
-    "golemmancy:stone_pickaxe_part": {},
-    "golemmancy:iron_pickaxe_part": {},
-    "golemmancy:diamond_pickaxe_part": {},
+    "golemmancy:stone_pickaxe_part": {
+      "inventory": 64
+    },
+    "golemmancy:iron_pickaxe_part": {
+      "inventory": 64
+    },
+    "golemmancy:diamond_pickaxe_part": {
+      "inventory": 64
+    },
     "golemmancy:golem_sword": {},
     "golemmancy:golem_spear": {},
     "golemmancy:golem_crossbow": {},
     "golemmancy:golem_flamethrower": {},
-    "golemmancy:block_placer": {},
-    "golemmancy:advanced_block_placer": {},
-    "golemmancy:block_breaker": {},
+    "golemmancy:block_placer": {
+      "inventory": 64
+    },
+    "golemmancy:advanced_block_placer": {
+      "inventory": 64
+    },
+    "golemmancy:block_breaker": {
+      "inventory": 64
+    },
     "golemmancy:watering_can": {},
-    "golemmancy:golem_hammer": {},
-    "golemmancy:golem_sieve": {},
-    "golemmancy:golem_shovel": {},
-    "golemmancy:fishing_rod_part": {},
-    "golemmancy:golem_shears": {},
+    "golemmancy:golem_hammer": {
+      "inventory": 64
+    },
+    "golemmancy:golem_sieve": {
+      "inventory": 64
+    },
+    "golemmancy:golem_shovel": {
+      "inventory": 64
+    },
+    "golemmancy:fishing_rod_part": {
+      "inventory": 64
+    },
+    "golemmancy:golem_shears": {
+      "inventory": 64
+    },
     "golemmancy:wooden_bucket_part": {},
     "golemmancy:iron_bucket_part": {},
-    "golemmancy:feed_basket": {},
-    "golemmancy:golem_cleaver": {},
-    "golemmancy:bug_net": {}
+    "golemmancy:feed_basket": {
+      "inventory": 64
+    },
+    "golemmancy:golem_cleaver": {
+      "inventory": 64
+    },
+    "golemmancy:bug_net": {
+      "inventory": 64
+    }
   }
 }

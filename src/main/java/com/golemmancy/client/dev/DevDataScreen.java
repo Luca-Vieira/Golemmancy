@@ -62,7 +62,7 @@ public class DevDataScreen extends Screen {
                     new Field("col", Kind.INT), new Field("prereqs", Kind.LIST), new Field("icon", Kind.TEXT),
                     new Field("triggers", Kind.LIST)),
             DevData.Tab.PARTS, List.of(new Field("brain_tier", Kind.INT, "0"), new Field("carry", Kind.INT, "0"),
-                    new Field("armor", Kind.INT, "0"), new Field("wind", Kind.INT, "0")),
+                    new Field("armor", Kind.INT, "0"), new Field("wind", Kind.INT, "0"), new Field("inventory", Kind.INT, "0")),
             DevData.Tab.GOLEMS, List.of(new Field("station", Kind.DEC, "1"), new Field("fluid_station", Kind.DEC, "1"),
                     new Field("miner", Kind.DEC, "1"), new Field("combat", Kind.DEC, "1")));
 

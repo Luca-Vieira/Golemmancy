@@ -1,0 +1,17 @@
+{
+  "type": "golemmancy:decanting",
+  "ingredients": [
+    {
+      "tag": "c:seeds",
+      "count": 8
+    }
+  ],
+  "fluid": {
+    "id": "golemmancy:juice",
+    "amount": 250
+  },
+  "result": {
+    "id": "golemmancy:seed_oil",
+    "count": 1
+  }
+}

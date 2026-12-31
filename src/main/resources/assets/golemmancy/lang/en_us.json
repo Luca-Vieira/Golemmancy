@@ -1354,5 +1354,11 @@
   "golemmancy.dev.data.field.miner.tip": "Multiplier in Miners.",
   "golemmancy.dev.data.field.combat": "Combat",
   "golemmancy.dev.data.field.combat.tip": "Combat damage multiplier.",
-  "golemmancy.dev.data.search": "Search…"
+  "golemmancy.dev.data.search": "Search…",
+  "golemmancy.message.mother_already_awake": "You already have an awakened Mother Golem. Defeat her before awakening another.",
+  "item.golemmancy.seed_oil": "Seed Oil",
+  "item.golemmancy.seed_oil.desc": "Fuel: burns twice as long as coal in the Combustion Engine, the Combustion Upgrade and furnaces.",
+  "golemmancy.part.inventory": "Internal inventory: +%s items",
+  "golemmancy.dev.data.field.inventory": "Internal inventory",
+  "golemmancy.dev.data.field.inventory.tip": "Extra room for what the part itself harvests, digs or picks up (1 stack = 64)."
 }

@@ -296,6 +296,15 @@ public class MotherAssemblerBlockEntity extends StationControllerBlockEntity imp
     public boolean trySummonMother(@Nullable Player player) {
         if (!(level instanceof ServerLevel server) || !isFormed() || defeated || stage < TOTAL_STAGES) return false;
         if (getActiveMother() != null) return false;
+        // Uma Mãe acordada por jogador (D91).
+        if (player != null) {
+            java.util.UUID own = MotherOwners.get(server).motherOf(player.getUUID());
+            if (own != null && !own.equals(activeMotherId)) {
+                player.displayClientMessage(Component.translatable("golemmancy.message.mother_already_awake")
+                        .withStyle(ChatFormatting.RED), true);
+                return false;
+            }
+        }
 
         int fighters = countNearbyFighters(server);
         fightersNearby = fighters;
@@ -329,10 +338,12 @@ public class MotherAssemblerBlockEntity extends StationControllerBlockEntity imp
         MotherGolem mother = ModEntities.MOTHER_GOLEM.get().create(server);
         if (mother == null) return false;
         mother.setAssemblerPos(worldPosition);
+        if (player != null) mother.setOwner(player.getUUID());
         mother.moveTo(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5,
                 facing.toYRot(), 0.0F);
         server.addFreshEntity(mother);
         this.activeMotherId = mother.getUUID();
+        if (player != null) MotherOwners.get(server).set(player.getUUID(), mother.getUUID());
         setChanged();
 
         server.sendParticles(ParticleTypes.EXPLOSION_EMITTER, spawnPos.getX() + 0.5, spawnPos.getY() + 1.5,
