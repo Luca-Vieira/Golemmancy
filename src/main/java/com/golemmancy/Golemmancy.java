@@ -91,6 +91,14 @@ public class Golemmancy {
         // Caches estáticos do servidor: carregados ao abrir o mundo e zerados ao fechar. No jogo de um
         // jogador só, o mesmo programa abre vários mundos; nada de um mundo pode vazar para o outro.
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> ResearchSavedData.onServerStarted(event.getServer()));
+        com.golemmancy.research.ResearchLocks.init();
+        // Os testes automáticos rodam sem travas de pesquisa (os testes das travas ligam a regra só para eles).
+        NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> {
+            if (event.getServer() instanceof net.minecraft.gametest.framework.GameTestServer) {
+                event.getServer().overworld().getGameRules().getRule(com.golemmancy.research.ResearchLocks.RULE)
+                        .set(false, event.getServer());
+            }
+        });
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
             ResearchSavedData.onServerStopped();
             WorldBlockWorkGoal.clearReservations();

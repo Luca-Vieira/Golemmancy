@@ -79,6 +79,8 @@ public class GolemmancyClient {
         modEventBus.addListener(StructurePartModel::wrapModels);
         modEventBus.addListener(FormedStructureModel::wrapModels);
         NeoForge.EVENT_BUS.addListener(StructureOverlay::onRenderLevel);
+        com.golemmancy.progress.ProgressSavedData.clientListener = ProgressToast::onSync;
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> ProgressToast.reset());
         NeoForge.EVENT_BUS.addListener(StructureOverlay::onLoggingOut);
         NeoForge.EVENT_BUS.addListener(BatonScrollHandler::onMouseScroll);
         NeoForge.EVENT_BUS.addListener(com.golemmancy.client.screen.UpgradeTab::onRender);

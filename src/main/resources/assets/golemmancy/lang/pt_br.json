@@ -1159,5 +1159,14 @@
   "golemmancy.direction.north": "norte",
   "golemmancy.direction.south": "sul",
   "golemmancy.direction.east": "leste",
-  "golemmancy.direction.west": "oeste"
+  "golemmancy.direction.west": "oeste",
+  "golemmancy.message.research_locked": "Precisa da pesquisa: %s (Bancada de Pesquisa)",
+  "golemmancy.toast.progress.title": "Feito: %s",
+  "golemmancy.toast.progress.next": "Próximo: %s",
+  "golemmancy.toast.progress.next_research": "Pesquise %s para: %s",
+  "golemmancy.screen.book.progress_next_locked": "Próximo: %s — primeiro pesquise %s na Bancada de Pesquisa",
+  "golemmancy.screen.book.needs_research": "Precisa da pesquisa: %s",
+  "golemmancy.screen.book.unlocks": "Libera:",
+  "golemmancy.jei.multiblock.research_needed": "Precisa da pesquisa: %s",
+  "golemmancy.jei.multiblock.research_done": "Pesquisa feita: %s"
 }

@@ -328,6 +328,11 @@ public abstract class StationControllerBlockEntity extends BlockEntity implement
         if (formed) return Component.translatable("golemmancy.station.already_formed");
         MultiblockDefinition definition = getDefinition();
         if (definition == null) return Component.translatable("golemmancy.station.no_definition");
+        // Era 4+: sem a pesquisa do ramo a estrutura não monta.
+        String research = com.golemmancy.research.ResearchLocks.forStructure(getBlockState().getBlock());
+        if (!com.golemmancy.research.ResearchLocks.isUnlocked(level, research)) {
+            return com.golemmancy.research.ResearchLocks.lockedMessage(research);
+        }
 
         Direction facing = getBlockState().getValue(StationControllerBlock.FACING);
         Rotation rotation = definition.findRotation(level, worldPosition, facing);

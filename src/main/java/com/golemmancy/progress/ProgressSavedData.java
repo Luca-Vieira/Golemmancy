@@ -5,13 +5,11 @@ import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -40,12 +38,7 @@ public class ProgressSavedData extends SavedData {
         ProgressSavedData data = get(level);
         boolean changed = false;
         for (ProgressMilestones.Milestone m : hits) {
-            if (data.done.add(m.id())) {
-                changed = true;
-                Component msg = Component.translatable("golemmancy.message.progress", m.title())
-                        .withStyle(ChatFormatting.GOLD);
-                for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) p.sendSystemMessage(msg);
-            }
+            if (data.done.add(m.id())) changed = true;
         }
         if (changed) {
             data.setDirty();
@@ -72,8 +65,13 @@ public class ProgressSavedData extends SavedData {
         PacketDistributor.sendToAllPlayers(new ProgressSyncPayload(List.copyOf(done)));
     }
 
+    /** Quem quer saber das listas novas no cliente (o aviso na tela); fica nulo no servidor dedicado. */
+    @javax.annotation.Nullable
+    public static java.util.function.Consumer<List<String>> clientListener;
+
     public static void setClientDone(List<String> ids) {
         clientDone = Set.copyOf(ids);
+        if (clientListener != null) clientListener.accept(ids);
     }
 
     public static Set<String> getClientDone() {

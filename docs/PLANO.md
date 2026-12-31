@@ -681,6 +681,27 @@ Cada upgrade tem **o mesmo papel em todo lugar**. A tela de cada estrutura tem u
 | Combate | Ferro | `+8%` dano de combate dos golems (até `+32%`) |
 
 5. ✅ **A Golem Mãe é a última etapa.**
+6. 🔨 **Travas de pesquisa** (✅ decidido em 31/12/2026: "travar o avançado"; a aba Progresso continua como está). As eras 1–3 ficam livres. Da era 4 em diante, a estrutura **não monta** e o golem **não desperta nem sai do item** sem a pesquisa do ramo. A ordem evita becos sem saída: a argila pesquisa o que libera o cobre, o cobre o que libera a pedra, a pedra o que libera o ferro.
+
+| Libera | Pesquisa | Quem pesquisa |
+|---|---|---|
+| Golem de cobre | Oficina | Argila |
+| Espremedor e as 3 Bombas | Hidráulica | Cobre |
+| Decantador | Alquimia Suco | Cobre |
+| Eletrificador | Indústria | Argila |
+| Golem de pedra | Hidráulica | Cobre |
+| Mineradora Básica / Média / Avançada | Pedreira / Veios Fundos / Perfuração | Pedra |
+| Fazenda Aquática | Botânica | Madeira |
+| Transporte Distante | Carga Pesada | Lã |
+| Golem de ferro | Veios Fundos | Pedra |
+| Armadilha | Forja Ferro | Ferro |
+| Portal Dimensional | Comando Neural | Ferro |
+| Montador da Golem Mãe | Golem Mãe | Ferro |
+
+   - Estruturas montadas antes da trava continuam funcionando; a trava vale para montar de novo.
+   - **Onde aparece:** cadeado no nó da aba Progresso e na estrutura do JEI; a dica da pesquisa no Livro diz "Libera: ..."; clicar no controlador travado diz qual pesquisa falta.
+   - A regra de jogo `golemmancyResearchLocks` desliga as travas (para servidores e para os testes automáticos).
+   - A lista fica no código em `ResearchLocks`.
 
 ### 11.2 💡 Eras (vamos ajustando aos poucos, D87)
 
@@ -706,7 +727,9 @@ Cada upgrade tem **o mesmo papel em todo lugar**. A tela de cada estrutura tem u
   - verde = feito; **dourado piscando = próximo passo** (pré-requisitos feitos); escuro = ainda trancado;
   - passar o mouse mostra o que fazer e o que falta antes;
   - o rodapé diz o próximo passo.
-- Os objetivos se marcam quando: um golem daquele tipo entra no mundo, a estrutura monta, a peça é encaixada, a primeira pesquisa termina, a Golem Mãe cai. Vale para o mundo todo (como a pesquisa) e avisa no chat.
+- Os objetivos se marcam quando: um golem daquele tipo entra no mundo, a estrutura monta, a peça é encaixada, a primeira pesquisa termina, a Golem Mãe cai. Vale para o mundo todo (como a pesquisa).
+- 🔨 **Aviso na tela** (✅ decidido em 31/12/2026: "Livro + aviso na tela"): ao completar um objetivo aparece um aviso no canto da tela com o objetivo feito e o próximo passo; se o próximo estiver travado, o aviso diz qual pesquisa fazer. Substitui a mensagem no chat.
+- Objetivos travados por pesquisa mostram um cadeado, e o rodapé diz "primeiro pesquise ...".
 - A lista fica no código em `ProgressMilestones`.
 
 ---

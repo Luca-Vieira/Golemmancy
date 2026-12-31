@@ -1,6 +1,10 @@
 package com.golemmancy.client.screen;
 
 import com.golemmancy.progress.ProgressSavedData;
+import javax.annotation.Nullable;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.chat.MutableComponent;
+import com.golemmancy.research.ResearchLocks;
 import com.golemmancy.progress.ProgressMilestones;
 import java.util.ArrayList;
 import java.util.List;
@@ -493,10 +497,14 @@ public class ResearchBookScreen extends Screen {
                 graphics.fill(x, y, x + PNODE, y + PNODE, 0xA0201A17);
                 graphics.pose().popPose();
             }
+            if (!isDone && isResearchLocked(m)) drawPadlock(graphics, x + PNODE - 7, y - 2);
         }
 
+        String nextResearch = next == null ? null : lockedResearch(next);
         Component footer = next == null
                 ? Component.translatable("golemmancy.screen.book.progress_all_done")
+                : nextResearch != null
+                ? Component.translatable("golemmancy.screen.book.progress_next_locked", next.title(), researchName(nextResearch))
                 : Component.translatable("golemmancy.screen.book.progress_next", next.title(), next.hint());
         ScreenText.drawFitted(graphics, font, footer, left + 10, top + 199, PANEL_W - 20, 0xFF7A4A10, false);
         ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.book.progress_tip"),
@@ -509,6 +517,11 @@ public class ResearchBookScreen extends Screen {
             tip.add(hovered.title().copy().withStyle(isDone ? ChatFormatting.GREEN
                     : available ? ChatFormatting.GOLD : ChatFormatting.GRAY));
             tip.add(hovered.hint().copy().withStyle(ChatFormatting.GRAY));
+            String research = isDone ? null : lockedResearch(hovered);
+            if (research != null) {
+                tip.add(Component.translatable("golemmancy.screen.book.needs_research", researchName(research))
+                        .withStyle(ChatFormatting.LIGHT_PURPLE));
+            }
             if (isDone) {
                 tip.add(Component.translatable("golemmancy.screen.book.progress_done").withStyle(ChatFormatting.DARK_GREEN));
             } else if (!available) {
@@ -539,6 +552,14 @@ public class ResearchBookScreen extends Screen {
             tip.add(Component.literal("• " + sample.count() + "× ")
                     .append(sample.asStack().getHoverName()).withStyle(ChatFormatting.WHITE));
         }
+        List<Component> unlocks = unlocksOf(hovered.id());
+        if (!unlocks.isEmpty()) {
+            MutableComponent line = Component.translatable("golemmancy.screen.book.unlocks").withStyle(ChatFormatting.LIGHT_PURPLE);
+            for (int i = 0; i < unlocks.size(); i++) {
+                line.append(i == 0 ? Component.literal(" ") : Component.literal(", ")).append(unlocks.get(i));
+            }
+            tip.add(line);
+        }
         if (!done && !unlocked && !hovered.prereqs().isEmpty()) {
             StringBuilder pre = new StringBuilder();
             for (String p : hovered.prereqs()) {
@@ -551,5 +572,51 @@ public class ResearchBookScreen extends Screen {
                     .withStyle(ChatFormatting.RED));
         }
         graphics.renderComponentTooltip(font, tip, mouseX, mouseY);
+    }
+
+    // ---------------------------------------------------------------- travas de pesquisa
+
+    /** Pesquisa que ainda falta para este objetivo (ou {@code null}). */
+    @Nullable
+    private static String lockedResearch(ProgressMilestones.Milestone m) {
+        String research = ResearchLocks.forTrigger(m.trigger());
+        return research == null || ResearchSavedData.getClientCompleted().contains(research) ? null : research;
+    }
+
+    private static boolean isResearchLocked(ProgressMilestones.Milestone m) {
+        return lockedResearch(m) != null;
+    }
+
+    private static Component researchName(String id) {
+        ResearchNodes.Node node = ResearchNodes.byId(id);
+        return node != null ? node.title() : Component.literal(id);
+    }
+
+    /** Nomes do que a pesquisa libera (estruturas e golems). */
+    private static List<Component> unlocksOf(String research) {
+        List<Component> out = new ArrayList<>();
+        ResearchLocks.golems().forEach((path, r) -> {
+            if (r.equals(research)) out.add(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                    .get(ResourceLocation.fromNamespaceAndPath(com.golemmancy.Golemmancy.MODID, path)).getDescription());
+        });
+        ResearchLocks.structures().forEach((path, r) -> {
+            if (r.equals(research)) out.add(net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                    .get(ResourceLocation.fromNamespaceAndPath(com.golemmancy.Golemmancy.MODID, path)).getName());
+        });
+        return out;
+    }
+
+    /** Cadeado de 7×8 pixels em latão. */
+    public static void drawPadlock(GuiGraphics graphics, int x, int y) {
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, 300);
+        graphics.fill(x + 1, y, x + 6, y + 1, 0xFF3A2A12);
+        graphics.fill(x + 1, y, x + 2, y + 4, 0xFF3A2A12);
+        graphics.fill(x + 5, y, x + 6, y + 4, 0xFF3A2A12);
+        graphics.fill(x + 2, y + 1, x + 5, y + 2, 0xFFE8C060);
+        graphics.fill(x, y + 3, x + 7, y + 8, 0xFF3A2A12);
+        graphics.fill(x + 1, y + 4, x + 6, y + 7, 0xFFE0A830);
+        graphics.fill(x + 3, y + 5, x + 4, y + 7, 0xFF3A2A12);
+        graphics.pose().popPose();
     }
 }

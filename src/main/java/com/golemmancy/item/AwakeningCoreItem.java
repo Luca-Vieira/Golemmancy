@@ -64,6 +64,14 @@ public class AwakeningCoreItem extends Item {
             return InteractionResult.PASS;
         }
 
+        String research = com.golemmancy.research.ResearchLocks.forGolem(type);
+        if (!com.golemmancy.research.ResearchLocks.isUnlocked(level, research)) {
+            if (!level.isClientSide && player != null) {
+                player.displayClientMessage(com.golemmancy.research.ResearchLocks.lockedMessage(research), true);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+
         if (level instanceof ServerLevel serverLevel) {
             BlockPos bottom = top.below();
             BaseGolem golem = type.create(serverLevel);

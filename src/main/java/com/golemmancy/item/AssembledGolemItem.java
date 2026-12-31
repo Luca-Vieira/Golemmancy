@@ -38,6 +38,13 @@ public class AssembledGolemItem extends Item {
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
         BlockPos place = context.getClickedPos().relative(context.getClickedFace());
+        String research = com.golemmancy.research.ResearchLocks.forGolem(entityType.get());
+        if (!com.golemmancy.research.ResearchLocks.isUnlocked(level, research)) {
+            if (!level.isClientSide && context.getPlayer() != null) {
+                context.getPlayer().displayClientMessage(com.golemmancy.research.ResearchLocks.lockedMessage(research), true);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (level instanceof ServerLevel serverLevel) {
             BaseGolem golem = entityType.get().create(serverLevel);
             if (golem == null) return InteractionResult.FAIL;

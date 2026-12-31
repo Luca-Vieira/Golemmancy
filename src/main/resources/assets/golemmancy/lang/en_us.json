@@ -1159,5 +1159,14 @@
   "golemmancy.direction.north": "north",
   "golemmancy.direction.south": "south",
   "golemmancy.direction.east": "east",
-  "golemmancy.direction.west": "west"
+  "golemmancy.direction.west": "west",
+  "golemmancy.message.research_locked": "Requires research: %s (Research Bench)",
+  "golemmancy.toast.progress.title": "Done: %s",
+  "golemmancy.toast.progress.next": "Next: %s",
+  "golemmancy.toast.progress.next_research": "Research %s for: %s",
+  "golemmancy.screen.book.progress_next_locked": "Next: %s — first research %s at the Research Bench",
+  "golemmancy.screen.book.needs_research": "Requires research: %s",
+  "golemmancy.screen.book.unlocks": "Unlocks:",
+  "golemmancy.jei.multiblock.research_needed": "Requires research: %s",
+  "golemmancy.jei.multiblock.research_done": "Research done: %s"
 }

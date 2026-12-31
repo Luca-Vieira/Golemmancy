@@ -81,4 +81,53 @@ public class ProgressGameTests {
         helper.assertTrue(bad.isEmpty(), "objetivos com gatilho inválido: " + bad);
         helper.succeed();
     }
+
+    /**
+     * Travas de pesquisa (era 4+): sem a pesquisa o Espremedor não monta e o golem de cobre montado não sai;
+     * com a pesquisa, o Espremedor passa para a conferência da forma. Lote próprio: liga a regra só aqui.
+     */
+    @GameTest(template = SMALL, batch = "research_locks")
+    public static void researchLocksAdvancedContent(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var rule = helper.getLevel().getGameRules().getRule(com.golemmancy.research.ResearchLocks.RULE);
+        var research = com.golemmancy.research.ResearchSavedData.get(helper.getLevel());
+        boolean hadJuice = research.isCompleted("fluid_dynamics");
+        boolean hadCopper = research.isCompleted("workshop_foundations");
+        rule.set(true, server);
+        try {
+            research.uncompleteForTest(server, "fluid_dynamics");
+            research.uncompleteForTest(server, "workshop_foundations");
+
+            BlockPos ctrl = new BlockPos(3, 1, 3);
+            helper.setBlock(ctrl, com.golemmancy.registry.ModBlocks.JUICER.get());
+            var juicer = (com.golemmancy.structure.StationControllerBlockEntity) helper.getBlockEntity(ctrl);
+            String locked = key(juicer.tryForm());
+            helper.assertTrue(locked.equals("golemmancy.message.research_locked"), "Espremedor sem pesquisa: " + locked);
+
+            var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+            ItemStack copper = new ItemStack(ModItems.ASSEMBLED_COPPER_GOLEM.get());
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, copper);
+            BlockPos ground = helper.absolutePos(new BlockPos(1, 0, 1));
+            copper.useOn(new net.minecraft.world.item.context.UseOnContext(player, net.minecraft.world.InteractionHand.MAIN_HAND,
+                    new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(ground),
+                            net.minecraft.core.Direction.UP, ground, false)));
+            helper.assertTrue(helper.getLevel().getEntitiesOfClass(com.golemmancy.entity.CopperGolem.class,
+                    new net.minecraft.world.phys.AABB(ground).inflate(4)).isEmpty(), "golem de cobre saiu sem pesquisa");
+
+            research.complete(server, "fluid_dynamics");
+            String open = key(juicer.tryForm());
+            helper.assertFalse(open.equals("golemmancy.message.research_locked"), "Espremedor continuou travado com a pesquisa");
+            Golemmancy.LOGGER.info("[teste] travas de pesquisa: Espremedor e golem de cobre travados; liberados com a pesquisa");
+        } finally {
+            if (!hadJuice) research.uncompleteForTest(server, "fluid_dynamics");
+            else research.complete(server, "fluid_dynamics");
+            if (hadCopper) research.complete(server, "workshop_foundations");
+            rule.set(false, server);
+        }
+        helper.succeed();
+    }
+
+    private static String key(net.minecraft.network.chat.Component c) {
+        return c.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t ? t.getKey() : c.getString();
+    }
 }

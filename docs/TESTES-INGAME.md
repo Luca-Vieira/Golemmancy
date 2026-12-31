@@ -1138,6 +1138,23 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 
 **Observação:**
 
+## Pesquisa e progresso (31/12)
+
+### P.4 Travas de pesquisa da era 4+
+- Num mundo novo, tente montar um Espremedor ou despertar um golem de cobre: deve aparecer "Precisa da pesquisa: ...".
+- No Livro, aba Progresso: os objetivos da era 4+ têm um cadeado e o rodapé diz o que pesquisar.
+- No Livro, aba Pesquisa: passe o mouse num projeto e veja a linha "Libera: ...".
+- No JEI, aba das estruturas: estruturas travadas mostram um cadeado ao lado do tamanho; o (i) diz a pesquisa.
+- Faça a pesquisa (no criativo dá para clicar na Bancada) e monte de novo.
+
+**Observação:**
+
+### P.5 Aviso de objetivo na tela
+- Desperte um golem de palha num mundo novo: aparece um aviso no canto da tela com "Feito: ..." e o próximo passo.
+- Ao sair e voltar ao mundo, os objetivos antigos não devem avisar de novo.
+
+**Observação:**
+
 ## Golems dentro das estruturas (31/12)
 
 ### D.1 Corredor dentro da roda do Gerador

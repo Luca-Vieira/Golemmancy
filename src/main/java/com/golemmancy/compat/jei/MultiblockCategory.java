@@ -151,6 +151,10 @@ public class MultiblockCategory implements IRecipeCategory<MultiblockCategory.In
         Font font = Minecraft.getInstance().font;
         String dims = info.width() + "×" + info.height() + "×" + info.depth();
         graphics.drawString(font, dims, SIDE_X + 20 - font.width(dims) / 2, 47, 0xFF404040, false);
+        String research = com.golemmancy.research.ResearchLocks.forStructure(info.controller());
+        if (research != null && !com.golemmancy.research.ResearchSavedData.getClientCompleted().contains(research)) {
+            com.golemmancy.client.screen.ResearchBookScreen.drawPadlock(graphics, SIDE_X + 22 + font.width(dims) / 2, 46);
+        }
         if (info.operatorPart() != null) {
             graphics.blitSprite(SteampunkUi.SLOT_GOLD, PART_X, PART_Y, 18, 18);
         }
@@ -173,6 +177,14 @@ public class MultiblockCategory implements IRecipeCategory<MultiblockCategory.In
                     info.operatorPart().getDescription()), 0x705020, 1));
         }
         lines.add(new JeiText.LineSpec(info.tipText(), 0x555555, 3));
+        String research = com.golemmancy.research.ResearchLocks.forStructure(info.controller());
+        if (research != null) {
+            var node = com.golemmancy.research.ResearchNodes.byId(research);
+            Component name = node != null ? node.title() : Component.literal(research);
+            boolean done = com.golemmancy.research.ResearchSavedData.getClientCompleted().contains(research);
+            lines.add(new JeiText.LineSpec(Component.translatable(done ? "golemmancy.jei.multiblock.research_done"
+                    : "golemmancy.jei.multiblock.research_needed", name), done ? 0x2F7A38 : 0x8A2E8A, 1));
+        }
         JeiVisual.infoTooltip(tooltip, INFO_X, INFO_Y, mouseX, mouseY, info.controller().getName(), lines);
     }
 
