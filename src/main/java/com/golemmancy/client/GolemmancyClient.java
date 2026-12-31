@@ -79,6 +79,7 @@ public class GolemmancyClient {
         NeoForge.EVENT_BUS.addListener(StructureOverlay::onRenderLevel);
         NeoForge.EVENT_BUS.addListener(StructureOverlay::onLoggingOut);
         NeoForge.EVENT_BUS.addListener(BatonScrollHandler::onMouseScroll);
+        NeoForge.EVENT_BUS.addListener(com.golemmancy.client.screen.UpgradeTab::onRender);
         com.golemmancy.client.dev.UiShots.registerIfEnabled();
         NeoForge.EVENT_BUS.addListener(BatonScrollHandler::onClickInput);
     }

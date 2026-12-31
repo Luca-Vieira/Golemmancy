@@ -1,5 +1,6 @@
 package com.golemmancy.structure.assembler;
 
+import com.golemmancy.structure.upgrade.StructureUpgradeBlock;
 import java.util.List;
 
 import javax.annotation.Nullable;
@@ -46,6 +47,9 @@ import net.neoforged.neoforge.items.wrapper.RangedWrapper;
  * </ul>
  */
 public class GolemAssemblerBlockEntity extends StationControllerBlockEntity implements MenuProvider {
+    /** RF gasto por golem montado com o Upgrade de Energia (+50% de velocidade). */
+    public static final int ENERGY_BOOST_RF = 400;
+
     public static final int INPUT_START = 0;
     public static final int INPUT_COUNT = 4;
     /** Espaço opcional de catalisador (Redstone = +50% velocidade; Glowstone = golem Vigoroso). */
@@ -221,6 +225,9 @@ public class GolemAssemblerBlockEntity extends StationControllerBlockEntity impl
         }
         float speed = (operator != null ? operator.getStationSpeedMultiplier() : 1.0F) * getUpgradeSpeedMultiplier();
         if (speedBoost) speed *= 1.5F;
+        // Upgrade de Energia: +50% de velocidade gastando RF (papel fixo do upgrade, §9.1).
+        boolean rfBoost = hasUpgrade(StructureUpgradeBlock.Kind.ENERGY) && hasUpgradeEnergy(ENERGY_BOOST_RF);
+        if (rfBoost) speed *= 1.5F;
         workTotal = Math.max(1, Math.round(recipe.ticks() / speed));
         setLit(true);
 
@@ -233,6 +240,7 @@ public class GolemAssemblerBlockEntity extends StationControllerBlockEntity impl
             if (speedBoost || vigorBoost) {
                 items.extractItem(CATALYST_SLOT, 1, false);
             }
+            if (rfBoost) consumeUpgradeEnergy(ENERGY_BOOST_RF);
             ItemHandlerHelper.insertItemStacked(outputs, result.copy(), false);
             setChanged();
         }

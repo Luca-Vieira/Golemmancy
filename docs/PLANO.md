@@ -585,6 +585,32 @@ Vale para todas as estruturas do mod (§8.3). Muitas formas ainda são provisór
   - **Mesa Avançada + Upgrades de Líquidos e Energia:** desbloqueia receitas especiais definidas por dados (`golemmancy:advanced_crafting`, selecionáveis com `< >` ou `+` no JEI), incluindo **Bateria de Cobre** (+6.000 corda máx. no coração; +8.000 RF no Golem de Lã), Coração de Despertar energizado, Engrenagens em lote, Terracota hidratada e Pedra Luminosa energizada.
   - **Gerador de Energia + Upgrade de Energia:** o Gerador carrega o Upgrade de Energia acoplado com RF enquanto o corredor gira a roda.
 
+#### Esquema dos upgrades (papéis fixos, decidido em 31/12/2026) 🔨
+
+Cada upgrade tem **o mesmo papel em todo lugar**. A tela de cada estrutura tem uma **aba à esquerda** com os upgrades que ela aceita (passe o mouse para ver o que cada um faz nela), e a página da estrutura no JEI mostra a mesma lista. A tabela fica no código em `UpgradeSchema`.
+
+| Papel | Manivela | Energia | Líquidos | Combustão |
+|---|---|---|---|---|
+| **Regra** | +50% de velocidade (golem girando) | +50% de velocidade gastando RF, **ou** libera receitas com RF | Abastece receitas com líquido e dá bônus de produção | Só combustível |
+
+| Estrutura | Manivela | Energia | Líquidos | Combustão / Nether |
+|---|---|---|---|---|
+| Fornão | velocidade | combustível (RF) | combustível (Lava/Suco) | combustível sólido |
+| Gerador | velocidade | o gerador enche de RF | — | — |
+| Carregadores (1/2/4) | velocidade da recarga | +50% na recarga (10 RF/tick) | — | — |
+| Mesa Avançada | velocidade | receitas com RF | receitas com líquido | — |
+| Montadora | velocidade | +50% gastando 400 RF por golem | Suco → ★ Supervigoroso | — |
+| Cultivador de Cérebros | velocidade | receitas com RF (Avançado) | reserva extra de suco | — |
+| Suqueira / Decantador | velocidade | +50% gastando RF | receitas com líquido | — |
+| Processador de Madeira | velocidade | +50% gastando RF | — | — |
+| Eletrificador | velocidade | fonte de carga | — | — |
+| Farm Aquática | velocidade | — | Água: vel. · Suco: 2× | — |
+| Mineradoras | velocidade | +50% gastando RF | Água: vel. · Suco: 2× | Nether (só Avançada) |
+| Bombas | velocidade | — | — | — |
+| Mobtrap / Portal | velocidade | receitas (modos/níveis) | receitas (modos/níveis) | — |
+| Transporte Distante | velocidade | envio entre dimensões | — | — |
+| Montador da Golem Mãe | velocidade | estágios com RF | estágios com Suco | — |
+
 | Upgrade | Depende de | Funções |
 |---|---|---|
 | **Manivela** 🔨 | Um golem terrestre girando | **+50% de velocidade** na estrutura acoplada (máx. 1 estrutura) |

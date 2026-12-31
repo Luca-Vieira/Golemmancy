@@ -1122,6 +1122,14 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 
 **Observação:**
 
+### C.3 Esquema dos upgrades
+- Abra a tela de qualquer estrutura: à esquerda aparece uma aba com os upgrades que ela aceita. Passe o mouse em cada um para ver o que ele faz ali.
+- No JEI, a página de cada estrutura mostra a linha "Upgrades:" com os mesmos ícones e dicas.
+- Encoste um Upgrade de Energia (com RF) num Carregador: os golems recarregam mais rápido. A Manivela também acelera a recarga.
+- Encoste um Upgrade de Energia na Montadora: monta 50% mais rápido gastando RF.
+
+**Observação:**
+
 ## Reforma Visual — Blocos
 
 ### B.1 Blocos novos

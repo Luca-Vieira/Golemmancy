@@ -1,5 +1,6 @@
 package com.golemmancy.compat.jei;
 
+import com.golemmancy.structure.upgrade.UpgradeSchema;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -55,7 +56,8 @@ public class MultiblockCategory implements IRecipeCategory<MultiblockCategory.In
 
     public static final RecipeType<Info> TYPE = RecipeType.create(Golemmancy.MODID, "multiblock", Info.class);
     private static final int WIDTH = 176;
-    private static final int HEIGHT = 134;
+    private static final int HEIGHT = 158;
+    private static final int UPGRADE_Y = 140;
     private static final int PREVIEW_W = 128;
     private static final int PREVIEW_H = 94;
     private static final int SIDE_X = 134;
@@ -111,6 +113,28 @@ public class MultiblockCategory implements IRecipeCategory<MultiblockCategory.In
             builder.addSlot(RecipeIngredientRole.CATALYST, PART_X + 1, PART_Y + 1)
                     .addItemStack(new ItemStack(info.operatorPart()));
         }
+        // Upgrades aceitos e o que cada um faz nesta estrutura (esquema de papéis fixos).
+        List<UpgradeSchema.Entry> upgrades = upgradesFor(info.controller());
+        for (int i = 0; i < upgrades.size(); i++) {
+            UpgradeSchema.Entry entry = upgrades.get(i);
+            builder.addSlot(RecipeIngredientRole.CATALYST, UPGRADE_LABEL_W + 1 + i * 18, UPGRADE_Y + 1)
+                    .setStandardSlotBackground()
+                    .addItemStack(entry.kind().icon())
+                    .addRichTooltipCallback((view, tooltip) -> tooltip.add(entry.effect().text().copy()
+                            .withStyle(net.minecraft.ChatFormatting.GRAY)));
+        }
+    }
+
+    private static final int UPGRADE_LABEL_W = 60;
+
+    static List<UpgradeSchema.Entry> upgradesFor(Block controller) {
+        String path = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(controller).getPath();
+        List<UpgradeSchema.Entry> all = UpgradeSchema.forMenu(UpgradeSchema.menuForController(path));
+        // O Upgrade do Nether só serve na Mineradora Avançada.
+        if (!path.equals("advanced_miner")) {
+            return all.stream().filter(e -> e.kind() != UpgradeSchema.Kind.NETHER).toList();
+        }
+        return all;
     }
 
     @Override
@@ -131,6 +155,11 @@ public class MultiblockCategory implements IRecipeCategory<MultiblockCategory.In
             graphics.blitSprite(SteampunkUi.SLOT_GOLD, PART_X, PART_Y, 18, 18);
         }
         JeiVisual.info(graphics, INFO_X, INFO_Y, mouseX, mouseY);
+        Component upgradesLabel = upgradesFor(info.controller()).isEmpty()
+                ? Component.translatable("golemmancy.jei.multiblock.no_upgrades")
+                : Component.translatable("golemmancy.jei.multiblock.upgrades");
+        com.golemmancy.client.screen.ScreenText.drawFitted(graphics, font, upgradesLabel, 1, UPGRADE_Y + 6,
+                upgradesFor(info.controller()).isEmpty() ? WIDTH - 2 : UPGRADE_LABEL_W - 3, 0xFF404040, false);
     }
 
     @Override

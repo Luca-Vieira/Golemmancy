@@ -1058,5 +1058,22 @@
   "golemmancy.screen.program.back": "◀ Back",
   "golemmancy.screen.table.adv_btn": "RF/mB Recipe",
   "golemmancy.screen.brain.tank": "Juice: %s / %s mB",
-  "golemmancy.jei.proc.brain.tank": "Juice: own tank (8,000 mB). Golem with Fluid Tank, Juice Bucket through the port or bucket in hand"
+  "golemmancy.jei.proc.brain.tank": "Juice: own tank (8,000 mB). Golem with Fluid Tank, Juice Bucket through the port or bucket in hand",
+  "golemmancy.upgrade.effect.speed": "+50% speed (with a golem turning the Crank)",
+  "golemmancy.upgrade.effect.energy_speed": "+50% speed, spending RF",
+  "golemmancy.upgrade.effect.energy_recipes": "Unlocks the recipes that need RF",
+  "golemmancy.upgrade.effect.energy_fuel": "RF works as fuel",
+  "golemmancy.upgrade.effect.energy_store": "The generator fills the upgrade with RF",
+  "golemmancy.upgrade.effect.energy_source": "Charge source (RF), besides rain and lightning",
+  "golemmancy.upgrade.effect.energy_cross_dim": "Shipping to other dimensions (RF per trip)",
+  "golemmancy.upgrade.effect.fluid_recipes": "Supplies the recipes that need liquid",
+  "golemmancy.upgrade.effect.fluid_bonus": "Water: more speed · Juice: double output",
+  "golemmancy.upgrade.effect.fluid_fuel": "Lava or Juice work as fuel",
+  "golemmancy.upgrade.effect.fluid_reserve": "Extra juice reserve (besides its own tank)",
+  "golemmancy.upgrade.effect.fluid_vigor": "Juice: ★ Supervigorous golem",
+  "golemmancy.upgrade.effect.fuel": "Solid fuel instead of the fuel slot",
+  "golemmancy.upgrade.effect.nether": "Switches output to Nether resources",
+  "golemmancy.upgrade.tab_hint": "Place it against an Upgrade Port of the structure",
+  "golemmancy.jei.multiblock.upgrades": "Upgrades:",
+  "golemmancy.jei.multiblock.no_upgrades": "Uses no upgrades"
 }

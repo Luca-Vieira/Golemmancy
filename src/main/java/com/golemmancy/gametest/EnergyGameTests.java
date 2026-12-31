@@ -384,6 +384,55 @@ public class EnergyGameTests {
         });
     }
 
+    /** Esquema dos upgrades: o Upgrade de Energia acelera a recarga do Carregador em +50% gastando RF. */
+    @GameTest(template = MEDIUM, timeoutTicks = 100)
+    public static void energyUpgradeSpeedsUpCharger(GameTestHelper helper) {
+        floor(helper, 11);
+        ChargingStationBlockEntity plain = buildCharger(helper, new BlockPos(2, 2, 5));
+        ChargingStationBlockEntity boosted = buildCharger(helper, new BlockPos(8, 2, 5));
+        plain.receiveRotation(ChargingStationBlockEntity.MAX_ROTATION);
+        boosted.receiveRotation(ChargingStationBlockEntity.MAX_ROTATION);
+        // Upgrade de Energia cheio encostado no Porto de Upgrade do segundo carregador (lado leste).
+        BlockPos upgPos = new BlockPos(10, 2, 6);
+        helper.setBlock(upgPos, ModBlocks.ENERGY_UPGRADE.get());
+        var upg = (com.golemmancy.structure.upgrade.StructureUpgradeBlockEntity) helper.getBlockEntity(upgPos);
+        upg.getEnergyStorage().receiveEnergy(10000, false);
+        boosted.invalidateUpgrades();
+
+        StrawGolem a = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(2, 1, 3));
+        StrawGolem b = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(8, 1, 3));
+        a.setWind(1000);
+        b.setWind(1000);
+        plain.serviceGolem(a);
+        boosted.serviceGolem(b);
+        int gainA = a.getWind() - 1000;
+        int gainB = b.getWind() - 1000;
+        helper.assertTrue(gainA == ChargingStationBlockEntity.CHARGE_RATE_ROTATION * ChargingStationBlockEntity.WIND_PER_ROTATION,
+                "recarga normal inesperada: " + gainA);
+        helper.assertTrue(gainB == Math.round(gainA * 1.5F), "Upgrade de Energia não deu +50%: " + gainB + " vs " + gainA);
+        helper.assertTrue(upg.getEnergyStored() < 10000, "Upgrade de Energia não gastou RF");
+        Golemmancy.LOGGER.info("[teste] carregador: {} de corda por tick sem upgrade, {} com Energia", gainA, gainB);
+        helper.succeed();
+    }
+
+    /** Toda estrutura com Porto de Upgrade aparece no esquema de upgrades (o jogador vê o que cada um faz nela). */
+    @GameTest(template = MEDIUM)
+    public static void everyUpgradeStructureIsInSchema(GameTestHelper helper) {
+        java.util.List<String> missing = new java.util.ArrayList<>();
+        for (var def : com.golemmancy.structure.MultiblockDefinitions.all()) {
+            boolean hasUpgradePort = def.entries().stream()
+                    .anyMatch(e -> e.role() == com.golemmancy.structure.MultiblockDefinition.Role.UPGRADE_PORT);
+            if (!hasUpgradePort) continue;
+            String path = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(def.controller()).getPath();
+            if (com.golemmancy.structure.upgrade.UpgradeSchema.forMenu(
+                    com.golemmancy.structure.upgrade.UpgradeSchema.menuForController(path)).isEmpty()) {
+                missing.add(path);
+            }
+        }
+        helper.assertTrue(missing.isEmpty(), "estruturas com Porto de Upgrade fora do esquema: " + missing);
+        helper.succeed();
+    }
+
     /**
      * Corda de ponta a ponta, sem nenhuma rotação guardada no começo: o corredor gira a roda, a rotação passa
      * pelas engrenagens até o carregador vazio e um golem quase sem corda recarrega só com essa rotação.

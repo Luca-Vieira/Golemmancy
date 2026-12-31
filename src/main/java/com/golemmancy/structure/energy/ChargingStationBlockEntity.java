@@ -1,5 +1,6 @@
 package com.golemmancy.structure.energy;
 
+import com.golemmancy.structure.upgrade.StructureUpgradeBlock;
 import java.util.UUID;
 
 import javax.annotation.Nullable;
@@ -45,6 +46,8 @@ public class ChargingStationBlockEntity extends StationControllerBlockEntity imp
     public static final int MAX_ROTATION = 2400;
     /** Quanta corda cada unidade de rotação gera. */
     public static final int WIND_PER_ROTATION = 10;
+    /** RF por tick de recarga com o Upgrade de Energia acoplado (+50% de velocidade). */
+    public static final int ENERGY_BOOST_RF_PER_TICK = 10;
     /** Rotação gasta por tick ao dar corda (120 corda/tick = 0% a 100% em 5 segundos). */
     public static final int CHARGE_RATE_ROTATION = 12;
     /** Intervalo em ticks entre cada ingrediente gasto no conserto (1 segundo). */
@@ -279,9 +282,14 @@ public class ChargingStationBlockEntity extends StationControllerBlockEntity imp
         if (golem.getWind() < golem.getMaxWind() && rotation > 0) {
             int neededWind = golem.getMaxWind() - golem.getWind();
             int neededRot = (neededWind + WIND_PER_ROTATION - 1) / WIND_PER_ROTATION;
-            int used = Math.min(rotation, Math.min(CHARGE_RATE_ROTATION, neededRot));
+            // Manivela: +50% de velocidade; Upgrade de Energia: +50% gastando RF (papéis fixos, §9.1).
+            boolean rfBoost = hasUpgrade(StructureUpgradeBlock.Kind.ENERGY) && hasUpgradeEnergy(ENERGY_BOOST_RF_PER_TICK);
+            float speed = getUpgradeSpeedMultiplier() * (rfBoost ? 1.5F : 1.0F);
+            int rate = Math.max(1, Math.round(CHARGE_RATE_ROTATION * speed));
+            int used = Math.min(rotation, Math.min(rate, neededRot));
             if (used > 0) {
                 rotation -= used;
+                if (rfBoost) consumeUpgradeEnergy(ENERGY_BOOST_RF_PER_TICK);
                 golem.addWind(used * WIND_PER_ROTATION);
                 worked = true;
                 if ((level.getGameTime() & 15L) == 0) {

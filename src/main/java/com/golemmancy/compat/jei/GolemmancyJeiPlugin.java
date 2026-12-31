@@ -214,6 +214,16 @@ public class GolemmancyJeiPlugin implements IModPlugin {
 
     @Override
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
+        // A aba de upgrades fica à esquerda das telas de estrutura: o JEI não pode pôr itens por cima dela.
+        registration.addGenericGuiContainerHandler(net.minecraft.client.gui.screens.inventory.AbstractContainerScreen.class,
+                new IGuiContainerHandler<net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>>() {
+                    @Override
+                    public java.util.List<net.minecraft.client.renderer.Rect2i> getGuiExtraAreas(
+                            net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> screen) {
+                        var area = com.golemmancy.client.screen.UpgradeTab.area(screen);
+                        return area == null ? java.util.List.of() : java.util.List.of(area);
+                    }
+                });
         registration.addGuiContainerHandler(StorageScreen.class, new IGuiContainerHandler<StorageScreen>() {
             @Override
             public Optional<? extends IClickableIngredient<?>> getClickableIngredientUnderMouse(

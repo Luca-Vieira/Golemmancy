@@ -1058,5 +1058,22 @@
   "golemmancy.screen.program.back": "◀ Voltar",
   "golemmancy.screen.table.adv_btn": "Receita RF/mB",
   "golemmancy.screen.brain.tank": "Suco: %s / %s mB",
-  "golemmancy.jei.proc.brain.tank": "Suco: tanque próprio (8.000 mB). Golem com Tanque de Líquido, Balde de Suco pelo porto ou balde na mão"
+  "golemmancy.jei.proc.brain.tank": "Suco: tanque próprio (8.000 mB). Golem com Tanque de Líquido, Balde de Suco pelo porto ou balde na mão",
+  "golemmancy.upgrade.effect.speed": "+50% de velocidade (com um golem girando a Manivela)",
+  "golemmancy.upgrade.effect.energy_speed": "+50% de velocidade, gastando RF",
+  "golemmancy.upgrade.effect.energy_recipes": "Libera as receitas que pedem RF",
+  "golemmancy.upgrade.effect.energy_fuel": "RF serve de combustível",
+  "golemmancy.upgrade.effect.energy_store": "O gerador enche o upgrade com RF",
+  "golemmancy.upgrade.effect.energy_source": "Fonte de carga (RF), além da chuva e dos raios",
+  "golemmancy.upgrade.effect.energy_cross_dim": "Envio para outras dimensões (RF por viagem)",
+  "golemmancy.upgrade.effect.fluid_recipes": "Abastece as receitas que pedem líquido",
+  "golemmancy.upgrade.effect.fluid_bonus": "Água: mais velocidade · Suco: produção em dobro",
+  "golemmancy.upgrade.effect.fluid_fuel": "Lava ou Suco servem de combustível",
+  "golemmancy.upgrade.effect.fluid_reserve": "Reserva extra de suco (além do tanque próprio)",
+  "golemmancy.upgrade.effect.fluid_vigor": "Suco: golem ★ Supervigoroso",
+  "golemmancy.upgrade.effect.fuel": "Combustível sólido no lugar do espaço de combustível",
+  "golemmancy.upgrade.effect.nether": "Troca a produção para recursos do Nether",
+  "golemmancy.upgrade.tab_hint": "Encoste num Porto de Upgrade da estrutura",
+  "golemmancy.jei.multiblock.upgrades": "Upgrades:",
+  "golemmancy.jei.multiblock.no_upgrades": "Não usa upgrades"
 }
