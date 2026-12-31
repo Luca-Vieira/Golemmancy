@@ -1138,6 +1138,28 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 
 **Observação:**
 
+## Golems dentro das estruturas (31/12)
+
+### D.1 Corredor dentro da roda do Gerador
+- O Gerador agora tem um vão de 2 blocos no meio (tire a tábua do centro da camada de cima, se o seu é da forma antiga).
+- Atribua um golem de palha como operador: ele vai até a frente, pula para dentro da roda e corre virado para você, com o tambor girando.
+- Tire o operador (Batuta, modo Rota, clique direito no controlador): ele pula de volta para fora.
+
+**Observação:**
+
+### D.2 Golems recarregando dentro dos Carregadores
+- Deixe um golem com pouca corda perto de um Carregador com rotação: ele pula para a pastilha de cobre lá dentro, recarrega e pula para fora.
+- No Duplo e no Quádruplo, cada golem fica na sua vaga (lados do meio; quatro cantos).
+- Confira também: salvar e sair com um golem lá dentro; ao voltar ele deve estar do lado de fora.
+
+**Observação:**
+
+### M.4 Portal e balão
+- Portal Dimensional: o redemoinho roxo enche as duas aberturas inteiras e pulsa devagar.
+- Transporte Distante: o balão ocupa os blocos de lã da forma (sem vão por baixo) e balança só um pouco.
+
+**Observação:**
+
 ## Modelos montados — leva 3: estruturas grandes (31/12)
 
 ### M.3 As 10 estruturas maiores que 3×3×3

@@ -646,6 +646,107 @@ public abstract class BaseGolem extends PathfinderMob {
         }
     }
 
+    // ---------------------------------------------------------------- dentro de estruturas
+
+    /** Ticks do pulo para dentro ou para fora de uma estrutura (roda do Gerador, vaga do Carregador). */
+    private static final int HOP_TICKS = 10;
+    /** Sem ninguém segurando o golem lá dentro por este tempo, ele sai sozinho (objetivo trocou, estrutura sumiu). */
+    private static final int DOCK_HOLD_TICKS = 40;
+    @Nullable private BlockPos dockInside;
+    @Nullable private BlockPos dockExit;
+    @Nullable private Vec3 hopFrom;
+    @Nullable private Vec3 hopTo;
+    private int hopTick;
+    private boolean hopOut;
+    private int dockHold;
+
+    /** Cabe numa vaga de 1 bloco de largura e 2 de altura? (A Golem Mãe e outros grandes ficam do lado de fora.) */
+    public boolean fitsInDock() {
+        return getBbWidth() <= 1.0F && getBbHeight() <= 2.0F;
+    }
+
+    /** A vaga e o bloco de cima estão livres? (Um bloco colocado no vão faria o golem sufocar.) */
+    public boolean canDockAt(BlockPos inside) {
+        return fitsInDock()
+                && level().getBlockState(inside).getCollisionShape(level(), inside).isEmpty()
+                && level().getBlockState(inside.above()).getCollisionShape(level(), inside.above()).isEmpty();
+    }
+
+    /** Está dentro de uma estrutura (ou pulando para dentro/fora)? */
+    public boolean isInDock() {
+        return dockInside != null;
+    }
+
+    /** Já terminou o pulo e está parado lá dentro? */
+    public boolean isDocked() {
+        return dockInside != null && hopFrom == null;
+    }
+
+    /** Pula para {@code inside} (o golem fica lá até {@link #undock()}); {@code exit} é onde ele sai. */
+    public void dockAt(BlockPos inside, BlockPos exit) {
+        if (level().isClientSide || inside.equals(dockInside)) return;
+        dockInside = inside.immutable();
+        dockExit = exit.immutable();
+        dockHold = DOCK_HOLD_TICKS;
+        startHop(Vec3.atBottomCenterOf(inside), false);
+    }
+
+    /** Quem usa a vaga chama a cada tick; sem isso o golem sai sozinho. */
+    public void holdDock() {
+        dockHold = DOCK_HOLD_TICKS;
+    }
+
+    /** Pula de volta para fora. */
+    public void undock() {
+        if (level().isClientSide || dockInside == null || hopOut) return;
+        startHop(Vec3.atBottomCenterOf(dockExit != null ? dockExit : blockPosition()), true);
+    }
+
+    private void startHop(Vec3 to, boolean out) {
+        getNavigation().stop();
+        hopFrom = position();
+        hopTo = to;
+        hopTick = 0;
+        hopOut = out;
+        noPhysics = true;
+    }
+
+    /** Anda o pulo (arco por cima do controlador) e mantém o golem parado na vaga. Barato: só roda com vaga em uso. */
+    private void tickDock() {
+        if (hopFrom != null && hopTo != null) {
+            hopTick++;
+            float t = Math.min(1.0F, hopTick / (float) HOP_TICKS);
+            // Alto o bastante para passar por cima do controlador (1 bloco acima do ponto mais alto).
+            double arc = Math.sin(Math.PI * t) * (Math.abs(hopTo.y - hopFrom.y) / 2.0 + 1.15);
+            Vec3 p = hopFrom.lerp(hopTo, t).add(0, arc, 0);
+            setPos(p.x, p.y, p.z);
+            setDeltaMovement(Vec3.ZERO);
+            Vec3 d = hopTo.subtract(hopFrom);
+            if (d.horizontalDistanceSqr() > 1.0E-4) {
+                float yaw = (float) (Math.atan2(d.z, d.x) * (180.0 / Math.PI)) - 90.0F;
+                setYRot(yaw);
+                setYBodyRot(yaw);
+                setYHeadRot(yaw);
+            }
+            if (t >= 1.0F) {
+                hopFrom = null;
+                hopTo = null;
+                noPhysics = false;
+                if (hopOut) {
+                    dockInside = null;
+                    dockExit = null;
+                    hopOut = false;
+                }
+            }
+            return;
+        }
+        if (dockInside == null) return;
+        getNavigation().stop();
+        Vec3 c = Vec3.atBottomCenterOf(dockInside);
+        if (position().distanceToSqr(c) > 0.09) setPos(c.x, Math.max(c.y, getY()), c.z);
+        if (--dockHold <= 0) undock();
+    }
+
     @Nullable
     public BlockPos getChargerPos() {
         return this.entityData.get(DATA_CHARGER).orElse(null);
@@ -1981,6 +2082,7 @@ public abstract class BaseGolem extends PathfinderMob {
     @Override
     public void aiStep() {
         refreshPartsIfNeeded();
+        if (!level().isClientSide && dockInside != null) tickDock();
         // Mobs comuns não atualizam a animação de "usar a mão"; os golems precisam dela.
         updateSwingTime();
         super.aiStep();
@@ -2109,6 +2211,8 @@ public abstract class BaseGolem extends PathfinderMob {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        // Dentro de uma estrutura: grava onde sair; ao carregar o mundo ele já volta para fora.
+        if (dockInside != null && dockExit != null) tag.putLong("DockExit", dockExit.asLong());
         if (!this.entityData.get(DATA_MATERIAL).isEmpty()) tag.putString("Material", this.entityData.get(DATA_MATERIAL));
         if (getPickupPos() != null) tag.putLong("PickupPos", getPickupPos().asLong());
         if (getDropoffPos() != null) tag.putLong("DropoffPos", getDropoffPos().asLong());
@@ -2183,6 +2287,10 @@ public abstract class BaseGolem extends PathfinderMob {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        if (tag.contains("DockExit", Tag.TAG_LONG)) {
+            Vec3 out = Vec3.atBottomCenterOf(BlockPos.of(tag.getLong("DockExit")));
+            setPos(out.x, out.y, out.z);
+        }
         if (tag.contains("Material", Tag.TAG_STRING)) this.entityData.set(DATA_MATERIAL, tag.getString("Material"));
         // Carrega as peças primeiro para que o limite de pontos do cérebro já esteja correto ao restaurar rotas múltiplas.
         if (tag.contains("Parts", Tag.TAG_LIST)) {

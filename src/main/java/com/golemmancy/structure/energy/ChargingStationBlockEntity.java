@@ -152,6 +152,23 @@ public class ChargingStationBlockEntity extends StationControllerBlockEntity imp
         return getSlotSpot(slot, capacity);
     }
 
+    /**
+     * Vaga deste golem dentro da estação (ele pula para lá). 1 vaga: o meio; 2 vagas: os lados do meio;
+     * 4 vagas: os quatro cantos de dentro.
+     */
+    public BlockPos getDockSpotFor(BaseGolem golem) {
+        int capacity = getCapacity();
+        Direction back = getFacing().getOpposite();
+        Direction right = getFacing().getClockWise();
+        BlockPos center = worldPosition.relative(back);
+        if (capacity <= 1) return center;
+        int slot = findSlotIndex(golem.getUUID());
+        if (slot < 0) slot = Math.floorMod(golem.getId(), capacity);
+        if (capacity == 2) return center.relative(right, slot == 0 ? -1 : 1);
+        BlockPos row = worldPosition.relative(back, slot < 2 ? 1 : 3);
+        return row.relative(right, slot % 2 == 0 ? -1 : 1);
+    }
+
     private BlockPos getSlotSpot(int slot, int capacity) {
         BlockPos base = getOperatorSpot();
         Direction right = getFacing().getClockWise();

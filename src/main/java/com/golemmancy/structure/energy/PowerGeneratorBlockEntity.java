@@ -97,6 +97,13 @@ public class PowerGeneratorBlockEntity extends StationControllerBlockEntity impl
         return connectedChargers.size();
     }
 
+    /** O corredor pula para dentro da roda, no meio da estrutura (logo atrás do controlador). */
+    @Override
+    @Nullable
+    public BlockPos getDockSpot() {
+        return worldPosition.relative(getBlockState().getValue(com.golemmancy.structure.StationControllerBlock.FACING).getOpposite());
+    }
+
     @Override
     public boolean canOperate(BaseGolem golem) {
         return golem.canRunGenerator();

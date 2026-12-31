@@ -595,6 +595,15 @@ public abstract class StationControllerBlockEntity extends BlockEntity implement
         return spot;
     }
 
+    /**
+     * Lugar dentro da estrutura onde o operador fica (pula para dentro), ou {@code null} para operar de fora.
+     * O Gerador usa a roda no meio.
+     */
+    @Nullable
+    public BlockPos getDockSpot() {
+        return null;
+    }
+
     /** Distância máxima em que o operador conta como "no posto" (o Portal Dimensional usa a arena inteira). */
     protected double getOperatorRange() {
         return OPERATOR_RANGE;

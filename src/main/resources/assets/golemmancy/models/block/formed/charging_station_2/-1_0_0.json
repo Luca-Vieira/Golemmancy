@@ -4,7 +4,7 @@
   "t0": "golemmancy:block/structure/stone_bricks",
   "t1": "golemmancy:block/structure/oak_planks",
   "t3": "golemmancy:block/part/mat/brass",
-  "t5": "golemmancy:block/machine/golem_port",
+  "t6": "golemmancy:block/machine/golem_port",
   "particle": "golemmancy:block/structure/stone_bricks"
  },
  "elements": [
@@ -931,7 +931,7 @@
       16,
       6
      ],
-     "texture": "#t5"
+     "texture": "#t6"
     },
     "south": {
      "uv": [
@@ -940,7 +940,7 @@
       1,
       6
      ],
-     "texture": "#t5"
+     "texture": "#t6"
     },
     "east": {
      "uv": [
@@ -949,7 +949,7 @@
       14,
       6
      ],
-     "texture": "#t5"
+     "texture": "#t6"
     },
     "west": {
      "uv": [
@@ -958,7 +958,7 @@
       14,
       6
      ],
-     "texture": "#t5"
+     "texture": "#t6"
     },
     "down": {
      "uv": [
@@ -967,7 +967,7 @@
       1,
       14
      ],
-     "texture": "#t5"
+     "texture": "#t6"
     }
    }
   },
@@ -990,7 +990,7 @@
       16,
       16
      ],
-     "texture": "#t5"
+     "texture": "#t6"
     },
     "south": {
      "uv": [
@@ -999,7 +999,7 @@
       1,
       16
      ],
-     "texture": "#t5"
+     "texture": "#t6"
     },
     "east": {
      "uv": [
@@ -1008,7 +1008,7 @@
       14,
       16
      ],
-     "texture": "#t5"
+     "texture": "#t6"
     },
     "west": {
      "uv": [
@@ -1017,7 +1017,7 @@
       14,
       16
      ],
-     "texture": "#t5"
+     "texture": "#t6"
     },
     "up": {
      "uv": [
@@ -1026,7 +1026,7 @@
       1,
       14
      ],
-     "texture": "#t5"
+     "texture": "#t6"
     }
    }
   }

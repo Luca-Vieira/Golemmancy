@@ -4,7 +4,7 @@
   "t0": "golemmancy:block/structure/stone_bricks",
   "t1": "golemmancy:block/structure/oak_planks",
   "t3": "golemmancy:block/part/mat/brass",
-  "t7": "golemmancy:block/structure/axle_port",
+  "t8": "golemmancy:block/structure/axle_port",
   "particle": "golemmancy:block/structure/stone_bricks"
  },
  "elements": [
@@ -659,7 +659,7 @@
       14,
       6
      ],
-     "texture": "#t7"
+     "texture": "#t8"
     },
     "south": {
      "uv": [
@@ -668,7 +668,7 @@
       14,
       6
      ],
-     "texture": "#t7"
+     "texture": "#t8"
     },
     "east": {
      "uv": [
@@ -677,7 +677,7 @@
       1,
       6
      ],
-     "texture": "#t7"
+     "texture": "#t8"
     },
     "west": {
      "uv": [
@@ -686,7 +686,7 @@
       16,
       6
      ],
-     "texture": "#t7"
+     "texture": "#t8"
     },
     "down": {
      "uv": [
@@ -695,7 +695,7 @@
       14,
       1
      ],
-     "texture": "#t7"
+     "texture": "#t8"
     }
    }
   },
@@ -718,7 +718,7 @@
       14,
       16
      ],
-     "texture": "#t7"
+     "texture": "#t8"
     },
     "south": {
      "uv": [
@@ -727,7 +727,7 @@
       14,
       16
      ],
-     "texture": "#t7"
+     "texture": "#t8"
     },
     "east": {
      "uv": [
@@ -736,7 +736,7 @@
       1,
       16
      ],
-     "texture": "#t7"
+     "texture": "#t8"
     },
     "west": {
      "uv": [
@@ -745,7 +745,7 @@
       16,
       16
      ],
-     "texture": "#t7"
+     "texture": "#t8"
     },
     "up": {
      "uv": [
@@ -754,7 +754,7 @@
       14,
       16
      ],
-     "texture": "#t7"
+     "texture": "#t8"
     }
    }
   },
@@ -895,7 +895,7 @@
       14,
       6
      ],
-     "texture": "#t7"
+     "texture": "#t8"
     },
     "south": {
      "uv": [
@@ -904,7 +904,7 @@
       14,
       6
      ],
-     "texture": "#t7"
+     "texture": "#t8"
     },
     "east": {
      "uv": [
@@ -913,7 +913,7 @@
       1,
       6
      ],
-     "texture": "#t7"
+     "texture": "#t8"
     },
     "west": {
      "uv": [
@@ -922,7 +922,7 @@
       16,
       6
      ],
-     "texture": "#t7"
+     "texture": "#t8"
     },
     "down": {
      "uv": [
@@ -931,7 +931,7 @@
       14,
       1
      ],
-     "texture": "#t7"
+     "texture": "#t8"
     }
    }
   },
@@ -954,7 +954,7 @@
       14,
       16
      ],
-     "texture": "#t7"
+     "texture": "#t8"
     },
     "south": {
      "uv": [
@@ -963,7 +963,7 @@
       14,
       16
      ],
-     "texture": "#t7"
+     "texture": "#t8"
     },
     "east": {
      "uv": [
@@ -972,7 +972,7 @@
       1,
       16
      ],
-     "texture": "#t7"
+     "texture": "#t8"
     },
     "west": {
      "uv": [
@@ -981,7 +981,7 @@
       16,
       16
      ],
-     "texture": "#t7"
+     "texture": "#t8"
     },
     "up": {
      "uv": [
@@ -990,7 +990,7 @@
       14,
       16
      ],
-     "texture": "#t7"
+     "texture": "#t8"
     }
    }
   }

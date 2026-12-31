@@ -24,6 +24,8 @@ import net.minecraft.world.phys.Vec3;
  * cada {@link #SEARCH_INTERVAL} ticks.
  */
 public class RechargeAndRepairGoal extends Goal {
+    /** Distância (ao quadrado) da frente da estação em que o golem já pula para dentro. */
+    private static final double DOCK_RANGE_SQR = 1.6 * 1.6;
     private static final int SEARCH_INTERVAL = 40;
     private static final int REPATH_INTERVAL = 20;
     private static final int MAX_REPATHS = 6;
@@ -96,6 +98,7 @@ public class RechargeAndRepairGoal extends Goal {
             if (station != null) station.releaseSlot(golem);
         }
         targetPos = null;
+        golem.undock();
         if (golem instanceof WoolGolem wool) wool.hover();
         else golem.getNavigation().stop();
     }
@@ -117,6 +120,11 @@ public class RechargeAndRepairGoal extends Goal {
 
         if (golem instanceof WoolGolem wool) {
             tickWool(wool, station, spot, spotCenter);
+            return;
+        }
+
+        if (golem.isInDock() || golem.canDockAt(station.getDockSpotFor(golem))) {
+            tickDock(station);
             return;
         }
 
@@ -144,6 +152,39 @@ public class RechargeAndRepairGoal extends Goal {
         if (!golem.getNavigation().isDone()) golem.getNavigation().stop();
         golem.getLookControl().setLookAt(Vec3.atCenterOf(targetPos));
         station.serviceGolem(golem);
+    }
+
+    /** Anda até a frente da estação, pula para a vaga dele lá dentro e recarrega parado. */
+    private void tickDock(ChargingStationBlockEntity station) {
+        if (golem.isInDock()) {
+            golem.holdDock();
+            if (golem.isDocked()) {
+                OperateStationGoal.faceFront(golem, station);
+                station.serviceGolem(golem);
+            }
+            return;
+        }
+        BlockPos front = station.getOperatorSpot();
+        Vec3 frontCenter = Vec3.atBottomCenterOf(front);
+        double distSqr = golem.position().distanceToSqr(frontCenter);
+        if (distSqr > DOCK_RANGE_SQR) {
+            if (repathCooldown > 0) repathCooldown--;
+            if (golem.getNavigation().isDone() && repathCooldown == 0) {
+                repathCooldown = REPATH_INTERVAL;
+                if (distSqr >= lastDistSqr - 0.5) {
+                    if (++failedPaths >= MAX_REPATHS) {
+                        targetPos = null;
+                        return;
+                    }
+                } else {
+                    failedPaths = 0;
+                }
+                lastDistSqr = distSqr;
+                golem.getNavigation().moveTo(frontCenter.x, frontCenter.y, frontCenter.z, speed);
+            }
+            return;
+        }
+        golem.dockAt(station.getDockSpotFor(golem), front);
     }
 
     private void tickWool(WoolGolem wool, ChargingStationBlockEntity station, BlockPos spot, Vec3 spotCenter) {

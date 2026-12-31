@@ -54,8 +54,8 @@ public class EnergyGameTests {
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = 0; dz <= 2; dz++) {
                 helper.setBlock(new BlockPos(cx + dx, cy - 1, cz + dz), Blocks.COBBLESTONE);
+                if (dx == 0 && dz == 1) continue; // vão de 2 blocos da roda
                 helper.setBlock(new BlockPos(cx + dx, cy + 1, cz + dz), Blocks.OAK_PLANKS);
-                if (dx == 0 && dz == 1) continue; // miolo aberto
                 helper.setBlock(new BlockPos(cx + dx, cy, cz + dz), Blocks.OAK_PLANKS);
             }
         }
@@ -314,6 +314,87 @@ public class EnergyGameTests {
             helper.assertTrue(straw.isRunningWheel(), "animação de corrida não ligou");
             Golemmancy.LOGGER.info("[teste] produção no gerador: palha={} madeira={}", genA.getBuffer(), genB.getBuffer());
             helper.succeed();
+        });
+    }
+
+    /** O corredor pula para dentro da roda do Gerador, corre lá e pula de volta para fora ao largar o posto. */
+    @GameTest(template = MEDIUM, timeoutTicks = 260)
+    public static void generatorRunnerHopsIntoWheel(GameTestHelper helper) {
+        floor(helper, 11);
+        BlockPos ctrl = new BlockPos(5, 2, 5);
+        PowerGeneratorBlockEntity gen = buildGenerator(helper, ctrl);
+        StrawGolem straw = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(5, 1, 2));
+        gen.replaceOperator(straw);
+        BlockPos dock = helper.absolutePos(ctrl.south());
+
+        helper.runAtTickTime(100, () -> {
+            helper.assertTrue(straw.isDocked(), "corredor não pulou para dentro da roda: pos=" + straw.position()
+                    + " posto=" + gen.getOperatorSpot() + " vaga=" + dock + " livre=" + straw.canDockAt(dock)
+                    + " naVaga=" + straw.isInDock() + " estacao=" + straw.getStationPos());
+            helper.assertTrue(straw.blockPosition().equals(dock), "corredor fora da roda: " + straw.blockPosition() + " ≠ " + dock);
+            helper.assertTrue(straw.isRunningWheel() && gen.getBuffer() > 0, "roda não girou: " + gen.getBuffer());
+            straw.setStationPos(null);
+        });
+        helper.runAtTickTime(160, () -> {
+            helper.assertFalse(straw.isInDock(), "corredor não saiu da roda");
+            helper.assertTrue(straw.getZ() < helper.absolutePos(ctrl).getZ(), "corredor não voltou para a frente: z=" + straw.getZ());
+            Golemmancy.LOGGER.info("[teste] corredor pulou para a roda do Gerador e saiu ao largar o posto");
+            helper.succeed();
+        });
+    }
+
+    /** Com um bloco no vão da roda, o corredor não entra (sufocaria) e corre na frente, como antes. */
+    @GameTest(template = MEDIUM, timeoutTicks = 200)
+    public static void generatorRunnerStaysOutIfWheelBlocked(GameTestHelper helper) {
+        floor(helper, 11);
+        BlockPos ctrl = new BlockPos(5, 2, 5);
+        PowerGeneratorBlockEntity gen = buildGenerator(helper, ctrl);
+        helper.setBlock(ctrl.south().above(), Blocks.OAK_PLANKS);
+        StrawGolem straw = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(5, 1, 2));
+        gen.replaceOperator(straw);
+        helper.runAtTickTime(120, () -> {
+            helper.assertFalse(straw.isInDock(), "entrou na roda bloqueada");
+            helper.assertTrue(gen.getBuffer() > 0, "não correu do lado de fora");
+            helper.succeed();
+        });
+    }
+
+    /** O golem pula para a vaga de dentro do Carregador, enche a corda e pula de volta para fora. */
+    @GameTest(template = MEDIUM, timeoutTicks = 500)
+    public static void golemRechargesInsideCharger(GameTestHelper helper) {
+        floor(helper, 11);
+        BlockPos ctrl = new BlockPos(5, 2, 6);
+        ChargingStationBlockEntity charger = buildCharger(helper, ctrl);
+        charger.receiveRotation(ChargingStationBlockEntity.MAX_ROTATION);
+        StrawGolem golem = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(5, 1, 2));
+        golem.setWind(1500);
+        BlockPos dock = helper.absolutePos(ctrl.south());
+        boolean[] wasInside = {false};
+        helper.onEachTick(() -> {
+            if (golem.isDocked() && golem.blockPosition().equals(dock)) wasInside[0] = true;
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(wasInside[0], "não pulou para dentro do Carregador");
+            helper.assertTrue(golem.getWind() >= golem.getMaxWind(), "não encheu: " + golem.getWind());
+            helper.assertFalse(golem.isInDock(), "não saiu do Carregador");
+            Golemmancy.LOGGER.info("[teste] golem recarregou dentro do Carregador e saiu (tick {})", helper.getTick());
+        });
+    }
+
+    /** No Carregador de 2 vagas, dois golems ficam lado a lado lá dentro, cada um na sua vaga. */
+    @GameTest(template = MEDIUM, timeoutTicks = 400)
+    public static void twoGolemsDockInDoubleCharger(GameTestHelper helper) {
+        floor(helper, 11);
+        ChargingStationBlockEntity charger = buildCharger2(helper, new BlockPos(5, 2, 6));
+        charger.receiveRotation(ChargingStationBlockEntity.MAX_ROTATION);
+        StrawGolem a = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(4, 1, 2));
+        StrawGolem b = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(6, 1, 2));
+        a.setWind(300);
+        b.setWind(300);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(a.isDocked() && b.isDocked(), "os dois não entraram");
+            helper.assertFalse(a.blockPosition().equals(b.blockPosition()), "os dois na mesma vaga");
+            Golemmancy.LOGGER.info("[teste] 2 golems dentro do Carregador Duplo: {} e {}", a.blockPosition(), b.blockPosition());
         });
     }
 

@@ -6,6 +6,8 @@ import com.golemmancy.entity.BaseGolem;
 import com.golemmancy.structure.StationControllerBlockEntity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
+import com.golemmancy.structure.StationControllerBlock;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
 
@@ -19,6 +21,8 @@ import net.minecraft.world.phys.Vec3;
 public class OperateStationGoal extends Goal {
     /** Distância (ao quadrado) do centro do posto em que o golem já se considera no lugar. */
     private static final double AT_SPOT_SQR = 0.8 * 0.8;
+    /** Distância (ao quadrado) do posto em que o golem já pula para dentro da estrutura. */
+    private static final double DOCK_RANGE_SQR = 1.6 * 1.6;
     /** Passos (de 2 ticks) entre um cálculo de caminho e outro. */
     private static final int REPATH_INTERVAL = 20;
 
@@ -55,6 +59,7 @@ public class OperateStationGoal extends Goal {
     public void stop() {
         golem.getNavigation().stop();
         golem.setRunningWheel(false);
+        golem.undock();
     }
 
     @Override
@@ -72,8 +77,21 @@ public class OperateStationGoal extends Goal {
         }
         BlockPos spot = controller != null ? controller.getOperatorSpot() : station;
         Vec3 spotCenter = Vec3.atBottomCenterOf(spot);
+        BlockPos dock = controller != null ? controller.getDockSpot() : null;
+        if (dock != null && !golem.isInDock() && !golem.canDockAt(dock)) dock = null;
+        if (dock != null && golem.isInDock()) {
+            // Lá dentro (na roda do Gerador): fica virado para a frente da estrutura.
+            golem.holdDock();
+            if (golem.isDocked()) faceFront(golem, controller);
+            return;
+        }
 
         if (repathCooldown > 0) repathCooldown--;
+        // O caminho do jogo para a ~1 bloco do alvo: perto assim já dá para pular para dentro da roda.
+        if (dock != null && golem.position().distanceToSqr(spotCenter) <= DOCK_RANGE_SQR) {
+            golem.dockAt(dock, spot);
+            return;
+        }
         if (golem.position().distanceToSqr(spotCenter) > AT_SPOT_SQR) {
             if (golem.getNavigation().isDone() && repathCooldown == 0) {
                 repathCooldown = REPATH_INTERVAL;
@@ -83,5 +101,15 @@ public class OperateStationGoal extends Goal {
         }
         if (!golem.getNavigation().isDone()) golem.getNavigation().stop();
         golem.getLookControl().setLookAt(Vec3.atCenterOf(station));
+    }
+
+    /** Vira o golem para a frente da estrutura (corpo e cabeça), como quem corre na roda. */
+    static void faceFront(BaseGolem golem, StationControllerBlockEntity controller) {
+        BlockState state = controller.getBlockState();
+        if (!state.hasProperty(StationControllerBlock.FACING)) return;
+        float yaw = state.getValue(StationControllerBlock.FACING).toYRot();
+        golem.setYRot(yaw);
+        golem.setYBodyRot(yaw);
+        golem.setYHeadRot(yaw);
     }
 }

@@ -1,5 +1,5 @@
 {
-  "_comentario": "Forma PROVISÓRIA do Gerador de Energia (3x3x3 de pedregulho e tábuas). Troque por \"schematic\": \"golemmancy:power_generator\" quando a esquemática do Create estiver pronta.",
+  "_comentario": "Gerador de Energia (3x3x3): o corredor pula para a roda no meio, num vão de 2 blocos de altura (camadas 1 e 2 do centro vazias).",
   "controller": "golemmancy:power_generator",
   "formed_model": true,
   "pattern": [
@@ -15,7 +15,7 @@
     ],
     [
       "PPP",
-      "PPP",
+      "P P",
       "PPP"
     ]
   ],

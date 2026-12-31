@@ -167,28 +167,31 @@ def golem_assembler():
 
 
 def power_generator():
-    s = [B(-15, -16, -15, 31, -10, 31, 'cobblestone')] + band(-10)
-    s += posts(-10, 26, LOG, w=4)
-    s += [B(-15, 26, -15, 31, 30, -11, 'oak_planks'), B(-15, 26, 27, 31, 30, 31, 'oak_planks'),
-          B(-15, 26, -11, -11, 30, 27, 'oak_planks'), B(27, 26, -11, 31, 30, 27, 'oak_planks'),
-          B(-15, 30, -15, 31, 32, 31, 'oak_planks')]
-    s += [B(5, 4, -12, 11, 8, -8, 'spruce_planks'), B(5, 4, 24, 11, 26, 28, 'spruce_planks'),
-          B(6, 6, -12, 10, 10, 28, DARK)]
-    s += lectern(-10, 4, 'power_generator', house='oak_planks')
-    s += port_w(-10, 14, -11, tex='machine/upgrade_port', house='oak_planks')
-    s += port_back(1, -10, 14, 28, tex='axle_port', house='oak_planks')
-    cx, cy = 8, 8
-    ringb = []
-    for k in range(8):
-        ringb.append(B(cx - 6.5, cy + 12, -2, cx + 6.5, cy + 15, 18, 'oak_planks', rot=('z', k * 45, (cx, cy, 8))))
-    for k in range(4):
-        ringb.append(B(cx - 1, cy - 12, 7, cx + 1, cy + 12, 9, DARK, rot=('z', k * 45, (cx, cy, 8))))
-    ringb.append(B(cx - 3, cy - 3, 5, cx + 3, cy + 3, 11, BRASS))
-    bones = [('roda', (cx, cy, 8), ringb)]
+    """Roda de corrida: o golem pula para o meio (vão de 2 blocos) e corre virado para a frente.
+    O tambor gira no eixo X; a frente do telhado fica aberta para o pulo."""
+    s = [B(-16, -16, -16, 32, 0, 32, 'cobblestone')] + band(-1)
+    s += posts(0, 28, LOG, w=4)
+    s += [B(-15, 28, 27, 31, 32, 31, 'oak_planks'), B(-15, 28, -11, -11, 32, 27, 'oak_planks'),
+          B(27, 28, -11, 31, 32, 27, 'oak_planks')]
+    s += [B(-15, 0, -11, -11, 3, 27, 'oak_planks'), B(27, 0, -11, 31, 3, 27, 'oak_planks')]   # trilhos baixos
+    s += [B(-11, 12, 6, -7, 18, 10, 'oak_planks'), B(23, 12, 6, 27, 18, 10, 'oak_planks')]     # mancais
+    s += [B(0, 0, -15, 16, 12, -10, 'oak_planks'), B(2, 1, -16, 14, 11, -15, 'machine/power_generator_front')]
+    cy, cz, r = 15, 8, 15
+    drum = []
+    for k in range(12):   # ripas do tambor, paralelas ao eixo
+        drum.append(B(-5, cy + r - 1, cz - 2.5, 21, cy + r + 1, cz + 2.5, 'oak_planks', rot=('x', k * 30, (8, cy, cz))))
+    for x0 in (-7, 21):   # aros dos lados, com raios até o eixo
+        for k in range(8):
+            drum.append(B(x0, cy + r - 1.5, cz - 6.5, x0 + 2, cy + r + 1.5, cz + 6.5, DARK, rot=('x', k * 45, (8, cy, cz))))
+        for k in range(4):
+            drum.append(B(x0 + 0.5, cy - r, cz - 1, x0 + 1.5, cy + r, cz + 1, IRON, rot=('x', k * 45, (8, cy, cz))))
+        drum.append(B(x0 - 0.5, cy - 2, cz - 2, x0 + 2.5, cy + 2, cz + 2, BRASS))
+    drum += [B(-11, cy - 1, cz - 1, -7, cy + 1, cz + 1, IRON), B(23, cy - 1, cz - 1, 27, cy + 1, cz + 1, IRON)]
+    bones = [('roda', (8, cy, cz), drum)]
     anims = {
         'idle': {'roda': {'rotation': kf((0, (0, 0, 0)), (2, (0, 0, 0)))}},
-        'working': {'roda': {'rotation': kf((0, (0, 0, 0)), (2.4, (0, 0, -360)))}},
-        'form': {'roda': {'rotation': kf((0, (0, 0, 45)), (0.4, (0, 0, 0)))}},
+        'working': {'roda': {'rotation': kf((0, (0, 0, 0)), (2.4, (-360, 0, 0)))}},
+        'form': {'roda': {'rotation': kf((0, (30, 0, 0)), (0.4, (0, 0, 0)))}},
         'done': {'roda': {'rotation': kf((0, (0, 0, 0)), (0.3, (0, 0, 0)))}},
     }
     return s, bones, anims
@@ -203,7 +206,9 @@ def charging_station():
                                             for x0 in (-15, 27) for z0 in (-15, 27)]
     s += lectern(5, 17, 'charging_station', house='stone_bricks')
     s += port_w(5, 21, -11, house='stone_bricks') + port_e(5, 21, 27, tex='machine/upgrade_port', house='stone_bricks') + port_back(1, 5, 21, 29, tex='axle_port', house='stone_bricks')
-    bones = [('brilho', (8, 22.5, 23), [B(5, 21.5, 21, 11, 23.5, 25, 'glow')])]
+    pad = [B(-5, 8, -5, 21, 8.5, -4, 'glow'), B(-5, 8, 20, 21, 8.5, 21, 'glow'),
+           B(-5, 8, -4, -4, 8.5, 20, 'glow'), B(20, 8, -4, 21, 8.5, 20, 'glow')]
+    bones = [('brilho', (8, 22.5, 23), [B(5, 21.5, 21, 11, 23.5, 25, 'glow')] + pad)]
     anims = {
         'idle': {'brilho': {'scale': kf((0, (0.6, 0.6, 0.6)), (2, (0.6, 0.6, 0.6)))}},
         'working': {'brilho': {'scale': kf((0, (0.8, 0.8, 0.8)), (0.4, (1.25, 1.25, 1.25)), (0.8, (0.8, 0.8, 0.8)))}},
@@ -499,25 +504,29 @@ def electrifier():
     return s, bones, glow_pulse('arco', 0.0, 1.0)
 
 
-def charger_coils(centers, y):
-    s, parts = [], []
-    for cx, cz in centers:
-        s += [B(cx - 4, y, cz - 4, cx + 4, y + 11, cz + 4, 'coil'), B(cx - 5, y + 11, cz - 5, cx + 5, y + 12, cz + 5, BRASS)]
-        parts.append(B(cx - 3, y + 12, cz - 3, cx + 3, y + 14, cz + 3, 'glow'))
+def charger_pads(slots, y, coil):
+    """Pastilhas de cobre onde os golems ficam (as vagas de dentro) e uma bobina que serve todas."""
+    cx, cz = coil
+    s = [B(cx - 4, y, cz - 4, cx + 4, y + 13, cz + 4, 'coil'), B(cx - 5, y + 13, cz - 5, cx + 5, y + 14, cz + 5, BRASS)]
+    parts = [B(cx - 3, y + 14, cz - 3, cx + 3, y + 16, cz + 3, 'glow')]
+    for px, pz in slots:
+        s.append(B(px - 6, y, pz - 6, px + 6, y + 0.5, pz + 6, 'cut_copper'))
+        parts += [B(px - 7, y + 0.5, pz - 7, px + 7, y + 1, pz - 6, 'glow'), B(px - 7, y + 0.5, pz + 6, px + 7, y + 1, pz + 7, 'glow'),
+                  B(px - 7, y + 0.5, pz - 6, px - 6, y + 1, pz + 6, 'glow'), B(px + 6, y + 0.5, pz - 6, px + 7, y + 1, pz + 6, 'glow')]
     return s, parts
 
 
 def charging_station_2():
     bx = bounds('charging_station_2')
     s = shell('charging_station_2') + rect_band(8, bx)
-    extra, parts = charger_coils([(-8, 8), (24, 8)], 8)
+    extra, parts = charger_pads([(-8, 8), (24, 8)], 8, (8, 8))
     return s + extra, [('brilho', (8, 21, 8), parts)], glow_pulse('brilho')
 
 
 def charging_station_4():
     bx = bounds('charging_station_4')
     s = shell('charging_station_4') + rect_band(8, bx)
-    extra, parts = charger_coils([(-8, -8), (24, -8), (-8, 24), (24, 24)], 8)
+    extra, parts = charger_pads([(-8, -8), (24, -8), (-8, 24), (24, 24)], 8, (8, 8))
     return s + extra, [('brilho', (8, 21, 8), parts)], glow_pulse('brilho')
 
 
@@ -542,9 +551,9 @@ def dimensional_portal():
     s = shell('dimensional_portal') + rect_band(-8, bx)
     parts = [B(-16, 8, -8.5, 32, 24, -7.5, 'portal'), B(-16, 8, 23.5, 32, 24, 24.5, 'portal')]
     anims = {
-        'idle': {'portal': {'scale': kf((0, (1, 0.2, 1)), (2, (1, 0.2, 1)))}},
-        'working': {'portal': {'scale': kf((0, (0.95, 0.95, 1)), (0.8, (1, 1, 1)), (1.6, (0.95, 0.95, 1)))}},
-        'form': {'portal': {'scale': kf((0, (1, 0, 1)), (0.4, (1, 0.2, 1)))}},
+        'idle': {'portal': {'scale': kf((0, (1, 1, 1)), (1.5, (0.97, 0.97, 1)), (3.0, (1, 1, 1)))}},
+        'working': {'portal': {'scale': kf((0, (1, 1, 1)), (0.4, (0.95, 0.95, 1)), (0.8, (1, 1, 1)))}},
+        'form': {'portal': {'scale': kf((0, (0, 0, 1)), (0.4, (1, 1, 1)))}},
         'done': {'portal': {'scale': kf((0, (1, 1, 1)), (0.15, (1.03, 1.08, 1)), (0.3, (1, 1, 1)))}},
     }
     return s, [('portal', (8, 16, 8), parts)], anims
@@ -561,13 +570,16 @@ def advanced_miner():
 def distant_transport():
     bx = bounds('distant_transport')
     s = shell('distant_transport', skip=('minecraft:white_wool',)) + rect_band(-8, bx)
-    s += [B(5, -8, 5, 11, 26, 11, 'oak_log'), B(3, 22, 3, 13, 24, 13, BRASS)]
-    rope = [B(x, 24, z, x + 1, 30, z + 1, DARK) for x in (-12, 28) for z in (-12, 28)]
-    balloon = [B(-15, 30, -15, 31, 39, 31, 'wool'), B(-11, 39, -11, 27, 40, 27, 'wool'), B(-16, 33, -16, 32, 34, 32, BRASS)]
+    s += [B(5, -8, 5, 11, 8, 11, 'oak_log'), B(3, 6, 3, 13, 8, 13, BRASS)]
+    # balão cheio: a camada de cima inteira (3x3) e o pescoço no meio da camada 2, onde ficam os blocos de lã
+    balloon = [B(-15, 25, -15, 31, 39, 31, 'wool'), B(-12, 39, -12, 28, 40, 28, 'wool'),
+               B(-12, 24, -12, 28, 25, 28, 'wool'), B(-16, 30, -16, 32, 32, 32, BRASS),
+               B(1, 9, 1, 15, 24, 15, 'wool'), B(0, 8, 0, 16, 10, 16, BRASS)]
+    rope = []
     anims = {
-        'idle': {'balao': {'position': kf((0, (0, 0, 0)), (1.5, (0, 1, 0)), (3.0, (0, 0, 0)))}},
-        'working': {'balao': {'position': kf((0, (0, 0, 0)), (0.7, (0, 2, 0)), (1.4, (0, 0, 0)))}},
-        'form': {'balao': {'position': kf((0, (0, -6, 0)), (0.4, (0, 0, 0)))}},
+        'idle': {'balao': {'position': kf((0, (0, 0, 0)), (1.5, (0, 0.5, 0)), (3.0, (0, 0, 0)))}},
+        'working': {'balao': {'position': kf((0, (0, 0, 0)), (0.7, (0, 1, 0)), (1.4, (0, 0, 0)))}},
+        'form': {'balao': {'position': kf((0, (0, -4, 0)), (0.4, (0, 0, 0)))}},
         'done': {'balao': {'position': kf((0, (0, 0, 0)), (0.3, (0, 0, 0)))}},
     }
     return s, [('balao', (8, 30, 8), rope + balloon)], anims
