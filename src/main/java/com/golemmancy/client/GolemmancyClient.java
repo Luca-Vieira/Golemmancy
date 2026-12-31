@@ -2,6 +2,7 @@ package com.golemmancy.client;
 
 import com.golemmancy.Golemmancy;
 import com.golemmancy.client.render.AnimatedStructureRenderer;
+import com.golemmancy.client.render.GolemPartAdjustments;
 import com.golemmancy.client.render.ClayGolemRenderer;
 import com.golemmancy.client.render.CopperGolemRenderer;
 import com.golemmancy.client.render.FleshBlobRenderer;
@@ -73,6 +74,7 @@ public class GolemmancyClient {
         modEventBus.addListener(GolemmancyClient::registerModels);
         modEventBus.addListener(GolemPartModels::onModelsBaked);
         modEventBus.addListener(GolemmancyClient::registerScreens);
+        modEventBus.addListener(GolemPartAdjustments::register);
         modEventBus.addListener(GolemmancyClient::registerClientExtensions);
         modEventBus.addListener(StructurePartModel::wrapModels);
         modEventBus.addListener(FormedStructureModel::wrapModels);

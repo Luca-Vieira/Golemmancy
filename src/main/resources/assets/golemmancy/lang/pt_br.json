@@ -1154,5 +1154,10 @@
   "golemmancy.progress.mother_assembler": "Montar o Montador da Golem Mãe",
   "golemmancy.progress.mother_assembler.hint": "4 estágios que juntam todas as linhas de produção",
   "golemmancy.progress.mother_defeated": "Derrotar a Golem Mãe",
-  "golemmancy.progress.mother_defeated.hint": "Só golems podem vencê-la"
+  "golemmancy.progress.mother_defeated.hint": "Só golems podem vencê-la",
+  "golemmancy.message.structure_rotated": "Forma girada: frente para o %s",
+  "golemmancy.direction.north": "norte",
+  "golemmancy.direction.south": "sul",
+  "golemmancy.direction.east": "leste",
+  "golemmancy.direction.west": "oeste"
 }

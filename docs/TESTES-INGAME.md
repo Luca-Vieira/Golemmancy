@@ -1138,6 +1138,20 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 
 **Observação:**
 
+## Girar estruturas e ajustar peças (31/12)
+
+### G.1 Girar a forma com a Batuta
+- Coloque um controlador (ex.: Fornão) e clique nele com a Batuta antes de montar.
+- A forma gira 90° a cada clique; o holograma e a mensagem ("frente para o leste") acompanham.
+- Construa na posição nova e monte normalmente.
+
+**Observação:**
+
+### G.2 Peças ajustadas à mão
+- Depois de ajustar as peças no Blockbench (ver `art/README.md`), confira no jogo se cada peça ficou onde você deixou, parada e andando.
+
+**Observação:**
+
 ## Modelos montados das estruturas (31/12)
 
 ### M.1 Os 11 modelos novos

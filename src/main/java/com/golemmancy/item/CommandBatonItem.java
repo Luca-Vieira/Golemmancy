@@ -54,12 +54,37 @@ public class CommandBatonItem extends Item {
     /**
      * Roda antes do baú abrir: assim clicar num baú com a Batuta marca o baú em vez de abrir a tela dele.
      */
+    /**
+     * Gira 90° (sentido horário, visto de cima) a frente de um controlador ainda não montado. A forma da
+     * estrutura e o holograma do que falta acompanham a frente. Devolve false se não havia o que girar.
+     */
+    public static boolean rotateStructure(Level level, BlockPos pos, @javax.annotation.Nullable Player player) {
+        if (!(level.getBlockEntity(pos) instanceof StationControllerBlockEntity station) || station.isFormed()) return false;
+        var state = level.getBlockState(pos);
+        if (!state.hasProperty(com.golemmancy.structure.StationControllerBlock.FACING)) return false;
+        Direction facing = state.getValue(com.golemmancy.structure.StationControllerBlock.FACING).getClockWise();
+        level.setBlock(pos, state.setValue(com.golemmancy.structure.StationControllerBlock.FACING, facing), 3);
+        level.playSound(null, pos, SoundEvents.ITEM_FRAME_ROTATE_ITEM, SoundSource.BLOCKS, 0.8F, 1.0F);
+        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            station.sendProblems(serverPlayer);
+            player.displayClientMessage(Component.translatable("golemmancy.message.structure_rotated",
+                    Component.translatable("golemmancy.direction." + facing.getSerializedName())), true);
+        }
+        return true;
+    }
+
     @Override
     public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
         Player player = context.getPlayer();
         if (player == null) return InteractionResult.PASS;
+
+        // Controlador ainda não montado: a Batuta gira a forma 90° (em qualquer modo).
+        if (level.getBlockEntity(pos) instanceof StationControllerBlockEntity unformed && !unformed.isFormed()) {
+            if (!level.isClientSide) rotateStructure(level, pos, player);
+            return InteractionResult.SUCCESS;
+        }
 
         BatonMode mode = ModDataComponents.batonMode(stack);
         if (mode == BatonMode.COPY) {

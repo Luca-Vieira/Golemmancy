@@ -38,6 +38,23 @@ public class ProgressGameTests {
         helper.succeed();
     }
 
+    /** A Batuta gira a frente de um controlador ainda não montado (a forma e o holograma acompanham). */
+    @GameTest(template = SMALL)
+    public static void batonRotatesUnformedStructure(GameTestHelper helper) {
+        BlockPos rel = new BlockPos(3, 2, 3);
+        helper.setBlock(rel, com.golemmancy.registry.ModBlocks.GREAT_FURNACE.get().defaultBlockState()
+                .setValue(com.golemmancy.structure.StationControllerBlock.FACING, net.minecraft.core.Direction.NORTH));
+        BlockPos abs = helper.absolutePos(rel);
+        helper.assertTrue(com.golemmancy.item.CommandBatonItem.rotateStructure(helper.getLevel(), abs, null),
+                "a Batuta não girou o controlador");
+        var facing = helper.getLevel().getBlockState(abs).getValue(com.golemmancy.structure.StationControllerBlock.FACING);
+        helper.assertTrue(facing == net.minecraft.core.Direction.EAST, "frente esperada leste, veio " + facing);
+        helper.setBlock(rel.above(), net.minecraft.world.level.block.Blocks.STONE);
+        helper.assertFalse(com.golemmancy.item.CommandBatonItem.rotateStructure(helper.getLevel(), abs.above(), null),
+                "girou um bloco que não é controlador");
+        helper.succeed();
+    }
+
     /** Todo objetivo aponta para um golem, estrutura ou peça que existe, e os pré-requisitos existem. */
     @GameTest(template = SMALL)
     public static void everyMilestoneTriggerExists(GameTestHelper helper) {

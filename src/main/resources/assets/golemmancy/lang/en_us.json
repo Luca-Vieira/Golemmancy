@@ -1154,5 +1154,10 @@
   "golemmancy.progress.mother_assembler": "Build the Mother Golem Assembler",
   "golemmancy.progress.mother_assembler.hint": "4 stages joining every production line",
   "golemmancy.progress.mother_defeated": "Defeat the Mother Golem",
-  "golemmancy.progress.mother_defeated.hint": "Only golems can beat her"
+  "golemmancy.progress.mother_defeated.hint": "Only golems can beat her",
+  "golemmancy.message.structure_rotated": "Shape rotated: front facing %s",
+  "golemmancy.direction.north": "north",
+  "golemmancy.direction.south": "south",
+  "golemmancy.direction.east": "east",
+  "golemmancy.direction.west": "west"
 }

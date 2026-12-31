@@ -1,6 +1,7 @@
 package com.golemmancy.client.render;
 
 import java.util.List;
+import java.util.Map;
 
 import javax.annotation.Nullable;
 
@@ -146,8 +147,12 @@ public class HumanoidGolemRenderer<T extends BaseGolem> extends EntityRenderer<T
 
         Layout l = layout;
         Block material = skin != null ? golem.getMaterialBlock() : null;
+        Map<Item, GolemPartAdjustments.Adjust> adjust = GolemPartAdjustments.forGolem(l.folder());
         if (!legsPart.isEmpty()) {
+            poseStack.pushPose();
+            adjust(poseStack, adjust, legsPart, 8, 0, 8);
             renderModel(poseStack, vertices, GolemPartModels.forPart(legsPart.getItem()), packedLight, overlay);
+            poseStack.popPose();
         } else {
             renderPart(poseStack, vertices, bodyQuads(leftLeg, material), l.leftLegX(), l.legPivotY(), 8, legSwing, 0, packedLight, overlay);
             renderPart(poseStack, vertices, bodyQuads(rightLeg, material), 16 - l.leftLegX(), l.legPivotY(), 8, -legSwing, 0, packedLight, overlay);
@@ -164,15 +169,16 @@ public class HumanoidGolemRenderer<T extends BaseGolem> extends EntityRenderer<T
             pivot(poseStack, l.leftArmX(), l.armPivotY(), 8, leftArmSwing + useArm, 0);
             poseStack.translate(l.leftArmX() / 16.0, handY() / 16.0, 0.5);
             poseStack.mulPose(Axis.XP.rotation(-leftArmSwing));
+            adjust(poseStack, adjust, armsPart, 0, 0, 0);
             renderModel(poseStack, vertices, GolemPartModels.forPart(armsPart.getItem()), packedLight, overlay);
             poseStack.popPose();
         } else if (holdsArmsPart) {
             // O cesto fica na frente do peito, entre as mãos.
-            renderOffset(poseStack, vertices, armsPart, l.armsPart()[0], l.armsPart()[1], l.armsPart()[2], packedLight, overlay);
+            renderOffset(poseStack, vertices, armsPart, adjust, l.armsPart()[0], l.armsPart()[1], l.armsPart()[2], packedLight, overlay);
         }
         if (!corePart.isEmpty()) {
             // A placa fica presa no peito.
-            renderOffset(poseStack, vertices, corePart, l.corePart()[0], l.corePart()[1], l.corePart()[2], packedLight, overlay);
+            renderOffset(poseStack, vertices, corePart, adjust, l.corePart()[0], l.corePart()[1], l.corePart()[2], packedLight, overlay);
         }
 
         // Cabeça + cérebro (chapéu) giram juntos, seguindo o olhar.
@@ -182,6 +188,7 @@ public class HumanoidGolemRenderer<T extends BaseGolem> extends EntityRenderer<T
         GolemPartModels.render(poseStack, vertices, bodyQuads(head, material), packedLight, overlay);
         if (!headPart.isEmpty()) {
             poseStack.translate(0.0, 6 / 16.0, 0.0);
+            adjust(poseStack, adjust, headPart, 8, 0, 8);
             renderModel(poseStack, vertices, GolemPartModels.forPart(headPart.getItem()), packedLight, overlay);
         }
         poseStack.popPose();
@@ -240,11 +247,20 @@ public class HumanoidGolemRenderer<T extends BaseGolem> extends EntityRenderer<T
 
     /** Desenha a peça encaixada deslocada (em pixels) da posição do corpo. */
     private static void renderOffset(PoseStack poseStack, VertexConsumer vertices, ItemStack part,
+                                     Map<Item, GolemPartAdjustments.Adjust> adjust,
                                      float x, float y, float z, int light, int overlay) {
         poseStack.pushPose();
         poseStack.translate(x / 16.0, y / 16.0, z / 16.0);
+        adjust(poseStack, adjust, part, 8, 0, 8);
         renderModel(poseStack, vertices, GolemPartModels.forPart(part.getItem()), light, overlay);
         poseStack.popPose();
+    }
+
+    /** Ajuste fino feito à mão para esta peça neste golem (se houver), em volta do ponto de encaixe. */
+    private static void adjust(PoseStack poseStack, Map<Item, GolemPartAdjustments.Adjust> adjust, ItemStack part,
+                               float px, float py, float pz) {
+        GolemPartAdjustments.Adjust a = GolemPartAdjustments.get(adjust, part.getItem());
+        if (a != null) a.apply(poseStack, px, py, pz);
     }
 
     private static void pivot(PoseStack poseStack, float x, float y, float z, float pitch, float yaw) {

@@ -22,6 +22,23 @@ Tudo o que é desenhado para o jogo tem a fonte aqui. Os PNGs e os JSONs em `src
 
 ## Comandos
 
+**Ajustar as peças nos golems à mão (Blockbench):**
+
+1. Gerar os arquivos (um por golem, com o corpo e todas as peças já encaixadas), em `run/rig/`:
+
+```powershell
+python art/tools/rig_export.py --vanilla <pasta assets/minecraft extraída do jogo>
+```
+
+2. Abrir `run/rig/<golem>.bbmodel` no Blockbench. Cada peça é uma pasta no painel da esquerda, agrupada por encaixe (cabeça, na mão, nos braços, coração, pernas); só a primeira de cada encaixe aparece, as outras estão com o olho fechado. Abra o olho da peça, selecione a **pasta** dela, mova e gire. Salve com Ctrl+S.
+3. Gravar os ajustes no mod (`golem_part_offsets.json`, lido pelo jogo ao carregar):
+
+```powershell
+python art/tools/rig_import.py
+```
+
+O golem de lã (balão) não entra: ele tem desenho próprio.
+
 Blocos (texturas em `textures/block/machine/` e os modelos de bloco apontando para elas; a prancha sai em `art/previews/blocks_v2.png`):
 
 ```powershell

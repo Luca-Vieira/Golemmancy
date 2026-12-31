@@ -424,6 +424,7 @@ Vale para todas as estruturas do mod (§8.3). Muitas formas ainda são provisór
     - Âmbar/laranja = porto de rotação faltando.
     - Roxo = porto de upgrade faltando.
     - Vermelho = bloco no caminho.
+  - 🔨 **Girar a forma:** clique com a **Batuta** (qualquer modo) no controlador **ainda não montado** gira a forma 90° no sentido horário; o holograma do que falta acompanha na hora e a mensagem diz para onde ficou a frente. Montada, a estrutura não gira (desmonte primeiro). Por isso o operador é atribuído com a Batuta depois de montar.
   - **Construir sozinho:** **Shift + clique** com a mão vazia no controlador preenche os lugares vazios com os blocos do inventário (de graça no criativo) e depois tenta montar. Blocos no caminho não são quebrados; se faltar item, a mensagem diz quais e quantos.
 - **Montada:** os blocos da casca viram "peças" com a mesma cara. Quebrar qualquer bloco desmonta tudo, e os outros voltam a ser os blocos originais.
 - **Modelo montado (Blockbench):** a estrutura pode ganhar um modelo único que aparece quando ela monta.
