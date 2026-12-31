@@ -697,6 +697,17 @@ Cada upgrade tem **o mesmo papel em todo lugar**. A tela de cada estrutura tem u
   - na Colheita, muita matéria-prima crua parada nos baús;
   - na Oficina, golems demais para dar corda à mão.
 
+### 11.3 Aba Progresso do Livro 🔨
+
+- ✅ Decidido em 31/12/2026: **objetivos que se marcam sozinhos**, sem recompensa, só para guiar.
+- O Livro tem 3 abas: **Guia**, **Progresso** e **Pesquisa**.
+- A aba Progresso mostra **33 objetivos em 7 linhas (as eras do §11.2)**, ligados por linhas:
+  - verde = feito; **dourado piscando = próximo passo** (pré-requisitos feitos); escuro = ainda trancado;
+  - passar o mouse mostra o que fazer e o que falta antes;
+  - o rodapé diz o próximo passo.
+- Os objetivos se marcam quando: um golem daquele tipo entra no mundo, a estrutura monta, a peça é encaixada, a primeira pesquisa termina, a Golem Mãe cai. Vale para o mundo todo (como a pesquisa) e avisa no chat.
+- A lista fica no código em `ProgressMilestones`.
+
 ---
 
 ## 12. 💡 Linhas de produção (exemplos)

@@ -1130,6 +1130,14 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 
 **Observação:**
 
+### C.4 Aba Progresso do Livro
+- Abra o Livro de Golemancia: há 3 abas (Guia, Progresso, Pesquisa).
+- Num mundo novo, o primeiro objetivo ("Despertar um golem de palha") pisca em dourado. Desperte o golem: ele fica verde e aparece "Progresso: ..." no chat.
+- Encaixe o Cesto e o Plantador, monte o Fornão: cada objetivo se marca e o próximo passa a piscar.
+- Passe o mouse num objetivo trancado: a dica diz o que falta antes.
+
+**Observação:**
+
 ## Reforma Visual — Blocos
 
 ### B.1 Blocos novos

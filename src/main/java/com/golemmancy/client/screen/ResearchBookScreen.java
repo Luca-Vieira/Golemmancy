@@ -1,5 +1,7 @@
 package com.golemmancy.client.screen;
 
+import com.golemmancy.progress.ProgressSavedData;
+import com.golemmancy.progress.ProgressMilestones;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -80,6 +82,7 @@ public class ResearchBookScreen extends Screen {
 
     private SteampunkButton guideTabBtn;
     private SteampunkButton treeTabBtn;
+    private SteampunkButton progressTabBtn;
     private SteampunkButton scrollUpBtn;
     private SteampunkButton scrollDownBtn;
     private SteampunkButton prevChapterBtn;
@@ -101,12 +104,17 @@ public class ResearchBookScreen extends Screen {
         int top = (height - PANEL_H) / 2;
 
         guideTabBtn = addRenderableWidget(SteampunkButton.tab(
-                left + 8, top + 6, 146, 17,
+                left + 8, top + 6, 104, 17,
                 Component.translatable("golemmancy.screen.book.tab_guide"),
                 b -> switchTab(0)));
 
+        progressTabBtn = addRenderableWidget(SteampunkButton.tab(
+                left + 116, top + 6, 104, 17,
+                progressTabLabel(),
+                b -> switchTab(2)));
+
         treeTabBtn = addRenderableWidget(SteampunkButton.tab(
-                left + 158, top + 6, 174, 17,
+                left + 224, top + 6, 108, 17,
                 treeTabLabel(),
                 b -> switchTab(1)));
 
@@ -133,6 +141,13 @@ public class ResearchBookScreen extends Screen {
         int done = ResearchSavedData.getClientCompleted().size();
         int total = ResearchNodes.all().size();
         return Component.translatable("golemmancy.screen.book.tab_tree", done, total);
+    }
+
+    private Component progressTabLabel() {
+        int done = 0;
+        java.util.Set<String> d = ProgressSavedData.getClientDone();
+        for (ProgressMilestones.Milestone m : ProgressMilestones.all()) if (d.contains(m.id())) done++;
+        return Component.translatable("golemmancy.screen.book.tab_progress", done, ProgressMilestones.all().size());
     }
 
     private void switchTab(int tab) {
@@ -162,6 +177,11 @@ public class ResearchBookScreen extends Screen {
             treeTabBtn.active = activeTab != 1;
             treeTabBtn.setSelected(activeTab == 1);
             treeTabBtn.setMessage(treeTabLabel());
+        }
+        if (progressTabBtn != null) {
+            progressTabBtn.active = activeTab != 2;
+            progressTabBtn.setSelected(activeTab == 2);
+            progressTabBtn.setMessage(progressTabLabel());
         }
         boolean isGuide = activeTab == 0;
         boolean showScroll = isGuide && maxScrollLine > 0;
@@ -230,6 +250,8 @@ public class ResearchBookScreen extends Screen {
 
         if (activeTab == 0) {
             renderGuideTab(graphics, left, top, mouseX, mouseY);
+        } else if (activeTab == 2) {
+            renderProgressTab(graphics, left, top, mouseX, mouseY);
         } else {
             renderTreeTab(graphics, left, top, mouseX, mouseY);
         }
@@ -397,6 +419,109 @@ public class ResearchBookScreen extends Screen {
 
         if (hovered != null) {
             renderNodeTooltip(graphics, hovered, completed, mouseX, mouseY);
+        }
+    }
+
+    // ---------------------------------------------------------------- aba Progresso
+
+    private static final int PNODE = 20;
+    private static final int PCOL = 36;
+    private static final int PROW = 23;
+    private static final int PX0 = 74;
+
+    private static int pnx(int left, ProgressMilestones.Milestone m) {
+        return left + PX0 + m.col() * PCOL;
+    }
+
+    private static int pny(int top, ProgressMilestones.Milestone m) {
+        return top + 33 + m.era() * PROW;
+    }
+
+    /** Objetivos por era que se marcam sozinhos; o próximo passo pisca em dourado. */
+    private void renderProgressTab(GuiGraphics graphics, int left, int top, int mouseX, int mouseY) {
+        java.util.Set<String> done = ProgressSavedData.getClientDone();
+        SteampunkUi.drawInsetBox(graphics, left + 7, top + 29, PANEL_W - 14, 165);
+
+        for (int era = 0; era < ProgressMilestones.ERAS; era++) {
+            int ry = top + 33 + era * PROW;
+            ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.progress.era." + (era + 1)),
+                    left + 12, ry + 6, 58, 0xFFE6C78A, true);
+        }
+
+        // Ligações: dentro da era, uma linha reta; entre eras, desce e segue até o objetivo.
+        for (ProgressMilestones.Milestone m : ProgressMilestones.all()) {
+            int x = pnx(left, m);
+            int y = pny(top, m) + PNODE / 2;
+            for (String pid : m.prereqs()) {
+                ProgressMilestones.Milestone p = ProgressMilestones.byId(pid);
+                if (p == null) continue;
+                int color = done.contains(pid) ? 0xFF4FA35A : 0xFF6B5232;
+                int px = pnx(left, p);
+                int py = pny(top, p);
+                if (p.era() == m.era()) {
+                    graphics.fill(px + PNODE, y, x, y + 1, color);
+                } else {
+                    int cx = px + PNODE / 2;
+                    graphics.fill(cx, py + PNODE, cx + 1, y, color);
+                    if (x > cx) graphics.fill(cx, y, x, y + 1, color);
+                    else if (x + PNODE < cx) graphics.fill(x + PNODE, y, cx + 1, y + 1, color);
+                }
+            }
+        }
+
+        boolean blink = (System.currentTimeMillis() / 500L) % 2L == 0L;
+        ProgressMilestones.Milestone hovered = null;
+        ProgressMilestones.Milestone next = null;
+        for (ProgressMilestones.Milestone m : ProgressMilestones.all()) {
+            int x = pnx(left, m);
+            int y = pny(top, m);
+            boolean isDone = done.contains(m.id());
+            boolean available = !isDone && m.isAvailable(done);
+            if (available && next == null) next = m;
+            boolean over = mouseX >= x && mouseX < x + PNODE && mouseY >= y && mouseY < y + PNODE;
+            if (over) hovered = m;
+            int border = over ? SteampunkUi.BG_FRAME_HIGHLIGHT
+                    : isDone ? 0xFF7BE082 : available ? (blink ? 0xFFFFD25A : 0xFFB8862F) : 0xFF4A4038;
+            graphics.fill(x - 1, y - 1, x + PNODE + 1, y + PNODE + 1, border);
+            graphics.fillGradient(x, y, x + PNODE, y + PNODE,
+                    isDone ? 0xFF2F7A38 : available ? 0xFF5A4520 : 0xFF2B2623,
+                    isDone ? 0xFF1F5326 : available ? 0xFF3A2C14 : 0xFF221E1B);
+            graphics.renderFakeItem(m.iconStack(), x + 2, y + 2);
+            if (!isDone && !available) {
+                graphics.pose().pushPose();
+                graphics.pose().translate(0, 0, 200);
+                graphics.fill(x, y, x + PNODE, y + PNODE, 0xA0201A17);
+                graphics.pose().popPose();
+            }
+        }
+
+        Component footer = next == null
+                ? Component.translatable("golemmancy.screen.book.progress_all_done")
+                : Component.translatable("golemmancy.screen.book.progress_next", next.title(), next.hint());
+        ScreenText.drawFitted(graphics, font, footer, left + 10, top + 199, PANEL_W - 20, 0xFF7A4A10, false);
+        ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.book.progress_tip"),
+                left + 10, top + 210, PANEL_W - 20, SteampunkUi.PARCHMENT_MUTED, false);
+
+        if (hovered != null) {
+            boolean isDone = done.contains(hovered.id());
+            boolean available = hovered.isAvailable(done);
+            List<Component> tip = new ArrayList<>();
+            tip.add(hovered.title().copy().withStyle(isDone ? ChatFormatting.GREEN
+                    : available ? ChatFormatting.GOLD : ChatFormatting.GRAY));
+            tip.add(hovered.hint().copy().withStyle(ChatFormatting.GRAY));
+            if (isDone) {
+                tip.add(Component.translatable("golemmancy.screen.book.progress_done").withStyle(ChatFormatting.DARK_GREEN));
+            } else if (!available) {
+                StringBuilder pre = new StringBuilder();
+                for (String p : hovered.prereqs()) {
+                    ProgressMilestones.Milestone pm = ProgressMilestones.byId(p);
+                    if (pm == null || done.contains(p)) continue;
+                    if (!pre.isEmpty()) pre.append(", ");
+                    pre.append(pm.title().getString());
+                }
+                tip.add(Component.translatable("golemmancy.screen.book.prereq", pre.toString()).withStyle(ChatFormatting.RED));
+            }
+            graphics.renderComponentTooltip(font, tip, mouseX, mouseY);
         }
     }
 

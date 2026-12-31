@@ -462,6 +462,11 @@ public abstract class StationControllerBlockEntity extends BlockEntity implement
             }
         }
         formed = true;
+        if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            String path = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(getBlockState().getBlock()).getPath();
+            com.golemmancy.progress.ProgressSavedData.trigger(serverLevel,
+                    com.golemmancy.progress.ProgressMilestones.structureTrigger(path));
+        }
         formedModel = definition.formedModel();
         animatedModel = definition.animatedModel();
         Direction facing = rotation.rotate(Direction.NORTH);

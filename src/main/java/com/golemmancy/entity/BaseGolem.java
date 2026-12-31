@@ -727,6 +727,10 @@ public abstract class BaseGolem extends PathfinderMob {
     /** Troca a peça (guarda uma cópia de 1 item). */
     public void setPart(int index, ItemStack stack) {
         this.entityData.set(DATA_PARTS[index], stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1));
+        if (!stack.isEmpty() && level() instanceof ServerLevel serverLevel) {
+            com.golemmancy.progress.ProgressSavedData.trigger(serverLevel,
+                    "part:" + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath());
+        }
     }
 
     /** Sem cérebro o golem fica inerte: não pensa, não anda, não obedece. */

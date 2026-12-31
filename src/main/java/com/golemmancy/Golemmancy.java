@@ -80,6 +80,14 @@ public class Golemmancy {
         });
         // Entrega grátis o Livro Guia e de Pesquisa na primeira vez que o jogador entra no mundo.
         NeoForge.EVENT_BUS.addListener(Golemmancy::giveStarterGuideBook);
+        // Progresso do Livro: um golem que entra no mundo marca o ponto "despertar este golem".
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) -> {
+            if (event.getEntity() instanceof com.golemmancy.entity.BaseGolem golem
+                    && event.getLevel() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                com.golemmancy.progress.ProgressSavedData.trigger(serverLevel, "golem:"
+                        + net.minecraft.world.entity.EntityType.getKey(golem.getType()).getPath());
+            }
+        });
         // Caches estáticos do servidor: carregados ao abrir o mundo e zerados ao fechar. No jogo de um
         // jogador só, o mesmo programa abre vários mundos; nada de um mundo pode vazar para o outro.
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> ResearchSavedData.onServerStarted(event.getServer()));

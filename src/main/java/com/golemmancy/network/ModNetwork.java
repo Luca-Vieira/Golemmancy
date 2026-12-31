@@ -30,6 +30,8 @@ public final class ModNetwork {
                 (payload, context) -> context.enqueueWork(() -> StructureOverlay.setProblems(payload)));
         registrar.playToClient(ResearchSyncPayload.TYPE, ResearchSyncPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> ResearchSavedData.setClientCompleted(payload.completed())));
+        registrar.playToClient(ProgressSyncPayload.TYPE, ProgressSyncPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> com.golemmancy.progress.ProgressSavedData.setClientDone(payload.done())));
         registrar.playToServer(BatonModePayload.TYPE, BatonModePayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> CommandBatonItem.cycleMode(context.player(), payload.direction())));
         registrar.playToServer(BatonClearPayload.TYPE, BatonClearPayload.STREAM_CODEC,
@@ -122,6 +124,7 @@ public final class ModNetwork {
         event.getRelevantPlayers().forEach(player -> {
             PacketDistributor.sendToPlayer(player, payload);
             ResearchSavedData.get(player.serverLevel()).syncToPlayer(player);
+            com.golemmancy.progress.ProgressSavedData.get(player.serverLevel()).syncToPlayer(player);
         });
     }
 

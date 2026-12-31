@@ -118,6 +118,7 @@ public class ResearchSavedData extends SavedData {
 
     public boolean complete(MinecraftServer server, String id) {
         if (!completed.add(id)) return false;
+        com.golemmancy.progress.ProgressSavedData.trigger(server.overworld(), "research");
         serverBonuses = Bonuses.compute(completed);
         setDirty();
         syncToAll(server);

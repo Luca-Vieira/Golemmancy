@@ -277,6 +277,7 @@ public class MotherGolem extends PathfinderMob implements GeoEntity {
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, source, recentlyHit);
+        com.golemmancy.progress.ProgressSavedData.trigger(level, "mother_defeated");
         spawnAtLocation(new ItemStack(ModItems.LOVE_FOR_CHILDREN.get()));
 
         if (assemblerPos != null && level.getBlockEntity(assemblerPos) instanceof MotherAssemblerBlockEntity assembler) {
