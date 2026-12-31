@@ -1287,5 +1287,6 @@
   "golemmancy.dev.recipe.mode_short.slabs": "slabs",
   "golemmancy.dev.recipe.mode_short.overworld": "Overworld",
   "golemmancy.dev.recipe.mode_short.nether": "Nether",
-  "golemmancy.dev.recipe.mode_short.end": "End"
+  "golemmancy.dev.recipe.mode_short.end": "End",
+  "golemmancy.dev.wind_set": "Set the wind of %s golem(s) to %s%% (radius %s blocks)."
 }

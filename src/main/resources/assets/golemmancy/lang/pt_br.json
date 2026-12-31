@@ -1287,5 +1287,6 @@
   "golemmancy.dev.recipe.mode_short.slabs": "lajes",
   "golemmancy.dev.recipe.mode_short.overworld": "Overworld",
   "golemmancy.dev.recipe.mode_short.nether": "Nether",
-  "golemmancy.dev.recipe.mode_short.end": "End"
+  "golemmancy.dev.recipe.mode_short.end": "End",
+  "golemmancy.dev.wind_set": "Corda de %s golem(s) posta em %s%% (raio de %s blocos)."
 }

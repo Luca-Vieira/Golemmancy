@@ -8,6 +8,7 @@ import com.golemmancy.network.DevOpenPayload;
 import com.golemmancy.network.DevRecipePayload;
 import com.golemmancy.network.DevValuesSyncPayload;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -44,7 +45,34 @@ public final class DevAccess {
                             ctx.getSource().sendSuccess(() -> Component.translatable("golemmancy.dev.reloaded",
                                     DevValues.overrides().size()), true);
                             return 1;
-                        }))));
+                        }))
+                        // Para testar Carregadores sem esperar a corda acabar andando.
+                        .then(Commands.literal("wind")
+                                .then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
+                                        .executes(ctx -> windCommand(ctx.getSource(),
+                                                IntegerArgumentType.getInteger(ctx, "percent"), 16))
+                                        .then(Commands.argument("radius", IntegerArgumentType.integer(1, 128))
+                                                .executes(ctx -> windCommand(ctx.getSource(),
+                                                        IntegerArgumentType.getInteger(ctx, "percent"),
+                                                        IntegerArgumentType.getInteger(ctx, "radius"))))))));
+    }
+
+    private static int windCommand(CommandSourceStack src, int percent, int radius) {
+        int n = setWindNear(src.getLevel(), src.getPosition(), radius, percent);
+        src.sendSuccess(() -> Component.translatable("golemmancy.dev.wind_set", n, percent, radius), true);
+        return n;
+    }
+
+    /** Põe a corda dos golems num raio em {@code percent}% do máximo de cada um. Devolve quantos mudaram. */
+    public static int setWindNear(net.minecraft.server.level.ServerLevel level, net.minecraft.world.phys.Vec3 center,
+                                  int radius, int percent) {
+        var box = new net.minecraft.world.phys.AABB(center, center).inflate(radius);
+        int n = 0;
+        for (var golem : level.getEntitiesOfClass(com.golemmancy.entity.BaseGolem.class, box)) {
+            golem.setWind(golem.getMaxWind() * percent / 100);
+            n++;
+        }
+        return n;
     }
 
     public static void openValues(ServerPlayer player, String message) {

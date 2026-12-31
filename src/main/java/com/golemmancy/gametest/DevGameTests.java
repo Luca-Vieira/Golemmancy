@@ -236,4 +236,16 @@ public class DevGameTests {
         return DevRecipes.state(server).stream().filter(e -> e.id().equals(id.toString()))
                 .map(DevRecipes.Entry::status).findFirst().orElse("");
     }
+
+    /** {@code /golemmancy dev wind}: a corda dos golems por perto vai para a porcentagem pedida. */
+    @GameTest(template = "empty_7x4x7")
+    public static void devWindCommandSetsNearbyGolems(GameTestHelper helper) {
+        var golem = helper.spawn(com.golemmancy.registry.ModEntities.STRAW_GOLEM.get(), 3, 1, 3);
+        int n = com.golemmancy.dev.DevAccess.setWindNear(helper.getLevel(),
+                helper.absoluteVec(new net.minecraft.world.phys.Vec3(3.5, 1, 3.5)), 8, 10);
+        helper.assertTrue(n >= 1, "nenhum golem mudou");
+        helper.assertTrue(golem.getWind() == golem.getMaxWind() / 10, "corda " + golem.getWind() + " de " + golem.getMaxWind());
+        helper.assertTrue(golem.needsRecharge(), "golem com 10% não pede recarga");
+        helper.succeed();
+    }
 }
