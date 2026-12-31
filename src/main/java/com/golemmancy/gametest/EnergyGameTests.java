@@ -384,6 +384,33 @@ public class EnergyGameTests {
         });
     }
 
+    /**
+     * Corda de ponta a ponta, sem nenhuma rotação guardada no começo: o corredor gira a roda, a rotação passa
+     * pelas engrenagens até o carregador vazio e um golem quase sem corda recarrega só com essa rotação.
+     */
+    @GameTest(template = MEDIUM, timeoutTicks = 800)
+    public static void generatorAloneRechargesGolemThroughGearboxes(GameTestHelper helper) {
+        floor(helper, 11);
+        PowerGeneratorBlockEntity gen = buildGenerator(helper, new BlockPos(2, 2, 5));
+        ChargingStationBlockEntity charger = buildCharger(helper, new BlockPos(8, 2, 5));
+        for (int x = 2; x <= 8; x++) {
+            helper.setBlock(new BlockPos(x, 2, 8), ModBlocks.GEARBOX.get());
+        }
+        helper.assertTrue(charger.getRotation() == 0, "carregador devia começar vazio");
+
+        StrawGolem runner = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(2, 1, 4));
+        gen.replaceOperator(runner);
+        WoodGolem tired = helper.spawn(ModEntities.WOOD_GOLEM.get(), new BlockPos(8, 1, 3));
+        tired.setWind(1000);
+
+        helper.succeedWhen(() -> {
+            helper.assertTrue(tired.getWind() > 10000, "golem não recarregou só com a rotação do gerador: " + tired.getWind()
+                    + " (carregador=" + charger.getRotation() + ", gerador=" + gen.getBuffer() + ")");
+            Golemmancy.LOGGER.info("[teste] corda de ponta a ponta: golem recarregado no tick {} só com o gerador",
+                    helper.getTick());
+        });
+    }
+
     /** Golem ferido vai à Estação de Carregamento e se conserta consumindo ingrediente do próprio material (D101). */
     @GameTest(template = MEDIUM, timeoutTicks = 400)
     public static void hurtGolemsRepairWithOwnMaterial(GameTestHelper helper) {

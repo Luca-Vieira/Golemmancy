@@ -25,6 +25,23 @@ public class RotationPortBlockEntity extends BlockEntity {
         RotationNetwork.markTopologyDirty();
     }
 
+    /**
+     * Um porto que carrega (chunk que entra no mundo depois do gerador) ou sai do mundo muda quem está ligado
+     * a quem: avisa a rede para o gerador refazer a busca. Sem isso, um carregador numa chunk que carregou
+     * depois do gerador ficaria sem rotação até alguém mexer numa engrenagem.
+     */
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level != null && !level.isClientSide) RotationNetwork.markTopologyDirty();
+    }
+
+    @Override
+    public void onChunkUnloaded() {
+        super.onChunkUnloaded();
+        if (level != null && !level.isClientSide) RotationNetwork.markTopologyDirty();
+    }
+
     @Nullable
     public BlockPos getControllerPos() {
         return controllerPos;
