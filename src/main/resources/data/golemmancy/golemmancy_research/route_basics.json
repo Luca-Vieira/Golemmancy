@@ -21,5 +21,6 @@
   "work_ticks": 120,
   "bonus": {
     "carry": 2
-  }
+  },
+  "minigame": true
 }

@@ -115,6 +115,15 @@ public class HumanoidGolemRenderer<T extends BaseGolem> extends EntityRenderer<T
             float fall = Math.min(1.0F, Mth.sqrt((golem.deathTime + partialTick - 1.0F) / 20.0F * 1.6F));
             poseStack.mulPose(Axis.ZP.rotationDegrees(fall * 90.0F));
         }
+        // Animação de trabalho dentro de uma estrutura (D104): escolhida nos dados da forma.
+        com.golemmancy.entity.GolemWorkAnimation work = woundDown || golem.isRunningWheel()
+                ? com.golemmancy.entity.GolemWorkAnimation.NONE : golem.getWorkAnimation();
+        float time = golem.tickCount + partialTick;
+        if (work == com.golemmancy.entity.GolemWorkAnimation.SPIN) {
+            poseStack.mulPose(Axis.YP.rotationDegrees(time * 9.0F));
+        } else if (work == com.golemmancy.entity.GolemWorkAnimation.HOP) {
+            poseStack.translate(0.0, Math.abs(Mth.sin(time * 0.35F)) * 0.18, 0.0);
+        }
         // Os modelos vão de 0 a 16 pixels; centraliza no golem.
         poseStack.translate(-0.5, 0.0, -0.5);
 
@@ -123,7 +132,9 @@ public class HumanoidGolemRenderer<T extends BaseGolem> extends EntityRenderer<T
         if (woundDown) {
             legSwing = 0.0F;
         } else if (golem.isRunningWheel()) {
-            legSwing = Mth.cos((golem.tickCount + partialTick) * 0.7F) * 1.1F;
+            legSwing = Mth.cos(time * 0.7F) * 1.1F;
+        } else if (work == com.golemmancy.entity.GolemWorkAnimation.HOP) {
+            legSwing = Mth.cos(time * 0.35F) * 0.8F;
         } else {
             float walkPos = golem.walkAnimation.position(partialTick);
             float walkSpeed = Math.min(golem.walkAnimation.speed(partialTick), 1.0F);
@@ -141,6 +152,23 @@ public class HumanoidGolemRenderer<T extends BaseGolem> extends EntityRenderer<T
         boolean armsForward = carrying || holdsArmsPart;
         float leftArmSwing = armsForward ? 1.1F : -legSwing * 0.6F;
         float rightArmSwing = armsForward ? 1.1F : legSwing * 0.6F;
+        switch (work) {
+            case HAMMER -> {
+                // Um braço de cada vez sobe e desce com força.
+                leftArmSwing = 1.3F + Math.max(0.0F, Mth.sin(time * 0.32F)) * 1.4F;
+                rightArmSwing = 1.3F + Math.max(0.0F, -Mth.sin(time * 0.32F)) * 1.4F;
+            }
+            case HANDS -> {
+                // Braços à frente, mexendo rápido e alternado.
+                leftArmSwing = 1.15F + Mth.sin(time * 0.9F) * 0.22F;
+                rightArmSwing = 1.15F - Mth.sin(time * 0.9F) * 0.22F;
+            }
+            case SPIN -> {
+                leftArmSwing = 1.5F;
+                rightArmSwing = 1.5F;
+            }
+            default -> { }
+        }
 
         VertexConsumer vertices = buffers.getBuffer(Sheets.cutoutBlockSheet());
         int overlay = LivingEntityRenderer.getOverlayCoords(golem, 0.0F);

@@ -34,5 +34,6 @@
     "golems": [
       "golemmancy:stone_golem"
     ]
-  }
+  },
+  "minigame": true
 }

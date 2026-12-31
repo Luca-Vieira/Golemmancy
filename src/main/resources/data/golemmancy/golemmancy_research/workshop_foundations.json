@@ -26,5 +26,6 @@
     "golems": [
       "golemmancy:copper_golem"
     ]
-  }
+  },
+  "minigame": true
 }

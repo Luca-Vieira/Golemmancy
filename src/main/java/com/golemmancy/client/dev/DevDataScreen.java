@@ -53,11 +53,11 @@ public class DevDataScreen extends Screen {
     private static final Map<DevData.Tab, List<Field>> FIELDS = Map.of(
             DevData.Tab.RESEARCH, List.of(new Field("branch", Kind.TEXT), new Field("order", Kind.INT),
                     new Field("col", Kind.INT), new Field("row", Kind.INT), new Field("prereqs", Kind.LIST),
-                    new Field("samples", Kind.SAMPLES), new Field("work_ticks", Kind.INT), new Field("juice_mb", Kind.INT, "0"),
+                    new Field("samples", Kind.SAMPLES), new Field("work_ticks", Kind.INT), new Field("juice_mb", Kind.INT, "0"), new Field("minigame", Kind.TEXT, "0"),
                     new Field("bonus.station_speed", Kind.DEC, "0"), new Field("bonus.fluid_speed", Kind.DEC, "0"),
                     new Field("bonus.mining_speed", Kind.DEC, "0"), new Field("bonus.carry", Kind.INT, "0"),
                     new Field("bonus.combat_damage", Kind.DEC, "0"), new Field("unlocks.structures", Kind.LIST),
-                    new Field("unlocks.golems", Kind.LIST)),
+                    new Field("unlocks.golems", Kind.LIST), new Field("unlocks.features", Kind.LIST)),
             DevData.Tab.PROGRESS, List.of(new Field("order", Kind.INT), new Field("era", Kind.INT),
                     new Field("col", Kind.INT), new Field("prereqs", Kind.LIST), new Field("icon", Kind.TEXT),
                     new Field("triggers", Kind.LIST)),

@@ -28,5 +28,6 @@
     "structures": [
       "golemmancy:basic_miner"
     ]
-  }
+  },
+  "minigame": true
 }

@@ -65,7 +65,8 @@ public final class ResearchNodes {
      */
     public record Node(String id, String branchId, int col, int row, List<String> prereqs, List<Sample> samples,
                        int workTicks, int juiceMb, ResearchSavedData.Bonuses bonus,
-                       List<ResourceLocation> unlockStructures, List<ResourceLocation> unlockGolems) {
+                       List<ResourceLocation> unlockStructures, List<ResourceLocation> unlockGolems,
+                       List<String> unlockFeatures, boolean minigame) {
         public Branch branch() {
             Branch b = BRANCHES_BY_ID.get(branchId);
             return b != null ? b : new Branch(branchId, 99, 0x808080, ResourceLocation.withDefaultNamespace("air"));
@@ -170,15 +171,27 @@ public final class ResearchNodes {
         }
         List<ResourceLocation> structures = new ArrayList<>();
         List<ResourceLocation> golems = new ArrayList<>();
+        List<String> features = new ArrayList<>();
         if (json.has("unlocks")) {
             JsonObject u = GsonHelper.getAsJsonObject(json, "unlocks");
             for (JsonElement e : GsonHelper.getAsJsonArray(u, "structures", new JsonArray())) structures.add(ResourceLocation.parse(e.getAsString()));
             for (JsonElement e : GsonHelper.getAsJsonArray(u, "golems", new JsonArray())) golems.add(ResourceLocation.parse(e.getAsString()));
+            for (JsonElement e : GsonHelper.getAsJsonArray(u, "features", new JsonArray())) features.add(e.getAsString());
         }
         return new Node(id, GsonHelper.getAsString(json, "branch"), GsonHelper.getAsInt(json, "col", 0),
                 GsonHelper.getAsInt(json, "row", 0), List.copyOf(prereqs), List.copyOf(samples),
                 GsonHelper.getAsInt(json, "work_ticks", 120), GsonHelper.getAsInt(json, "juice_mb", 0), bonus,
-                List.copyOf(structures), List.copyOf(golems));
+                List.copyOf(structures), List.copyOf(golems), List.copyOf(features), readFlag(json, "minigame"));
+    }
+
+    /** {@code true}/{@code false} ou 1/0 (o editor de dev grava números). */
+    private static boolean readFlag(JsonObject json, String key) {
+        if (!json.has(key) || !json.get(key).isJsonPrimitive()) return false;
+        var p = json.getAsJsonPrimitive(key);
+        if (p.isBoolean()) return p.getAsBoolean();
+        if (p.isNumber()) return p.getAsInt() != 0;
+        String s = p.getAsString().trim();
+        return s.equalsIgnoreCase("true") || s.equals("1");
     }
 
     public static List<Branch> branches() {

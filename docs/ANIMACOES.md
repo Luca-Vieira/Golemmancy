@@ -85,6 +85,8 @@ O jogo escolhe a animação pelo **estado da estrutura**. Basta dar estes nomes 
     - `summon` (braços erguidos invocando reforços na Fase 2);
   - Textura: `assets/golemmancy/textures/entity/mother_golem.png` (`128×128`).
 
+- **Animações genéricas do operador 🔨 (D104):** além da corrida na roda, o golem operador tem 4 movimentos prontos (`hammer`, `hands`, `spin`, `hop`), feitos no código como as outras animações dos golems. Cada estrutura escolhe um no arquivo da forma (`"operator_animation"`), e o golem só se mexe enquanto ela trabalha. Custa quase nada: o servidor só manda o número da animação quando ela muda.
+
 ## 4. Regras de desempenho 🔨
 
 1. **Parte parada no Chunk Mesh (`formed_model`):** toda a carcaça de cada estrutura é desenhada pelo motor estático de chunks do Minecraft (**custo zero por quadro**).

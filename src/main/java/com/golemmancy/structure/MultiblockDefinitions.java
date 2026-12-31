@@ -130,7 +130,9 @@ public final class MultiblockDefinitions extends SimpleJsonResourceReloadListene
         });
         FormedModel formedModel = readFormedModel(id, json, blocks.keySet());
         AnimatedModel animatedModel = readAnimatedModel(id, json, blocks.keySet(), formedModel);
-        return new MultiblockDefinition(id, controller, entries, formedModel, animatedModel, operatorPart);
+        var operatorAnimation = com.golemmancy.entity.GolemWorkAnimation.byId(
+                GsonHelper.getAsString(json, "operator_animation", "none"));
+        return new MultiblockDefinition(id, controller, entries, formedModel, animatedModel, operatorPart, operatorAnimation);
     }
 
     /**

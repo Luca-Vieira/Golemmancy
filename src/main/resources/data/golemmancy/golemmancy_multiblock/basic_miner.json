@@ -30,5 +30,6 @@
     "model": "golemmancy:basic_miner",
     "scale": 1,
     "max_distance": 48
-  }
+  },
+  "operator_animation": "hammer"
 }

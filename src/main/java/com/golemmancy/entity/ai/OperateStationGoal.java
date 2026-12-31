@@ -59,6 +59,7 @@ public class OperateStationGoal extends Goal {
     public void stop() {
         golem.getNavigation().stop();
         golem.setRunningWheel(false);
+        golem.setWorkAnimation(com.golemmancy.entity.GolemWorkAnimation.NONE);
         golem.undock();
     }
 
@@ -93,6 +94,7 @@ public class OperateStationGoal extends Goal {
             return;
         }
         if (golem.position().distanceToSqr(spotCenter) > AT_SPOT_SQR) {
+            golem.setWorkAnimation(com.golemmancy.entity.GolemWorkAnimation.NONE);
             if (golem.getNavigation().isDone() && repathCooldown == 0) {
                 repathCooldown = REPATH_INTERVAL;
                 golem.getNavigation().moveTo(spotCenter.x, spotCenter.y, spotCenter.z, speed);
@@ -101,6 +103,9 @@ public class OperateStationGoal extends Goal {
         }
         if (!golem.getNavigation().isDone()) golem.getNavigation().stop();
         golem.getLookControl().setLookAt(Vec3.atCenterOf(station));
+        // No posto: faz a animação que a estrutura pede (nos dados) enquanto ela trabalha (bloco aceso).
+        var definition = controller != null && controller.isLitForAnimation() ? controller.getDefinition() : null;
+        golem.setWorkAnimation(definition != null ? definition.operatorAnimation() : com.golemmancy.entity.GolemWorkAnimation.NONE);
     }
 
     /** Vira o golem para a frente da estrutura (corpo e cabeça), como quem corre na roda. */

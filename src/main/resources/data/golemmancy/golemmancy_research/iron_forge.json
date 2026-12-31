@@ -28,5 +28,6 @@
     "structures": [
       "golemmancy:mob_trap"
     ]
-  }
+  },
+  "minigame": true
 }

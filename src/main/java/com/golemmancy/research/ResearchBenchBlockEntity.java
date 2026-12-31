@@ -52,7 +52,10 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
     public static final int DATA_TOTAL = 2;
     public static final int DATA_STATE = 3;
     public static final int DATA_JUICE = 4;
-    public static final int DATA_COUNT = 5;
+    /** Minigame (D102): 4 números com as casas do painel e 1 com entrada/saída. */
+    public static final int DATA_PUZZLE_ROW0 = 5;
+    public static final int DATA_PUZZLE_META = 9;
+    public static final int DATA_COUNT = 10;
     /** Tanque de suco da Bancada (as pesquisas pedem até 1.000 mB). */
     public static final int TANK_CAPACITY = 4000;
 
@@ -62,6 +65,8 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
     public static final int STATE_NEED_SAMPLES = 3;
     public static final int STATE_READY = 4;
     public static final int STATE_GOLEM_WORKING = 5;
+    /** Projeto com minigame: o jogador precisa ligar o circuito (os golems não pesquisam este). */
+    public static final int STATE_PUZZLE = 6;
 
     private final ItemStackHandler samples = new ItemStackHandler(SAMPLE_SLOTS) {
         @Override
@@ -119,6 +124,11 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
 
     private int selectedIndex = 0;
     private int progress;
+    /** Painel do minigame do projeto escolhido (nulo = projeto sem minigame ou ainda não gerado). */
+    @Nullable
+    private CircuitPuzzle puzzle;
+    /** Projeto para o qual o painel foi gerado. */
+    private String puzzleFor = "";
     private int uiState = STATE_SELECT;
     private int scanCooldown;
     private boolean hasResearcherNearby;
@@ -133,6 +143,9 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
                 case DATA_TOTAL -> node == null ? 100 : workTicks(node);
                 case DATA_STATE -> uiState;
                 case DATA_JUICE -> tank.getFluidAmount();
+                case DATA_PUZZLE_ROW0, DATA_PUZZLE_ROW0 + 1, DATA_PUZZLE_ROW0 + 2, DATA_PUZZLE_ROW0 + 3 ->
+                        puzzle == null ? 0 : puzzle.packRow(index - DATA_PUZZLE_ROW0);
+                case DATA_PUZZLE_META -> puzzle == null ? 0 : puzzle.packMeta();
                 default -> 0;
             };
         }
@@ -181,6 +194,8 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
         if (size == 0) return;
         this.selectedIndex = Math.floorMod(index, size);
         this.progress = 0;
+        this.puzzle = null;
+        this.puzzleFor = "";
         setChanged();
     }
 
@@ -201,6 +216,8 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
         ResearchSavedData saved = ResearchSavedData.get(serverLevel);
         if (saved.isCompleted(node.id()) || !node.isUnlockedBy(saved.getCompleted())) return false;
         if (!hasAllSamples(node)) return false;
+        // Projeto com minigame: o botão só abre o painel (na tela); a pesquisa fecha ao ligar o circuito.
+        if (node.minigame()) return false;
 
         int step = Math.max(10, workTicks(node) / 10);
         progress += step;
@@ -210,6 +227,27 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
         }
         setChanged();
         return true;
+    }
+
+    /** Um clique numa casa do painel (gira 90°). Liga o circuito com as amostras prontas = pesquisa feita. */
+    public boolean rotatePuzzleTile(Player player, int cell) {
+        if (!(level instanceof ServerLevel serverLevel) || puzzle == null) return false;
+        ResearchNodes.Node node = getSelectedNode();
+        if (node == null || !node.minigame() || !node.id().equals(puzzleFor)) return false;
+        ResearchSavedData saved = ResearchSavedData.get(serverLevel);
+        if (saved.isCompleted(node.id()) || !node.isUnlockedBy(saved.getCompleted())) return false;
+        puzzle.rotate(cell);
+        serverLevel.playSound(null, worldPosition, SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.BLOCKS, 0.3F, 1.6F);
+        if (puzzle.isSolved() && hasAllSamples(node)) {
+            finishResearch(serverLevel, saved, node, player);
+        }
+        setChanged();
+        return true;
+    }
+
+    @Nullable
+    public CircuitPuzzle getPuzzle() {
+        return puzzle;
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, ResearchBenchBlockEntity bench) {
@@ -231,8 +269,18 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
             bench.progress = 0;
             return;
         }
+        if (node.minigame() && (bench.puzzle == null || !node.id().equals(bench.puzzleFor))) {
+            bench.puzzle = CircuitPuzzle.generate(serverLevel.random);
+            bench.puzzleFor = node.id();
+            bench.setChanged();
+        }
         if (!bench.hasAllSamples(node)) {
             bench.uiState = STATE_NEED_SAMPLES;
+            return;
+        }
+        if (node.minigame()) {
+            // O 1º projeto do ramo é do jogador: os golems só pesquisam sozinhos depois dele (D102).
+            bench.uiState = STATE_PUZZLE;
             return;
         }
 
@@ -338,6 +386,11 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
         tag.put("Tank", tank.writeToNBT(registries, new CompoundTag()));
         tag.putInt("Selected", selectedIndex);
         tag.putInt("Progress", progress);
+        if (puzzle != null) {
+            CompoundTag p = puzzle.save();
+            p.putString("For", puzzleFor);
+            tag.put("Puzzle", p);
+        }
     }
 
     @Override
@@ -347,6 +400,13 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
         if (tag.contains("Tank")) tank.readFromNBT(registries, tag.getCompound("Tank"));
         selectedIndex = Math.clamp(tag.getInt("Selected"), 0, Math.max(0, ResearchNodes.all().size() - 1));
         progress = tag.getInt("Progress");
+        puzzle = null;
+        puzzleFor = "";
+        if (tag.contains("Puzzle")) {
+            CompoundTag p = tag.getCompound("Puzzle");
+            puzzle = CircuitPuzzle.load(p);
+            puzzleFor = puzzle != null ? p.getString("For") : "";
+        }
     }
 
     /** Golems entregam apenas as amostras pedidas pelo projeto selecionado. */

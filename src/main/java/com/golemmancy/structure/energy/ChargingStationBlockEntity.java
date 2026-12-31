@@ -268,6 +268,75 @@ public class ChargingStationBlockEntity extends StationControllerBlockEntity imp
         }
     }
 
+    /** RF/FE que vale 1 de rotação (D112). Ajustável em {@code charger.rf_per_rotation}. */
+    public static final int RF_PER_ROTATION = 20;
+    /** Pedaço de RF que ainda não fechou 1 de rotação (não se perde entre ticks). */
+    private int rfRemainder;
+    private final net.neoforged.neoforge.energy.IEnergyStorage rfInput = new RfInput();
+
+    /**
+     * Entrada de RF/FE de outros mods pelos Portos de Rotação (D112): cada {@code charger.rf_per_rotation} RF vira
+     * 1 de rotação. Só funciona depois da pesquisa que libera o recurso {@code charger_rf} (nos dados).
+     */
+    public net.neoforged.neoforge.energy.IEnergyStorage getRfInput() {
+        return rfInput;
+    }
+
+    public boolean acceptsRf() {
+        return isFormed() && level != null
+                && com.golemmancy.research.ResearchLocks.isUnlocked(level,
+                        com.golemmancy.research.ResearchLocks.forFeature("charger_rf"));
+    }
+
+    private int rfPerRotation() {
+        return Math.max(1, com.golemmancy.dev.DevValues.getInt("charger.rf_per_rotation", RF_PER_ROTATION));
+    }
+
+    private class RfInput implements net.neoforged.neoforge.energy.IEnergyStorage {
+        @Override
+        public int receiveEnergy(int max, boolean simulate) {
+            if (max <= 0 || !acceptsRf()) return 0;
+            int per = rfPerRotation();
+            int room = getMaxRotation() - rotation;
+            if (room <= 0) return 0;
+            // RF que cabe: o que falta para encher, menos o pedaço já guardado.
+            long canTake = (long) room * per - rfRemainder;
+            int take = (int) Math.max(0, Math.min(max, canTake));
+            if (take <= 0 || simulate) return take;
+            int total = rfRemainder + take;
+            int rot = total / per;
+            rfRemainder = total % per;
+            if (rot > 0) receiveRotation(rot);
+            setChanged();
+            return take;
+        }
+
+        @Override
+        public int extractEnergy(int max, boolean simulate) {
+            return 0;
+        }
+
+        @Override
+        public int getEnergyStored() {
+            return rotation * rfPerRotation() + rfRemainder;
+        }
+
+        @Override
+        public int getMaxEnergyStored() {
+            return getMaxRotation() * rfPerRotation();
+        }
+
+        @Override
+        public boolean canExtract() {
+            return false;
+        }
+
+        @Override
+        public boolean canReceive() {
+            return acceptsRf();
+        }
+    }
+
     /** Recebe rotação de um Gerador; devolve quanto realmente coube. */
     public int receiveRotation(int amount) {
         int maxRot = getMaxRotation();
@@ -453,6 +522,7 @@ public class ChargingStationBlockEntity extends StationControllerBlockEntity imp
         super.saveAdditional(tag, registries);
         tag.put("Items", items.serializeNBT(registries));
         tag.putInt("Rotation", rotation);
+        tag.putInt("RfRemainder", rfRemainder);
     }
 
     @Override
@@ -460,5 +530,6 @@ public class ChargingStationBlockEntity extends StationControllerBlockEntity imp
         super.loadAdditional(tag, registries);
         if (tag.contains("Items")) items.deserializeNBT(registries, tag.getCompound("Items"));
         rotation = Math.clamp(tag.getInt("Rotation"), 0, getMaxRotation());
+        rfRemainder = Math.max(0, tag.getInt("RfRemainder"));
     }
 }

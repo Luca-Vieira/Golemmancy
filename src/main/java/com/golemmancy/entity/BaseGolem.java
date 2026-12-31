@@ -111,6 +111,9 @@ public abstract class BaseGolem extends PathfinderMob {
     /** Correndo na roda de um gerador (só para animar as pernas na tela). */
     private static final EntityDataAccessor<Boolean> DATA_RUNNING_WHEEL =
             SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.BOOLEAN);
+    /** Animação de trabalho dentro de uma estrutura (D104); só o desenho usa. */
+    private static final EntityDataAccessor<Byte> DATA_WORK_ANIM =
+            SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.BYTE);
     /** Buff permanente recebido na Montadora (0 = nenhum, 1 = Vigoroso: +25% corda e +20% vida). */
     private static final EntityDataAccessor<Integer> DATA_BOOST_TIER =
             SynchedEntityData.defineId(BaseGolem.class, EntityDataSerializers.INT);
@@ -671,6 +674,16 @@ public abstract class BaseGolem extends PathfinderMob {
         }
     }
 
+    public GolemWorkAnimation getWorkAnimation() {
+        return GolemWorkAnimation.byOrdinal(this.entityData.get(DATA_WORK_ANIM));
+    }
+
+    /** Troca a animação de trabalho; só manda para os jogadores quando muda. */
+    public void setWorkAnimation(GolemWorkAnimation anim) {
+        byte value = (byte) anim.ordinal();
+        if (this.entityData.get(DATA_WORK_ANIM) != value) this.entityData.set(DATA_WORK_ANIM, value);
+    }
+
     // ---------------------------------------------------------------- dentro de estruturas
 
     /** Ticks do pulo para dentro ou para fora de uma estrutura (roda do Gerador, vaga do Carregador). */
@@ -1027,6 +1040,7 @@ public abstract class BaseGolem extends PathfinderMob {
         builder.define(DATA_WIND, DEFAULT_MAX_WIND);
         builder.define(DATA_CHARGER, Optional.empty());
         builder.define(DATA_RUNNING_WHEEL, false);
+        builder.define(DATA_WORK_ANIM, (byte) 0);
         builder.define(DATA_BOOST_TIER, 0);
         builder.define(DATA_FLUID_ID, "");
         builder.define(DATA_FLUID_AMOUNT, 0);

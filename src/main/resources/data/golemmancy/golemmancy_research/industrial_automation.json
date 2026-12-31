@@ -31,6 +31,9 @@
   "unlocks": {
     "structures": [
       "golemmancy:electrifier"
+    ],
+    "features": [
+      "charger_rf"
     ]
   }
 }

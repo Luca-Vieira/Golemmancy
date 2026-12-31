@@ -48,9 +48,17 @@ public final class MultiblockDefinition {
     @Nullable private final FormedModel formedModel;
     @Nullable private final AnimatedModel animatedModel;
     @Nullable private final Item operatorPart;
+    private final com.golemmancy.entity.GolemWorkAnimation operatorAnimation;
 
     MultiblockDefinition(ResourceLocation id, Block controller, List<Entry> entries, @Nullable FormedModel formedModel,
                          @Nullable AnimatedModel animatedModel, @Nullable Item operatorPart) {
+        this(id, controller, entries, formedModel, animatedModel, operatorPart, com.golemmancy.entity.GolemWorkAnimation.NONE);
+    }
+
+    MultiblockDefinition(ResourceLocation id, Block controller, List<Entry> entries, @Nullable FormedModel formedModel,
+                         @Nullable AnimatedModel animatedModel, @Nullable Item operatorPart,
+                         com.golemmancy.entity.GolemWorkAnimation operatorAnimation) {
+        this.operatorAnimation = operatorAnimation;
         this.id = id;
         this.controller = controller;
         this.entries = List.copyOf(entries);
@@ -86,6 +94,11 @@ public final class MultiblockDefinition {
     @Nullable
     public AnimatedModel animatedModel() {
         return animatedModel;
+    }
+
+    /** Como o operador se mexe enquanto a estrutura trabalha (campo {@code operator_animation}, D104). */
+    public com.golemmancy.entity.GolemWorkAnimation operatorAnimation() {
+        return operatorAnimation;
     }
 
     /** Peça de braço que o golem operador precisa ter (nulo = qualquer golem com cérebro serve). */

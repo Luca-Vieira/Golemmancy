@@ -268,6 +268,12 @@ public abstract class StationControllerBlockEntity extends BlockEntity implement
     // ---------------------------------------------------------------- forma
 
     @Nullable
+    /** A estrutura está trabalhando agora (bloco aceso)? Usado pela animação do operador. */
+    public boolean isLitForAnimation() {
+        BlockState state = getBlockState();
+        return state.hasProperty(StationControllerBlock.LIT) && state.getValue(StationControllerBlock.LIT);
+    }
+
     public MultiblockDefinition getDefinition() {
         return MultiblockDefinitions.forController(getBlockState().getBlock());
     }

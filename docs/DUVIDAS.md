@@ -26,20 +26,6 @@ Cada dúvida tem um número (**D29**, **D88**...), que aparece no [`PLANO.md`](P
 
 **Resposta:**
 
-### D104. Animações dos habitats e da mobtrap
-Cada caso novo precisaria de uma animação própria, o que dá trabalho.
-- 💡 Ter um **conjunto de animações genéricas** (andar e pular, ficar parado batendo, mexer as mãos, girar) que cada receita escolhe por dados.
-- Casos especiais ganham animação própria só quando valer a pena.
-
-**Resposta:**
-
-### D112. Energia de outros mods
-O primeiro rascunho previa estações que convertem a energia de outros mods (FE/RF, rotação do Create, Source do Ars Nouveau) em corda. O plano novo fala só das engrenagens compatíveis com o Create.
-- Essas integrações continuam no plano?
-- Se sim, em que era?
-
-**Resposta:**
-
 ---
 
 ## Pendentes da rodada 1

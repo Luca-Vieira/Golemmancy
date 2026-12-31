@@ -259,6 +259,11 @@ public final class ModBlockEntities {
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, GOLEM_PORT.get(),
                 (port, side) -> side == null && port.getController() instanceof EnergyStockBlockEntity stock && stock.isFormed()
                         ? stock.getEnergyStorage() : null);
+        // Carregadores: RF/FE de cabos de outros mods entra pelos Portos de Rotação e vira rotação (D112).
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ROTATION_PORT.get(),
+                (port, side) -> port instanceof com.golemmancy.structure.energy.RotationPortLink link
+                        && link.getController() instanceof com.golemmancy.structure.energy.ChargingStationBlockEntity charger
+                        && charger.isFormed() ? charger.getRfInput() : null);
         // Upgrades de bloco único: também abastecidos só por golems (sem lado).
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, STRUCTURE_UPGRADE.get(),
                 (upgrade, side) -> side == null ? upgrade.getPortItemHandler() : null);

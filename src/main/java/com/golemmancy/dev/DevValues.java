@@ -124,6 +124,7 @@ public final class DevValues {
         add("wind.move_drain", "wind", Kind.DECIMAL, 1.0, 0, 10);
         add("charger.rate", "wind", Kind.INT, ChargingStationBlockEntity.CHARGE_RATE_ROTATION, 1, 1000);
         add("charger.wind_per_rotation", "wind", Kind.INT, ChargingStationBlockEntity.WIND_PER_ROTATION, 1, 1000);
+        add("charger.rf_per_rotation", "wind", Kind.INT, ChargingStationBlockEntity.RF_PER_ROTATION, 1, 100000);
         add("station.speed", "station", Kind.DECIMAL, 1.0, 0.05, 20);
         add("research.work", "research", Kind.DECIMAL, 1.0, 0.05, 20);
     }

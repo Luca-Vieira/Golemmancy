@@ -844,3 +844,12 @@ Quanto cabe no inventário interno das peças que mexem com itens?
 
 ### D107. Em que era entra o armazenamento
 **Resposta:** era 2 (a sugestão), logo depois da palha. Já era assim nos objetivos do Livro (Prateleira e golem de lã na segunda era).
+
+### D102. Minigame da pesquisa
+**Resposta:** só no 1º projeto de cada ramo (a sugestão). O primeiro projeto de cada ramo pede um minigame curto na Bancada; depois os golems pesquisam sozinhos aquele ramo.
+
+### D104. Animações dos habitats e da Armadilha
+**Resposta:** conjunto genérico por dados (a sugestão). Cinco animações prontas (nenhuma, bater, mexer as mãos, girar, andar e pular); cada estrutura escolhe uma no arquivo da forma (`operator_animation`).
+
+### D112. Energia de outros mods
+**Resposta:** só RF/FE, na era 4 (a sugestão). O Carregador aceita RF/FE de cabos de outros mods pelos Portos de Rotação, depois da pesquisa Automação Industrial. Ars Nouveau e outros ficam de fora.

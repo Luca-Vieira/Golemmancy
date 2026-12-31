@@ -188,6 +188,30 @@ public class StationGameTests {
         });
     }
 
+    /** D104: enquanto o Fornão trabalha, o operador faz a animação pedida nos dados (mexer as mãos). */
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public static void operatorPlaysDataDrivenWorkAnimation(GameTestHelper helper) {
+        GreatFurnaceBlockEntity furnace = formFurnace(helper);
+        helper.assertTrue(furnace.getDefinition().operatorAnimation() == com.golemmancy.entity.GolemWorkAnimation.HANDS,
+                "animação do Fornão nos dados: " + furnace.getDefinition().operatorAnimation());
+        boolean rejected = false;
+        try {
+            com.golemmancy.entity.GolemWorkAnimation.byId("dançar");
+        } catch (IllegalArgumentException e) {
+            rejected = true;
+        }
+        helper.assertTrue(rejected, "animação desconhecida foi aceita");
+        StrawGolem golem = spawnOperator(helper, furnace, true);
+        helper.assertTrue(golem.getWorkAnimation() == com.golemmancy.entity.GolemWorkAnimation.NONE, "animando antes de trabalhar");
+        furnace.designateFrom(new ItemStack(Items.RAW_IRON));
+        IItemHandler port = furnace.getPortItemHandler();
+        for (int i = 0; i < port.getSlots(); i++) port.insertItem(i, new ItemStack(Items.RAW_IRON, 3), false);
+        for (int i = 0; i < port.getSlots(); i++) port.insertItem(i, new ItemStack(Items.COAL, 1), false);
+        helper.succeedWhen(() -> helper.assertTrue(
+                golem.getWorkAnimation() == com.golemmancy.entity.GolemWorkAnimation.HANDS,
+                "operador não mexe as mãos: " + golem.getWorkAnimation()));
+    }
+
     /** Operador sem luvas: o Fornão avisa e não trabalha. */
     @GameTest(template = EMPTY, timeoutTicks = 200)
     public static void operatorWithoutGlovesDoesNotWork(GameTestHelper helper) {

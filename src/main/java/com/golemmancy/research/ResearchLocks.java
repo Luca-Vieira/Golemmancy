@@ -27,20 +27,24 @@ public final class ResearchLocks {
     public static final GameRules.Key<GameRules.BooleanValue> RULE =
             GameRules.register("golemmancyResearchLocks", GameRules.Category.MISC, GameRules.BooleanValue.create(true));
 
-    /** Controlador (caminho do bloco) → pesquisa exigida. */
     /** Controlador da estrutura (id completo) → pesquisa exigida. Vem do campo {@code unlocks} dos projetos. */
     private static volatile Map<String, String> STRUCTURES = Map.of();
     /** Golem (id completo) → pesquisa exigida. */
     private static volatile Map<String, String> GOLEMS = Map.of();
+    /** Recurso (ex.: {@code charger_rf}) → pesquisa exigida. */
+    private static volatile Map<String, String> FEATURES = Map.of();
 
     /** Refaz as travas a partir dos projetos de pesquisa (dados). */
     static void rebuild(java.util.List<ResearchNodes.Node> nodes) {
         Map<String, String> structures = new LinkedHashMap<>();
         Map<String, String> golems = new LinkedHashMap<>();
+        Map<String, String> features = new LinkedHashMap<>();
         for (ResearchNodes.Node n : nodes) {
             for (var id : n.unlockStructures()) structures.putIfAbsent(id.toString(), n.id());
             for (var id : n.unlockGolems()) golems.putIfAbsent(id.toString(), n.id());
+            for (String f : n.unlockFeatures()) features.putIfAbsent(f, n.id());
         }
+        FEATURES = java.util.Collections.unmodifiableMap(features);
         STRUCTURES = java.util.Collections.unmodifiableMap(structures);
         GOLEMS = java.util.Collections.unmodifiableMap(golems);
     }
@@ -58,6 +62,16 @@ public final class ResearchLocks {
     @Nullable
     public static String forGolem(EntityType<?> type) {
         return GOLEMS.get(BuiltInRegistries.ENTITY_TYPE.getKey(type).toString());
+    }
+
+    /** Pesquisa que libera um recurso (ex.: {@code charger_rf}); {@code null} = livre. */
+    @Nullable
+    public static String forFeature(String feature) {
+        return FEATURES.get(feature);
+    }
+
+    public static Map<String, String> features() {
+        return FEATURES;
     }
 
     /** Pesquisa exigida por um gatilho da aba Progresso ({@code structure:<x>} ou {@code golem:<x>}). */

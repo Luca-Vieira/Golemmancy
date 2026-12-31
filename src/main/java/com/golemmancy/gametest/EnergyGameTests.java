@@ -680,4 +680,41 @@ public class EnergyGameTests {
             Golemmancy.LOGGER.info("[teste] Carregador Quádruplo recarregou 4 golems no tick {}", helper.getTick());
         });
     }
+
+    /** D112: RF/FE de cabos entra pelo Porto de Rotação do Carregador e vira rotação, só depois da pesquisa. */
+    @GameTest(template = MEDIUM, batch = "energy_rf", timeoutTicks = 200)
+    public static void chargerAcceptsRfAfterResearch(GameTestHelper helper) {
+        floor(helper, 11);
+        ChargingStationBlockEntity charger = buildCharger(helper, new BlockPos(8, 2, 5));
+        var server = helper.getLevel().getServer();
+        var research = com.golemmancy.research.ResearchSavedData.get(helper.getLevel());
+        String id = com.golemmancy.research.ResearchLocks.forFeature("charger_rf");
+        helper.assertTrue("industrial_automation".equals(id), "pesquisa do RF: " + id);
+        var rule = helper.getLevel().getGameRules().getRule(com.golemmancy.research.ResearchLocks.RULE);
+        boolean ruleBefore = rule.get();
+        boolean had = research.isCompleted(id);
+        research.uncompleteForTest(server, id);
+        rule.set(true, server);
+        helper.runAfterDelay(5, () -> {
+          try {
+            var cap = helper.getLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK,
+                    helper.absolutePos(new BlockPos(8, 2, 7)), net.minecraft.core.Direction.SOUTH);
+            helper.assertTrue(cap != null, "Porto de Rotação do Carregador sem entrada de energia");
+            helper.assertTrue(cap.receiveEnergy(200, false) == 0, "aceitou RF sem a pesquisa");
+            research.complete(server, id);
+            int before = charger.getRotation();
+            int took = cap.receiveEnergy(210, false);
+            int per = com.golemmancy.structure.energy.ChargingStationBlockEntity.RF_PER_ROTATION;
+            if (!had) research.uncompleteForTest(server, id);
+            helper.assertTrue(took == 210, "RF aceito: " + took);
+            helper.assertTrue(charger.getRotation() - before == 210 / per,
+                    "rotação ganha: " + (charger.getRotation() - before));
+            helper.assertTrue(cap.extractEnergy(100, false) == 0, "deixou tirar RF");
+            helper.succeed();
+          } finally {
+            rule.set(ruleBefore, server);
+            if (had) research.complete(server, id);
+          }
+        });
+    }
 }

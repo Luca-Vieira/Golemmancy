@@ -32,5 +32,6 @@
     "model": "golemmancy:golem_assembler",
     "scale": 1,
     "max_distance": 48
-  }
+  },
+  "operator_animation": "hammer"
 }

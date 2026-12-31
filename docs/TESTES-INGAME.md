@@ -1217,6 +1217,23 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 
 **Observação:**
 
+### R.11 Minigame do 1º projeto do ramo (D102)
+- Na Bancada de Pesquisa, escolha **Fundamentos da Colheita** (ou o 1º projeto de outro ramo) e ponha as amostras.
+- O botão vira **Resolver**: clique e gire as peças até ligar a entrada à saída. O caminho ligado acende em ciano.
+- Um golem com Pena e Tinteiro ao lado não deve pesquisar esse projeto; o 2º projeto do ramo ele pesquisa sozinho.
+
+**Observação:**
+
+### R.12 Animações do operador (D104)
+- Ponha golems para operar o Fornão (mexer as mãos), a Suqueira (bater), uma Bomba (girar) e a Farm Aquática (pulinhos). Eles só se mexem enquanto a estrutura trabalha.
+
+**Observação:**
+
+### E.4 RF/FE de outros mods no Carregador (D112)
+- Com um mod de energia (Mekanism, Thermal...) e a pesquisa **Automação Industrial**, ligue um cabo ao Porto de Rotação de um Carregador montado. Ele deve encher (20 RF = 1 de rotação). Sem a pesquisa, o cabo não liga.
+
+**Observação:**
+
 ### DEV.5 Página Progressão do editor
 - `/golemmancy dev` → **Progressão** (canto de cima).
 - Aba **Números das peças**: escolha o Cesto, troque a Carga para 20, salve. A dica do Cesto deve mostrar +20. Depois **Restaurar**.

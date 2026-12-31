@@ -211,10 +211,15 @@ public class ResearchAndBrainsGameTests {
         BlockPos benchPos = new BlockPos(5, 1, 5);
         helper.setBlock(benchPos, ModBlocks.RESEARCH_BENCH.get());
         ResearchBenchBlockEntity bench = helper.getBlockEntity(benchPos);
-        bench.selectNodeById("harvest_basics");
-        bench.getSamples().setStackInSlot(0, new ItemStack(Items.WHEAT, 32));
-        bench.getSamples().setStackInSlot(1, new ItemStack(Items.OAK_LOG, 32));
-        bench.getSamples().setStackInSlot(2, new ItemStack(Items.WHEAT_SEEDS, 16));
+        // O 1º projeto do ramo (harvest_basics) é do jogador (minigame, D102); o golem pesquisa o 2º.
+        ResearchSavedData saved0 = ResearchSavedData.get(helper.getLevel());
+        boolean hadFirst = saved0.isCompleted("harvest_basics");
+        saved0.complete(helper.getLevel().getServer(), "harvest_basics");
+        bench.selectNodeById("forestry_mastery");
+        bench.getSamples().setStackInSlot(0, new ItemStack(Items.OAK_LOG, 64));
+        bench.getSamples().setStackInSlot(1, new ItemStack(Items.OAK_SAPLING, 16));
+        bench.getSamples().setStackInSlot(2, new ItemStack(Items.APPLE, 16));
+        bench.getSamples().setStackInSlot(3, new ItemStack(ModItems.GOLEM_AXE.get()));
 
         // Confirma árvore expandida: 24 tecnologias em 6 ramos.
         helper.assertTrue(ResearchNodes.all().size() == 36 && ResearchNodes.branches().size() == 6,
@@ -226,8 +231,8 @@ public class ResearchAndBrainsGameTests {
 
         helper.succeedWhen(() -> {
             ResearchSavedData saved = ResearchSavedData.get(helper.getLevel());
-            helper.assertTrue(saved.isCompleted("harvest_basics"),
-                    "Golem de Madeira com Pena e Tinteiro ainda não concluiu harvest_basics");
+            helper.assertTrue(saved.isCompleted("forestry_mastery"),
+                    "Golem de Madeira com Pena e Tinteiro ainda não concluiu forestry_mastery");
             // Confirma bônus passivos reais (Plantações dá +5% estação; Logística daria +2 carga).
             helper.assertTrue(ResearchSavedData.getBonuses(helper.getLevel()).stationSpeedBonus() >= 0.05F,
                     "Bônus passivo de velocidade de estação não foi ativado");
@@ -236,7 +241,8 @@ public class ResearchAndBrainsGameTests {
                     && simBonuses.miningSpeedBonus() > 0.07F && simBonuses.fluidSpeedBonus() > 0.07F,
                     "Cálculo de bônus por ramo incorreto: " + simBonuses);
             // Restaura o estado global de pesquisa para não afetar outros testes no mesmo servidor.
-            saved.uncompleteForTest(helper.getLevel().getServer(), "harvest_basics");
+            saved.uncompleteForTest(helper.getLevel().getServer(), "forestry_mastery");
+            if (!hadFirst) saved.uncompleteForTest(helper.getLevel().getServer(), "harvest_basics");
             Golemmancy.LOGGER.info("[teste] Bancada de Pesquisa (24 projetos / 6 ramos + bônus passivos) concluída por Golem de Madeira OK");
         });
     }
@@ -294,5 +300,54 @@ public class ResearchAndBrainsGameTests {
             if (helper.getLevel().getBlockState(cand).isAir()) return cand;
         }
         return null;
+    }
+
+    /**
+     * D102: o 1º projeto do ramo pede o minigame. Com as amostras e um golem pesquisador ao lado, a Bancada
+     * espera o circuito (o golem não pesquisa); ligado o circuito pelo clique, a pesquisa fecha.
+     */
+    @GameTest(template = MEDIUM, timeoutTicks = 200, batch = "research_minigame")
+    public static void firstProjectNeedsCircuitMinigame(GameTestHelper helper) {
+        resetArena(helper);
+        BlockPos benchPos = new BlockPos(5, 1, 5);
+        helper.setBlock(benchPos, ModBlocks.RESEARCH_BENCH.get());
+        ResearchBenchBlockEntity bench = helper.getBlockEntity(benchPos);
+        ResearchSavedData saved = ResearchSavedData.get(helper.getLevel());
+        var server = helper.getLevel().getServer();
+        boolean had = saved.isCompleted("harvest_basics");
+        saved.uncompleteForTest(server, "harvest_basics");
+        helper.assertTrue(ResearchNodes.byId("harvest_basics").minigame(), "harvest_basics sem minigame nos dados");
+        helper.assertTrue(!ResearchNodes.byId("forestry_mastery").minigame(), "forestry_mastery não devia ter minigame");
+        bench.selectNodeById("harvest_basics");
+        bench.getSamples().setStackInSlot(0, new ItemStack(Items.WHEAT, 32));
+        bench.getSamples().setStackInSlot(1, new ItemStack(Items.OAK_LOG, 32));
+        bench.getSamples().setStackInSlot(2, new ItemStack(Items.WHEAT_SEEDS, 16));
+        WoodGolem researcher = helper.spawn(ModEntities.WOOD_GOLEM.get(), new BlockPos(5, 1, 4));
+        researcher.setPart(PartSlot.ARMS_INDEX, new ItemStack(ModItems.QUILL_AND_INK.get()));
+        helper.runAfterDelay(150, () -> {
+            try {
+                helper.assertTrue(!saved.isCompleted("harvest_basics"), "o golem pesquisou o projeto do minigame");
+                helper.assertTrue(bench.getData().get(ResearchBenchBlockEntity.DATA_STATE) == ResearchBenchBlockEntity.STATE_PUZZLE,
+                        "estado da Bancada: " + bench.getData().get(ResearchBenchBlockEntity.DATA_STATE));
+                helper.assertTrue(!bench.manualResearchStep(null), "o botão Pesquisar avançou um projeto com minigame");
+                var puzzle = bench.getPuzzle();
+                helper.assertTrue(puzzle != null && !puzzle.isSolved(), "painel não gerado ou já resolvido");
+                // A tela recebe o mesmo painel que o servidor tem.
+                int[] rows = new int[4];
+                for (int i = 0; i < 4; i++) rows[i] = (short) bench.getData().get(ResearchBenchBlockEntity.DATA_PUZZLE_ROW0 + i);
+                var copy = com.golemmancy.research.CircuitPuzzle.unpack(rows,
+                        (short) bench.getData().get(ResearchBenchBlockEntity.DATA_PUZZLE_META));
+                for (int c = 0; c < 16; c++) {
+                    helper.assertTrue(copy.type(c) == puzzle.type(c) && copy.rot(c) == puzzle.rot(c), "casa " + c + " chegou diferente");
+                }
+                int lastClick = puzzle.solveForTestButOne();
+                helper.assertTrue(!puzzle.isSolved(), "resolvido antes do último clique");
+                bench.rotatePuzzleTile(null, lastClick);
+                helper.assertTrue(saved.isCompleted("harvest_basics"), "circuito ligado mas a pesquisa não fechou");
+                helper.succeed();
+            } finally {
+                if (!had) saved.uncompleteForTest(server, "harvest_basics");
+            }
+        });
     }
 }

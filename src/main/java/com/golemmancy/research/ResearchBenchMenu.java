@@ -78,10 +78,15 @@ public class ResearchBenchMenu extends AbstractContainerMenu {
     }
 
     public static final int BUTTON_SELECT_BASE = 100;
+    /** Cliques nas casas do minigame (16 botões). */
+    public static final int BUTTON_PUZZLE_BASE = 50;
 
     @Override
     public boolean clickMenuButton(Player player, int id) {
         if (bench == null) return false;
+        if (id >= BUTTON_PUZZLE_BASE && id < BUTTON_PUZZLE_BASE + CircuitPuzzle.CELLS) {
+            return bench.rotatePuzzleTile(player, id - BUTTON_PUZZLE_BASE);
+        }
         if (id >= BUTTON_SELECT_BASE) {
             bench.selectNode(id - BUTTON_SELECT_BASE);
             return true;

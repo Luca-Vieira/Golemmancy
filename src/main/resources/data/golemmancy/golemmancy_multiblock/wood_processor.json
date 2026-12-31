@@ -25,5 +25,6 @@
     "model": "golemmancy:wood_processor",
     "scale": 1,
     "max_distance": 48
-  }
+  },
+  "operator_animation": "hands"
 }

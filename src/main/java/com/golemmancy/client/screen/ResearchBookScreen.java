@@ -623,6 +623,9 @@ public class ResearchBookScreen extends Screen {
             if (r.equals(research)) out.add(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
                     .get(ResourceLocation.parse(id)).getDescription());
         });
+        ResearchLocks.features().forEach((f, r) -> {
+            if (r.equals(research)) out.add(Component.translatable("golemmancy.research.feature." + f));
+        });
         ResearchLocks.structures().forEach((id, r) -> {
             if (r.equals(research)) out.add(net.minecraft.core.registries.BuiltInRegistries.BLOCK
                     .get(ResourceLocation.parse(id)).getName());

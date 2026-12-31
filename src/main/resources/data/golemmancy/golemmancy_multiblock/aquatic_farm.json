@@ -37,5 +37,6 @@
     "model": "golemmancy:aquatic_farm",
     "scale": 1,
     "max_distance": 48
-  }
+  },
+  "operator_animation": "hop"
 }

@@ -294,7 +294,14 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 
 ## 5. Receitas no mundo
 
-✅ **Dois tipos separados**, os dois definidos por dados. Novos casos podem ser adicionados com facilidade. O mais trabalhoso é a **animação** de cada caso. (D104)
+✅ **Dois tipos separados**, os dois definidos por dados. Novos casos podem ser adicionados com facilidade. (D104)
+
+🔨 **Animações genéricas do operador (D104):** cada estrutura escolhe no arquivo da forma (`"operator_animation"`) como o golem operador se mexe enquanto ela trabalha:
+- `hammer` (bater: braços sobem e descem um de cada vez) — Suqueira, Montadora, Mineradoras, Armadilha, Montador da Golem Mãe;
+- `hands` (mexer as mãos à frente) — Fornão, Decantador, Mesa Avançada, Processador de Madeira, Eletrificador, Cultivador, Transporte a Distância, Upgrade do Nether;
+- `spin` (girar no lugar) — Bombas e Portal;
+- `hop` (marcha com pulinhos) — Farm Aquática;
+- `none` (parado). O Gerador continua com a corrida na roda.
 
 ### 5.1 Habitat (estrutura + condições) 🔨
 
@@ -640,7 +647,7 @@ Cada upgrade tem **o mesmo papel em todo lugar**. A tela de cada estrutura tem u
   - **Gerador → Create:** enquanto um golem corre na roda, o Porto de Rotação do Gerador **gira os eixos encostados a 32 RPM**, com força igual à saída do golem por RPM (palha: 12 × 32 = 384 de capacidade). O Gerador continua mandando rotação pelas Caixas de Engrenagens ao mesmo tempo.
   - O porto aceita eixo em **qualquer face**. Com o Create, as óculos de engenheiro mostram a carga e a força do porto.
 - Em aberto:
-  - se as integrações com a energia de outros mods continuam (D112).
+  - ✅ **RF/FE de outros mods (D112):** o Carregador aceita RF/FE de cabos (Mekanism, Thermal etc.) pelos Portos de Rotação, depois da pesquisa **Automação Industrial**. Cada **20 RF = 1 de rotação** (ajustável: `charger.rf_per_rotation` no `/golemmancy dev`). O recurso fica nos dados do projeto (`"unlocks": {"features": ["charger_rf"]}`). Ars Nouveau e outros ficam de fora.
 
 ---
 
@@ -674,7 +681,9 @@ Cada upgrade tem **o mesmo papel em todo lugar**. A tela de cada estrutura tem u
 1. 🔨 **Cada tecnologia é um projeto** que pede até **4 amostras** de itens (inclusive peças, Lingotes Eletrificados, Cérebros e Essências), entregues à mão ou por golems na **Bancada de Pesquisa**.
    - 🔨 **Suco em mB** (✅ 31/12/2026): os projetos que pediam Balde de Suco agora pedem **1.000 mB de suco** no tanque da Bancada (4.000 mB). Entra por golem com **Tanque de Líquido** (rota até a Bancada) ou com um **Balde de Suco** na mão do jogador. A tela mostra a barra laranja do suco. Projetos: Agro Indústria, Alquimia Suco e Mestria Fluida.
 2. 🔨 **Pesquisa em árvore:** **24 tecnologias em 6 ramos** com pré-requisitos, exibidas no **Livro de Golemancia** (entregue grátis ao entrar no mundo junto com o **Guia em 12 capítulos**; progresso salvo no mundo).
-3. 🔨 **Começo de jogo:** a **Bancada de Pesquisa** permite pesquisar manualmente (+10% por clique), incentivando golems pesquisadores com Pena e Tinteiro; o minigame entra quando a D102 for decidida.
+3. 🔨 **Começo de jogo:** a **Bancada de Pesquisa** permite pesquisar manualmente (+10% por clique), incentivando golems pesquisadores com Pena e Tinteiro.
+   - 🔨 **Minigame do 1º projeto de cada ramo (D102):** com as amostras na Bancada, o botão vira **Resolver** e abre um painel 4×4 de canos. Cada clique gira uma peça 90°; o caminho ligado à entrada acende em ciano. Ligou a entrada (esquerda) à saída (direita), a pesquisa fecha. Os golems não pesquisam esse projeto; depois dele, pesquisam sozinhos o resto do ramo.
+   - Qual projeto pede o minigame fica nos dados (`"minigame": true` no arquivo do projeto; também na página Progressão do `/golemmancy dev`).
 4. 🔨 **Cada ramo de pesquisa pede um golem específico** (com cérebro e **Pena e Tinteiro**) e concede **bônus passivos reais na fábrica** a cada projeto concluído:
 
 | Ramo | Golem | Bônus passivo por projeto |

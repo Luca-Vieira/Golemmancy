@@ -30,5 +30,6 @@
     "P": "golemmancy:golem_port",
     "U": "golemmancy:upgrade_port",
     "C": "golemmancy:great_furnace"
-  }
+  },
+  "operator_animation": "hands"
 }

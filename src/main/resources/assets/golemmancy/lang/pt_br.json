@@ -1360,5 +1360,16 @@
   "item.golemmancy.seed_oil.desc": "Combustível: queima o dobro do carvão no Motor a Combustão, no Upgrade de Combustão e nas fornalhas.",
   "golemmancy.part.inventory": "Inventário interno: +%s itens",
   "golemmancy.dev.data.field.inventory": "Inventário interno",
-  "golemmancy.dev.data.field.inventory.tip": "Espaço a mais para o que a própria peça colhe, cava ou pega no mundo (1 pilha = 64)."
+  "golemmancy.dev.data.field.inventory.tip": "Espaço a mais para o que a própria peça colhe, cava ou pega no mundo (1 pilha = 64).",
+  "golemmancy.dev.value.charger.rf_per_rotation": "Carregador: RF por rotação",
+  "golemmancy.dev.value.charger.rf_per_rotation.tip": "Quanto RF/FE de outros mods vale 1 de rotação no Carregador.",
+  "golemmancy.dev.data.field.unlocks.features": "Libera recursos",
+  "golemmancy.dev.data.field.unlocks.features.tip": "Recursos liberados por esta pesquisa, separados por vírgula. Hoje: charger_rf (Carregador aceita RF/FE).",
+  "golemmancy.research.feature.charger_rf": "Carregadores aceitam RF/FE",
+  "golemmancy.screen.research.puzzle.title": "Ligue o circuito",
+  "golemmancy.screen.research.puzzle.hint": "Clique para girar as peças",
+  "golemmancy.screen.research.puzzle.button": "Resolver",
+  "golemmancy.screen.research.state.puzzle": "Ligue o circuito",
+  "golemmancy.dev.data.field.minigame": "Minigame (1 = sim)",
+  "golemmancy.dev.data.field.minigame.tip": "1 = o jogador precisa ligar o circuito na Bancada; os golems não pesquisam este projeto. Por padrão, o 1º de cada ramo."
 }

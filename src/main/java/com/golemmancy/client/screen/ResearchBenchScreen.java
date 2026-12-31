@@ -40,8 +40,101 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
                 Component.translatable("golemmancy.screen.research.button"),
                 b -> {
                     dropdown = null;
-                    press(ResearchBenchMenu.BUTTON_RESEARCH);
+                    if (menu.getData(ResearchBenchBlockEntity.DATA_STATE) == ResearchBenchBlockEntity.STATE_PUZZLE) {
+                        puzzleOpen = true;
+                    } else {
+                        press(ResearchBenchMenu.BUTTON_RESEARCH);
+                    }
                 }));
+    }
+
+    // ---- minigame (D102): painel de canos por cima da tela
+
+    private static final int TILE = 20;
+    private static final int PUZZLE_PAD = 10;
+    /** Largura do painel do minigame (cabe o título e a dica sem cortar). */
+    private static final int PUZZLE_PANEL_W = 150;
+    private boolean puzzleOpen;
+
+    private int puzzleSize() {
+        return com.golemmancy.research.CircuitPuzzle.SIZE * TILE;
+    }
+
+    private int puzzleX() {
+        return leftPos + (imageWidth - puzzleSize()) / 2;
+    }
+
+    private int puzzleY() {
+        return topPos + 22;
+    }
+
+    @Nullable
+    private com.golemmancy.research.CircuitPuzzle clientPuzzle() {
+        int meta = menu.getData(ResearchBenchBlockEntity.DATA_PUZZLE_META);
+        if ((meta & 1) == 0) return null;
+        int[] rows = new int[com.golemmancy.research.CircuitPuzzle.SIZE];
+        for (int i = 0; i < rows.length; i++) rows[i] = menu.getData(ResearchBenchBlockEntity.DATA_PUZZLE_ROW0 + i);
+        return com.golemmancy.research.CircuitPuzzle.unpack(rows, meta);
+    }
+
+    private void renderPuzzle(GuiGraphics graphics, int mouseX, int mouseY) {
+        var puzzle = clientPuzzle();
+        if (puzzle == null) {
+            puzzleOpen = false;
+            return;
+        }
+        int size = puzzleSize();
+        int px = puzzleX();
+        int py = puzzleY();
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, 400);
+        int panelX = leftPos + (imageWidth - PUZZLE_PANEL_W) / 2;
+        SteampunkUi.drawPanel(graphics, panelX, py - PUZZLE_PAD - 12, PUZZLE_PANEL_W, size + PUZZLE_PAD * 2 + 24, 10);
+        ScreenText.drawCenteredFitted(graphics, font, Component.translatable("golemmancy.screen.research.puzzle.title"),
+                px + size / 2, py - PUZZLE_PAD - 6, PUZZLE_PANEL_W - 12, SteampunkUi.TEXT_INFO, false);
+        java.util.List<Integer> lit = puzzle.connectedCells();
+        int n = com.golemmancy.research.CircuitPuzzle.SIZE;
+        for (int cell = 0; cell < n * n; cell++) {
+            int tx = px + (cell % n) * TILE;
+            int ty = py + (cell / n) * TILE;
+            boolean hover = mouseX >= tx && mouseX < tx + TILE && mouseY >= ty && mouseY < ty + TILE;
+            graphics.fill(tx, ty, tx + TILE, ty + TILE, 0xFF1E1B18);
+            graphics.fill(tx + 1, ty + 1, tx + TILE - 1, ty + TILE - 1, hover ? 0xFF3A342D : 0xFF2B2723);
+            int open = com.golemmancy.research.CircuitPuzzle.openings(puzzle.type(cell), puzzle.rot(cell));
+            int color = lit.contains(cell) ? 0xFF5EE6F2 : 0xFFC9A35A;
+            int c = TILE / 2;
+            int w = 3;
+            graphics.fill(tx + c - w, ty + c - w, tx + c + w, ty + c + w, color);
+            if ((open & 1) != 0) graphics.fill(tx + c - w + 1, ty, tx + c + w - 1, ty + c, color);
+            if ((open & 2) != 0) graphics.fill(tx + c, ty + c - w + 1, tx + TILE, ty + c + w - 1, color);
+            if ((open & 4) != 0) graphics.fill(tx + c - w + 1, ty + c, tx + c + w - 1, ty + TILE, color);
+            if ((open & 8) != 0) graphics.fill(tx, ty + c - w + 1, tx + c, ty + c + w - 1, color);
+        }
+        // Entrada (esquerda, ciano) e saída (direita, latão).
+        int ey = py + puzzle.entryRow() * TILE + TILE / 2;
+        graphics.fill(px - PUZZLE_PAD + 2, ey - 2, px, ey + 2, 0xFF5EE6F2);
+        int xy = py + puzzle.exitRow() * TILE + TILE / 2;
+        graphics.fill(px + size, xy - 2, px + size + PUZZLE_PAD - 2, xy + 2, 0xFFE8C25A);
+        ScreenText.drawCenteredFitted(graphics, font, Component.translatable("golemmancy.screen.research.puzzle.hint"),
+                px + size / 2, py + size + 4, PUZZLE_PANEL_W - 12, SteampunkUi.TEXT_MUTED, false);
+        graphics.pose().popPose();
+    }
+
+    private boolean clickPuzzle(double mouseX, double mouseY) {
+        int n = com.golemmancy.research.CircuitPuzzle.SIZE;
+        int px = puzzleX();
+        int py = puzzleY();
+        int size = puzzleSize();
+        if (mouseX >= px && mouseX < px + size && mouseY >= py && mouseY < py + size) {
+            int cell = (int) ((mouseX - px) / TILE) + (int) ((mouseY - py) / TILE) * n;
+            press(ResearchBenchMenu.BUTTON_PUZZLE_BASE + cell);
+            return true;
+        }
+        int panelX = leftPos + (imageWidth - PUZZLE_PANEL_W) / 2;
+        boolean inside = mouseX >= panelX && mouseX < panelX + PUZZLE_PANEL_W
+                && mouseY >= py - PUZZLE_PAD - 12 && mouseY < py + size + PUZZLE_PAD + 12;
+        if (!inside) puzzleOpen = false;
+        return true;
     }
 
     private void press(int id) {
@@ -82,6 +175,7 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (puzzleOpen) return clickPuzzle(mouseX, mouseY);
         if (dropdown != null) {
             if (dropdown.mouseClicked(mouseX, mouseY, button)) return true;
             dropdown = null;
@@ -106,13 +200,22 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
         if (researchButton != null) {
             int state = menu.getData(ResearchBenchBlockEntity.DATA_STATE);
             researchButton.active = state == ResearchBenchBlockEntity.STATE_READY
-                    || state == ResearchBenchBlockEntity.STATE_GOLEM_WORKING;
+                    || state == ResearchBenchBlockEntity.STATE_GOLEM_WORKING
+                    || state == ResearchBenchBlockEntity.STATE_PUZZLE;
+            researchButton.setMessage(Component.translatable(state == ResearchBenchBlockEntity.STATE_PUZZLE
+                    ? "golemmancy.screen.research.puzzle.button" : "golemmancy.screen.research.button"));
+            // Pesquisa feita ou projeto trocado: fecha o painel.
+            if (puzzleOpen && state != ResearchBenchBlockEntity.STATE_PUZZLE) puzzleOpen = false;
         }
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
+        if (puzzleOpen) {
+            renderPuzzle(graphics, mouseX, mouseY);
+            return;
+        }
         if (dropdown != null) {
             dropdown.render(graphics, font, mouseX, mouseY);
             return;
@@ -183,6 +286,7 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
             case ResearchBenchBlockEntity.STATE_NEED_SAMPLES -> Component.translatable("golemmancy.screen.research.state.samples");
             case ResearchBenchBlockEntity.STATE_READY -> Component.translatable("golemmancy.screen.research.state.ready");
             case ResearchBenchBlockEntity.STATE_GOLEM_WORKING -> Component.translatable("golemmancy.screen.research.state.golem");
+            case ResearchBenchBlockEntity.STATE_PUZZLE -> Component.translatable("golemmancy.screen.research.state.puzzle");
             default -> Component.translatable("golemmancy.screen.research.state.select");
         };
     }

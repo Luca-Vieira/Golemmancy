@@ -1360,5 +1360,16 @@
   "item.golemmancy.seed_oil.desc": "Fuel: burns twice as long as coal in the Combustion Engine, the Combustion Upgrade and furnaces.",
   "golemmancy.part.inventory": "Internal inventory: +%s items",
   "golemmancy.dev.data.field.inventory": "Internal inventory",
-  "golemmancy.dev.data.field.inventory.tip": "Extra room for what the part itself harvests, digs or picks up (1 stack = 64)."
+  "golemmancy.dev.data.field.inventory.tip": "Extra room for what the part itself harvests, digs or picks up (1 stack = 64).",
+  "golemmancy.dev.value.charger.rf_per_rotation": "Charger: RF per rotation",
+  "golemmancy.dev.value.charger.rf_per_rotation.tip": "How much RF/FE from other mods equals 1 rotation in the Charger.",
+  "golemmancy.dev.data.field.unlocks.features": "Unlocks features",
+  "golemmancy.dev.data.field.unlocks.features.tip": "Features unlocked by this research, comma-separated. Today: charger_rf (Charger accepts RF/FE).",
+  "golemmancy.research.feature.charger_rf": "Chargers accept RF/FE",
+  "golemmancy.screen.research.puzzle.title": "Connect the circuit",
+  "golemmancy.screen.research.puzzle.hint": "Click a piece to turn it",
+  "golemmancy.screen.research.puzzle.button": "Solve",
+  "golemmancy.screen.research.state.puzzle": "Connect the circuit",
+  "golemmancy.dev.data.field.minigame": "Minigame (1 = yes)",
+  "golemmancy.dev.data.field.minigame.tip": "1 = the player must connect the circuit at the Bench; golems do not research this project. By default, the first of each branch."
 }
