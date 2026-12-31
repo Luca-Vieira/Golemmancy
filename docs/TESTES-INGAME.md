@@ -1155,6 +1155,24 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 
 **Observação:**
 
+## Interface de desenvolvedor (31/12)
+
+### DEV.1 Tela de valores
+- Com cheats ligados, digite `/golemmancy dev`.
+- Na aba do golem de palha, mude a **Carga** para 2 e clique em **Salvar**. Um golem de palha deve passar a levar só 2 itens.
+- Clique em **Padrão da aba** e **Salvar**: volta ao normal.
+- Sem cheats, o comando não deve existir.
+
+**Observação:**
+
+### DEV.2 Editor de receitas
+- Na tela de valores, clique em **Receitas**.
+- Escreva um nome, clique com terra num espaço da grade e com um diamante no espaço dourado, e clique em **Salvar**.
+- Numa mesa de trabalho, a receita nova deve funcionar na hora (e aparecer no JEI depois de sair e voltar).
+- Teste **◀ ▶**, **Abrir**, **Limpar** e **Apagar**.
+
+**Observação:**
+
 ## Golems dentro das estruturas (31/12)
 
 ### D.1 Corredor dentro da roda do Gerador

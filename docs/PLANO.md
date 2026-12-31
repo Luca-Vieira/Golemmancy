@@ -746,3 +746,30 @@ Cada linha mostra **quem faz o quê**. As setas (→) são transporte feito por 
 - **Minério (eras 5–6):** mineradora + golem de pedra + picareta → minério → golem com rodas leva ao Fornão → lingotes → golems de ferro, baldes de ferro e peças.
 
 **A ideia que une tudo:** as linhas **fabricam as peças e os corpos dos próximos golems**. A base cresce produzindo a própria força de trabalho.
+
+## 13. Interface secreta de desenvolvedor 🔨
+
+✅ Decidido em 31/12/2026: **tela + arquivos**. Só para operadores (nível 2 ou cheats ligados); não aparece para jogadores comuns.
+
+- **`/golemmancy dev`** abre a tela de valores:
+  - abas à esquerda: cada golem, **Corda**, **Estruturas** e **Pesquisa**;
+  - cada linha tem o campo, o **padrão do código** e os limites (ao passar o mouse); valores mudados ficam dourados;
+  - **Salvar** vale na hora para o mundo todo (golems já no mundo também); **Padrão da aba** volta a aba ao padrão;
+  - **Receitas** abre o editor de receitas.
+- **Valores que dá para ajustar hoje:**
+
+| Aba | Valores |
+|---|---|
+| Cada golem | vida, velocidade, carga, corda máxima, rotação na roda do Gerador |
+| Corda | corda baixa (%), gasto ao andar (×), rotação por tick do Carregador, corda por rotação |
+| Estruturas | velocidade de todas as estruturas (×) |
+| Pesquisa | tempo dos projetos (×) |
+
+- **Editor de receitas:** nome, tipo (**Forma**, **Livre** ou **Fornalha**), grade 3×3 e resultado.
+  - Os espaços são "fantasmas": clicar com um item copia (a grade guarda 1, o resultado a pilha inteira); mão vazia limpa; botão direito no resultado soma 1. Nada sai do inventário.
+  - **Salvar** grava e recarrega os dados: a receita vale na hora. **◀ ▶** passam pelas receitas salvas; **Abrir** põe a receita de volta na grade; **Apagar** remove o arquivo.
+- **Arquivos (valem para todos os mundos, dá para editar à mão):**
+  - valores: `config/golemmancy/values.json`, só o que mudou (`"golem.straw_golem.carry": 6`). Depois de editar à mão, `/golemmancy dev reload` relê o arquivo;
+  - receitas: `config/golemmancy/datapack/data/golemmancy_dev/recipe/<nome>.json`, receitas comuns do Minecraft. Um pacote de dados sempre ligado lê essa pasta. Um arquivo com o mesmo caminho de uma receita do mod (`data/golemmancy/recipe/...`) substitui a original.
+- 💡 Próximos passos possíveis: números das peças, receitas das máquinas do mod (Fornão, Espremedor, Montadora) no editor, custo das pesquisas.
+

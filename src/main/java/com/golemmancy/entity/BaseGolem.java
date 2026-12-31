@@ -253,7 +253,32 @@ public abstract class BaseGolem extends PathfinderMob {
     public int getCarryCapacity() {
         refreshPartsIfNeeded();
         int bonus = level() == null ? 0 : ResearchSavedData.getBonuses(level()).carryBonus();
-        return getBaseCarryCapacity() + partCarryBonus + bonus;
+        return com.golemmancy.dev.DevValues.getInt(devKey(0, "carry"), getBaseCarryCapacity()) + partCarryBonus + bonus;
+    }
+
+    /** Chaves deste tipo de golem na interface de desenvolvedor (montadas uma vez). */
+    private final String[] devKeys = new String[3];
+
+    private String devKey(int index, String stat) {
+        // Durante o construtor da classe-mãe o vetor ainda não existe.
+        if (devKeys == null) return com.golemmancy.dev.DevValues.golemKey(getType(), stat);
+        String k = devKeys[index];
+        if (k == null) devKeys[index] = k = com.golemmancy.dev.DevValues.golemKey(getType(), stat);
+        return k;
+    }
+
+    /** Padrões do código, para a lista da interface de desenvolvedor. */
+    public int getDefaultCarryForDev() {
+        return getBaseCarryCapacity();
+    }
+
+    public int getDefaultMaxWindForDev() {
+        return getBaseMaxWind();
+    }
+
+    /** Rotação por tick na roda, já com o ajuste da interface de desenvolvedor. */
+    public int getEffectiveGeneratorOutput() {
+        return com.golemmancy.dev.DevValues.getInt(devKey(2, "generator_output"), getGeneratorOutput());
     }
 
     /** Corda máxima do corpo, sem contar baterias. */
@@ -264,7 +289,7 @@ public abstract class BaseGolem extends PathfinderMob {
     /** Corda máxima total (corpo + baterias no coração + buff da Montadora). */
     public int getMaxWind() {
         refreshPartsIfNeeded();
-        int base = getBaseMaxWind() + partWindBonus;
+        int base = com.golemmancy.dev.DevValues.getInt(devKey(1, "max_wind"), getBaseMaxWind()) + partWindBonus;
         int tier = getBoostTier();
         if (tier >= 2) return base * 3 / 2;
         if (tier >= 1) return base * 5 / 4;
@@ -569,7 +594,7 @@ public abstract class BaseGolem extends PathfinderMob {
 
     /** Corda baixa: hora de procurar uma estação de carregamento. */
     public boolean needsRecharge() {
-        return getWind() <= getMaxWind() * LOW_WIND_PERCENT / 100;
+        return getWind() <= getMaxWind() * com.golemmancy.dev.DevValues.getInt("wind.low_percent", LOW_WIND_PERCENT) / 100;
     }
 
     /** Ferido o bastante para ir se consertar na estação de carregamento (D101). */
@@ -2080,6 +2105,12 @@ public abstract class BaseGolem extends PathfinderMob {
     }
 
     @Override
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
+        com.golemmancy.dev.DevValues.applyAttributes(this);
+    }
+
+    @Override
     public void aiStep() {
         refreshPartsIfNeeded();
         if (!level().isClientSide && dockInside != null) tickDock();
@@ -2091,7 +2122,7 @@ public abstract class BaseGolem extends PathfinderMob {
             tryBurnCombustionFuelFromLoad();
         }
         if (!level().isClientSide && hasBrain() && !isWoundDown() && isMovingForWind()) {
-            drainWind(getMovementWindDrain());
+            drainWind((int) Math.round(getMovementWindDrain() * com.golemmancy.dev.DevValues.get("wind.move_drain", 1.0)));
             // Boia nas pernas: sobe rapidamente para a superfície se entrar na água.
             if (hasFloatLegs() && isInWater()) {
                 Vec3 v = getDeltaMovement();

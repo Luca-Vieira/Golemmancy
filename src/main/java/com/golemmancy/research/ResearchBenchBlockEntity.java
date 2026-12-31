@@ -81,7 +81,7 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
             return switch (index) {
                 case DATA_NODE -> selectedIndex;
                 case DATA_PROGRESS -> progress;
-                case DATA_TOTAL -> node == null ? 100 : node.workTicks();
+                case DATA_TOTAL -> node == null ? 100 : workTicks(node);
                 case DATA_STATE -> uiState;
                 default -> 0;
             };
@@ -144,10 +144,10 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
         if (saved.isCompleted(node.id()) || !node.isUnlockedBy(saved.getCompleted())) return false;
         if (!hasAllSamples(node)) return false;
 
-        int step = Math.max(10, node.workTicks() / 10);
+        int step = Math.max(10, workTicks(node) / 10);
         progress += step;
         serverLevel.playSound(null, worldPosition, SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 0.7F, 1.1F);
-        if (progress >= node.workTicks()) {
+        if (progress >= workTicks(node)) {
             finishResearch(serverLevel, saved, node, player);
         }
         setChanged();
@@ -165,7 +165,7 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
         Set<String> completed = saved.getCompleted();
         if (completed.contains(node.id())) {
             bench.uiState = STATE_DONE;
-            bench.progress = node.workTicks();
+            bench.progress = workTicks(node);
             return;
         }
         if (!node.isUnlockedBy(completed)) {
@@ -190,7 +190,7 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
 
         bench.uiState = STATE_GOLEM_WORKING;
         bench.progress++;
-        if (bench.progress >= node.workTicks()) {
+        if (bench.progress >= workTicks(node)) {
             bench.finishResearch(serverLevel, saved, node, null);
         }
     }
@@ -208,7 +208,7 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
     private void finishResearch(ServerLevel serverLevel, ResearchSavedData saved, ResearchNodes.Node node,
                                 @Nullable Player trigger) {
         consumeAllSamples(node);
-        progress = node.workTicks();
+        progress = workTicks(node);
         saved.complete(serverLevel.getServer(), node.id());
         serverLevel.playSound(null, worldPosition, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.8F, 1.2F);
         Component msg = Component.translatable("golemmancy.message.research_completed", node.title())
@@ -321,5 +321,10 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
             if (node == null || slot < 0 || slot >= node.samples().size()) return false;
             return stack.is(node.samples().get(slot).item());
         }
+    }
+
+    /** Tempo do projeto, com o ajuste da interface de desenvolvedor. */
+    private static int workTicks(ResearchNodes.Node node) {
+        return Math.max(1, Math.round(node.workTicks() * com.golemmancy.dev.DevValues.getFloat("research.work", 1.0F)));
     }
 }

@@ -92,6 +92,18 @@ public class Golemmancy {
         // jogador só, o mesmo programa abre vários mundos; nada de um mundo pode vazar para o outro.
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> ResearchSavedData.onServerStarted(event.getServer()));
         com.golemmancy.research.ResearchLocks.init();
+        // Interface de desenvolvedor: valores em config/golemmancy/values.json, receitas num pacote sempre ligado.
+        NeoForge.EVENT_BUS.addListener(com.golemmancy.dev.DevAccess::onRegisterCommands);
+        modEventBus.addListener(com.golemmancy.dev.DevRecipes::onAddPackFinders);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerAboutToStartEvent event) ->
+                com.golemmancy.dev.DevValues.load());
+        NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) ->
+                com.golemmancy.dev.DevValues.registerDefaults(event.getServer().overworld()));
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {
+            if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer p) {
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, com.golemmancy.dev.DevValues.syncPayload());
+            }
+        });
         // Os testes automáticos rodam sem travas de pesquisa (os testes das travas ligam a regra só para eles).
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> {
             if (event.getServer() instanceof net.minecraft.gametest.framework.GameTestServer) {

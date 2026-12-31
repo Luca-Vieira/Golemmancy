@@ -32,6 +32,21 @@ public final class ModNetwork {
                 (payload, context) -> context.enqueueWork(() -> ResearchSavedData.setClientCompleted(payload.completed())));
         registrar.playToClient(ProgressSyncPayload.TYPE, ProgressSyncPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> com.golemmancy.progress.ProgressSavedData.setClientDone(payload.done())));
+        // Interface de desenvolvedor (/golemmancy dev).
+        registrar.playToClient(DevValuesSyncPayload.TYPE, DevValuesSyncPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> com.golemmancy.dev.DevValues.setClientOverrides(payload.values())));
+        registrar.playToServer(DevValuesSyncPayload.Save.TYPE, DevValuesSyncPayload.Save.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer p) com.golemmancy.dev.DevAccess.handleSave(p, payload.values());
+                }));
+        registrar.playToClient(DevOpenPayload.TYPE, DevOpenPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> com.golemmancy.client.dev.DevClient.openValues(payload)));
+        registrar.playToServer(DevRecipePayload.TYPE, DevRecipePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer p) com.golemmancy.dev.DevAccess.handleRecipe(p, payload);
+                }));
+        registrar.playToClient(DevRecipePayload.Reply.TYPE, DevRecipePayload.Reply.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> com.golemmancy.client.dev.DevClient.recipeReply(payload)));
         registrar.playToServer(BatonModePayload.TYPE, BatonModePayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> CommandBatonItem.cycleMode(context.player(), payload.direction())));
         registrar.playToServer(BatonClearPayload.TYPE, BatonClearPayload.STREAM_CODEC,

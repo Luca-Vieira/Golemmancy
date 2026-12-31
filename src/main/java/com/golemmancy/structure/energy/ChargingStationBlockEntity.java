@@ -297,17 +297,18 @@ public class ChargingStationBlockEntity extends StationControllerBlockEntity imp
         boolean worked = false;
 
         if (golem.getWind() < golem.getMaxWind() && rotation > 0) {
+            int windPerRotation = Math.max(1, com.golemmancy.dev.DevValues.getInt("charger.wind_per_rotation", WIND_PER_ROTATION));
             int neededWind = golem.getMaxWind() - golem.getWind();
-            int neededRot = (neededWind + WIND_PER_ROTATION - 1) / WIND_PER_ROTATION;
+            int neededRot = (neededWind + windPerRotation - 1) / windPerRotation;
             // Manivela: +50% de velocidade; Upgrade de Energia: +50% gastando RF (papéis fixos, §9.1).
             boolean rfBoost = hasUpgrade(StructureUpgradeBlock.Kind.ENERGY) && hasUpgradeEnergy(ENERGY_BOOST_RF_PER_TICK);
             float speed = getUpgradeSpeedMultiplier() * (rfBoost ? 1.5F : 1.0F);
-            int rate = Math.max(1, Math.round(CHARGE_RATE_ROTATION * speed));
+            int rate = Math.max(1, Math.round(com.golemmancy.dev.DevValues.getInt("charger.rate", CHARGE_RATE_ROTATION) * speed));
             int used = Math.min(rotation, Math.min(rate, neededRot));
             if (used > 0) {
                 rotation -= used;
                 if (rfBoost) consumeUpgradeEnergy(ENERGY_BOOST_RF_PER_TICK);
-                golem.addWind(used * WIND_PER_ROTATION);
+                golem.addWind(used * windPerRotation);
                 worked = true;
                 if ((level.getGameTime() & 15L) == 0) {
                     float pitch = 0.85F + (golem.getWindPercent() / 100.0F) * 0.65F;

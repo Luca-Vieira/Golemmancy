@@ -121,7 +121,7 @@ public class PowerGeneratorBlockEntity extends StationControllerBlockEntity impl
         if (level != null && (level.getGameTime() & 1L) == 0) {
             operator.drainWind(1);
         }
-        currentOutput = Math.round(operator.getGeneratorOutput() * getUpgradeSpeedMultiplier());
+        currentOutput = Math.round(operator.getEffectiveGeneratorOutput() * getUpgradeSpeedMultiplier());
         if (buffer < MAX_BUFFER) {
             buffer = Math.min(MAX_BUFFER, buffer + currentOutput);
         }

@@ -175,7 +175,7 @@ public abstract class StationControllerBlockEntity extends BlockEntity implement
 
     /** Multiplicador de velocidade da Manivela 2×2 + bônus passivo de pesquisa (Plantações e Produção). */
     public float getUpgradeSpeedMultiplier() {
-        float base = upgrades.getSpeedMultiplier(this);
+        float base = upgrades.getSpeedMultiplier(this) * com.golemmancy.dev.DevValues.getFloat("station.speed", 1.0F);
         if (level == null) return base;
         return base * (1.0F + ResearchSavedData.getBonuses(level).stationSpeedBonus());
     }

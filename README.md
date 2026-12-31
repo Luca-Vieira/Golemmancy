@@ -64,6 +64,10 @@ Para fotografar todas as telas e as páginas do JEI sem jogar (o jogo abre, entr
 .\gradlew.bat runClient -Puishots
 ```
 
+## Interface de desenvolvedor
+
+No jogo, com cheats ligados (ou como operador), digite `/golemmancy dev` para ajustar valores (vida, carga e corda dos golems, velocidade das estruturas, tempo das pesquisas) e criar receitas. Tudo fica em `config/golemmancy/` e vale para todos os mundos. Detalhes no `docs/PLANO.md` §13.
+
 ## Mods de ajuda no jogo de teste
 
 O `runClient` abre o jogo com alguns mods de ajuda, baixados do Modrinth para `run/mods` (versões em `gradle.properties`):

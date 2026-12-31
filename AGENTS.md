@@ -60,6 +60,7 @@ Uma etapa só termina com algo **testável no jogo**.
 | Perfil de desempenho | `.\gradlew.bat runGameTestServer -Pprofile` (grava `run/profile.jfr`) |
 | Fotos de todas as telas e do JEI | `.\gradlew.bat runClient -Puishots` (ou `-Puishots=screen_` / `jei_`). **Peça permissão antes**; apague `run/screenshots/ui` depois de usar |
 | Gerar o `.jar` | `.\gradlew.bat build` (sai em `build/libs/`) |
+| Ajustar valores e criar receitas (no jogo, operador) | `/golemmancy dev` (`/golemmancy dev reload` relê `config/golemmancy/values.json`). Valor novo ajustável: `DevValues.getInt("chave", padrão)` no código + linha em `DevValues.registerDefaults` + tradução `golemmancy.dev.value.<chave>` |
 
 - O log dos testes, redirecionado pelo PowerShell, sai em **UTF-16**. Converta antes de procurar:
 
