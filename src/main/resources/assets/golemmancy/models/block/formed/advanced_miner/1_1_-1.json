@@ -1,0 +1,178 @@
+{
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "t2": "golemmancy:block/structure/copper",
+  "t4": "golemmancy:block/part/mat/brass",
+  "particle": "golemmancy:block/structure/deepslate_bricks"
+ },
+ "elements": [
+  {
+   "from": [
+    -16,
+    -16,
+    17
+   ],
+   "to": [
+    -1,
+    -8,
+    32
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      1,
+      8,
+      16,
+      16
+     ],
+     "texture": "#t2"
+    },
+    "south": {
+     "uv": [
+      0,
+      8,
+      15,
+      16
+     ],
+     "texture": "#t2"
+    },
+    "east": {
+     "uv": [
+      0,
+      8,
+      15,
+      16
+     ],
+     "texture": "#t2"
+    },
+    "up": {
+     "uv": [
+      0,
+      1,
+      15,
+      16
+     ],
+     "texture": "#t2"
+    }
+   }
+  },
+  {
+   "from": [
+    -16,
+    -9,
+    16
+   ],
+   "to": [
+    0,
+    -7.98,
+    18
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      8,
+      16,
+      9
+     ],
+     "texture": "#t4"
+    },
+    "south": {
+     "uv": [
+      0,
+      8,
+      16,
+      9
+     ],
+     "texture": "#t4"
+    },
+    "east": {
+     "uv": [
+      14,
+      8,
+      16,
+      9
+     ],
+     "texture": "#t4"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      2
+     ],
+     "texture": "#t4"
+    },
+    "down": {
+     "uv": [
+      0,
+      14,
+      16,
+      16
+     ],
+     "texture": "#t4"
+    }
+   }
+  },
+  {
+   "from": [
+    -2,
+    -9,
+    18
+   ],
+   "to": [
+    0,
+    -7.98,
+    32
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      8,
+      2,
+      9
+     ],
+     "texture": "#t4"
+    },
+    "east": {
+     "uv": [
+      0,
+      8,
+      14,
+      9
+     ],
+     "texture": "#t4"
+    },
+    "west": {
+     "uv": [
+      2,
+      8,
+      16,
+      9
+     ],
+     "texture": "#t4"
+    },
+    "up": {
+     "uv": [
+      14,
+      2,
+      16,
+      16
+     ],
+     "texture": "#t4"
+    },
+    "down": {
+     "uv": [
+      14,
+      0,
+      16,
+      14
+     ],
+     "texture": "#t4"
+    }
+   }
+  }
+ ]
+}

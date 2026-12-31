@@ -112,7 +112,7 @@ def _in_cells(f, t, cells):
     return any(all(c[k] <= f[k] and t[k] <= c[k] + 16 for k in range(3)) for c in cells)
 
 
-def block_model(boxes, skip=()):
+def block_model(boxes, skip=(), fix=True):
     """skip: cantos (x, y, z) de células de 16 onde fica um bloco de verdade (porto): nada é desenhado nelas."""
     textures, keys, elements = {}, {}, []
     for box in boxes:
@@ -127,7 +127,8 @@ def block_model(boxes, skip=()):
                     textures[keys[ref]] = ref
                 faces[face] = {'uv': face_uv(f, t, face), 'texture': '#' + keys[ref]}
             elements.append({'from': list(f), 'to': list(t), 'faces': faces})
-    fix_overlaps(elements)
+    if fix:
+        fix_overlaps(elements)
     first = next(iter(textures.values()))
     textures['particle'] = first
     return {'render_type': 'minecraft:cutout', 'textures': textures, 'elements': elements}
@@ -156,8 +157,9 @@ def overlaps(elements):
     return out
 
 
-def fix_overlaps(elements, step=0.02):
+def fix_overlaps(elements, step=0.02, lo=-16, hi=32):
     """Afasta um fio (invisível) a face da peça desenhada depois, para não brigar com a de baixo."""
+    LO, HI = lo, hi
     for attempt in range(1, 6):
         bad = overlaps(elements)
         if not bad:
@@ -169,9 +171,9 @@ def fix_overlaps(elements, step=0.02):
             k, hi = _AXIS[name]
             d = step * attempt
             e = elements[j]
-            if hi and e['to'][k] + d <= 32:
+            if hi and e['to'][k] + d <= HI:
                 e['to'][k] = round(e['to'][k] + d, 4)
-            elif not hi and e['from'][k] - d >= -16:
+            elif not hi and e['from'][k] - d >= LO:
                 e['from'][k] = round(e['from'][k] - d, 4)
             else:  # na borda do modelo: encolhe a de baixo
                 e = elements[i]

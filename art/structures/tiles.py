@@ -177,7 +177,58 @@ def brain():
     return img
 
 
+def iron_bars():
+    from PIL import Image
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    for x in (1, 5, 10, 14):
+        for y in range(16):
+            img.putpixel((x, y), hexc('#9a9aa2' if y % 5 else '#c8c8d0'))
+            img.putpixel((x + 1, y), hexc('#5c5c64'))
+    for y in (0, 15):
+        for x in range(16):
+            img.putpixel((x, y), hexc('#6e6e76'))
+    return img
+
+
+def wool():
+    img = plate('#e8e8e4', var=5, seed=16)
+    for y in range(16):
+        for x in range(16):
+            if (x * 3 + y * 5) % 7 == 0:
+                img.putpixel((x, y), hexc('#cfcfca'))
+    return img
+
+
+def gold():
+    img = plate('#f2c832', var=8, seed=17)
+    frame(img, '#fff2a0', '#e8b820', '#a87810')
+    return img
+
+
+def portal():
+    img = plate('#6a2ad0', var=14, seed=18)
+    for y in range(16):
+        for x in range(16):
+            d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+            if int(d * 1.6 + (x - y) * 0.3) % 4 == 0:
+                img.putpixel((x, y), hexc('#c890ff'))
+    return img
+
+
+def bubble():
+    from PIL import Image
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    for cx, cy, r in ((4, 4, 2), (11, 7, 3), (6, 12, 2)):
+        for y in range(16):
+            for x in range(16):
+                d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
+                if r - 0.8 < d <= r:
+                    img.putpixel((x, y), hexc('#d8f4ff'))
+    return img
+
+
 TILES = {
+    'iron_bars': iron_bars, 'wool': wool, 'gold': gold, 'portal': portal, 'bubble': bubble,
     'barrel_side': barrel_side, 'barrel_top': barrel_top, 'amethyst': amethyst, 'redstone': redstone,
     'crafting': crafting, 'brain': brain,
     'water': lambda: liquid('#3a6fd8', '#7aa6f0', '#2a52a8', 1),

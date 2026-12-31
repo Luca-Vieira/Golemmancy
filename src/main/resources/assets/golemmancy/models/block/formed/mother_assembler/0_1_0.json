@@ -1,0 +1,159 @@
+{
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "t4": "golemmancy:block/part/mat/dark_iron",
+  "particle": "golemmancy:block/structure/deepslate_bricks"
+ },
+ "elements": [
+  {
+   "from": [
+    -16,
+    -8,
+    5
+   ],
+   "to": [
+    0,
+    -4,
+    11
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      4,
+      16,
+      8
+     ],
+     "texture": "#t4"
+    },
+    "south": {
+     "uv": [
+      0,
+      4,
+      16,
+      8
+     ],
+     "texture": "#t4"
+    },
+    "up": {
+     "uv": [
+      0,
+      5,
+      16,
+      11
+     ],
+     "texture": "#t4"
+    },
+    "down": {
+     "uv": [
+      0,
+      5,
+      16,
+      11
+     ],
+     "texture": "#t4"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    -8,
+    5
+   ],
+   "to": [
+    16,
+    -4,
+    11
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      4,
+      16,
+      8
+     ],
+     "texture": "#t4"
+    },
+    "south": {
+     "uv": [
+      0,
+      4,
+      16,
+      8
+     ],
+     "texture": "#t4"
+    },
+    "up": {
+     "uv": [
+      0,
+      5,
+      16,
+      11
+     ],
+     "texture": "#t4"
+    },
+    "down": {
+     "uv": [
+      0,
+      5,
+      16,
+      11
+     ],
+     "texture": "#t4"
+    }
+   }
+  },
+  {
+   "from": [
+    16,
+    -8,
+    5
+   ],
+   "to": [
+    32,
+    -4,
+    11
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      4,
+      16,
+      8
+     ],
+     "texture": "#t4"
+    },
+    "south": {
+     "uv": [
+      0,
+      4,
+      16,
+      8
+     ],
+     "texture": "#t4"
+    },
+    "up": {
+     "uv": [
+      0,
+      5,
+      16,
+      11
+     ],
+     "texture": "#t4"
+    },
+    "down": {
+     "uv": [
+      0,
+      5,
+      16,
+      11
+     ],
+     "texture": "#t4"
+    }
+   }
+  }
+ ]
+}

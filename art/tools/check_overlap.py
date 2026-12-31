@@ -42,7 +42,8 @@ def check(path):
 
 
 def main():
-    names = sys.argv[1:] or sorted(f[:-5] for f in os.listdir(FORMED) if f.endswith('.json'))
+    names = sys.argv[1:] or sorted(os.path.relpath(os.path.join(d, f), FORMED)[:-5].replace(os.sep, '/')
+                                   for d, _, fs in os.walk(FORMED) for f in fs if f.endswith('.json'))
     total = 0
     for n in names:
         bad = check(os.path.join(FORMED, n + '.json'))

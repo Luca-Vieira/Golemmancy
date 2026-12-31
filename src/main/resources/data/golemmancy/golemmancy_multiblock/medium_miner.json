@@ -1,7 +1,7 @@
 {
   "_comentario": "Forma PROVISÓRIA de Mineradora Média. Troque por \"schematic\": \"golemmancy:medium_miner\" quando a esquemática do Create estiver pronta.",
   "controller": "golemmancy:medium_miner",
-  "formed_model": false,
+  "formed_model": true,
   "pattern": [
     [
       "BBB",
@@ -31,5 +31,10 @@
     "O": "golemmancy:golem_port",
     "U": "golemmancy:upgrade_port",
     "C": "golemmancy:medium_miner"
+  },
+  "animated_model": {
+    "model": "golemmancy:medium_miner",
+    "scale": 1,
+    "max_distance": 48
   }
 }

@@ -1,7 +1,7 @@
 {
   "_comentario": "Forma PROVISÓRIA de Portal Dimensional. Troque por \"schematic\": \"golemmancy:dimensional_portal\" quando a esquemática do Create estiver pronta.",
   "controller": "golemmancy:dimensional_portal",
-  "formed_model": false,
+  "formed_model": true,
   "pattern": [
     [
       "DDDDD",
@@ -30,5 +30,10 @@
     "O": "golemmancy:golem_port",
     "U": "golemmancy:upgrade_port",
     "C": "golemmancy:dimensional_portal"
+  },
+  "animated_model": {
+    "model": "golemmancy:dimensional_portal",
+    "scale": 1,
+    "max_distance": 48
   }
 }

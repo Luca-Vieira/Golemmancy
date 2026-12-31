@@ -9,7 +9,7 @@ Uso: python art/structures/structures.py            → grava modelos, partes an
 import json
 import os
 import sys
-from structkit import B, Box, ASSETS, ROOT, block_model, geo_model, write_json, preview
+from structkit import B, Box, ASSETS, ROOT, block_model, fix_overlaps, geo_model, write_json, preview
 
 BRASS, IRON, DARK = 'part/mat/brass', 'part/mat/iron', 'part/mat/dark_iron'
 CASING = 'casing'
@@ -405,6 +405,204 @@ def nether_upgrade():
     return s, bones, anims
 
 
+
+# ------------------------------------------------------------------ estruturas grandes (casca segue a forma)
+
+SHELL_TILES = {
+    'minecraft:stone_bricks': 'stone_bricks', 'minecraft:smooth_stone': 'smooth_stone', 'minecraft:iron_bars': 'iron_bars',
+    'minecraft:polished_deepslate': 'polished_deepslate', 'minecraft:copper_block': 'copper',
+    'minecraft:oak_planks': 'oak_planks', 'minecraft:prismarine_bricks': 'prismarine', 'minecraft:glass': 'glass',
+    'minecraft:deepslate_bricks': 'deepslate_bricks', 'minecraft:obsidian': 'obsidian', 'minecraft:white_wool': 'wool',
+    'minecraft:gold_block': 'gold', 'minecraft:cobblestone': 'cobblestone',
+}
+
+
+def _shape(name):
+    d = json.load(open(os.path.join(MULTIBLOCKS, name + '.json'), encoding='utf-8'))
+    return d['pattern'], d['key'], bounds(name)
+
+
+def shell(name, skip=(), house=None):
+    """A casca da estrutura: cada bloco da forma vira o material dele, recuado 1 pixel nas faces de fora
+    (o friso de latão sobra para fora). Portos e controlador ficam de fora: são desenhados à parte."""
+    layers, key, bx = _shape(name)
+    x0, y0, z0, x1, y1, z1 = bx
+    out = []
+    for li, layer in enumerate(layers):
+        for ri, row in enumerate(layer):
+            ci = 0
+            while ci < len(row):
+                block = key.get(row[ci])
+                tile = SHELL_TILES.get(block)
+                if block in skip or tile is None:
+                    ci += 1
+                    continue
+                cj = ci
+                while cj + 1 < len(row) and row[cj + 1] == row[ci]:
+                    cj += 1
+                a = [x0 + 16 * ci, y0 + 16 * li, z0 + 16 * ri]
+                b = [x0 + 16 * (cj + 1), y0 + 16 * (li + 1), z0 + 16 * (ri + 1)]
+                if li > 0:  # a base fica inteira; as paredes recuam 1 pixel para fora
+                    if a[0] == x0: a[0] += 1
+                    if b[0] == x1: b[0] -= 1
+                    if a[2] == z0: a[2] += 1
+                    if b[2] == z1: b[2] -= 1
+                out.append(Box(a, b, tile))
+                ci = cj + 1
+    # controlador: caixa do material da casa com a frente do bloco
+    for li, layer in enumerate(layers):
+        for ri, row in enumerate(layer):
+            for ci, ch in enumerate(row):
+                if key.get(ch, '').startswith('golemmancy:') and key[ch].split(':')[1] == name:
+                    x, y, z = x0 + 16 * ci, y0 + 16 * li, z0 + 16 * ri
+                    out += [B(x, y, z + 1, x + 16, y + 16, z + 16, house or PORT_HOUSE[name]),
+                            B(x + 2, y + 2, z, x + 14, y + 14, z + 1, 'machine/%s_front' % name)]
+    return out
+
+
+def rect_band(y, bx, w=2, tex=BRASS):
+    """Friso de latão em volta de uma forma retangular."""
+    x0, _, z0, x1, _, z1 = bx
+    return [B(x0, y, z0, x1, y + 1, z0 + w, tex), B(x0, y, z1 - w, x1, y + 1, z1, tex),
+            B(x0, y, z0 + w, x0 + w, y + 1, z1 - w, tex), B(x1 - w, y, z0 + w, x1, y + 1, z1 - w, tex)]
+
+
+def drill_bone(top, tip, cx=8, cz=8, big=False):
+    w = 3 if big else 2
+    parts = [B(cx - w, tip + 7, cz - w, cx + w, top, cz + w, DARK),
+             B(cx - 6 - w, tip + 3, cz - 6 - w, cx + 6 + w, tip + 7, cz + 6 + w, IRON if not big else 'copper'),
+             B(cx - 4 - w, tip, cz - 4 - w, cx + 4 + w, tip + 3, cz + 4 + w, IRON),
+             B(cx - 1, tip - 3, cz - 1, cx + 1, tip, cz + 1, IRON)]
+    anims = {
+        'idle': {'broca': {'position': kf((0, (0, 4, 0)), (2, (0, 4, 0)))}},
+        'working': {'broca': {'rotation': kf((0, (0, 0, 0)), (1.0, (0, 360, 0))),
+                              'position': kf((0, (0, 0, 0)), (0.5, (0, -3, 0)), (1.0, (0, 0, 0)))}},
+        'form': {'broca': {'position': kf((0, (0, 10, 0)), (0.4, (0, 4, 0)))}},
+        'done': {'broca': {'position': kf((0, (0, 0, 0)), (0.3, (0, 4, 0)))}},
+    }
+    return [('broca', (cx, tip, cz), parts)], anims
+
+
+def medium_miner():
+    bx = bounds('medium_miner')
+    s = shell('medium_miner') + rect_band(-8, bx) + rect_band(40 - 1, bx)
+    bones, anims = drill_bone(24, -6)
+    return s, bones, anims
+
+
+def electrifier():
+    bx = bounds('electrifier')
+    s = shell('electrifier', skip=('minecraft:lightning_rod',)) + rect_band(-8, bx)
+    s += [B(3, -8, 3, 13, 16, 13, 'coil'), B(2, 16, 2, 14, 18, 14, BRASS), B(5, 18, 5, 11, 22, 11, 'polished_deepslate')]
+    s += [B(7, 22, 7, 9, 38, 9, 'copper'), B(6, 38, 6, 10, 40, 10, 'copper')]   # para-raios
+    bones = [('arco', (8, 17, 8), [B(0, 16.5, 0, 16, 17.5, 16, 'glow'), B(6.5, 24, 6.5, 9.5, 36, 9.5, 'glow')])]
+    return s, bones, glow_pulse('arco', 0.0, 1.0)
+
+
+def charger_coils(centers, y):
+    s, parts = [], []
+    for cx, cz in centers:
+        s += [B(cx - 4, y, cz - 4, cx + 4, y + 11, cz + 4, 'coil'), B(cx - 5, y + 11, cz - 5, cx + 5, y + 12, cz + 5, BRASS)]
+        parts.append(B(cx - 3, y + 12, cz - 3, cx + 3, y + 14, cz + 3, 'glow'))
+    return s, parts
+
+
+def charging_station_2():
+    bx = bounds('charging_station_2')
+    s = shell('charging_station_2') + rect_band(8, bx)
+    extra, parts = charger_coils([(-8, 8), (24, 8)], 8)
+    return s + extra, [('brilho', (8, 21, 8), parts)], glow_pulse('brilho')
+
+
+def charging_station_4():
+    bx = bounds('charging_station_4')
+    s = shell('charging_station_4') + rect_band(8, bx)
+    extra, parts = charger_coils([(-8, -8), (24, -8), (-8, 24), (24, 24)], 8)
+    return s + extra, [('brilho', (8, 21, 8), parts)], glow_pulse('brilho')
+
+
+def aquatic_farm():
+    bx = bounds('aquatic_farm')
+    s = shell('aquatic_farm') + rect_band(0, bx) + rect_band(31, bx)
+    s += [B(-16, 0, -16, 32, 3, 32, 'water')]
+    s += [B(x, 3, z, x + 2, 3 + h, z + 2, 'prismarine') for x, z, h in ((-10, -6, 9), (18, 20, 12), (-4, 22, 7), (24, -10, 10))]
+    parts = [B(-8, 3, 6, 0, 11, 6.2, 'bubble'), B(14, 3, 14, 22, 11, 14.2, 'bubble'), B(2, 3, -8, 10, 11, -7.8, 'bubble')]
+    anims = {
+        'idle': {'bolhas': {'scale': kf((0, (0, 0, 0)), (2, (0, 0, 0)))}},
+        'working': {'bolhas': {'position': kf((0, (0, 0, 0)), (1.6, (0, 14, 0)), (1.61, (0, 0, 0))),
+                               'scale': kf((0, (1, 1, 1)), (1.6, (1, 1, 1)))}},
+        'form': {'bolhas': {'scale': kf((0, (0, 0, 0)), (0.4, (0, 0, 0)))}},
+        'done': {'bolhas': {'scale': kf((0, (0, 0, 0)), (0.3, (0, 0, 0)))}},
+    }
+    return s, [('bolhas', (8, 3, 8), parts)], anims
+
+
+def dimensional_portal():
+    bx = bounds('dimensional_portal')
+    s = shell('dimensional_portal') + rect_band(-8, bx)
+    parts = [B(-16, 8, -8.5, 32, 24, -7.5, 'portal'), B(-16, 8, 23.5, 32, 24, 24.5, 'portal')]
+    anims = {
+        'idle': {'portal': {'scale': kf((0, (1, 0.2, 1)), (2, (1, 0.2, 1)))}},
+        'working': {'portal': {'scale': kf((0, (0.95, 0.95, 1)), (0.8, (1, 1, 1)), (1.6, (0.95, 0.95, 1)))}},
+        'form': {'portal': {'scale': kf((0, (1, 0, 1)), (0.4, (1, 0.2, 1)))}},
+        'done': {'portal': {'scale': kf((0, (1, 1, 1)), (0.15, (1.03, 1.08, 1)), (0.3, (1, 1, 1)))}},
+    }
+    return s, [('portal', (8, 16, 8), parts)], anims
+
+
+def advanced_miner():
+    bx = bounds('advanced_miner')
+    s = shell('advanced_miner') + rect_band(-8, bx) + rect_band(39, bx)
+    s += [B(-31, 32, 5, 47, 36, 11, DARK), B(4, 28, 4, 12, 32, 12, BRASS)]
+    bones, anims = drill_bone(28, -6, big=True)
+    return s, bones, anims
+
+
+def distant_transport():
+    bx = bounds('distant_transport')
+    s = shell('distant_transport', skip=('minecraft:white_wool',)) + rect_band(-8, bx)
+    s += [B(5, -8, 5, 11, 26, 11, 'oak_log'), B(3, 22, 3, 13, 24, 13, BRASS)]
+    rope = [B(x, 24, z, x + 1, 30, z + 1, DARK) for x in (-12, 28) for z in (-12, 28)]
+    balloon = [B(-15, 30, -15, 31, 39, 31, 'wool'), B(-11, 39, -11, 27, 40, 27, 'wool'), B(-16, 33, -16, 32, 34, 32, BRASS)]
+    anims = {
+        'idle': {'balao': {'position': kf((0, (0, 0, 0)), (1.5, (0, 1, 0)), (3.0, (0, 0, 0)))}},
+        'working': {'balao': {'position': kf((0, (0, 0, 0)), (0.7, (0, 2, 0)), (1.4, (0, 0, 0)))}},
+        'form': {'balao': {'position': kf((0, (0, -6, 0)), (0.4, (0, 0, 0)))}},
+        'done': {'balao': {'position': kf((0, (0, 0, 0)), (0.3, (0, 0, 0)))}},
+    }
+    return s, [('balao', (8, 30, 8), rope + balloon)], anims
+
+
+def mob_trap():
+    bx = bounds('mob_trap')
+    s = shell('mob_trap') + rect_band(-8, bx) + rect_band(39, bx)
+    s += [B(x, -8, z, x + 2, -5, z + 2, IRON) for x in (-10, 0, 10, 20) for z in (-10, 0, 10, 20)]   # espetos
+    parts = [B(-14, 21, -14, 30, 24, 30, DARK), B(6, 24, 6, 10, 25, 10, BRASS)]
+    anims = {
+        'idle': {'prensa': {'position': kf((0, (0, 0, 0)), (2, (0, 0, 0)))}},
+        'working': {'prensa': {'position': kf((0, (0, 0, 0)), (0.4, (0, -20, 0)), (0.6, (0, -20, 0)), (1.4, (0, 0, 0)))}},
+        'form': {'prensa': {'position': kf((0, (0, 0, 0)), (0.4, (0, 0, 0)))}},
+        'done': {'prensa': {'position': kf((0, (0, 0, 0)), (0.3, (0, 0, 0)))}},
+    }
+    return s, [('prensa', (8, 22, 8), parts)], anims
+
+
+def mother_assembler():
+    bx = bounds('mother_assembler')
+    s = shell('mother_assembler') + rect_band(-16, bx) + rect_band(47, bx)
+    s += [B(-31, 40, 5, 47, 44, 11, DARK)]
+    parts = [B(6, 12, 6, 10, 40, 10, BRASS), B(-2, 6, -2, 18, 12, 18, 'gold'),
+             B(-2, 12, -2, 1, 16, -1 + 2, 'gold'), B(15, 12, -2, 18, 16, 1, 'gold'),
+             B(-2, 12, 15, 1, 16, 18, 'gold'), B(15, 12, 15, 18, 16, 18, 'gold')]
+    anims = {
+        'idle': {'braco': {'position': kf((0, (0, 4, 0)), (2, (0, 4, 0)))}},
+        'working': {'braco': {'position': kf((0, (0, 4, 0)), (0.5, (0, -8, 0)), (0.8, (0, -8, 0)), (1.6, (0, 4, 0)))}},
+        'form': {'braco': {'position': kf((0, (0, 14, 0)), (0.4, (0, 4, 0)))}},
+        'done': {'braco': {'position': kf((0, (0, 4, 0)), (0.15, (0, 8, 0)), (0.3, (0, 4, 0)))}},
+    }
+    return s, [('braco', (8, 40, 8), parts)], anims
+
+
 STRUCTURES = {
     'great_furnace': great_furnace, 'juicer': juicer, 'decanter': decanter, 'golem_assembler': golem_assembler,
     'power_generator': power_generator, 'charging_station': charging_station, 'basic_miner': basic_miner,
@@ -417,6 +615,10 @@ STRUCTURES = {
     'small_fluid_stock': small_fluid_stock, 'large_fluid_stock': large_fluid_stock,
     'small_energy_stock': small_energy_stock, 'large_energy_stock': large_energy_stock,
     'nether_upgrade': nether_upgrade,
+    'medium_miner': medium_miner, 'electrifier': electrifier, 'charging_station_2': charging_station_2,
+    'charging_station_4': charging_station_4, 'aquatic_farm': aquatic_farm, 'dimensional_portal': dimensional_portal,
+    'advanced_miner': advanced_miner, 'distant_transport': distant_transport, 'mob_trap': mob_trap,
+    'mother_assembler': mother_assembler,
 }
 
 # Pose de cada parte animada na prévia (rotação extra, para mostrar o movimento)
@@ -448,7 +650,10 @@ PORT_HOUSE = {'great_furnace': 'bricks', 'juicer': 'cut_copper', 'decanter': 'te
               'juice_pump': 'cut_copper', 'lava_pump': 'polished_deepslate', 'advanced_table': 'oak_planks',
               'brain_cultivator': 'smooth_stone', 'small_item_stock': 'oak_planks', 'large_item_stock': 'spruce_planks',
               'small_fluid_stock': 'smooth_stone', 'large_fluid_stock': 'cut_copper', 'small_energy_stock': 'copper',
-              'large_energy_stock': 'copper', 'nether_upgrade': 'nether_bricks'}
+              'large_energy_stock': 'copper', 'nether_upgrade': 'nether_bricks', 'medium_miner': 'smooth_stone',
+              'electrifier': 'copper', 'charging_station_2': 'oak_planks', 'charging_station_4': 'oak_planks',
+              'aquatic_farm': 'stone_bricks', 'dimensional_portal': 'obsidian', 'advanced_miner': 'polished_deepslate',
+              'distant_transport': 'oak_planks', 'mob_trap': 'deepslate_bricks', 'mother_assembler': 'deepslate_bricks'}
 DEPTH = 4  # quanto a moldura do porto entra na estrutura (pixels)
 
 
@@ -468,19 +673,27 @@ def port_cells(name):
     return out
 
 
-def port_boxes(cell, tex, house):
+def bounds(name):
+    """Caixa da forma em pixels do modelo: (x0, y0, z0, x1, y1, z1)."""
+    layers = json.load(open(os.path.join(MULTIBLOCKS, name + '.json'), encoding='utf-8'))['pattern']
+    nl, nr, nc = len(layers), len(layers[0]), len(layers[0][0])
+    x0, y0, z0 = 8 - 8 * nc, 8 - 8 * nl, 8 - 8 * nr
+    return x0, y0, z0, x0 + 16 * nc, y0 + 16 * nl, z0 + 16 * nr
+
+
+def port_boxes(cell, tex, house, box=(-16, -16, -16, 32, 32, 32)):
     """Moldura + placa do porto em cada lado da célula que dá para fora. Devolve (caixas, regiões a limpar)."""
     x, y, z = cell
     boxes, regions = [], []
     sides = []
-    if x == -16:
-        sides.append(('x', -16, 1))
-    if x + 16 == 32:
-        sides.append(('x', 32, -1))
-    if z == -16:
-        sides.append(('z', -16, 1))
-    if z + 16 == 32:
-        sides.append(('z', 32, -1))
+    if x == box[0]:
+        sides.append(('x', box[0], 1))
+    if x + 16 == box[3]:
+        sides.append(('x', box[3], -1))
+    if z == box[2]:
+        sides.append(('z', box[2], 1))
+    if z + 16 == box[5]:
+        sides.append(('z', box[5], -1))
     for axis, edge, inward in sides:
         lo, hi = sorted((edge, edge + inward * DEPTH))
         p_lo, p_hi = sorted((edge, edge + inward))
@@ -544,8 +757,9 @@ def _ground(static, box):
 
 def with_ports(name, static):
     boxes, regions = [], []
+    bx = bounds(name)
     for cell, tex in port_cells(name):
-        b, r = port_boxes(cell, tex, PORT_HOUSE[name])
+        b, r = port_boxes(cell, tex, PORT_HOUSE[name], bx)
         housings = b[0::2]
         for i, h in enumerate(housings):
             top = _ground(static, h)
@@ -561,6 +775,44 @@ def with_ports(name, static):
     return static + boxes, regions
 
 
+def write_formed(name, static):
+    """Grava o modelo montado; maior que 3x3x3 vira pedaços de 3 blocos (formed/<nome>/<i>_<j>_<k>.json)."""
+    import shutil
+    single = os.path.join(ASSETS, 'models', 'block', 'formed', name + '.json')
+    folder = os.path.join(ASSETS, 'models', 'block', 'formed', name)
+    model = block_model(static, fix=False)
+    pieces = {}
+    for e in model['elements']:
+        idx = tuple(int((e['from'][k] + 16) // 48) for k in range(3))
+        pieces.setdefault(idx, []).append(e)
+    if list(pieces) == [(0, 0, 0)]:
+        if os.path.isdir(folder):
+            shutil.rmtree(folder)
+        fix_overlaps(model['elements'])
+        write_json(single, model)
+        return model
+    if os.path.exists(single):
+        os.remove(single)
+    if os.path.isdir(folder):
+        shutil.rmtree(folder)
+    os.makedirs(folder)
+    total = []
+    for (i, j, k), els in pieces.items():
+        for e in els:
+            for axis, d in enumerate((i, j, k)):
+                e['from'][axis] -= 48 * d
+                e['to'][axis] -= 48 * d
+                assert -16 <= e['from'][axis] and e['to'][axis] <= 32, (name, e)
+        fix_overlaps(els)
+        used = {f['texture'][1:] for e in els for f in e['faces'].values()}
+        tex = {key: v for key, v in model['textures'].items() if key in used}
+        tex['particle'] = model['textures']['particle']
+        write_json(os.path.join(folder, '%d_%d_%d.json' % (i, j, k)),
+                   {'render_type': model['render_type'], 'textures': tex, 'elements': els})
+        total += els
+    return {'elements': total}
+
+
 def main():
     want_preview = '--preview' in sys.argv
     only = [a for a in sys.argv[1:] if not a.startswith('--')]
@@ -574,8 +826,7 @@ def main():
             for b in bs:
                 if any(_overlap(b.a, b.b, r) for r in regions):
                     print('  AVISO: parte animada entra num porto em', name, b.a, b.b)
-        model = block_model(static)
-        write_json(os.path.join(ASSETS, 'models', 'block', 'formed', name + '.json'), model)
+        model = write_formed(name, static)
         geo, atlas = geo_model(name, bones)
         write_json(os.path.join(ASSETS, 'geo', 'block', name + '.geo.json'), geo)
         atlas.save(os.path.join(ASSETS, 'textures', 'block', name + '.png'))
@@ -586,7 +837,9 @@ def main():
             pose = PREVIEW_POSE.get(name)
             anim_boxes = [(b, pose) for _, _, bs in bones for b in bs]
             out = os.path.join(os.environ.get('TMP', '.'), 'st_%s.png' % name)
-            sheets.append((name, preview(static, anim_boxes, out)))
+            bx = bounds(name)
+            ext = max(bx[3] - bx[0], bx[4] - bx[1], bx[5] - bx[2])
+            sheets.append((name, preview(static, anim_boxes, out, scale=4.6 * 48 / max(48, ext))))
     if want_preview:
         from PIL import Image, ImageDraw
         w, h = sheets[0][1].size

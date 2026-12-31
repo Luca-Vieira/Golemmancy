@@ -1,7 +1,7 @@
 {
   "_comentario": "Forma PROVISÓRIA de Farm Aquática. Troque por \"schematic\": \"golemmancy:aquatic_farm\" quando a esquemática do Create estiver pronta.",
   "controller": "golemmancy:aquatic_farm",
-  "formed_model": false,
+  "formed_model": true,
   "pattern": [
     [
       "BBBBB",
@@ -32,5 +32,10 @@
     "O": "golemmancy:golem_port",
     "U": "golemmancy:upgrade_port",
     "C": "golemmancy:aquatic_farm"
+  },
+  "animated_model": {
+    "model": "golemmancy:aquatic_farm",
+    "scale": 1,
+    "max_distance": 48
   }
 }

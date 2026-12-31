@@ -1138,6 +1138,15 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 
 **Observação:**
 
+## Modelos montados — leva 3: estruturas grandes (31/12)
+
+### M.3 As 10 estruturas maiores que 3×3×3
+- Mineradora Média e Avançada (broca girando), Eletrificador (bobina e para-raios que brilham), Carregadores de 2 e 4 vagas (bobinas que brilham), Fazenda Aquática (água e bolhas), Portal Dimensional (redemoinho roxo nas duas molduras), Transporte Distante (balão que balança), Armadilha (prensa que desce) e Montadora da Golem Mãe (braço com coroa de ouro).
+- A casca segue os blocos da forma: onde a forma é vazia (o meio da Armadilha, do Portal, da Fazenda), o modelo também é vazio.
+- Confira de perto e de longe: são feitas de pedaços de 3 blocos e não podem ter emendas, buracos ou piscadas.
+
+**Observação:**
+
 ## Modelos montados — leva 2 (31/12)
 
 ### M.2 Mesa Avançada, Cultivador, Estoques e Upgrade do Nether
