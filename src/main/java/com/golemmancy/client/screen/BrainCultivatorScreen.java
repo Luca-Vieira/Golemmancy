@@ -19,6 +19,9 @@ import net.minecraft.world.item.Items;
 
 /** Tela do Cultivador de Cérebros em tema Steampunk com menu suspenso Simples / Avançado. */
 public class BrainCultivatorScreen extends AbstractContainerScreen<BrainCultivatorMenu> {
+    private static final int TANK_X = 92;
+    private static final int TANK_Y = 69;
+    private static final int TANK_W = 80;
     private SteampunkButton modeButton;
     @Nullable private SteampunkDropdown dropdown;
 
@@ -127,6 +130,21 @@ public class BrainCultivatorScreen extends AbstractContainerScreen<BrainCultivat
             }
         }
 
+        // Balde vazio fantasma na saída de baldes e o tanque de suco.
+        if (!menu.slots.get(BrainCultivatorBlockEntity.BUCKET_IN_SLOT).hasItem()) {
+            int sx = x + BrainCultivatorMenu.BUCKET_IN_X;
+            int sy = y + BrainCultivatorMenu.BUCKET_Y;
+            graphics.renderFakeItem(new ItemStack(ModItems.JUICE_BUCKET.get()), sx, sy);
+            graphics.pose().pushPose();
+            graphics.pose().translate(0, 0, 200);
+            graphics.fill(sx, sy, sx + 16, sy + 16, 0x90201A17);
+            graphics.pose().popPose();
+        }
+        SteampunkUi.drawArrow(graphics, x + BrainCultivatorMenu.BUCKET_IN_X + 19, y + BrainCultivatorMenu.BUCKET_Y + 1, 0F);
+        int mb = menu.getData(BrainCultivatorBlockEntity.DATA_TANK_MB);
+        SteampunkUi.drawHorizontalBar(graphics, x + TANK_X, y + TANK_Y, TANK_W, 10,
+                (float) mb / BrainCultivatorBlockEntity.TANK_CAPACITY, 0xFFF2C94C, 0xFFC9952A);
+
         int progress = menu.getData(BrainCultivatorBlockEntity.DATA_PROGRESS);
         int total = Math.max(1, menu.getData(BrainCultivatorBlockEntity.DATA_TOTAL));
         SteampunkUi.drawArrow(graphics, x + 90 + (38 - SteampunkUi.ARROW_W) / 2, y + BrainCultivatorMenu.INPUT_Y + 4 - 3, (float) progress / total);
@@ -145,13 +163,16 @@ public class BrainCultivatorScreen extends AbstractContainerScreen<BrainCultivat
 
         int bx = imageWidth - 8;
         if (menu.getData(BrainCultivatorBlockEntity.DATA_BENCH_BONUS) != 0) {
-            bx = SteampunkUi.drawBadgeRight(graphics, font, "+50% Pesq", bx, 72, SteampunkUi.TEXT_OK);
+            bx = SteampunkUi.drawBadgeRight(graphics, font, "+50% Pesq", bx, 92, SteampunkUi.TEXT_OK);
         }
         int mask = menu.getData(BrainCultivatorBlockEntity.DATA_UPGRADES);
         if ((mask & StructureUpgrades.MASK_CRANK_ACTIVE) != 0) {
-            bx = SteampunkUi.drawBadgeRight(graphics, font, "+50%", bx, 72, SteampunkUi.TEXT_OK);
+            bx = SteampunkUi.drawBadgeRight(graphics, font, "+50%", bx, 92, SteampunkUi.TEXT_OK);
         }
-        ScreenText.drawFitted(graphics, font, req, 8, 72, Math.max(30, bx - 8), SteampunkUi.TEXT_INFO, false);
+        ScreenText.drawFitted(graphics, font, req, 8, 92, Math.max(30, bx - 8), SteampunkUi.TEXT_INFO, false);
+        int mb = menu.getData(BrainCultivatorBlockEntity.DATA_TANK_MB);
+        ScreenText.drawCenteredFitted(graphics, font, Component.translatable("golemmancy.screen.brain.tank", mb,
+                BrainCultivatorBlockEntity.TANK_CAPACITY), TANK_X + TANK_W / 2, TANK_Y - 10, TANK_W + 8, SteampunkUi.TEXT_MUTED, false);
     }
 
     @Override

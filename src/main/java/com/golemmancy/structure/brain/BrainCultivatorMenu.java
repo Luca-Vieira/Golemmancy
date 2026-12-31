@@ -1,5 +1,6 @@
 package com.golemmancy.structure.brain;
 
+import com.golemmancy.registry.ModItems;
 import javax.annotation.Nullable;
 
 import com.golemmancy.registry.ModMenus;
@@ -25,7 +26,11 @@ public class BrainCultivatorMenu extends AbstractContainerMenu {
     public static final int INPUT_Y = 44;
     public static final int OUTPUT_X = 136;
     public static final int OUTPUT_Y = 44;
-    public static final int INVENTORY_Y = 100;
+    /** Balde de Suco (entra) e balde vazio (sai), embaixo do tanque. */
+    public static final int BUCKET_IN_X = 24;
+    public static final int BUCKET_OUT_X = 64;
+    public static final int BUCKET_Y = 66;
+    public static final int INVENTORY_Y = 112;
 
     private static final int PLAYER_START = BrainCultivatorBlockEntity.SIZE;
     private static final int HOTBAR_START = PLAYER_START + 27;
@@ -61,6 +66,18 @@ public class BrainCultivatorMenu extends AbstractContainerMenu {
             addSlot(new SlotItemHandler(items, BrainCultivatorBlockEntity.INPUT_START + i, INPUT_X + i * 20, INPUT_Y));
         }
         addSlot(new SlotItemHandler(items, BrainCultivatorBlockEntity.OUTPUT_SLOT, OUTPUT_X, OUTPUT_Y) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return false;
+            }
+        });
+        addSlot(new SlotItemHandler(items, BrainCultivatorBlockEntity.BUCKET_IN_SLOT, BUCKET_IN_X, BUCKET_Y) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return stack.is(ModItems.JUICE_BUCKET.get());
+            }
+        });
+        addSlot(new SlotItemHandler(items, BrainCultivatorBlockEntity.BUCKET_OUT_SLOT, BUCKET_OUT_X, BUCKET_Y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
@@ -107,6 +124,9 @@ public class BrainCultivatorMenu extends AbstractContainerMenu {
 
         if (index < PLAYER_START) {
             if (!moveItemStackTo(stack, PLAYER_START, END, true)) return ItemStack.EMPTY;
+        } else if (stack.is(ModItems.JUICE_BUCKET.get())
+                && moveItemStackTo(stack, BrainCultivatorBlockEntity.BUCKET_IN_SLOT, BrainCultivatorBlockEntity.BUCKET_IN_SLOT + 1, false)) {
+            // Balde de Suco foi para o espaço do balde.
         } else if (moveItemStackTo(stack, 0, BrainCultivatorBlockEntity.INPUT_COUNT, false)) {
             // Entrou nos ingredientes.
         } else if (index < HOTBAR_START) {

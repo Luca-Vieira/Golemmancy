@@ -1106,6 +1106,22 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 **Observação:**
 
 
+## Corda e Cultivador (31/12)
+
+### C.1 Corda do gerador até o carregador
+- Monte um Gerador com um golem de palha correndo, uma linha de Caixas de Engrenagens do Porto de Rotação dele até o Porto de Rotação de um Carregador **vazio**.
+- Deixe um golem com pouca corda perto: ele vai ao carregador e enche só com a rotação do gerador.
+- Teste também com o carregador longe (outra chunk), saindo e voltando ao mundo.
+
+**Observação:**
+
+### C.2 Cultivador de Cérebros com tanque próprio
+- Sem Upgrade de Líquidos: clique no Cultivador com um Balde de Suco na mão; a tela mostra "Suco: 1000 / 8000 mB".
+- Ponha um Balde de Suco no espaço do balde (embaixo à esquerda): vira suco e o balde vazio aparece ao lado.
+- Um golem com Tanque de Líquido levando suco até o porto enche o tanque; um golem comum pode levar Baldes de Suco e retirar os baldes vazios.
+
+**Observação:**
+
 ## Reforma Visual — Blocos
 
 ### B.1 Blocos novos

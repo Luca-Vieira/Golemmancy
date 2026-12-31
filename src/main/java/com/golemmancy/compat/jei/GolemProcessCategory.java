@@ -346,7 +346,7 @@ public class GolemProcessCategory implements IRecipeCategory<GolemProcessCategor
                         List.of(new ItemStack(ModItems.SIMPLE_BRAIN.get())),
                         Component.translatable("golemmancy.jei.proc.brain_simple.title"),
                         Component.translatable("golemmancy.jei.proc.brain_simple.1"),
-                        Component.translatable("golemmancy.jei.proc.brain_simple.2"),
+                        Component.translatable("golemmancy.jei.proc.brain.tank"),
                         Component.translatable("golemmancy.jei.proc.brain.bonus")),
                 new Info(new ItemStack(ModBlocks.BRAIN_CULTIVATOR.get()),
                         List.of(List.of(new ItemStack(ModItems.SIMPLE_BRAIN.get())),

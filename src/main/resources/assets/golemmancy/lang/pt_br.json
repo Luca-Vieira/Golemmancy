@@ -627,7 +627,7 @@
   "golemmancy.jei.proc.brain_simple.2": "Libera área 15×15 e filtros completos",
   "golemmancy.jei.proc.brain_adv.title": "Cultivo: Cérebro Avançado (N2)",
   "golemmancy.jei.proc.brain_adv.1": "1 Cérebro Simples + 2 Diamantes + 4 Glowstone",
-  "golemmancy.jei.proc.brain_adv.2": "Exige 1.000 mB Suco + 2.000 RF nos upgrades",
+  "golemmancy.jei.proc.brain_adv.2": "1.000 mB Suco no tanque + 2.000 RF (Upgrade de Energia)",
   "golemmancy.jei.proc.brain.bonus": "Ao lado da Bancada de Pesquisa: +50% velocidade!",
   "golemmancy.jei.proc.research.title": "Bancada e Livro de Golemancia",
   "golemmancy.jei.proc.research.1": "24 projetos em 6 ramos (até 4 amostras cada)",
@@ -1056,5 +1056,7 @@
   "golemmancy.jei.electrifier.core.title": "Condensar: 2 Essências → 1 Núcleo de Blob (5.000 RF)",
   "golemmancy.jei.aquatic.rare.title": "Farm Aquática: Drops Raros com Suco (2×)",
   "golemmancy.screen.program.back": "◀ Voltar",
-  "golemmancy.screen.table.adv_btn": "Receita RF/mB"
+  "golemmancy.screen.table.adv_btn": "Receita RF/mB",
+  "golemmancy.screen.brain.tank": "Suco: %s / %s mB",
+  "golemmancy.jei.proc.brain.tank": "Suco: tanque próprio (8.000 mB). Golem com Tanque de Líquido, Balde de Suco pelo porto ou balde na mão"
 }

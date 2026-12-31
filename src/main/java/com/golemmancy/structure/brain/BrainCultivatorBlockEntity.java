@@ -1,5 +1,8 @@
 package com.golemmancy.structure.brain;
 
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.FluidStack;
 import javax.annotation.Nullable;
 
 import com.golemmancy.registry.ModBlockEntities;
@@ -33,8 +36,11 @@ import net.neoforged.neoforge.items.wrapper.RangedWrapper;
  * Cultivador de Cérebros (§3.3 / §8.3): produz <b>Cérebro Simples</b> (nível 1) e <b>Cérebro Avançado</b> (nível 2).
  *
  * <ul>
- *   <li><b>Cérebro Simples:</b> 4 Papel + 4 Redstone + 2 Lingotes de Ouro + 500 mB de Suco (via Upgrade de Líquidos).</li>
- *   <li><b>Cérebro Avançado:</b> 1 Cérebro Simples + 2 Diamantes + 4 Pedras Luminosas + 1.000 mB de Suco + 2.000 RF (Upgrades de Líquidos e Energia).</li>
+ *   <li><b>Cérebro Simples:</b> 4 Papel + 4 Redstone + 2 Lingotes de Ouro + 500 mB de Suco.</li>
+ *   <li><b>Cérebro Avançado:</b> 1 Cérebro Simples + 2 Diamantes + 4 Pedras Luminosas + 1.000 mB de Suco + 2.000 RF (Upgrade de Energia).</li>
+ *   <li><b>Suco:</b> tanque próprio de 8.000 mB, enchido por golem com Tanque de Líquido (pelo porto), por Balde de Suco
+ *       entregue no porto (o balde vazio sai pela saída) ou pelo jogador com balde. Um Upgrade de Líquidos encostado
+ *       continua valendo como reserva extra.</li>
  *   <li><b>Sinergia com Pesquisa (§8.3):</b> construído ao lado (até 4 blocos) de uma <b>Bancada de Pesquisa</b>,
  *       trabalha <b>+50% mais rápido</b>! Acumula com Manivela e Argila/Ferro.</li>
  * </ul>
@@ -43,7 +49,12 @@ public class BrainCultivatorBlockEntity extends StationControllerBlockEntity imp
     public static final int INPUT_START = 0;
     public static final int INPUT_COUNT = 3;
     public static final int OUTPUT_SLOT = 3;
-    public static final int SIZE = 4;
+    /** Balde de Suco entregue (pelo golem ou pelo jogador): vira suco no tanque. */
+    public static final int BUCKET_IN_SLOT = 4;
+    /** Balde vazio que sobra depois de despejar o suco. */
+    public static final int BUCKET_OUT_SLOT = 5;
+    public static final int SIZE = 6;
+    public static final int TANK_CAPACITY = 8000;
 
     public static final int MODE_SIMPLE = 0;
     public static final int MODE_ADVANCED = 1;
@@ -62,7 +73,8 @@ public class BrainCultivatorBlockEntity extends StationControllerBlockEntity imp
     public static final int DATA_MODE = 3;
     public static final int DATA_BENCH_BONUS = 4;
     public static final int DATA_UPGRADES = 5;
-    public static final int DATA_COUNT = 6;
+    public static final int DATA_TANK_MB = 6;
+    public static final int DATA_COUNT = 7;
 
     private final ItemStackHandler items = new ItemStackHandler(SIZE) {
         @Override
@@ -71,6 +83,49 @@ public class BrainCultivatorBlockEntity extends StationControllerBlockEntity imp
         }
     };
     private final IItemHandler outputs = new RangedWrapper(items, OUTPUT_SLOT, OUTPUT_SLOT + 1);
+    private final FluidTank tank = new FluidTank(TANK_CAPACITY, fs -> fs.getFluid().isSame(ModFluids.JUICE.get())) {
+        @Override
+        protected void onContentsChanged() {
+            setChanged();
+        }
+    };
+    /** O que os golems com Tanque de Líquido e os baldes do jogador enxergam: só entra suco, nada sai. */
+    private final IFluidHandler fillOnly = new IFluidHandler() {
+        @Override
+        public int getTanks() {
+            return 1;
+        }
+
+        @Override
+        public FluidStack getFluidInTank(int t) {
+            return tank.getFluid();
+        }
+
+        @Override
+        public int getTankCapacity(int t) {
+            return TANK_CAPACITY;
+        }
+
+        @Override
+        public boolean isFluidValid(int t, FluidStack stack) {
+            return tank.isFluidValid(stack);
+        }
+
+        @Override
+        public int fill(FluidStack resource, FluidAction action) {
+            return tank.fill(resource, action);
+        }
+
+        @Override
+        public FluidStack drain(FluidStack resource, FluidAction action) {
+            return FluidStack.EMPTY;
+        }
+
+        @Override
+        public FluidStack drain(int maxDrain, FluidAction action) {
+            return FluidStack.EMPTY;
+        }
+    };
     private final IItemHandler portHandler = new PortItemHandler();
 
     private int mode = MODE_SIMPLE;
@@ -89,6 +144,7 @@ public class BrainCultivatorBlockEntity extends StationControllerBlockEntity imp
                 case DATA_MODE -> mode;
                 case DATA_BENCH_BONUS -> nearResearchBench ? 1 : 0;
                 case DATA_UPGRADES -> getUpgradeSummaryMask();
+                case DATA_TANK_MB -> tank.getFluidAmount();
                 default -> 0;
             };
         }
@@ -113,6 +169,20 @@ public class BrainCultivatorBlockEntity extends StationControllerBlockEntity imp
 
     public ContainerData getData() {
         return data;
+    }
+
+    public FluidTank getTank() {
+        return tank;
+    }
+
+    /** Tanque visto pelos baldes do jogador e pelos golems: só aceita suco. */
+    public IFluidHandler getFillHandler() {
+        return fillOnly;
+    }
+
+    @Override
+    public IFluidHandler getPortFluidHandler() {
+        return fillOnly;
     }
 
     public int getMode() {
@@ -147,6 +217,7 @@ public class BrainCultivatorBlockEntity extends StationControllerBlockEntity imp
             refreshResearchBenchBonus();
         }
 
+        pourBucket();
         boolean adv = mode == MODE_ADVANCED;
         if (!hasRequiredItems(adv)) {
             progress = 0;
@@ -154,12 +225,7 @@ public class BrainCultivatorBlockEntity extends StationControllerBlockEntity imp
             return StationStatus.NO_INPUT;
         }
         int juiceNeeded = adv ? ADVANCED_JUICE_MB : SIMPLE_JUICE_MB;
-        if (!hasUpgrade(StructureUpgradeBlock.Kind.FLUID)) {
-            progress = 0;
-            setLit(false);
-            return StationStatus.MISSING_UPGRADE;
-        }
-        if (!hasUpgradeFluid(ModFluids.JUICE.get(), juiceNeeded)) {
+        if (availableJuice() < juiceNeeded) {
             setLit(false);
             return StationStatus.NO_FLUID;
         }
@@ -194,7 +260,7 @@ public class BrainCultivatorBlockEntity extends StationControllerBlockEntity imp
         if (++progress >= workTotal) {
             progress = 0;
             consumeRequiredItems(adv);
-            consumeUpgradeFluid(ModFluids.JUICE.get(), juiceNeeded);
+            consumeJuice(juiceNeeded);
             if (adv) consumeUpgradeEnergy(ADVANCED_RF);
             ItemHandlerHelper.insertItemStacked(outputs, result, false);
             setChanged();
@@ -205,6 +271,34 @@ public class BrainCultivatorBlockEntity extends StationControllerBlockEntity imp
     @Override
     protected void onIdle() {
         setLit(false);
+    }
+
+    /** Suco disponível: o tanque próprio mais a reserva de um Upgrade de Líquidos encostado (se houver). */
+    public int availableJuice() {
+        int fromTank = tank.getFluidAmount();
+        if (!hasUpgrade(StructureUpgradeBlock.Kind.FLUID)) return fromTank;
+        // Pergunta à reserva só o que falta para a receita mais cara, para não varrer o upgrade à toa.
+        int need = Math.max(0, ADVANCED_JUICE_MB - fromTank);
+        return need == 0 || !hasUpgradeFluid(ModFluids.JUICE.get(), need) ? fromTank : fromTank + need;
+    }
+
+    /** Gasta primeiro o tanque próprio; o que faltar sai do Upgrade de Líquidos. */
+    private void consumeJuice(int amount) {
+        int fromTank = Math.min(amount, tank.getFluidAmount());
+        if (fromTank > 0) tank.drain(fromTank, IFluidHandler.FluidAction.EXECUTE);
+        if (amount > fromTank) consumeUpgradeFluid(ModFluids.JUICE.get(), amount - fromTank);
+    }
+
+    /** Despeja um Balde de Suco no tanque quando cabe, e guarda o balde vazio na saída de baldes. */
+    private void pourBucket() {
+        ItemStack bucket = items.getStackInSlot(BUCKET_IN_SLOT);
+        if (bucket.isEmpty() || !bucket.is(ModItems.JUICE_BUCKET.get())) return;
+        if (TANK_CAPACITY - tank.getFluidAmount() < 1000) return;
+        ItemStack empty = new ItemStack(Items.BUCKET);
+        if (!items.insertItem(BUCKET_OUT_SLOT, empty, true).isEmpty()) return; // saída de baldes cheia: espera
+        tank.fill(new FluidStack(ModFluids.JUICE.get(), 1000), IFluidHandler.FluidAction.EXECUTE);
+        items.extractItem(BUCKET_IN_SLOT, 1, false);
+        items.insertItem(BUCKET_OUT_SLOT, empty, false);
     }
 
     private void refreshResearchBenchBonus() {
@@ -301,6 +395,7 @@ public class BrainCultivatorBlockEntity extends StationControllerBlockEntity imp
         tag.put("Items", items.serializeNBT(registries));
         tag.putInt("Mode", mode);
         tag.putInt("Progress", progress);
+        tag.put("Tank", tank.writeToNBT(registries, new CompoundTag()));
     }
 
     @Override
@@ -309,6 +404,7 @@ public class BrainCultivatorBlockEntity extends StationControllerBlockEntity imp
         if (tag.contains("Items")) items.deserializeNBT(registries, tag.getCompound("Items"));
         mode = tag.getInt("Mode") == MODE_ADVANCED ? MODE_ADVANCED : MODE_SIMPLE;
         progress = tag.getInt("Progress");
+        if (tag.contains("Tank")) tank.readFromNBT(registries, tag.getCompound("Tank"));
     }
 
     private class PortItemHandler implements IItemHandler {
@@ -329,7 +425,7 @@ public class BrainCultivatorBlockEntity extends StationControllerBlockEntity imp
 
         @Override
         public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            return slot == OUTPUT_SLOT ? items.extractItem(slot, amount, simulate) : ItemStack.EMPTY;
+            return slot == OUTPUT_SLOT || slot == BUCKET_OUT_SLOT ? items.extractItem(slot, amount, simulate) : ItemStack.EMPTY;
         }
 
         @Override
@@ -339,6 +435,7 @@ public class BrainCultivatorBlockEntity extends StationControllerBlockEntity imp
 
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
+            if (slot == BUCKET_IN_SLOT) return stack.is(ModItems.JUICE_BUCKET.get());
             if (mode == MODE_SIMPLE) {
                 return (slot == 0 && stack.is(Items.PAPER))
                         || (slot == 1 && stack.is(Items.REDSTONE))

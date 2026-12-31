@@ -23,6 +23,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -149,6 +150,56 @@ public class ResearchAndBrainsGameTests {
             helper.assertTrue(energyUpg.getEnergyStored() == 2000,
                     "Deviam sobrar 2000 RF (4000 - 2000): " + energyUpg.getEnergyStored());
             Golemmancy.LOGGER.info("[teste] Cultivador de Cérebros (+50% Bancada) produziu Simples e Avançado OK");
+        });
+    }
+
+    /**
+     * Cultivador sem Upgrade de Líquidos: o suco entra pelo tanque próprio (balde entregue no porto vira suco e o
+     * balde vazio sai; o porto aceita suco direto como o golem com Tanque de Líquido faz) e o cérebro sai.
+     */
+    @GameTest(template = MEDIUM, timeoutTicks = 300)
+    public static void brainCultivatorOwnTankTakesBucketsAndJuice(GameTestHelper helper) {
+        resetArena(helper);
+        Player creative = makeCreativePlayer(helper);
+        BlockPos cultPos = new BlockPos(4, 2, 3);
+        helper.setBlock(cultPos, ModBlocks.BRAIN_CULTIVATOR.get().defaultBlockState()
+                .setValue(StationControllerBlock.FACING, Direction.NORTH));
+        BrainCultivatorBlockEntity cult = helper.getBlockEntity(cultPos);
+        cult.autoBuild(creative);
+        cult.tryForm();
+        helper.assertTrue(cult.isFormed(), "Cultivador não montou");
+
+        // Porto de golem: balde de suco no espaço do balde; o porto recusa suco no espaço de ingredientes.
+        var port = cult.getPortItemHandler();
+        helper.assertTrue(port.insertItem(0, new ItemStack(ModItems.JUICE_BUCKET.get()), true).getCount() == 1,
+                "porto aceitou balde no espaço de papel");
+        helper.assertTrue(port.insertItem(BrainCultivatorBlockEntity.BUCKET_IN_SLOT,
+                new ItemStack(ModItems.JUICE_BUCKET.get()), false).isEmpty(), "porto recusou o balde de suco");
+        // Golem com tanque: o porto enche o tanque, mas não deixa tirar nada.
+        var fluids = cult.getPortFluidHandler();
+        helper.assertTrue(fluids.fill(new FluidStack(Fluids.WATER, 1000), IFluidHandler.FluidAction.EXECUTE) == 0,
+                "tanque aceitou água");
+        helper.assertTrue(fluids.fill(new FluidStack(ModFluids.JUICE.get(), 300), IFluidHandler.FluidAction.EXECUTE) == 300,
+                "tanque recusou suco");
+        helper.assertTrue(fluids.drain(100, IFluidHandler.FluidAction.EXECUTE).isEmpty(), "deu para tirar suco do tanque");
+
+        ClayGolem op = helper.spawn(ModEntities.CLAY_GOLEM.get(), new BlockPos(4, 1, 2));
+        cult.replaceOperator(op);
+        cult.setMode(BrainCultivatorBlockEntity.MODE_SIMPLE);
+        cult.getItems().setStackInSlot(0, new ItemStack(Items.PAPER, 4));
+        cult.getItems().setStackInSlot(1, new ItemStack(Items.REDSTONE, 4));
+        cult.getItems().setStackInSlot(2, new ItemStack(Items.GOLD_INGOT, 2));
+
+        helper.succeedWhen(() -> {
+            helper.assertTrue(cult.getItems().getStackInSlot(BrainCultivatorBlockEntity.OUTPUT_SLOT).is(ModItems.SIMPLE_BRAIN.get()),
+                    "não cultivou com o tanque próprio (status " + cult.getStatus() + ", suco " + cult.getTank().getFluidAmount() + ")");
+            helper.assertTrue(cult.getItems().getStackInSlot(BrainCultivatorBlockEntity.BUCKET_OUT_SLOT).is(Items.BUCKET),
+                    "balde vazio não saiu");
+            helper.assertTrue(cult.getTank().getFluidAmount() == 800, "devia sobrar 800 mB (300 + 1000 - 500): "
+                    + cult.getTank().getFluidAmount());
+            helper.assertTrue(port.extractItem(BrainCultivatorBlockEntity.BUCKET_OUT_SLOT, 1, true).is(Items.BUCKET),
+                    "golem não consegue tirar o balde vazio pelo porto");
+            Golemmancy.LOGGER.info("[teste] Cultivador com tanque próprio: balde e suco pelo porto, cérebro no tick {}", helper.getTick());
         });
     }
 

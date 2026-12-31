@@ -627,7 +627,7 @@
   "golemmancy.jei.proc.brain_simple.2": "Unlocks 15×15 work area and full filters",
   "golemmancy.jei.proc.brain_adv.title": "Cultivation: Advanced Brain (T2)",
   "golemmancy.jei.proc.brain_adv.1": "1 Simple Brain + 2 Diamonds + 4 Glowstone",
-  "golemmancy.jei.proc.brain_adv.2": "Requires 1,000 mB Juice + 2,000 RF upgrades",
+  "golemmancy.jei.proc.brain_adv.2": "1,000 mB Juice in the tank + 2,000 RF (Energy Upgrade)",
   "golemmancy.jei.proc.brain.bonus": "Beside a Research Bench: +50% speed!",
   "golemmancy.jei.proc.research.title": "Research Bench & Guidebook",
   "golemmancy.jei.proc.research.1": "24 projects across 6 branches (up to 4 samples each)",
@@ -1056,5 +1056,7 @@
   "golemmancy.jei.electrifier.core.title": "Condense: 2 Essence → 1 Blob Core (5,000 RF)",
   "golemmancy.jei.aquatic.rare.title": "Aquatic Farm: Rare Drops with Juice (2×)",
   "golemmancy.screen.program.back": "◀ Back",
-  "golemmancy.screen.table.adv_btn": "RF/mB Recipe"
+  "golemmancy.screen.table.adv_btn": "RF/mB Recipe",
+  "golemmancy.screen.brain.tank": "Juice: %s / %s mB",
+  "golemmancy.jei.proc.brain.tank": "Juice: own tank (8,000 mB). Golem with Fluid Tank, Juice Bucket through the port or bucket in hand"
 }
