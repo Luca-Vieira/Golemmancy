@@ -1173,6 +1173,7 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 
 ### DEV.1 Tela de valores
 - Com cheats ligados, digite `/golemmancy dev`.
+- Veja se nenhum texto passa do seu espaço (nomes, campos, padrões, botões). Passe o mouse num nome: aparece a explicação e os limites.
 - Na aba do golem de palha, mude a **Carga** para 2 e clique em **Salvar**. Um golem de palha deve passar a levar só 2 itens.
 - Clique em **Padrão da aba** e **Salvar**: volta ao normal.
 - Sem cheats, o comando não deve existir.
@@ -1180,10 +1181,13 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 **Observação:**
 
 ### DEV.2 Editor de receitas
-- Na tela de valores, clique em **Receitas**.
-- Escreva um nome, clique com terra num espaço da grade e com um diamante no espaço dourado, e clique em **Salvar**.
-- Numa mesa de trabalho, a receita nova deve funcionar na hora (e aparecer no JEI depois de sair e voltar).
-- Teste **◀ ▶**, **Abrir**, **Limpar** e **Apagar**.
+- Na tela de valores, clique em **Receitas** (no alto, à direita).
+- Passe pelas abas Bancada, Fornalha, Mesa Avançada, Montadora e Mineradoras e use a busca. Cada receita deve aparecer como no JEI.
+- **Alterar:** abra a receita do Cesto, gire a roda do mouse no resultado até 2 e clique em **Salvar**. Numa mesa de trabalho, o Cesto deve sair 2 de uma vez. Depois clique em **Restaurar**.
+- **Desativar:** desative uma receita e confira que a mesa de trabalho não a faz mais. **Restaurar** traz de volta.
+- **Nova:** clique em **+ Nova receita**, dê um nome, clique num espaço e num item à direita (Shift + clique usa a etiqueta), marque o espaço dourado, escolha o resultado e salve.
+- Na Mesa Avançada, clique no balde para trocar o líquido e no botão de pesquisa para escolher qual pesquisa a receita exige.
+- Se o JEI não mostrar a mudança na hora, saia e volte ao mundo.
 
 **Observação:**
 

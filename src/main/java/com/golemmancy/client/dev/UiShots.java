@@ -103,6 +103,21 @@ public final class UiShots {
             SHOTS.add(new Shot("screen_" + id.getPath(), () -> menuScreen(mc, type, id)));
         }
         SHOTS.add(new Shot("screen_research_book", ResearchBookScreen::new));
+        // Telas do desenvolvedor: uma foto por aba de valores e por aba de receitas (com uma receita aberta).
+        java.util.LinkedHashSet<String> cats = new java.util.LinkedHashSet<>();
+        for (var e : com.golemmancy.dev.DevValues.entries()) cats.add(e.category());
+        for (String cat : cats) {
+            SHOTS.add(new Shot("dev_values_" + cat.replace('.', '_'), () -> {
+                DevValuesScreen s = new DevValuesScreen(new com.golemmancy.network.DevOpenPayload(
+                        com.golemmancy.dev.DevValues.entries(), java.util.Map.of(), ""));
+                s.selectCategory(cat);
+                return s;
+            }));
+        }
+        for (DevRecipeModel.Tab tab : DevRecipeModel.Tab.values()) {
+            SHOTS.add(new Shot("dev_recipes_" + tab.key, () -> DevRecipesScreen.forShot(tab)));
+        }
+        SHOTS.add(new Shot("dev_recipes_new", () -> DevRecipesScreen.forShot(null)));
         if (ModList.get().isLoaded("jei")) {
             JeiShots.addTo(SHOTS_ADDER);
         }

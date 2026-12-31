@@ -1,0 +1,428 @@
+package com.golemmancy.client.dev;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Uma receita aberta no editor do desenvolvedor, em campos simples (entradas, resultado, tempo, líquido...).
+ * Lê o JSON da receita (o mesmo formato dos arquivos de dados) e monta de volta. Campos que o editor não mexe
+ * (grupo, categoria, opções raras) passam intactos.
+ */
+public final class DevRecipeModel {
+    /** Abas do editor, cada uma com os tipos de receita que mostra. */
+    enum Tab {
+        CRAFTING("crafting", Items.CRAFTING_TABLE, 9, false),
+        SMELTING("smelting", Items.FURNACE, 1, false),
+        ADVANCED("advanced", com.golemmancy.registry.ModItems.ADVANCED_TABLE, 4, true),
+        ASSEMBLY("assembly", com.golemmancy.registry.ModItems.GOLEM_ASSEMBLER, 4, true),
+        MINING("mining", com.golemmancy.registry.ModItems.BASIC_MINER, 0, false);
+
+        final String key;
+        private final Object icon;
+        final int inputs;
+        /** Entradas com quantidade (cada espaço pode pedir 4 ferros, por exemplo). */
+        final boolean counted;
+
+        Tab(String key, Object icon, int inputs, boolean counted) {
+            this.key = key;
+            this.icon = icon;
+            this.inputs = inputs;
+            this.counted = counted;
+        }
+
+        ItemStack icon() {
+            if (icon instanceof Item item) return new ItemStack(item);
+            if (icon instanceof net.neoforged.neoforge.registries.DeferredItem<?> d) return new ItemStack(d.get());
+            return ItemStack.EMPTY;
+        }
+
+        Component title() {
+            return Component.translatable("golemmancy.dev.recipe.tab." + key);
+        }
+
+        @Nullable
+        static Tab of(String type) {
+            return switch (type) {
+                case "minecraft:crafting_shaped", "minecraft:crafting_shapeless" -> CRAFTING;
+                case "minecraft:smelting" -> SMELTING;
+                case "golemmancy:advanced_crafting" -> ADVANCED;
+                case "golemmancy:golem_assembly" -> ASSEMBLY;
+                case "golemmancy:mining" -> MINING;
+                default -> null;
+            };
+        }
+    }
+
+    /** Um espaço: item, etiqueta (#planks) ou um ingrediente que o editor não entende (passa intacto). */
+    static final class Ing {
+        String item = "";
+        String tag = "";
+        int count = 1;
+        @Nullable JsonElement raw;
+
+        boolean isEmpty() {
+            return item.isEmpty() && tag.isEmpty() && raw == null;
+        }
+
+        void clear() {
+            item = "";
+            tag = "";
+            count = 1;
+            raw = null;
+        }
+
+        Ing copy() {
+            Ing c = new Ing();
+            c.item = item;
+            c.tag = tag;
+            c.count = count;
+            c.raw = raw == null ? null : raw.deepCopy();
+            return c;
+        }
+
+        /** Itens para desenhar (etiquetas mostram um item de cada vez). */
+        List<ItemStack> stacks() {
+            List<ItemStack> out = new ArrayList<>();
+            if (!item.isEmpty()) {
+                out.add(stackOf(item, count));
+            } else if (!tag.isEmpty()) {
+                out.addAll(tagStacks(tag, count));
+            } else if (raw != null) {
+                JsonElement first = raw.isJsonArray() && !raw.getAsJsonArray().isEmpty() ? raw.getAsJsonArray().get(0) : raw;
+                if (first.isJsonObject()) {
+                    JsonObject o = first.getAsJsonObject();
+                    if (o.has("item")) out.add(stackOf(o.get("item").getAsString(), count));
+                    else if (o.has("tag")) out.addAll(tagStacks(o.get("tag").getAsString(), count));
+                }
+            }
+            out.removeIf(ItemStack::isEmpty);
+            return out;
+        }
+
+        String describe() {
+            if (!item.isEmpty()) return item;
+            if (!tag.isEmpty()) return "#" + tag;
+            return raw == null ? "" : raw.toString();
+        }
+    }
+
+    private static final Map<String, List<ItemStack>> TAG_CACHE = new HashMap<>();
+
+    static void clearCaches() {
+        TAG_CACHE.clear();
+    }
+
+    static List<ItemStack> tagStacks(String tag, int count) {
+        List<ItemStack> base = TAG_CACHE.computeIfAbsent(tag, t -> {
+            List<ItemStack> list = new ArrayList<>();
+            ResourceLocation rl = ResourceLocation.tryParse(t);
+            if (rl == null) return list;
+            for (var holder : BuiltInRegistries.ITEM.getTagOrEmpty(TagKey.create(Registries.ITEM, rl))) {
+                list.add(new ItemStack(holder.value()));
+            }
+            return list;
+        });
+        List<ItemStack> out = new ArrayList<>(base.size());
+        for (ItemStack s : base) out.add(s.copyWithCount(Math.max(1, count)));
+        return out;
+    }
+
+    static ItemStack stackOf(String id, int count) {
+        ResourceLocation rl = ResourceLocation.tryParse(id);
+        if (rl == null) return ItemStack.EMPTY;
+        Item item = BuiltInRegistries.ITEM.get(rl);
+        return item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item, Math.max(1, count));
+    }
+
+    // ---------------------------------------------------------------- campos
+
+    String id = "";
+    String status = "";
+    Tab tab = Tab.CRAFTING;
+    boolean shaped = true;
+    Ing[] in = new Ing[9];
+    Ing out = new Ing();
+    int ticks;
+    int energy;
+    String fluid = "";
+    int fluidAmount;
+    String research = "";
+    String tier = "basic";
+    int weight = 10;
+    int cookTime = 200;
+    float xp = 0.1F;
+    /** O JSON original: campos que o editor não mexe voltam daqui. */
+    JsonObject extra = new JsonObject();
+
+    DevRecipeModel() {
+        for (int i = 0; i < in.length; i++) in[i] = new Ing();
+    }
+
+    static DevRecipeModel blank(Tab tab) {
+        DevRecipeModel m = new DevRecipeModel();
+        m.tab = tab;
+        m.status = "draft";
+        m.ticks = tab == Tab.ASSEMBLY ? 100 : 60;
+        return m;
+    }
+
+    DevRecipeModel copy() {
+        DevRecipeModel c = new DevRecipeModel();
+        c.id = id;
+        c.status = status;
+        c.tab = tab;
+        c.shaped = shaped;
+        for (int i = 0; i < in.length; i++) c.in[i] = in[i].copy();
+        c.out = out.copy();
+        c.ticks = ticks;
+        c.energy = energy;
+        c.fluid = fluid;
+        c.fluidAmount = fluidAmount;
+        c.research = research;
+        c.tier = tier;
+        c.weight = weight;
+        c.cookTime = cookTime;
+        c.xp = xp;
+        c.extra = extra.deepCopy();
+        return c;
+    }
+
+    boolean isDraft() {
+        return "draft".equals(status);
+    }
+
+    Component name() {
+        ItemStack s = out.stacks().isEmpty() ? ItemStack.EMPTY : out.stacks().getFirst();
+        Component base = s.isEmpty() ? Component.literal(id.isEmpty() ? "?" : id) : s.getHoverName();
+        if (tab == Tab.MINING) {
+            return Component.empty().append(base).append(" · ")
+                    .append(Component.translatable("golemmancy.dev.recipe.tier." + tier));
+        }
+        if (out.count > 1 && tab != Tab.MINING) return Component.literal(out.count + "× ").append(base);
+        return base;
+    }
+
+    // ---------------------------------------------------------------- JSON → campos
+
+    @Nullable
+    public static DevRecipeModel fromJson(String id, String status, JsonObject json) {
+        String type = json.has("type") ? json.get("type").getAsString() : "";
+        if (!type.contains(":")) type = "minecraft:" + type;
+        Tab tab = Tab.of(type);
+        if (tab == null) return null;
+        DevRecipeModel m = new DevRecipeModel();
+        m.id = id;
+        m.status = status;
+        m.tab = tab;
+        m.extra = json.deepCopy();
+        m.extra.remove("neoforge:conditions");
+        try {
+            switch (type) {
+                case "minecraft:crafting_shaped" -> {
+                    m.shaped = true;
+                    JsonObject key = json.getAsJsonObject("key");
+                    JsonArray pattern = json.getAsJsonArray("pattern");
+                    for (int r = 0; r < Math.min(3, pattern.size()); r++) {
+                        String line = pattern.get(r).getAsString();
+                        for (int c = 0; c < Math.min(3, line.length()); c++) {
+                            String ch = String.valueOf(line.charAt(c));
+                            if (key.has(ch)) m.in[r * 3 + c] = ingOf(key.get(ch), false);
+                        }
+                    }
+                }
+                case "minecraft:crafting_shapeless" -> {
+                    m.shaped = false;
+                    JsonArray ings = json.getAsJsonArray("ingredients");
+                    for (int i = 0; i < Math.min(9, ings.size()); i++) m.in[i] = ingOf(ings.get(i), false);
+                }
+                case "minecraft:smelting" -> {
+                    m.in[0] = ingOf(json.get("ingredient"), false);
+                    m.cookTime = json.has("cookingtime") ? json.get("cookingtime").getAsInt() : 200;
+                    m.xp = json.has("experience") ? json.get("experience").getAsFloat() : 0F;
+                }
+                case "golemmancy:advanced_crafting", "golemmancy:golem_assembly" -> {
+                    JsonArray ings = json.getAsJsonArray("ingredients");
+                    for (int i = 0; i < Math.min(4, ings.size()); i++) m.in[i] = ingOf(ings.get(i), true);
+                    m.ticks = json.has("ticks") ? json.get("ticks").getAsInt() : tab == Tab.ASSEMBLY ? 100 : 60;
+                    m.energy = json.has("energy") ? json.get("energy").getAsInt() : 0;
+                    m.research = json.has("research") ? json.get("research").getAsString() : "";
+                    if (json.has("fluid") && json.get("fluid").isJsonObject()) {
+                        JsonObject f = json.getAsJsonObject("fluid");
+                        m.fluid = f.has("id") ? f.get("id").getAsString() : "";
+                        m.fluidAmount = f.has("amount") ? f.get("amount").getAsInt() : 0;
+                    }
+                }
+                case "golemmancy:mining" -> {
+                    m.tier = json.has("tier") ? json.get("tier").getAsString() : "basic";
+                    m.weight = json.has("weight") ? json.get("weight").getAsInt() : 10;
+                }
+                default -> { }
+            }
+            JsonElement res = json.get("result");
+            if (res != null && res.isJsonObject()) {
+                JsonObject r = res.getAsJsonObject();
+                m.out.item = r.has("id") ? r.get("id").getAsString() : r.has("item") ? r.get("item").getAsString() : "";
+                m.out.count = r.has("count") ? r.get("count").getAsInt() : 1;
+            } else if (res != null && res.isJsonPrimitive()) {
+                m.out.item = res.getAsString();
+            }
+        } catch (RuntimeException e) {
+            return null;
+        }
+        return m;
+    }
+
+    private static Ing ingOf(@Nullable JsonElement el, boolean sized) {
+        Ing ing = new Ing();
+        if (el == null || el.isJsonNull()) return ing;
+        if (el.isJsonObject()) {
+            JsonObject o = el.getAsJsonObject();
+            if (sized && o.has("count")) ing.count = Math.max(1, o.get("count").getAsInt());
+            if (o.has("type")) {
+                ing.raw = o.deepCopy();
+                if (sized) ing.raw.getAsJsonObject().remove("count");
+            } else if (o.has("item")) {
+                ing.item = o.get("item").getAsString();
+            } else if (o.has("tag")) {
+                ing.tag = o.get("tag").getAsString();
+            } else {
+                ing.raw = o.deepCopy();
+            }
+        } else {
+            ing.raw = el.deepCopy();
+        }
+        return ing;
+    }
+
+    // ---------------------------------------------------------------- campos → JSON
+
+    /** Monta a receita; {@code null} se faltar entrada ou resultado (a mensagem explica). */
+    @Nullable
+    public JsonObject toJson() {
+        if (out.item.isEmpty()) return null;
+        JsonObject json = extra.deepCopy();
+        for (String k : new String[]{"pattern", "key", "ingredients", "ingredient", "result", "ticks", "energy",
+                "fluid", "research", "tier", "weight", "cookingtime", "experience"}) {
+            json.remove(k);
+        }
+        switch (tab) {
+            case CRAFTING -> {
+                if (shaped) {
+                    if (!shapedInto(json)) return null;
+                    json.addProperty("type", "minecraft:crafting_shaped");
+                } else {
+                    JsonArray ings = new JsonArray();
+                    for (int i = 0; i < 9; i++) if (!in[i].isEmpty()) ings.add(ingJson(in[i], false));
+                    if (ings.isEmpty()) return null;
+                    json.addProperty("type", "minecraft:crafting_shapeless");
+                    json.add("ingredients", ings);
+                }
+                if (!json.has("category")) json.addProperty("category", "misc");
+            }
+            case SMELTING -> {
+                if (in[0].isEmpty()) return null;
+                json.addProperty("type", "minecraft:smelting");
+                json.add("ingredient", ingJson(in[0], false));
+                json.addProperty("cookingtime", Math.max(1, cookTime));
+                json.addProperty("experience", xp);
+                if (!json.has("category")) json.addProperty("category", "misc");
+            }
+            case ADVANCED, ASSEMBLY -> {
+                JsonArray ings = new JsonArray();
+                for (int i = 0; i < 4; i++) if (!in[i].isEmpty()) ings.add(ingJson(in[i], true));
+                if (ings.isEmpty()) return null;
+                json.addProperty("type", tab == Tab.ADVANCED ? "golemmancy:advanced_crafting" : "golemmancy:golem_assembly");
+                json.add("ingredients", ings);
+                json.addProperty("ticks", Math.max(1, ticks));
+                if (tab == Tab.ADVANCED) {
+                    if (!fluid.isEmpty() && fluidAmount > 0) {
+                        JsonObject f = new JsonObject();
+                        f.addProperty("id", fluid);
+                        f.addProperty("amount", fluidAmount);
+                        json.add("fluid", f);
+                    }
+                    if (energy > 0) json.addProperty("energy", energy);
+                    if (!research.isEmpty()) json.addProperty("research", research);
+                }
+            }
+            case MINING -> {
+                json.addProperty("type", "golemmancy:mining");
+                json.addProperty("tier", tier);
+                json.addProperty("weight", Math.max(1, weight));
+            }
+        }
+        JsonObject res = new JsonObject();
+        res.addProperty("id", out.item);
+        if (out.count > 1) res.addProperty("count", out.count);
+        json.add("result", res);
+        return json;
+    }
+
+    private boolean shapedInto(JsonObject json) {
+        int minR = 3, maxR = -1, minC = 3, maxC = -1;
+        for (int i = 0; i < 9; i++) {
+            if (in[i].isEmpty()) continue;
+            minR = Math.min(minR, i / 3);
+            maxR = Math.max(maxR, i / 3);
+            minC = Math.min(minC, i % 3);
+            maxC = Math.max(maxC, i % 3);
+        }
+        if (maxR < 0) return false;
+        Map<String, Character> letters = new LinkedHashMap<>();
+        Map<Character, JsonElement> keys = new LinkedHashMap<>();
+        JsonArray pattern = new JsonArray();
+        for (int r = minR; r <= maxR; r++) {
+            StringBuilder line = new StringBuilder();
+            for (int c = minC; c <= maxC; c++) {
+                Ing ing = in[r * 3 + c];
+                if (ing.isEmpty()) {
+                    line.append(' ');
+                } else {
+                    JsonElement j = ingJson(ing, false);
+                    char ch = letters.computeIfAbsent(j.toString(), k -> (char) ('A' + letters.size()));
+                    keys.putIfAbsent(ch, j);
+                    line.append(ch);
+                }
+            }
+            pattern.add(line.toString());
+        }
+        JsonObject key = new JsonObject();
+        keys.forEach((ch, j) -> key.add(String.valueOf(ch), j));
+        json.add("pattern", pattern);
+        json.add("key", key);
+        return true;
+    }
+
+    private static JsonElement ingJson(Ing ing, boolean sized) {
+        JsonElement el;
+        if (!ing.item.isEmpty()) {
+            JsonObject o = new JsonObject();
+            o.addProperty("item", ing.item);
+            el = o;
+        } else if (!ing.tag.isEmpty()) {
+            JsonObject o = new JsonObject();
+            o.addProperty("tag", ing.tag);
+            el = o;
+        } else {
+            el = ing.raw == null ? new JsonObject() : ing.raw.deepCopy();
+        }
+        if (sized && el.isJsonObject()) el.getAsJsonObject().addProperty("count", Math.max(1, ing.count));
+        return el;
+    }
+}

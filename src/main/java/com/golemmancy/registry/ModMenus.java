@@ -47,8 +47,6 @@ public final class ModMenus {
             MENUS.register("golem_parts", () -> IMenuTypeExtension.create(GolemPartsMenu::new));
 
     /** Editor de receitas da interface de desenvolvedor ({@code /golemmancy dev}). */
-    public static final DeferredHolder<MenuType<?>, MenuType<com.golemmancy.dev.DevRecipeMenu>> DEV_RECIPE =
-            MENUS.register("dev_recipe", () -> IMenuTypeExtension.create(com.golemmancy.dev.DevRecipeMenu::new));
 
     public static final DeferredHolder<MenuType<?>, MenuType<PointFilterMenu>> POINT_FILTER =
             MENUS.register("point_filter", () -> IMenuTypeExtension.create(PointFilterMenu::new));

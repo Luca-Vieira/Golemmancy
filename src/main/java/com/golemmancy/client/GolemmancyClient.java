@@ -90,7 +90,6 @@ public class GolemmancyClient {
 
     private static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.GOLEM_PARTS.get(), GolemPartsScreen::new);
-        event.register(ModMenus.DEV_RECIPE.get(), com.golemmancy.client.dev.DevRecipeScreen::new);
         event.register(ModMenus.GREAT_FURNACE.get(), GreatFurnaceScreen::new);
         event.register(ModMenus.POINT_FILTER.get(), PointFilterScreen::new);
         event.register(ModMenus.SHELF.get(), StorageScreen::new);

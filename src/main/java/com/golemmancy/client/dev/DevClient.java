@@ -21,7 +21,12 @@ public final class DevClient {
     }
 
     public static void recipeReply(DevRecipePayload.Reply reply) {
-        if (Minecraft.getInstance().screen instanceof DevRecipeScreen screen) screen.onReply(reply);
-        else DevRecipeScreen.pending = reply;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen instanceof DevRecipesScreen screen) {
+            screen.onReply(reply);
+        } else if (reply.open()) {
+            DevRecipesScreen.pending = reply;
+            mc.setScreen(new DevRecipesScreen());
+        }
     }
 }

@@ -774,11 +774,11 @@ Cada linha mostra **quem faz o quê**. As setas (→) são transporte feito por 
 
 ✅ Decidido em 31/12/2026: **tela + arquivos**. Só para operadores (nível 2 ou cheats ligados); não aparece para jogadores comuns.
 
-- **`/golemmancy dev`** abre a tela de valores:
-  - abas à esquerda: cada golem, **Corda**, **Estruturas** e **Pesquisa**;
-  - cada linha tem o campo, o **padrão do código** e os limites (ao passar o mouse); valores mudados ficam dourados;
-  - **Salvar** vale na hora para o mundo todo (golems já no mundo também); **Padrão da aba** volta a aba ao padrão;
-  - **Receitas** abre o editor de receitas.
+- **`/golemmancy dev`** abre a tela de valores. As páginas **Valores** e **Receitas** ficam no alto, à direita.
+  - Abas à esquerda: cada golem, **Corda**, **Estruturas** e **Pesquisa**.
+  - Cada linha tem o nome, o campo e o **padrão do código**, em colunas fixas. Texto que não cabe ganha "…" e aparece inteiro ao passar o mouse, junto com a explicação e os limites.
+  - Valor mudado fica dourado; valor fora dos limites ou inválido, vermelho. Lista longa rola com a roda do mouse.
+  - **Salvar** vale na hora para o mundo todo (golems já no mundo também). **Padrão da aba** volta a aba ao padrão.
 - **Valores que dá para ajustar hoje:**
 
 | Aba | Valores |
@@ -788,11 +788,21 @@ Cada linha mostra **quem faz o quê**. As setas (→) são transporte feito por 
 | Estruturas | velocidade de todas as estruturas (×) |
 | Pesquisa | tempo dos projetos (×) |
 
-- **Editor de receitas:** nome, tipo (**Forma**, **Livre** ou **Fornalha**), grade 3×3 e resultado.
-  - Os espaços são "fantasmas": clicar com um item copia (a grade guarda 1, o resultado a pilha inteira); mão vazia limpa; botão direito no resultado soma 1. Nada sai do inventário.
-  - **Salvar** grava e recarrega os dados: a receita vale na hora. **◀ ▶** passam pelas receitas salvas; **Abrir** põe a receita de volta na grade; **Apagar** remove o arquivo.
+- **Editor de receitas** (reformado em 31/12/2026), no jeito do JEI:
+  - **Abas por tipo:** Bancada (102 receitas do mod), Fornalha, Mesa Avançada (31), Montadora (18) e Mineradoras (22).
+  - **À esquerda:** busca e lista das receitas da aba, com o ícone do resultado. Uma bolinha mostra a situação: dourada = alterada, vermelha = desativada, verde = criada por você.
+  - **No meio:** a receita aberta, desenhada como no JEI (grade 3×3, as 4 entradas da Mesa e da Montadora, o resultado). Abaixo, os números de cada tipo:
+    - Bancada: com desenho ou livre;
+    - Fornalha: tempo e experiência;
+    - Mesa Avançada: tempo, líquido (clique no balde para trocar entre suco, água e lava) e mB, energia (RF) e pesquisa exigida;
+    - Montadora: tempo;
+    - Mineradoras: qual mineradora e peso do sorteio.
+  - **À direita:** todos os itens do jogo (os do mod primeiro), com busca.
+  - **Como montar:** clique num espaço para marcá-lo e depois num item à direita. **Shift + clique** no item usa a etiqueta dele (ex.: qualquer tábua), marcada com **#**. Botão direito limpa o espaço; a roda do mouse muda a quantidade.
+  - **Salvar** confere a receita com o próprio leitor do Minecraft (uma receita estragada é recusada com o motivo), grava e recarrega: vale na hora.
+  - **Desativar** desliga uma receita do mod; **Restaurar** volta à original. Numa receita criada por você, o botão vira **Apagar**. **+ Nova receita** começa uma do tipo da aba, com nome.
 - **Arquivos (valem para todos os mundos, dá para editar à mão):**
   - valores: `config/golemmancy/values.json`, só o que mudou (`"golem.straw_golem.carry": 6`). Depois de editar à mão, `/golemmancy dev reload` relê o arquivo;
-  - receitas: `config/golemmancy/datapack/data/golemmancy_dev/recipe/<nome>.json`, receitas comuns do Minecraft. Um pacote de dados sempre ligado lê essa pasta. Um arquivo com o mesmo caminho de uma receita do mod (`data/golemmancy/recipe/...`) substitui a original.
-- 💡 Próximos passos possíveis: números das peças, receitas das máquinas do mod (Fornão, Espremedor, Montadora) no editor, custo das pesquisas.
+  - receitas: `config/golemmancy/datapack/`, um pacote de dados sempre ligado, por cima do mod. Receita alterada ou desativada fica no mesmo caminho da original (`data/golemmancy/recipe/...`); a desativada leva a condição `neoforge:false`. Receita nova fica em `data/golemmancy_dev/recipe/<nome>.json`. Restaurar apaga o arquivo.
+- 💡 Próximos passos possíveis: números das peças, processos das máquinas que ainda estão no código (Espremedor, Decantador, Fornão) no editor, custo das pesquisas.
 
