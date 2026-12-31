@@ -1,5 +1,6 @@
 {
   "variants": {
-    "": { "model": "golemmancy:block/gearbox" }
+    "spinning=false": { "model": "golemmancy:block/gearbox" },
+    "spinning=true": { "model": "golemmancy:block/gearbox_spinning" }
   }
 }

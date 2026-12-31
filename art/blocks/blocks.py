@@ -10,6 +10,8 @@ import json
 import os
 from functools import partial
 
+from PIL import Image
+
 import materials as M
 import motifs as F
 from blockkit import save
@@ -134,7 +136,22 @@ write_model('upgrade_port', {'side': tex('upgrade_port'), 'top': tex('casing_top
 # Porto de rotação e caixa de engrenagens
 save(front_of('casing', F.axle), 'block/machine/gear_face.png')
 write_model('rotation_port', {'end': tex('gear_face'), 'side': tex('casing'), 'particle': tex('casing')})
-write_model('gearbox', {'all': tex('gear_face'), 'particle': tex('gear_face')})
+# Caixa de engrenagens: janela com a engrenagem parada; o modelo "_spinning" usa a tira animada
+# (8 quadros de 7,5 graus, gearbox_spinning.png.mcmeta), trocada pelo estado "spinning" do bloco.
+save(front_of('casing', F.gear_window), 'block/machine/gearbox.png')
+_strip = Image.new('RGBA', (16, 16 * 8))
+for _k in range(8):
+    _strip.paste(front_of('casing', partial(F.gear_window, phase=_k * 7.5)), (0, 16 * _k))
+save(_strip, 'block/machine/gearbox_spinning.png')
+with open(os.path.join(MODELS, '..', '..', 'textures', 'block', 'machine', 'gearbox_spinning.png.mcmeta'),
+          'w', encoding='utf-8', newline='\n') as _f:
+    json.dump({'animation': {'frametime': 2, 'interpolate': False}}, _f, indent=2)
+    _f.write('\n')
+for _name, _t in (('gearbox', 'gearbox'), ('gearbox_spinning', 'gearbox_spinning')):
+    with open(os.path.join(MODELS, _name + '.json'), 'w', encoding='utf-8', newline='\n') as _f:
+        json.dump({'parent': 'minecraft:block/cube_all',
+                   'textures': {'all': tex(_t), 'particle': tex('gearbox')}}, _f, indent=2)
+        _f.write('\n')
 # Rede de lã: interface de armazenamento e de entrega
 save(front_of('casing', partial(F.grid)), 'block/machine/storage_interface_top.png')
 write_model('storage_interface', {'side': tex('casing'), 'top': tex('storage_interface_top'),

@@ -49,8 +49,18 @@ public final class RotationNetwork {
      * ligados aos Portos de Rotação deste gerador (diretamente porto com porto, ou por Caixas de Engrenagens).
      */
     public static List<BlockPos> findConnectedChargers(Level level, PowerGeneratorBlockEntity generator) {
+        return find(level, generator).receivers();
+    }
+
+    /** Receptores e as Caixas de Engrenagens no caminho (as caixas giram enquanto passa rotação). */
+    public record Result(List<BlockPos> receivers, List<BlockPos> gearboxes) {
+        public static final Result EMPTY = new Result(List.of(), List.of());
+    }
+
+    public static Result find(Level level, PowerGeneratorBlockEntity generator) {
         List<BlockPos> sources = generator.getRotationPorts();
-        if (sources.isEmpty()) return List.of();
+        if (sources.isEmpty()) return Result.EMPTY;
+        List<BlockPos> boxes = new ArrayList<>();
 
         Set<BlockPos> visited = new HashSet<>();
         Queue<BlockPos> queue = new ArrayDeque<>();
@@ -69,7 +79,10 @@ public final class RotationNetwork {
                 if (!visited.add(neighbor) || !level.isLoaded(neighbor)) continue;
 
                 if (level.getBlockState(neighbor).is(ModBlocks.GEARBOX.get())) {
-                    if (++gearboxes <= MAX_GEARBOXES) queue.add(neighbor);
+                    if (++gearboxes <= MAX_GEARBOXES) {
+                        queue.add(neighbor);
+                        boxes.add(neighbor.immutable());
+                    }
                     continue;
                 }
 
@@ -79,13 +92,13 @@ public final class RotationNetwork {
                 }
             }
         }
-        return new ArrayList<>(receivers);
+        return new Result(new ArrayList<>(receivers), boxes);
     }
 
     /** Só aceita entrada de rotação num Porto de Rotação pertencente a um Carregador ou Estoque de Energia montado. */
     private static StationControllerBlockEntity receiverAtRotationPort(Level level, BlockPos pos) {
         BlockEntity be = level.getBlockEntity(pos);
-        if (!(be instanceof RotationPortBlockEntity port)) return null;
+        if (!(be instanceof RotationPortLink port)) return null;
         StationControllerBlockEntity controller = port.getController();
         if (controller == null || !controller.isFormed()) return null;
         return (controller instanceof ChargingStationBlockEntity || controller instanceof EnergyStockBlockEntity)

@@ -50,8 +50,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import com.golemmancy.network.StructureProblemsPayload;
 import com.golemmancy.registry.ModBlocks;
-import com.golemmancy.structure.energy.RotationPortBlock;
-import com.golemmancy.structure.energy.RotationPortBlockEntity;
 import com.golemmancy.structure.upgrade.StructureUpgradeBlock;
 import com.golemmancy.structure.upgrade.StructureUpgrades;
 import net.minecraft.world.level.material.Fluid;
@@ -454,7 +452,7 @@ public abstract class StationControllerBlockEntity extends BlockEntity implement
             }
             if (entry.role() == MultiblockDefinition.Role.ROTATION_PORT) {
                 rotationPorts.add(immutable);
-                if (level.getBlockEntity(pos) instanceof RotationPortBlockEntity port) port.link(worldPosition);
+                if (level.getBlockEntity(pos) instanceof com.golemmancy.structure.energy.RotationPortLink port) port.link(worldPosition);
                 setPortHidden(pos, definition.hasFormedModel());
                 continue;
             }
@@ -506,7 +504,7 @@ public abstract class StationControllerBlockEntity extends BlockEntity implement
                     port.link(null);
                     setPortHidden(pos, false);
                 }
-            } else if (level.getBlockEntity(pos) instanceof RotationPortBlockEntity port) {
+            } else if (level.getBlockEntity(pos) instanceof com.golemmancy.structure.energy.RotationPortLink port) {
                 if (worldPosition.equals(port.getControllerPos())) {
                     port.link(null);
                     setPortHidden(pos, false);
@@ -660,7 +658,7 @@ public abstract class StationControllerBlockEntity extends BlockEntity implement
             if (station.formedModel != null) {
                 for (BlockPos member : station.members) {
                     if (level.getBlockState(member).getBlock() instanceof GolemPortBlock
-                            || level.getBlockState(member).getBlock() instanceof RotationPortBlock) {
+                            || level.getBlockState(member).is(com.golemmancy.registry.ModBlocks.ROTATION_PORT.get())) {
                         station.setPortHidden(member, true);
                     }
                 }

@@ -73,6 +73,7 @@ public class Golemmancy {
         modEventBus.addListener(ModBlockEntities::registerCapabilities);
         NeoForge.EVENT_BUS.addListener(MultiblockDefinitions::onAddReloadListeners);
         modEventBus.addListener(ModNetwork::register);
+        modEventBus.addListener(com.golemmancy.compat.CreateCompat::registerGameTests);
         NeoForge.EVENT_BUS.addListener(ModNetwork::onDatapackSync);
         // Golems andam pela plantação sem pisotear a terra arada.
         NeoForge.EVENT_BUS.addListener((BlockEvent.FarmlandTrampleEvent event) -> {

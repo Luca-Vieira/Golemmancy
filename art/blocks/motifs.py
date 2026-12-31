@@ -370,3 +370,37 @@ def wheel(img, glow=False):
     for y in range(6, 10):
         for x in range(6, 10):
             img.putpixel((x, y), hexc('#d4a243'))
+
+
+def gear_window(img, phase=0.0):
+    """
+    Janela redonda da Caixa de Engrenagens: fundo escuro e uma engrenagem de latão com 6 dentes.
+    {@code phase} (graus) gira a engrenagem; o desenho repete a cada 60 graus, então a animação usa
+    8 quadros de 7,5 graus.
+    """
+    import math as _m
+    cx = cy = 7.5
+    inside = set()
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - cx, y - cy
+            d = _m.hypot(dx, dy)
+            if d > 6.7:
+                continue
+            img.putpixel((x, y), hexc('#2b2724' if d > 6.0 else '#141210'))
+            if d > 6.0:
+                continue
+            ang = (_m.degrees(_m.atan2(dy, dx)) - phase) % 60.0
+            tooth = abs(ang - 30.0) > 16.0
+            if d <= 3.5 or (d <= 5.4 and tooth):
+                inside.add((x, y))
+    for (x, y) in inside:
+        edge = any((x + ox, y + oy) not in inside for ox, oy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        dx, dy = x - cx, y - cy
+        if _m.hypot(dx, dy) <= 1.2:
+            color = '#5a3d1a'
+        elif edge:
+            color = '#f6dc8a' if dx + dy < 0 else '#8a5a22'
+        else:
+            color = '#d4a243'
+        img.putpixel((x, y), hexc(color))

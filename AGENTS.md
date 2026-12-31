@@ -58,6 +58,7 @@ Uma etapa só termina com algo **testável no jogo**.
 | Abrir o jogo de teste | `.\gradlew.bat runClient` (rodar em segundo plano; o autor joga) |
 | Todos os testes + desempenho | `.\gradlew.bat runGameTestServer` |
 | Perfil de desempenho | `.\gradlew.bat runGameTestServer -Pprofile` (grava `run/profile.jfr`) |
+| Testes com o Create (ligação do Porto de Rotação) | `.\gradlew.bat runGameTestServer -Pcreate` (põe o Create em `run-gametest/mods`; sem `-Pcreate` ele sai de lá) |
 | Fotos de todas as telas e do JEI | `.\gradlew.bat runClient -Puishots` (ou `-Puishots=screen_` / `jei_`). **Peça permissão antes**; apague `run/screenshots/ui` depois de usar |
 | Gerar o `.jar` | `.\gradlew.bat build` (sai em `build/libs/`) |
 | Ajustar valores e criar receitas (no jogo, operador) | `/golemmancy dev` (`/golemmancy dev reload` relê `config/golemmancy/values.json`). Valor novo ajustável: `DevValues.getInt("chave", padrão)` no código + linha em `DevValues.registerDefaults` + tradução `golemmancy.dev.value.<chave>` |

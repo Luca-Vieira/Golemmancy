@@ -58,6 +58,12 @@ Para gravar um perfil e descobrir onde o tempo vai (arquivo `run/profile.jfr`):
 .\gradlew.bat runGameTestServer -Pprofile
 ```
 
+Testes também com o Create instalado (lote `create`, ligação do Porto de Rotação):
+
+```powershell
+.\gradlew.bat runGameTestServer -Pcreate
+```
+
 Para fotografar todas as telas e as páginas do JEI sem jogar (o jogo abre, entra no mundo `modTest`, salva as fotos em `run/screenshots/ui/` e fecha). Apague as fotos depois de usar:
 
 ```powershell

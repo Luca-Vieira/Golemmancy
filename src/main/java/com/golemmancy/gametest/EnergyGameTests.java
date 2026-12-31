@@ -40,14 +40,14 @@ public class EnergyGameTests {
     private static final String MEDIUM = "empty_11x12x11";
 
     /** Chão de pedra num molde de tamanho {@code size} × {@code size}. */
-    private static void floor(GameTestHelper helper, int size) {
+    public static void floor(GameTestHelper helper, int size) {
         for (int x = 0; x < size; x++) {
             for (int z = 0; z < size; z++) helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
         }
     }
 
     /** Constrói e monta um Gerador de Energia com frente para o norte; controlador em {@code ctrl} (camada y=2). */
-    private static PowerGeneratorBlockEntity buildGenerator(GameTestHelper helper, BlockPos ctrl) {
+    public static PowerGeneratorBlockEntity buildGenerator(GameTestHelper helper, BlockPos ctrl) {
         int cx = ctrl.getX();
         int cy = ctrl.getY();
         int cz = ctrl.getZ();
@@ -72,7 +72,7 @@ public class EnergyGameTests {
     }
 
     /** Constrói e monta uma Estação de Carregamento (1 vaga) com frente para o norte; controlador em {@code ctrl}. */
-    private static ChargingStationBlockEntity buildCharger(GameTestHelper helper, BlockPos ctrl) {
+    public static ChargingStationBlockEntity buildCharger(GameTestHelper helper, BlockPos ctrl) {
         int cx = ctrl.getX();
         int cy = ctrl.getY();
         int cz = ctrl.getZ();
@@ -536,8 +536,28 @@ public class EnergyGameTests {
         helper.succeedWhen(() -> {
             helper.assertTrue(tired.getWind() > 10000, "golem não recarregou só com a rotação do gerador: " + tired.getWind()
                     + " (carregador=" + charger.getRotation() + ", gerador=" + gen.getBuffer() + ")");
+            helper.assertTrue(helper.getBlockState(new BlockPos(5, 2, 8)).getValue(com.golemmancy.structure.energy.GearboxBlock.SPINNING),
+                    "a caixa de engrenagens do caminho devia estar girando");
             Golemmancy.LOGGER.info("[teste] corda de ponta a ponta: golem recarregado no tick {} só com o gerador",
                     helper.getTick());
+        });
+    }
+
+    /** Caixa de Engrenagens gira enquanto recebe aviso de rotação e para sozinha pouco depois do último aviso. */
+    @GameTest(template = MEDIUM, timeoutTicks = 200)
+    public static void gearboxStopsSpinningWithoutRotation(GameTestHelper helper) {
+        floor(helper, 11);
+        BlockPos box = new BlockPos(5, 2, 5);
+        helper.setBlock(box, ModBlocks.GEARBOX.get());
+        var gearboxSpinning = com.golemmancy.structure.energy.GearboxBlock.SPINNING;
+        helper.assertFalse(helper.getBlockState(box).getValue(gearboxSpinning), "caixa nova devia estar parada");
+        com.golemmancy.structure.energy.GearboxBlock.keepSpinning(helper.getLevel(), helper.absolutePos(box));
+        helper.assertTrue(helper.getBlockState(box).getValue(gearboxSpinning), "caixa devia girar com o aviso");
+        helper.runAtTickTime(com.golemmancy.structure.energy.GearboxBlock.SPIN_HOLD_TICKS / 2, () ->
+                helper.assertTrue(helper.getBlockState(box).getValue(gearboxSpinning), "caixa parou cedo demais"));
+        helper.runAtTickTime(com.golemmancy.structure.energy.GearboxBlock.SPIN_HOLD_TICKS + 10, () -> {
+            helper.assertFalse(helper.getBlockState(box).getValue(gearboxSpinning), "caixa devia parar sem rotação");
+            helper.succeed();
         });
     }
 

@@ -52,6 +52,8 @@ public class PowerGeneratorBlockEntity extends StationControllerBlockEntity impl
     private int currentOutput;
     private long cachedTopologyVersion = -1L;
     private List<BlockPos> connectedChargers = List.of();
+    private List<BlockPos> connectedGearboxes = List.of();
+    private long lastGearboxSpin = Long.MIN_VALUE / 2;
 
     private final ContainerData data = new ContainerData() {
         @Override
@@ -164,6 +166,7 @@ public class PowerGeneratorBlockEntity extends StationControllerBlockEntity impl
     protected void onUnformed() {
         currentOutput = 0;
         connectedChargers = List.of();
+        connectedGearboxes = List.of();
         cachedTopologyVersion = -1L;
         RotationNetwork.markTopologyDirty();
     }
@@ -173,13 +176,26 @@ public class PowerGeneratorBlockEntity extends StationControllerBlockEntity impl
         long current = RotationNetwork.topologyVersion();
         if (cachedTopologyVersion == current) return;
         cachedTopologyVersion = current;
-        connectedChargers = RotationNetwork.findConnectedChargers(level, this);
+        RotationNetwork.Result found = RotationNetwork.find(level, this);
+        connectedChargers = found.receivers();
+        connectedGearboxes = found.gearboxes();
+    }
+
+    /** Faz as Caixas de Engrenagens do caminho girarem (no máximo uma vez por segundo). */
+    private void spinGearboxes() {
+        if (!(level instanceof net.minecraft.server.level.ServerLevel server) || connectedGearboxes.isEmpty()) return;
+        if (server.getGameTime() - lastGearboxSpin < 20L) return;
+        lastGearboxSpin = server.getGameTime();
+        for (BlockPos box : connectedGearboxes) {
+            if (server.isLoaded(box)) GearboxBlock.keepSpinning(server, box);
+        }
     }
 
     private void distributeRotation() {
         if (level == null || buffer <= 0) return;
         refreshTopologyIfNeeded();
         if (connectedChargers.isEmpty()) return;
+        int before = buffer;
         for (BlockPos pos : connectedChargers) {
             if (buffer <= 0) break;
             if (!level.isLoaded(pos)) continue;
@@ -193,6 +209,7 @@ public class PowerGeneratorBlockEntity extends StationControllerBlockEntity impl
                 buffer -= sent;
             }
         }
+        if (buffer < before) spinGearboxes();
     }
 
     @Override

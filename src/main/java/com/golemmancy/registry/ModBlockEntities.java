@@ -16,7 +16,6 @@ import com.golemmancy.structure.decanter.DecanterBlockEntity;
 import com.golemmancy.structure.electrifier.ElectrifierBlockEntity;
 import com.golemmancy.structure.energy.ChargingStationBlockEntity;
 import com.golemmancy.structure.energy.PowerGeneratorBlockEntity;
-import com.golemmancy.structure.energy.RotationPortBlockEntity;
 import com.golemmancy.structure.fluid.FluidPumpBlockEntity;
 import com.golemmancy.structure.fluid.FluidStockBlockEntity;
 import com.golemmancy.structure.furnace.GreatFurnaceBlockEntity;
@@ -96,9 +95,10 @@ public final class ModBlockEntities {
                     .build(null));
 
     @SuppressWarnings("DataFlowIssue")
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RotationPortBlockEntity>> ROTATION_PORT =
+    /** Com o Create instalado, o porto é a versão cinética ({@link com.golemmancy.compat.CreateCompat}). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<net.minecraft.world.level.block.entity.BlockEntity>> ROTATION_PORT =
             BLOCK_ENTITIES.register("rotation_port", () -> BlockEntityType.Builder
-                    .of(RotationPortBlockEntity::new, ModBlocks.ROTATION_PORT.get()).build(null));
+                    .of(com.golemmancy.compat.CreateCompat::newRotationPort, ModBlocks.ROTATION_PORT.get()).build(null));
 
     @SuppressWarnings("DataFlowIssue")
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AdvancedTableBlockEntity>> ADVANCED_TABLE =

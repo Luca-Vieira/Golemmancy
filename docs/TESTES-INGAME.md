@@ -1286,3 +1286,23 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 - **Cutelo:** vacas sobrando e filtro só com Pena. Nenhuma vaca é abatida. Com Couro no filtro, ele abate e leva couro **e** carne.
 
 **Observação:**
+
+## Engrenagens e Create (31/12)
+
+### E.1 Caixa de Engrenagens girando
+- Ligue um Gerador a um Carregador por uma linha de Caixas de Engrenagens e ponha um golem para correr.
+- As engrenagens das janelas devem girar enquanto a rotação passa e parar uns 2,5 s depois que o Carregador enche ou o golem para.
+
+**Observação:**
+
+### E.2 Create → Carregador
+- Encoste um eixo do Create (vindo de um motor ou roda d'água) no Porto de Rotação de um Carregador montado.
+- O Carregador deve encher e recarregar golems. Com as óculos de engenheiro, o porto mostra a carga.
+
+**Observação:**
+
+### E.3 Gerador → Create
+- Encoste um eixo do Create no Porto de Rotação do Gerador e ponha um golem para correr.
+- O eixo deve girar (32 RPM) e mover máquinas do Create. Quando o golem para, o eixo para.
+
+**Observação:**

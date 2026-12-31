@@ -50,7 +50,7 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 6. ✅ **Toda estrutura depende de um golem atribuído** para funcionar.
 7. 🔨 **Golem sem ordens fica no posto** e não passeia.
 8. ✅ **Só golems abastecem as estruturas do mod.** Exceções:
-   - as **caixas de engrenagens compatíveis com o Create** levam rotação até as estações de carregamento;
+   - as **caixas de engrenagens** (e, com o Create instalado, os eixos do Create) levam rotação até as estações de carregamento;
    - 🔨 a **Interface** mexe sozinha nos inventários encostados nela (§8.6).
 9. 🔨 **Golems mexem em qualquer inventário:** baús, barris e máquinas de outros mods.
 
@@ -437,7 +437,7 @@ Vale para todas as estruturas do mod (§8.3). Muitas formas ainda são provisór
   - O modelo entra no desenho normal do mundo e não pesa a cada quadro.
   - Hoje 11 das 31 estruturas têm modelo montado, entre elas o Fornão (`block/formed/great_furnace`, ligado com `"formed_model": true`).
 - **Portos de golem:** entrada e saída dos itens. Só respondem a golems: funis e canos não põem nem tiram nada.
-- **Porto de rotação** 🔨: ponto exato onde a **Caixa de Engrenagens** (e no futuro a rotação do Create) entra e sai no **Gerador de Energia** e nas **Estações de Carregamento**. A casca e o controlador não transmitem rotação.
+- **Porto de rotação** 🔨: ponto exato onde a **Caixa de Engrenagens** e os **eixos do Create** entram e saem no **Gerador de Energia** e nas **Estações de Carregamento**. A casca e o controlador não transmitem rotação.
 - **Porto de upgrade** 🔨: já faz parte das formas dos multiblocos em quantidades específicas por estrutura (Fornão: 1 · Gerador: 1 · Carregador 1/2/4: 1/1/2 · Montadora: 2 · Mesa Avançada: 3), com posições gravadas no controlador; os upgrades encostados nele já funcionam (§9.1).
 - **Operador:** clique no controlador com a Batuta (modo Rota, golem selecionado) para atribuir; com Shift, remove.
   - O operador vai para a frente do controlador e fica ali.
@@ -634,7 +634,11 @@ Cada upgrade tem **o mesmo papel em todo lugar**. A tela de cada estrutura tem u
   - **Carregador de campo:** peça de braço que faz o golem vigiar uma área marcada e recarregar colegas com corda baixa ou desligados até 90% (pausando o retorno do colega durante a recarga). Desempenho: 150 carregadores vigiando custam ~2,3–3,5 µs/tick.
   - **Logística aérea de RF (Golem de Lã) e Bateria de Cobre** 🔨: o **Gerador de Energia** carrega Upgrades de Energia acoplados e Estoques de Energia (via Porto de Rotação). Com a **Batuta (modo Rota)**, o **Golem de Lã** voa levando **4.000 RF** por viagem (**12.000 RF** com a **Bateria de Cobre** no coração; **28.000 RF** com a **Bateria Avançada**) entre Upgrades de Energia e Portos de Estoques de Energia. Desempenho: 150 golems de lã (RF) ociosos custam ~1,2–1,4 µs/tick.
   - **Eletrificador** (estrutura, §8.3) e **motor a combustão** (peça de coração, §3.5) 🔨.
-- ✅ **Ainda falta nesta área:** compatibilidade direta das caixas de engrenagens / Portos de Rotação com a rotação do Create.
+- 🔨 **Caixa de Engrenagens animada** (✅ decidido em 31/12/2026): caixa de ferro escuro e latão com uma janela redonda em cada face. A engrenagem da janela **gira enquanto passa rotação** e para sozinha uns 2,5 s depois que a rotação para (carregadores cheios ou gerador parado). É uma textura animada trocada pelo estado do bloco: custa o mesmo que um bloco comum.
+- 🔨 **Ligação com o Create, nos dois sentidos** (✅ decidido em 31/12/2026). Só vale com o Create instalado; sem ele nada muda.
+  - **Create → Carregador:** um eixo do Create encostado no Porto de Rotação de um Carregador (ou Estoque de Energia) vira rotação para ele: **8 RPM = 1 de rotação por tick** (um motor a 64 RPM rende como um golem na roda). Pesa **4 de carga por RPM** na rede do Create.
+  - **Gerador → Create:** enquanto um golem corre na roda, o Porto de Rotação do Gerador **gira os eixos encostados a 32 RPM**, com força igual à saída do golem por RPM (palha: 12 × 32 = 384 de capacidade). O Gerador continua mandando rotação pelas Caixas de Engrenagens ao mesmo tempo.
+  - O porto aceita eixo em **qualquer face**. Com o Create, as óculos de engenheiro mostram a carga e a força do porto.
 - Em aberto:
   - se as integrações com a energia de outros mods continuam (D112).
 

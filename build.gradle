@@ -140,6 +140,8 @@ configurations {
     runtimeClasspath.extendsFrom localRuntime
     // Golemmancy: mods de ajuda que só existem no jogo de teste (copiados para run/mods).
     testMods { transitive = false }
+    // Golemmancy: o Create só para compilar a ligação opcional (compat/create). O mod funciona sem ele.
+    createCompile { transitive = false }
 }
 
 // Copia os mods de ajuda para run/mods antes de abrir o jogo. Eles ganham o prefixo "dev-":
@@ -157,6 +159,37 @@ tasks.matching { it.name == 'runClient' || it.name == 'runServer' }.configureEac
     dependsOn 'syncTestMods'
 }
 
+// O Create traz Flywheel, Ponder e Registrate dentro do próprio .jar; para compilar contra as classes
+// dele, tiramos esses .jar de dentro (nada é baixado: é o mesmo arquivo do jogo de teste).
+tasks.register('extractCreateLibs', Copy) {
+    from({ zipTree(configurations.createCompile.singleFile).matching { include 'META-INF/jarjar/*.jar' } })
+    into layout.buildDirectory.dir('createLibs')
+    eachFile { path = name }
+    includeEmptyDirs = false
+}
+tasks.named('compileJava') { dependsOn 'extractCreateLibs' }
+
+// ".\gradlew.bat runGameTestServer -Pcreate" roda os testes também com o Create (lote "create").
+// Sem -Pcreate, a pasta run-gametest/mods fica sem ele e os testes rodam só com o Golemmancy.
+def gameTestWithCreate = project.hasProperty('create')
+tasks.register('syncGameTestMods', Sync) {
+    onlyIf { gameTestWithCreate }
+    from configurations.createCompile
+    into 'run-gametest/mods'
+    rename { "dev-" + it }
+    preserve {
+        include '**'
+        exclude 'dev-*'
+    }
+}
+tasks.register('cleanGameTestMods', Delete) {
+    onlyIf { !gameTestWithCreate }
+    delete fileTree('run-gametest/mods') { include 'dev-*' }
+}
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    dependsOn 'syncGameTestMods', 'cleanGameTestMods'
+}
+
 dependencies {
     // Golemmancy: biblioteca de animações customizadas (Blockbench -> GeckoLib).
     implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
@@ -169,6 +202,10 @@ dependencies {
     testMods "maven.modrinth:create:${create_version}"                    // esquemáticas para desenhar os multiblocos
     // O botão "+" do JEI na interface usa a API do JEI. Só para compilar: o Golemmancy funciona sem o JEI.
     compileOnly "maven.modrinth:jei:${jei_version}"
+    // Ligação opcional com o Create (Porto de Rotação cinético). Só para compilar.
+    createCompile "maven.modrinth:create:${create_version}"
+    compileOnly "maven.modrinth:create:${create_version}"
+    compileOnly fileTree(dir: layout.buildDirectory.dir('createLibs'), include: '*.jar')
 
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime

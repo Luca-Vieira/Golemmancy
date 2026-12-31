@@ -12,13 +12,14 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Liga um Porto de Rotação ao controlador da sua estrutura montada (Gerador ou Carregador). */
-public class RotationPortBlockEntity extends BlockEntity {
+public class RotationPortBlockEntity extends BlockEntity implements RotationPortLink {
     @Nullable private BlockPos controllerPos;
 
     public RotationPortBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.ROTATION_PORT.get(), pos, state);
     }
 
+    @Override
     public void link(@Nullable BlockPos controllerPos) {
         this.controllerPos = controllerPos == null ? null : controllerPos.immutable();
         setChanged();
@@ -43,11 +44,13 @@ public class RotationPortBlockEntity extends BlockEntity {
     }
 
     @Nullable
+    @Override
     public BlockPos getControllerPos() {
         return controllerPos;
     }
 
     @Nullable
+    @Override
     public StationControllerBlockEntity getController() {
         if (controllerPos == null || level == null || !level.isLoaded(controllerPos)) return null;
         return level.getBlockEntity(controllerPos) instanceof StationControllerBlockEntity controller && controller.isFormed()

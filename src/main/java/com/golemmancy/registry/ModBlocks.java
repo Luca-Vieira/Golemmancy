@@ -18,7 +18,6 @@ import com.golemmancy.structure.electrifier.ElectrifierBlock;
 import com.golemmancy.structure.energy.ChargingStationBlock;
 import com.golemmancy.structure.energy.GearboxBlock;
 import com.golemmancy.structure.energy.PowerGeneratorBlock;
-import com.golemmancy.structure.energy.RotationPortBlock;
 import com.golemmancy.structure.fluid.FluidPumpBlock;
 import com.golemmancy.structure.fluid.FluidStockBlock;
 import com.golemmancy.structure.furnace.GreatFurnaceBlock;
@@ -156,8 +155,9 @@ public final class ModBlocks {
                     .lightLevel(state -> state.getValue(StationControllerBlock.LIT) ? 7 : 0));
 
     /** Porto de Rotação: ponto exato onde Caixas de Engrenagens entram/saem em Geradores e Carregadores. */
-    public static final DeferredBlock<RotationPortBlock> ROTATION_PORT = BLOCKS.registerBlock("rotation_port",
-            RotationPortBlock::new, BlockBehaviour.Properties.of()
+    /** Com o Create instalado vira uma peça cinética do Create (ver {@link com.golemmancy.compat.CreateCompat}). */
+    public static final DeferredBlock<Block> ROTATION_PORT = BLOCKS.registerBlock("rotation_port",
+            com.golemmancy.compat.CreateCompat::rotationPort, BlockBehaviour.Properties.of()
                     .mapColor(MapColor.WOOD)
                     .strength(2.5F)
                     .sound(SoundType.WOOD));

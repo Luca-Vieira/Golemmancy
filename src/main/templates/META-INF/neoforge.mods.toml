@@ -93,6 +93,14 @@ Build, equip and command modular golems to automate your base.
     ordering="NONE"
     side="BOTH"
 
+# Opcional: com o Create, o Porto de Rotação vira peça cinética do Create (compat/create).
+[[dependencies.${mod_id}]]
+    modId="create"
+    type="optional"
+    versionRange="[6.0.0,7.0.0)"
+    ordering="AFTER"
+    side="BOTH"
+
 # Features are specific properties of the game environment, that you may want to declare you require. This example declares
 # that your mod requires GL version 3.2 or higher. Other features will be added. They are side aware so declaring this won't
 # stop your mod loading on the server for example.

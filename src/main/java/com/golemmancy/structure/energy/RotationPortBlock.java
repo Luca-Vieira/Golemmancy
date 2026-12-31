@@ -60,14 +60,14 @@ public class RotationPortBlock extends BaseEntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        BlockPos controller = level.getBlockEntity(pos) instanceof RotationPortBlockEntity port ? port.getControllerPos() : null;
+        BlockPos controller = level.getBlockEntity(pos) instanceof RotationPortLink port ? port.getControllerPos() : null;
         return StationControllerBlock.openFromMember(level, controller, player);
     }
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock()) && !level.isClientSide) {
-            if (level.getBlockEntity(pos) instanceof RotationPortBlockEntity port && port.getControllerPos() != null
+            if (level.getBlockEntity(pos) instanceof RotationPortLink port && port.getControllerPos() != null
                     && level.getBlockEntity(port.getControllerPos()) instanceof StationControllerBlockEntity controller) {
                 controller.onMemberRemoved(pos);
             }

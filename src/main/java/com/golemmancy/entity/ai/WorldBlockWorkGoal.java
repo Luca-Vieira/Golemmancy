@@ -16,7 +16,6 @@ import com.golemmancy.registry.ModItems;
 import com.golemmancy.structure.GolemPortBlock;
 import com.golemmancy.structure.StationControllerBlock;
 import com.golemmancy.structure.StructurePartBlock;
-import com.golemmancy.structure.energy.RotationPortBlock;
 import com.golemmancy.world.BlockProcessingRecipes;
 
 import net.minecraft.core.BlockPos;
@@ -554,7 +553,7 @@ public class WorldBlockWorkGoal extends Goal {
         if (state.getDestroySpeed(level, pos) < 0.0F) return false;
         Block b = state.getBlock();
         if (b instanceof StationControllerBlock || b instanceof StructurePartBlock
-                || b instanceof GolemPortBlock || b instanceof RotationPortBlock
+                || b instanceof GolemPortBlock || b == com.golemmancy.registry.ModBlocks.ROTATION_PORT.get()
                 || b == ModBlocks.UPGRADE_PORT.get()) {
             return false;
         }
@@ -998,7 +997,7 @@ public class WorldBlockWorkGoal extends Goal {
         if (state.getDestroySpeed(level, pos) < 0.0F) return false;
         Block b = state.getBlock();
         if (b instanceof StationControllerBlock || b instanceof StructurePartBlock
-                || b instanceof GolemPortBlock || b instanceof RotationPortBlock
+                || b instanceof GolemPortBlock || b == com.golemmancy.registry.ModBlocks.ROTATION_PORT.get()
                 || b == ModBlocks.UPGRADE_PORT.get()) {
             return false;
         }

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "golemmancy:block/machine/gearbox_spinning",
+    "particle": "golemmancy:block/machine/gearbox"
+  }
+}
