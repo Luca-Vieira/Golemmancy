@@ -8,6 +8,8 @@ import com.golemmancy.registry.ModEntities;
 import com.golemmancy.registry.ModItems;
 import com.golemmancy.structure.ControllerPlacement;
 import com.golemmancy.structure.StationStatus;
+import com.golemmancy.structure.GolemPortBlockEntity;
+import com.golemmancy.structure.StructurePartBlock;
 import com.golemmancy.structure.StructurePartBlockEntity;
 import com.golemmancy.structure.furnace.GreatFurnaceBlockEntity;
 
@@ -108,6 +110,25 @@ public class StationGameTests {
         helper.assertBlockPresent(Blocks.BRICKS, new BlockPos(4, 3, 5));
         helper.assertBlockPresent(Blocks.BRICKS, new BlockPos(4, 1, 3));
         helper.assertBlockPresent(Blocks.AIR, casing);
+        helper.succeed();
+    }
+
+    /**
+     * Com modelo montado, o porto de golem some (o modelo o desenha; antes os dois piscavam um sobre o outro),
+     * mas continua ligado e clicável. Ao desmontar, ele volta a aparecer.
+     */
+    @GameTest(template = EMPTY)
+    public static void formedModelHidesGolemPorts(GameTestHelper helper) {
+        GreatFurnaceBlockEntity furnace = formFurnace(helper);
+        BlockState port = helper.getBlockState(PORT_WEST);
+        helper.assertTrue(port.is(ModBlocks.GOLEM_PORT.get()), "o porto deixou de ser porto");
+        helper.assertTrue(port.getValue(StructurePartBlock.HIDDEN), "o porto ficou à vista sob o modelo montado");
+        GolemPortBlockEntity portEntity = helper.getBlockEntity(PORT_WEST);
+        helper.assertTrue(furnace.getBlockPos().equals(portEntity.getControllerPos()), "o porto escondido não ficou ligado");
+
+        furnace.unform(null);
+        helper.assertFalse(helper.getBlockState(PORT_WEST).getValue(StructurePartBlock.HIDDEN),
+                "o porto continuou escondido depois de desmontar");
         helper.succeed();
     }
 

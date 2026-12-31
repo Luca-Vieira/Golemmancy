@@ -5,9 +5,10 @@ animada que mostra o que a máquina faz).
 Uso: python art/structures/structures.py            → grava modelos, partes animadas e animações
      python art/structures/structures.py --preview  → também grava art/previews/structures_v2.png
 """
+import json
 import os
 import sys
-from structkit import B, ASSETS, ROOT, block_model, geo_model, write_json, preview
+from structkit import B, Box, ASSETS, ROOT, block_model, geo_model, write_json, preview
 
 BRASS, IRON, DARK = 'part/mat/brass', 'part/mat/iron', 'part/mat/dark_iron'
 CASING = 'casing'
@@ -22,7 +23,12 @@ def band(y, lo=-16, hi=32):
     return ring(y, y + 1, lo, hi, lo + 2, hi - 2, BRASS)
 
 
-def port_w(y0, y1, inner, tex='machine/golem_port', house=CASING):
+def port_w(*a, **kw):
+    """(Antigo) Os portos agora vêm da forma da estrutura; ver port_cells()."""
+    return []
+
+
+def _old_port_w(y0, y1, inner, tex='machine/golem_port', house=CASING):
     """Porto no lado oeste (coluna 0, fileira do meio)."""
     out = [B(-16, y0 + 1, 1, -15, y1 - 1, 15, tex)]
     if inner > -15:
@@ -30,14 +36,22 @@ def port_w(y0, y1, inner, tex='machine/golem_port', house=CASING):
     return out
 
 
-def port_e(y0, y1, inner, tex='machine/golem_port', house=CASING):
+def port_e(*a, **kw):
+    return []
+
+
+def _old_port_e(y0, y1, inner, tex='machine/golem_port', house=CASING):
     out = [B(31, y0 + 1, 1, 32, y1 - 1, 15, tex)]
     if inner < 31:
         out.insert(0, B(inner, y0, 0, 31, y1, 16, house))
     return out
 
 
-def port_back(col, y0, y1, inner, tex='machine/upgrade_port', house=CASING):
+def port_back(*a, **kw):
+    return []
+
+
+def _old_port_back(col, y0, y1, inner, tex='machine/upgrade_port', house=CASING):
     x0 = -16 + 16 * col
     out = [B(x0 + 1, y0 + 1, 31, x0 + 15, y1 - 1, 32, tex)]
     if inner < 31:
@@ -278,18 +292,144 @@ def anim_file(anims):
     return {'format_version': '1.8.0', 'animations': out}
 
 
+
+MULTIBLOCKS = os.path.join(ROOT, 'src', 'main', 'resources', 'data', 'golemmancy', 'golemmancy_multiblock')
+# Portos da forma: ao montar, o bloco some e o modelo desenha a placa do porto no lugar certo.
+PORT_TEX = {'golemmancy:golem_port': 'machine/golem_port', 'golemmancy:rotation_port': 'axle_port',
+            'golemmancy:upgrade_port': 'machine/upgrade_port'}
+# Material da moldura dos portos de cada estrutura (o mesmo do corpo dela).
+PORT_HOUSE = {'great_furnace': 'bricks', 'juicer': 'cut_copper', 'decanter': 'terracotta',
+              'golem_assembler': 'terracotta', 'power_generator': 'oak_planks', 'charging_station': 'stone_bricks',
+              'basic_miner': 'oak_planks', 'wood_processor': 'oak_planks', 'water_pump': 'oak_planks',
+              'juice_pump': 'cut_copper', 'lava_pump': 'polished_deepslate'}
+DEPTH = 4  # quanto a moldura do porto entra na estrutura (pixels)
+
+
+def port_cells(name):
+    """Portos da forma: (canto da célula, textura). Camada 0 = baixo, fileira 0 = frente, coluna = x."""
+    d = json.load(open(os.path.join(MULTIBLOCKS, name + '.json'), encoding='utf-8'))
+    layers = d['pattern']
+    y0 = -16 if len(layers) >= 3 else -8
+    out = []
+    for li, layer in enumerate(layers):
+        for ri, row in enumerate(layer):
+            for ci, ch in enumerate(row):
+                block = d['key'].get(ch)
+                if block in PORT_TEX:
+                    out.append(((-16 + 16 * ci, y0 + 16 * li, -16 + 16 * ri), PORT_TEX[block]))
+    return out
+
+
+def port_boxes(cell, tex, house):
+    """Moldura + placa do porto em cada lado da célula que dá para fora. Devolve (caixas, regiões a limpar)."""
+    x, y, z = cell
+    boxes, regions = [], []
+    sides = []
+    if x == -16:
+        sides.append(('x', -16, 1))
+    if x + 16 == 32:
+        sides.append(('x', 32, -1))
+    if z == -16:
+        sides.append(('z', -16, 1))
+    if z + 16 == 32:
+        sides.append(('z', 32, -1))
+    for axis, edge, inward in sides:
+        lo, hi = sorted((edge, edge + inward * DEPTH))
+        p_lo, p_hi = sorted((edge, edge + inward))
+        if axis == 'x':
+            region = ((lo, y + 1, z + 1), (hi, y + 15, z + 15))
+            plate = B(p_lo, y + 2, z + 2, p_hi, y + 14, z + 14, tex)
+            h_lo, h_hi = sorted((edge + inward, edge + inward * DEPTH))
+            housing = B(h_lo, y + 1, z + 1, h_hi, y + 15, z + 15, house)
+        else:
+            region = ((x + 1, y + 1, lo), (x + 15, y + 15, hi))
+            plate = B(x + 2, y + 2, p_lo, x + 14, y + 14, p_hi, tex)
+            h_lo, h_hi = sorted((edge + inward, edge + inward * DEPTH))
+            housing = B(x + 1, y + 1, h_lo, x + 15, y + 15, h_hi, house)
+        boxes += [housing, plate]
+        regions.append(region)
+    return boxes, regions
+
+
+def _overlap(a0, a1, r):
+    return all(a0[k] < r[1][k] and a1[k] > r[0][k] for k in range(3))
+
+
+def subtract(box, region):
+    """A caixa menos a região. As faces novas (no corte) não aparecem: a moldura do porto as cobre."""
+    if box.rot or not _overlap(box.a, box.b, region):
+        return [box]
+    out = []
+    lo, hi = list(box.a), list(box.b)
+    names = (('west', 'east'), ('down', 'up'), ('north', 'south'))
+    for k in range(3):
+        for side in (0, 1):
+            a, b = list(lo), list(hi)
+            if side == 0:
+                if lo[k] >= region[0][k]:
+                    continue
+                b[k] = region[0][k]
+            else:
+                if hi[k] <= region[1][k]:
+                    continue
+                a[k] = region[1][k]
+            cut = names[k][1 - side]
+            faces = tuple(f for f in box.faces if f != cut)
+            out.append(Box(a, b, box.tex, faces=faces))
+            if side == 0:
+                lo[k] = region[0][k]
+            else:
+                hi[k] = region[1][k]
+    return out
+
+
+def _ground(static, box):
+    """Altura do topo do que está logo abaixo da moldura (para ela não ficar flutuando)."""
+    top = None
+    for s in static:
+        if s.rot or not (s.a[0] < box.b[0] and s.b[0] > box.a[0] and s.a[2] < box.b[2] and s.b[2] > box.a[2]):
+            continue
+        if s.b[1] <= box.a[1] and (top is None or s.b[1] > top):
+            top = s.b[1]
+    return top
+
+
+def with_ports(name, static):
+    boxes, regions = [], []
+    for cell, tex in port_cells(name):
+        b, r = port_boxes(cell, tex, PORT_HOUSE[name])
+        housings = b[0::2]
+        for i, h in enumerate(housings):
+            top = _ground(static, h)
+            if top is not None and top < h.a[1]:
+                housings[i] = Box((h.a[0], top, h.a[2]), h.b, h.tex)
+                lo, hi = r[i]
+                r[i] = ((lo[0], top, lo[2]), hi)
+        b = [x for pair in zip(housings, b[1::2]) for x in pair]
+        boxes += b
+        regions += r
+    for region in regions:
+        static = [piece for box in static for piece in subtract(box, region)]
+    return static + boxes, regions
+
+
 def main():
     want_preview = '--preview' in sys.argv
     sheets = []
     for name, fn in STRUCTURES.items():
         static, bones, anims = fn()
-        write_json(os.path.join(ASSETS, 'models', 'block', 'formed', name + '.json'), block_model(static))
+        static, regions = with_ports(name, static)
+        for _, _, bs in bones:
+            for b in bs:
+                if any(_overlap(b.a, b.b, r) for r in regions):
+                    print('  AVISO: parte animada entra num porto em', name, b.a, b.b)
+        model = block_model(static)
+        write_json(os.path.join(ASSETS, 'models', 'block', 'formed', name + '.json'), model)
         geo, atlas = geo_model(name, bones)
         write_json(os.path.join(ASSETS, 'geo', 'block', name + '.geo.json'), geo)
         atlas.save(os.path.join(ASSETS, 'textures', 'block', name + '.png'))
         write_json(os.path.join(ASSETS, 'animations', 'block', name + '.animation.json'), anim_file(anims))
-        n = sum(1 for _ in static)
-        print(name.ljust(18), len(block_model(static)['elements']), 'peças fixas,',
+        print(name.ljust(18), len(model['elements']), 'peças fixas,',
               sum(len(b[2]) for b in bones), 'animadas')
         if want_preview:
             pose = PREVIEW_POSE.get(name)

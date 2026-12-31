@@ -50,6 +50,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import com.golemmancy.network.StructureProblemsPayload;
 import com.golemmancy.registry.ModBlocks;
+import com.golemmancy.structure.energy.RotationPortBlock;
 import com.golemmancy.structure.energy.RotationPortBlockEntity;
 import com.golemmancy.structure.upgrade.StructureUpgradeBlock;
 import com.golemmancy.structure.upgrade.StructureUpgrades;
@@ -443,11 +444,13 @@ public abstract class StationControllerBlockEntity extends BlockEntity implement
             members.add(immutable);
             if (entry.role() == MultiblockDefinition.Role.PORT) {
                 if (level.getBlockEntity(pos) instanceof GolemPortBlockEntity port) port.link(worldPosition);
+                setPortHidden(pos, definition.hasFormedModel());
                 continue;
             }
             if (entry.role() == MultiblockDefinition.Role.ROTATION_PORT) {
                 rotationPorts.add(immutable);
                 if (level.getBlockEntity(pos) instanceof RotationPortBlockEntity port) port.link(worldPosition);
+                setPortHidden(pos, definition.hasFormedModel());
                 continue;
             }
             if (entry.role() == MultiblockDefinition.Role.UPGRADE_PORT) {
@@ -494,9 +497,15 @@ public abstract class StationControllerBlockEntity extends BlockEntity implement
             if (level.getBlockEntity(pos) instanceof StructurePartBlockEntity part) {
                 if (worldPosition.equals(part.getControllerPos())) level.setBlock(pos, part.getOriginal(), Block.UPDATE_ALL);
             } else if (level.getBlockEntity(pos) instanceof GolemPortBlockEntity port) {
-                if (worldPosition.equals(port.getControllerPos())) port.link(null);
+                if (worldPosition.equals(port.getControllerPos())) {
+                    port.link(null);
+                    setPortHidden(pos, false);
+                }
             } else if (level.getBlockEntity(pos) instanceof RotationPortBlockEntity port) {
-                if (worldPosition.equals(port.getControllerPos())) port.link(null);
+                if (worldPosition.equals(port.getControllerPos())) {
+                    port.link(null);
+                    setPortHidden(pos, false);
+                }
             }
         }
         members.clear();
@@ -519,6 +528,20 @@ public abstract class StationControllerBlockEntity extends BlockEntity implement
         level.invalidateCapabilities(worldPosition);
         onUnformed();
         setChanged();
+    }
+
+    /**
+     * Esconde (ou mostra) um porto de golem ou de rotação. Escondido, o modelo montado desenha o porto no
+     * lugar dele (sem isso, os dois ficavam um sobre o outro e piscavam). O bloco continua clicável.
+     */
+    /** Já conferiu (nesta carga do mundo) se os portos estão escondidos. */
+    private boolean portsChecked;
+
+    private void setPortHidden(BlockPos pos, boolean hidden) {
+        BlockState state = level.getBlockState(pos);
+        if (state.hasProperty(StructurePartBlock.HIDDEN) && state.getValue(StructurePartBlock.HIDDEN) != hidden) {
+            level.setBlock(pos, state.setValue(StructurePartBlock.HIDDEN, hidden), Block.UPDATE_CLIENTS);
+        }
     }
 
     /** Um bloco da estrutura saiu do lugar. */
@@ -617,6 +640,18 @@ public abstract class StationControllerBlockEntity extends BlockEntity implement
     public static void serverTick(net.minecraft.world.level.Level level, BlockPos pos, BlockState state,
                                   StationControllerBlockEntity station) {
         if (!station.formed) return;
+        if (!station.portsChecked) {
+            // Estruturas montadas antes de os portos sumirem: esconde-os uma vez, ao carregar.
+            station.portsChecked = true;
+            if (station.formedModel != null) {
+                for (BlockPos member : station.members) {
+                    if (level.getBlockState(member).getBlock() instanceof GolemPortBlock
+                            || level.getBlockState(member).getBlock() instanceof RotationPortBlock) {
+                        station.setPortHidden(member, true);
+                    }
+                }
+            }
+        }
         if (!station.needsOperator()) {
             station.status = station.work();
             return;

@@ -134,7 +134,7 @@ O autor decidiu refazer todas as artes e modelos. As regras abaixo valem para tu
 - **Estruturas:** 11 de 31 têm modelo montado (`formed_model`); 12 têm 1 peça animada com GeckoLib 4.9.3, com frustum culling e occlusion culling. A **Golem Mãe** é animada com GeckoLib (`idle`, `walk`, `attack`, `slam`, `summon`). Detalhes em [`ANIMACOES.md`](ANIMACOES.md) e [`GUIA-BLOCKBENCH.md`](GUIA-BLOCKBENCH.md).
 - **Telas:** tema steampunk desenhado por código (o Fornão ainda usa o fundo da fornalha do Minecraft).
 
-- **Modelos montados (31/12/2026, aprovado):** cada estrutura vira uma máquina simples, sem engrenagens, com friso de latão e **uma parte animada** que mostra o trabalho. Gerados por `art/structures/structures.py` (ladrilhos em `textures/block/structure/`). Sem sombra suave no modelo montado (evita manchas). Estruturas maiores que 3×3×3 vêm em pedaços (`formed/<nome>/<dx>_<dy>_<dz>.json`).
+- **Modelos montados (31/12/2026, aprovado):** cada estrutura vira uma máquina simples, sem engrenagens, com friso de latão e **uma parte animada** que mostra o trabalho. Gerados por `art/structures/structures.py` (ladrilhos em `textures/block/structure/`). Sem sombra suave no modelo montado (evita manchas). Estruturas maiores que 3×3×3 vêm em pedaços (`formed/<nome>/<dx>_<dy>_<dz>.json`). Os portos saem da forma da estrutura (o gerador desenha a placa na célula certa); ao montar, o bloco do porto fica invisível, mas continua clicável. `art/tools/check_overlap.py` confere que nenhum modelo tem faces sobrepostas (as que piscam).
 
 ## 10. Requisitos de desempenho
 

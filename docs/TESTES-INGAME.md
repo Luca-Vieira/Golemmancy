@@ -1159,6 +1159,7 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 - Cada uma vira uma máquina só, sem engrenagens, com friso de latão e os portos à vista.
 - Ligadas, mexem uma parte: fogo, prensa, gota, martelo, roda, brilho, broca, serrote e balancim.
 - Confira se ainda aparecem manchas escuras ou texturas piscando umas sobre as outras.
+- Os portos (golem, rotação e upgrade) agora fazem parte do desenho: o bloco do porto some ao montar, mas continua no mesmo lugar e aceita cliques e golems. Ao desmontar, ele volta a aparecer.
 
 **Observação:**
 

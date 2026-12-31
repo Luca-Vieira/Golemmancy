@@ -108,10 +108,17 @@ def tex_ref(name):
     return 'golemmancy:block/structure/' + name
 
 
-def block_model(boxes):
+def _in_cells(f, t, cells):
+    return any(all(c[k] <= f[k] and t[k] <= c[k] + 16 for k in range(3)) for c in cells)
+
+
+def block_model(boxes, skip=()):
+    """skip: cantos (x, y, z) de células de 16 onde fica um bloco de verdade (porto): nada é desenhado nelas."""
     textures, keys, elements = {}, {}, []
     for box in boxes:
         for f, t, vis in split(box):
+            if _in_cells(f, t, skip):
+                continue
             faces = {}
             for face in vis:
                 ref = tex_ref(box.tex_for(face))
@@ -120,9 +127,61 @@ def block_model(boxes):
                     textures[keys[ref]] = ref
                 faces[face] = {'uv': face_uv(f, t, face), 'texture': '#' + keys[ref]}
             elements.append({'from': list(f), 'to': list(t), 'faces': faces})
+    fix_overlaps(elements)
     first = next(iter(textures.values()))
     textures['particle'] = first
     return {'render_type': 'minecraft:cutout', 'textures': textures, 'elements': elements}
+
+
+_AXIS = {'west': (0, 0), 'east': (0, 1), 'down': (1, 0), 'up': (1, 1), 'north': (2, 0), 'south': (2, 1)}
+
+
+def overlaps(elements):
+    """Pares de faces no mesmo plano, na mesma direção e com área em comum (piscam no jogo)."""
+    planes = {}
+    for i, e in enumerate(elements):
+        f, t = e['from'], e['to']
+        for name in e['faces']:
+            k, hi = _AXIS[name]
+            o = [j for j in range(3) if j != k]
+            planes.setdefault((name, round(t[k] if hi else f[k], 4)), []).append(
+                ((f[o[0]], t[o[0]], f[o[1]], t[o[1]]), i))
+    out = []
+    for (name, _), rects in planes.items():
+        for a in range(len(rects)):
+            for b in range(a + 1, len(rects)):
+                (r1, i), (r2, j) = rects[a], rects[b]
+                if min(r1[1], r2[1]) - max(r1[0], r2[0]) > 1e-6 and min(r1[3], r2[3]) - max(r1[2], r2[2]) > 1e-6:
+                    out.append((name, i, j))
+    return out
+
+
+def fix_overlaps(elements, step=0.02):
+    """Afasta um fio (invisível) a face da peça desenhada depois, para não brigar com a de baixo."""
+    for attempt in range(1, 6):
+        bad = overlaps(elements)
+        if not bad:
+            return
+        moved = set()
+        for name, i, j in bad:
+            if (j, name) in moved:
+                continue
+            k, hi = _AXIS[name]
+            d = step * attempt
+            e = elements[j]
+            if hi and e['to'][k] + d <= 32:
+                e['to'][k] = round(e['to'][k] + d, 4)
+            elif not hi and e['from'][k] - d >= -16:
+                e['from'][k] = round(e['from'][k] - d, 4)
+            else:  # na borda do modelo: encolhe a de baixo
+                e = elements[i]
+                if hi:
+                    e['to'][k] = round(e['to'][k] - d, 4)
+                else:
+                    e['from'][k] = round(e['from'][k] + d, 4)
+            moved.add((j, name))
+    if overlaps(elements):
+        print('  AVISO: faces sobrepostas que não deu para separar:', len(overlaps(elements)))
 
 
 def tile_path(name):

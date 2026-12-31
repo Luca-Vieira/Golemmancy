@@ -1,5 +1,6 @@
 {
   "variants": {
-    "": { "model": "golemmancy:block/rotation_port" }
+    "hidden=false": { "model": "golemmancy:block/rotation_port" },
+    "hidden=true": { "model": "golemmancy:block/rotation_port" }
   }
 }

@@ -1,7 +1,6 @@
 {
   "variants": {
-    "": {
-      "model": "golemmancy:block/golem_port"
-    }
+    "hidden=false": { "model": "golemmancy:block/golem_port" },
+    "hidden=true": { "model": "golemmancy:block/golem_port" }
   }
 }
