@@ -75,10 +75,45 @@ public final class ModDataMaps {
         return s == null ? GolemSpeed.NONE : s;
     }
 
+    /**
+     * Itens que consertam cada golem e quanto de vida cada um devolve:
+     * {@code data_maps/entity_type/golem_repair.json}. Ex.: trigo cura 4 no golem de palha.
+     */
+    public record RepairEntry(net.minecraft.world.item.crafting.Ingredient ingredient, float amount) {}
+
+    public static final Codec<java.util.List<RepairEntry>> GOLEM_REPAIR_CODEC = RecordCodecBuilder.<RepairEntry>create(i -> i.group(
+            net.minecraft.world.item.crafting.Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(RepairEntry::ingredient),
+            Codec.FLOAT.fieldOf("amount").forGetter(RepairEntry::amount)
+    ).apply(i, RepairEntry::new)).listOf();
+
+    public static final DataMapType<EntityType<?>, java.util.List<RepairEntry>> GOLEM_REPAIR = DataMapType
+            .builder(Golemmancy.id("golem_repair"), Registries.ENTITY_TYPE, GOLEM_REPAIR_CODEC)
+            .synced(GOLEM_REPAIR_CODEC, false)
+            .build();
+
+    /** Quanto {@code stack} conserta neste golem (0 se não serve). */
+    public static float repairAmount(EntityType<?> golem, net.minecraft.world.item.ItemStack stack) {
+        if (stack.isEmpty()) return 0F;
+        java.util.List<RepairEntry> list = BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(golem).getData(GOLEM_REPAIR);
+        if (list == null) return 0F;
+        for (RepairEntry e : list) if (e.ingredient().test(stack)) return e.amount();
+        return 0F;
+    }
+
+    /** Este item conserta algum golem? (Porto do Carregador e telas.) */
+    public static boolean repairsAnyGolem(net.minecraft.world.item.ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        for (java.util.List<RepairEntry> list : BuiltInRegistries.ENTITY_TYPE.getDataMap(GOLEM_REPAIR).values()) {
+            for (RepairEntry e : list) if (e.ingredient().test(stack)) return true;
+        }
+        return false;
+    }
+
     public static void register(RegisterDataMapTypesEvent event) {
         event.register(PART_STATS);
         event.register(STATION_SPEED);
         event.register(GOLEM_SPEED);
+        event.register(GOLEM_REPAIR);
     }
 
     /** Multiplicador de velocidade do golem nesta estrutura (1 se os dados não disserem nada). */

@@ -1,0 +1,14 @@
+{
+  "type": "golemmancy:sieving",
+  "ingredients": [
+    {
+      "item": "minecraft:soul_sand",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "minecraft:glowstone_dust",
+    "count": 2
+  },
+  "chance": 0.4
+}

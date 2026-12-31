@@ -58,6 +58,9 @@ public class ButterflyHabitatGoal extends Goal {
     private int wanderTicks;
     private int capturesSinceCharge;
     private boolean nothingToDo;
+    @Nullable private Item butterfly;
+    @Nullable private BlockPos butterflyPos;
+    private int butterflyCheckedAt;
     @Nullable private BlockPos sugarPos;
     @Nullable private BlockPos wanderTarget;
 
@@ -144,7 +147,16 @@ public class ButterflyHabitatGoal extends Goal {
             golem.swing(InteractionHand.MAIN_HAND);
         }
 
-        Item butterfly = chooseButterflyFor(sugarPos);
+        // As flores quase nunca mudam: a borboleta do habitat é refeita a cada 2 s, não a cada passo.
+        if (butterfly == null || golem.tickCount - butterflyCheckedAt >= 40 || !sugarPos.equals(butterflyPos)) {
+            butterfly = chooseButterflyFor(sugarPos);
+            butterflyCheckedAt = golem.tickCount;
+            butterflyPos = sugarPos;
+            if (butterfly == null) {
+                nothingToDo = true;
+                return;
+            }
+        }
         if ((golem.tickCount % 6) == 0 && golem.level() instanceof ServerLevel server) {
             Vector3f color = particleColorFor(butterfly);
             server.sendParticles(new DustParticleOptions(color, 1.1F),
@@ -229,33 +241,45 @@ public class ButterflyHabitatGoal extends Goal {
         return found;
     }
 
-    /** Escolhe o tipo de borboleta conforme a cor predominante das flores ao redor do Bloco de Açúcar. */
+    /**
+     * Escolhe a borboleta pelas flores ao redor do Bloco de Açúcar ({@code recipe/butterfly_habitat/}): cada
+     * flor conta para a primeira receita cujo ingrediente a aceita; ganha a receita com mais flores (empate: a
+     * que vem antes). Sem nenhuma flor contada, vale a última receita. {@code null} se não há receitas.
+     */
+    @Nullable
     public Item chooseButterflyFor(BlockPos center) {
-        int golden = 0;
-        int azure = 0;
-        int crimson = 0;
-        int emerald = 0;
         Level level = golem.level();
+        java.util.List<com.golemmancy.structure.MachineRecipe> table = com.golemmancy.structure.MachineRecipes.of(level,
+                com.golemmancy.structure.MachineRecipe.Kind.BUTTERFLY_HABITAT);
+        if (table.isEmpty()) return null;
+        int[] counts = new int[table.size()];
         for (int dx = -3; dx <= 3; dx++) {
             for (int dz = -3; dz <= 3; dz++) {
                 for (int dy = -1; dy <= 1; dy++) {
-                    Block b = level.getBlockState(center.offset(dx, dy, dz)).getBlock();
-                    if (b == Blocks.DANDELION || b == Blocks.SUNFLOWER || b == Blocks.ORANGE_TULIP || b == Blocks.TORCHFLOWER) {
-                        golden++;
-                    } else if (b == Blocks.BLUE_ORCHID || b == Blocks.CORNFLOWER || b == Blocks.ALLIUM || b == Blocks.LILAC) {
-                        azure++;
-                    } else if (b == Blocks.POPPY || b == Blocks.ROSE_BUSH || b == Blocks.RED_TULIP || b == Blocks.PINK_TULIP || b == Blocks.PEONY) {
-                        crimson++;
-                    } else if (level.getBlockState(center.offset(dx, dy, dz)).is(BlockTags.FLOWERS)) {
-                        emerald++;
+                    net.minecraft.world.level.block.state.BlockState st = level.getBlockState(center.offset(dx, dy, dz));
+                    if (st.isAir()) continue;
+                    ItemStack asItem = new ItemStack(st.getBlock());
+                    if (asItem.isEmpty()) continue;
+                    for (int i = 0; i < table.size(); i++) {
+                        var ing = table.get(i).ingredient(0);
+                        if (ing != null && ing.ingredient().test(asItem)) {
+                            counts[i]++;
+                            break;
+                        }
                     }
                 }
             }
         }
-        if (golden >= azure && golden >= crimson && golden >= emerald && golden > 0) return ModItems.GOLDEN_BUTTERFLY.get();
-        if (azure >= golden && azure >= crimson && azure >= emerald && azure > 0) return ModItems.AZURE_BUTTERFLY.get();
-        if (crimson >= golden && crimson >= azure && crimson >= emerald && crimson > 0) return ModItems.CRIMSON_BUTTERFLY.get();
-        return ModItems.EMERALD_BUTTERFLY.get();
+        int best = table.size() - 1;
+        int bestCount = 0;
+        for (int i = 0; i < counts.length; i++) {
+            if (counts[i] > bestCount) {
+                bestCount = counts[i];
+                best = i;
+            }
+        }
+        ItemStack result = table.get(best).result();
+        return result.isEmpty() ? null : result.getItem();
     }
 
     private static Vector3f particleColorFor(Item butterfly) {

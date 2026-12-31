@@ -89,12 +89,6 @@ public class IronGolem extends BaseGolem {
         return 9;
     }
 
-    @Override
-    public float getRepairAmount(ItemStack stack) {
-        if (stack.is(Items.IRON_INGOT)) return 10.0F;
-        if (stack.is(Items.IRON_BLOCK)) return 30.0F;
-        return 0.0F;
-    }
 
     @Override
     protected void registerGoals() {

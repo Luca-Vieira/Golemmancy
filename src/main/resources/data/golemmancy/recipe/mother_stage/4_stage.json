@@ -1,0 +1,14 @@
+{
+  "type": "golemmancy:mother_stage",
+  "ingredients": [
+    {
+      "item": "golemmancy:blob_core",
+      "count": 8
+    },
+    {
+      "item": "golemmancy:blob_essence",
+      "count": 16
+    }
+  ],
+  "energy": 20000
+}

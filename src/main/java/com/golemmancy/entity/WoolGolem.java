@@ -155,10 +155,6 @@ public class WoolGolem extends BaseGolem {
         return false;
     }
 
-    @Override
-    public float getRepairAmount(ItemStack stack) {
-        return stack.is(ItemTags.WOOL) ? 5.0F : 0.0F;
-    }
 
     @Override
     protected boolean isMovingForWind() {

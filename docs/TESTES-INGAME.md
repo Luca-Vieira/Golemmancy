@@ -1434,3 +1434,10 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 
 **Observação:**
 
+### DEV.6 Trabalhos no mundo e Golem Mãe em dados
+- No JEI, confira as abas novas: Martelo de Golem, Peneira de Golem (com a chance de cada item), Vara de Pesca, Habitat de borboletas e Estágios da Golem Mãe.
+- Ponha um golem de pedra ou de ferro ferido num Carregador com pedregulho ou lingote de ferro: ele deve se consertar (antes o porto recusava).
+- No `/golemmancy dev` → Receitas, abra a aba Peneira, mude a chance do diamante no cascalho para 100%, salve e veja a Peneira dar diamante sempre. Depois clique em Restaurar.
+
+**Observação:**
+

@@ -1,0 +1,12 @@
+{
+  "type": "golemmancy:hammering",
+  "ingredients": [
+    {
+      "item": "minecraft:netherrack",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "minecraft:soul_sand"
+  }
+}

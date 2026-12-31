@@ -1,0 +1,17 @@
+{
+  "type": "golemmancy:mother_stage",
+  "ingredients": [
+    {
+      "item": "golemmancy:advanced_brain",
+      "count": 2
+    },
+    {
+      "item": "golemmancy:copper_battery",
+      "count": 4
+    }
+  ],
+  "fluid": {
+    "id": "golemmancy:juice",
+    "amount": 4000
+  }
+}

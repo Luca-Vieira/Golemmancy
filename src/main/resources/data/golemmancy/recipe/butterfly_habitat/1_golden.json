@@ -1,0 +1,12 @@
+{
+  "type": "golemmancy:butterfly_habitat",
+  "ingredients": [
+    {
+      "tag": "golemmancy:butterfly_flowers/golden",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "golemmancy:golden_butterfly"
+  }
+}

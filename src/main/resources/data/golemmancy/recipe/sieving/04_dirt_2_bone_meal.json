@@ -1,0 +1,13 @@
+{
+  "type": "golemmancy:sieving",
+  "ingredients": [
+    {
+      "item": "minecraft:dirt",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "minecraft:bone_meal"
+  },
+  "chance": 0.35
+}

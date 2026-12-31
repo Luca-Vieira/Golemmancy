@@ -93,12 +93,6 @@ public class StoneGolem extends BaseGolem {
         return 8;
     }
 
-    @Override
-    public float getRepairAmount(ItemStack stack) {
-        if (stack.is(Items.COBBLESTONE) || stack.is(Items.STONE) || stack.is(Items.COBBLED_DEEPSLATE)) return 5.0F;
-        if (stack.is(Items.STONE_BRICKS) || stack.is(Items.SMOOTH_STONE) || stack.is(Items.DEEPSLATE)) return 10.0F;
-        return 0.0F;
-    }
 
     @Override
     protected void registerGoals() {

@@ -82,13 +82,6 @@ public class ClayGolem extends BaseGolem {
         return 10;
     }
 
-    @Override
-    public float getRepairAmount(ItemStack stack) {
-        if (stack.is(Items.CLAY_BALL)) return 4.0F;
-        if (stack.is(Items.BRICK)) return 6.0F;
-        if (stack.is(ItemTags.TERRACOTTA)) return 8.0F;
-        return 0.0F;
-    }
 
     @Override
     protected void registerGoals() {

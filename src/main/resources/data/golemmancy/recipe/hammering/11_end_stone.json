@@ -1,0 +1,12 @@
+{
+  "type": "golemmancy:hammering",
+  "ingredients": [
+    {
+      "item": "minecraft:end_stone",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "minecraft:sand"
+  }
+}

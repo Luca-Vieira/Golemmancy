@@ -94,12 +94,6 @@ public class CopperGolem extends BaseGolem {
         return 11;
     }
 
-    @Override
-    public float getRepairAmount(ItemStack stack) {
-        if (stack.is(Items.COPPER_INGOT)) return 6.0F;
-        if (stack.is(Items.COPPER_BLOCK) || stack.is(Items.CUT_COPPER)) return 18.0F;
-        return 0.0F;
-    }
 
     @Override
     protected void registerGoals() {

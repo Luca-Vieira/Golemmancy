@@ -1,0 +1,13 @@
+{
+  "type": "golemmancy:sieving",
+  "ingredients": [
+    {
+      "item": "minecraft:dirt",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "minecraft:oak_sapling"
+  },
+  "chance": 0.2
+}

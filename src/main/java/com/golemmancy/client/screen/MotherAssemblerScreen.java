@@ -46,7 +46,7 @@ public class MotherAssemblerScreen extends AbstractContainerScreen<MotherAssembl
             int stage = menu.getData(MotherAssemblerBlockEntity.DATA_STAGE);
             boolean defeated = menu.getData(MotherAssemblerBlockEntity.DATA_DEFEATED) != 0;
             StationStatus st = StationStatus.byId(menu.getData(MotherAssemblerBlockEntity.DATA_STATUS));
-            summonButton.active = !defeated && stage >= MotherAssemblerBlockEntity.TOTAL_STAGES
+            summonButton.active = !defeated && stage >= menu.getData(MotherAssemblerBlockEntity.DATA_TOTAL)
                     && st != StationStatus.FIGHT_ACTIVE;
         }
     }
@@ -69,10 +69,11 @@ public class MotherAssemblerScreen extends AbstractContainerScreen<MotherAssembl
 
         // Fantasma dos 2 itens pedidos pelo estágio atual quando os slots estão vazios.
         int stage = menu.getData(MotherAssemblerBlockEntity.DATA_STAGE);
-        if (stage < MotherAssemblerBlockEntity.TOTAL_STAGES) {
-            var req = MotherAssemblerBlockEntity.stageReq(stage);
-            drawGhostIfEmpty(graphics, 0, new ItemStack(req.itemA()), x + MotherAssemblerMenu.SLOT_A_X, y + MotherAssemblerMenu.SLOTS_Y);
-            drawGhostIfEmpty(graphics, 1, new ItemStack(req.itemB()), x + MotherAssemblerMenu.SLOT_B_X, y + MotherAssemblerMenu.SLOTS_Y);
+        int total = menu.getData(MotherAssemblerBlockEntity.DATA_TOTAL);
+        if (stage < total) {
+            var req = MotherAssemblerBlockEntity.stageReq(net.minecraft.client.Minecraft.getInstance().level, stage);
+            drawGhostIfEmpty(graphics, 0, req.ghostA(), x + MotherAssemblerMenu.SLOT_A_X, y + MotherAssemblerMenu.SLOTS_Y);
+            drawGhostIfEmpty(graphics, 1, req.ghostB(), x + MotherAssemblerMenu.SLOT_B_X, y + MotherAssemblerMenu.SLOTS_Y);
         }
 
         // Barra geral de progresso (0..100%) com divisórias dos 4 estágios.
@@ -87,9 +88,9 @@ public class MotherAssemblerScreen extends AbstractContainerScreen<MotherAssembl
         if (fill > 0) {
             graphics.fill(bx, by, bx + fill, by + bh, percent >= 100 ? 0xFFD4AF37 : 0xFF8E24AA);
         }
-        // Marcadores verticais dos estágios (25%, 50%, 75%).
-        for (int s = 1; s < 4; s++) {
-            int mx = bx + bw * s / 4;
+        // Marcadores verticais entre os estágios.
+        for (int s = 1; s < total; s++) {
+            int mx = bx + bw * s / total;
             graphics.fill(mx, by, mx + 1, by + bh, 0xFF222222);
         }
     }
@@ -117,13 +118,13 @@ public class MotherAssemblerScreen extends AbstractContainerScreen<MotherAssembl
         // Texto de progresso e estágio à direita dos 2 slots (x = 72..168).
         int tx = 72;
         int maxW = imageWidth - 8 - tx;
+        int total = menu.getData(MotherAssemblerBlockEntity.DATA_TOTAL);
         Component line1 = Component.translatable("golemmancy.screen.mother.stage",
-                Math.min(stage + 1, MotherAssemblerBlockEntity.TOTAL_STAGES),
-                MotherAssemblerBlockEntity.TOTAL_STAGES, percent);
+                Math.min(stage + 1, total), total, percent);
         ScreenText.drawFitted(graphics, font, line1, tx, 38, maxW, 0xFFC9A6FF, false);
 
-        if (stage < MotherAssemblerBlockEntity.TOTAL_STAGES) {
-            var req = MotherAssemblerBlockEntity.stageReq(stage);
+        if (stage < total) {
+            var req = MotherAssemblerBlockEntity.stageReq(net.minecraft.client.Minecraft.getInstance().level, stage);
             int dA = menu.getData(MotherAssemblerBlockEntity.DATA_DONE_A);
             int nA = menu.getData(MotherAssemblerBlockEntity.DATA_NEED_A);
             int dB = menu.getData(MotherAssemblerBlockEntity.DATA_DONE_B);
@@ -132,9 +133,11 @@ public class MotherAssemblerScreen extends AbstractContainerScreen<MotherAssembl
             int nR = menu.getData(MotherAssemblerBlockEntity.DATA_NEED_RES);
             String itemsLine = "A: " + dA + "/" + nA + "  B: " + dB + "/" + nB;
             ScreenText.drawFitted(graphics, font, Component.literal(itemsLine), tx, 49, maxW, SteampunkUi.TEXT_PRIMARY, false);
-            String unit = req.usesJuice() ? " mB Suco" : " RF";
-            ScreenText.drawFitted(graphics, font, Component.literal(dR + "/" + nR + unit), tx, 60, maxW,
-                    req.usesJuice() ? SteampunkUi.TEXT_OK : SteampunkUi.TEXT_ERR, false);
+            Component res = req.usesFluid()
+                    ? Component.literal(dR + "/" + nR + " mB ").append(req.fluid().getHoverName())
+                    : Component.literal(dR + "/" + nR + " RF");
+            ScreenText.drawFitted(graphics, font, res, tx, 60, maxW,
+                    req.usesFluid() ? SteampunkUi.TEXT_OK : SteampunkUi.TEXT_ERR, false);
         } else {
             Component ready = Component.translatable("golemmancy.screen.mother.ready_hint");
             ScreenText.drawFitted(graphics, font, ready, tx, 49, maxW, SteampunkUi.TEXT_OK, false);

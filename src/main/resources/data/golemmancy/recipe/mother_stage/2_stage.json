@@ -1,0 +1,14 @@
+{
+  "type": "golemmancy:mother_stage",
+  "ingredients": [
+    {
+      "item": "minecraft:diamond",
+      "count": 8
+    },
+    {
+      "item": "minecraft:ancient_debris",
+      "count": 8
+    }
+  ],
+  "energy": 10000
+}

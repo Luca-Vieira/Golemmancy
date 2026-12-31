@@ -1,0 +1,12 @@
+{
+  "type": "golemmancy:hammering",
+  "ingredients": [
+    {
+      "item": "minecraft:deepslate",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "minecraft:cobbled_deepslate"
+  }
+}

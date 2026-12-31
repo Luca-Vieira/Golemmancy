@@ -120,11 +120,8 @@ public class DimensionalPortalBlockEntity extends StationControllerBlockEntity i
 
     /** Itens catalisadores aceitos para alimentar o Portal Dimensional. */
     public static boolean isCatalyst(ItemStack stack) {
-        return stack.is(Items.ROTTEN_FLESH)
-                || stack.is(Items.BONE)
-                || stack.is(Items.SPIDER_EYE)
-                || stack.is(Items.NETHERRACK)
-                || stack.is(Items.MAGMA_CREAM);
+        // Etiqueta golemmancy:portal_catalysts (dados).
+        return stack.is(com.golemmancy.registry.ModTags.PORTAL_CATALYSTS);
     }
 
     public ItemStackHandler getItems() {

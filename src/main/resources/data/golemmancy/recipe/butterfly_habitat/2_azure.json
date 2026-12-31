@@ -1,0 +1,12 @@
+{
+  "type": "golemmancy:butterfly_habitat",
+  "ingredients": [
+    {
+      "tag": "golemmancy:butterfly_flowers/azure",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "golemmancy:azure_butterfly"
+  }
+}

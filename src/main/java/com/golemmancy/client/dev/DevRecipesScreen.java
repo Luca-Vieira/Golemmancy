@@ -298,7 +298,7 @@ public class DevRecipesScreen extends Screen {
                 arrowX = x0 + 44;
             }
             case MINING -> arrowX = x0;
-            case JUICING, DECANTING, ELECTRIFYING, BRAIN, WOOD, AQUATIC, TRAP -> {
+            case JUICING, DECANTING, ELECTRIFYING, BRAIN, WOOD, AQUATIC, TRAP, HAMMER, SIEVE, FISHING, BUTTERFLY, MOTHER -> {
                 for (int i = 0; i < m.tab.inputs; i++) slots.add(new int[]{i, x0 + i * 18, y0 + 8});
                 arrowX = processArrowX(m, x0);
                 if (m.tab.has(DevRecipeModel.FLUID_IN)) {
@@ -350,7 +350,7 @@ public class DevRecipesScreen extends Screen {
                 fy += 20;
             }
             case ASSEMBLY -> fy = numberField("golemmancy.dev.recipe.f.ticks", fieldX, fy, () -> m.ticks, v -> m.ticks = v);
-            case JUICING, DECANTING, ELECTRIFYING, BRAIN, WOOD, AQUATIC, TRAP -> {
+            case JUICING, DECANTING, ELECTRIFYING, BRAIN, WOOD, AQUATIC, TRAP, HAMMER, SIEVE, FISHING, BUTTERFLY, MOTHER -> {
                 if (m.tab.has(DevRecipeModel.MODE)) {
                     addRenderableWidget(SteampunkButton.copper(edX, fy, edW, 16,
                             Component.translatable("golemmancy.dev.recipe.mode." + m.mode), b -> {
@@ -377,6 +377,10 @@ public class DevRecipesScreen extends Screen {
                 }
                 if (m.tab.has(DevRecipeModel.WEIGHT)) {
                     fy = numberField("golemmancy.dev.recipe.f.weight", fieldX, fy, () -> m.weight, v -> m.weight = v);
+                    fy = numberField("golemmancy.dev.recipe.f.min", fieldX, fy, () -> m.min, v -> m.min = v);
+                }
+                if (m.tab.has(DevRecipeModel.CHANCE)) {
+                    fy = numberField("golemmancy.dev.recipe.f.chance", fieldX, fy, () -> m.chance, v -> m.chance = v);
                     fy = numberField("golemmancy.dev.recipe.f.min", fieldX, fy, () -> m.min, v -> m.min = v);
                 }
             }
@@ -752,7 +756,7 @@ public class DevRecipesScreen extends Screen {
             case CRAFTING -> x0 + 60;
             case SMELTING -> x0 + 44;
             case MINING -> x0;
-            case JUICING, DECANTING, ELECTRIFYING, BRAIN, WOOD, AQUATIC, TRAP -> processArrowX(m, x0);
+            case JUICING, DECANTING, ELECTRIFYING, BRAIN, WOOD, AQUATIC, TRAP, HAMMER, SIEVE, FISHING, BUTTERFLY, MOTHER -> processArrowX(m, x0);
             default -> x0 + 78;
         };
         if (m.tab.kind != null && m.tab.inputs == 0) g.renderItem(m.tab.icon(), x0 + 1, y0 + 19);

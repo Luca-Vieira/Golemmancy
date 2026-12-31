@@ -1,0 +1,12 @@
+{
+  "type": "golemmancy:hammering",
+  "ingredients": [
+    {
+      "item": "minecraft:stone",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "minecraft:cobblestone"
+  }
+}

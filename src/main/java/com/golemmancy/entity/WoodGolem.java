@@ -81,12 +81,6 @@ public class WoodGolem extends BaseGolem {
         return 12;
     }
 
-    @Override
-    public float getRepairAmount(ItemStack stack) {
-        if (stack.is(ItemTags.LOGS)) return 10.0F;
-        if (stack.is(ItemTags.PLANKS)) return 5.0F;
-        return 0.0F;
-    }
 
     @Override
     protected void registerGoals() {

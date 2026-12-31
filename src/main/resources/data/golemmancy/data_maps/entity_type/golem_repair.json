@@ -1,0 +1,146 @@
+{
+  "values": {
+    "golemmancy:straw_golem": {
+      "value": [
+        {
+          "ingredient": {
+            "item": "minecraft:wheat"
+          },
+          "amount": 4.0
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:hay_block"
+          },
+          "amount": 8.0
+        }
+      ]
+    },
+    "golemmancy:wood_golem": {
+      "value": [
+        {
+          "ingredient": {
+            "tag": "minecraft:logs"
+          },
+          "amount": 10.0
+        },
+        {
+          "ingredient": {
+            "tag": "minecraft:planks"
+          },
+          "amount": 5.0
+        }
+      ]
+    },
+    "golemmancy:wool_golem": {
+      "value": [
+        {
+          "ingredient": {
+            "tag": "minecraft:wool"
+          },
+          "amount": 5.0
+        }
+      ]
+    },
+    "golemmancy:clay_golem": {
+      "value": [
+        {
+          "ingredient": {
+            "item": "minecraft:clay_ball"
+          },
+          "amount": 4.0
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:brick"
+          },
+          "amount": 6.0
+        },
+        {
+          "ingredient": {
+            "tag": "minecraft:terracotta"
+          },
+          "amount": 8.0
+        }
+      ]
+    },
+    "golemmancy:copper_golem": {
+      "value": [
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "amount": 6.0
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_block"
+          },
+          "amount": 18.0
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:cut_copper"
+          },
+          "amount": 18.0
+        }
+      ]
+    },
+    "golemmancy:stone_golem": {
+      "value": [
+        {
+          "ingredient": {
+            "item": "minecraft:cobblestone"
+          },
+          "amount": 5.0
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:stone"
+          },
+          "amount": 5.0
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:cobbled_deepslate"
+          },
+          "amount": 5.0
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:stone_bricks"
+          },
+          "amount": 10.0
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:smooth_stone"
+          },
+          "amount": 10.0
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:deepslate"
+          },
+          "amount": 10.0
+        }
+      ]
+    },
+    "golemmancy:iron_golem": {
+      "value": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "amount": 10.0
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:iron_block"
+          },
+          "amount": 30.0
+        }
+      ]
+    }
+  }
+}

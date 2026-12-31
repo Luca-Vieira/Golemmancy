@@ -50,6 +50,11 @@ public class GolemProcessCategory implements IRecipeCategory<GolemProcessCategor
     public static final RecipeType<Info> TYPE_AQUATIC = RecipeType.create(Golemmancy.MODID, "jei_aquatic_farm", Info.class);
     public static final RecipeType<Info> TYPE_MOBTRAP = RecipeType.create(Golemmancy.MODID, "jei_mob_trap", Info.class);
     public static final RecipeType<Info> TYPE_BRAINS = RecipeType.create(Golemmancy.MODID, "jei_brains_research", Info.class);
+    public static final RecipeType<Info> TYPE_HAMMER = RecipeType.create(Golemmancy.MODID, "jei_golem_hammer", Info.class);
+    public static final RecipeType<Info> TYPE_SIEVE = RecipeType.create(Golemmancy.MODID, "jei_golem_sieve", Info.class);
+    public static final RecipeType<Info> TYPE_FISHING = RecipeType.create(Golemmancy.MODID, "jei_golem_fishing", Info.class);
+    public static final RecipeType<Info> TYPE_BUTTERFLY = RecipeType.create(Golemmancy.MODID, "jei_butterfly_habitat", Info.class);
+    public static final RecipeType<Info> TYPE_MOTHER = RecipeType.create(Golemmancy.MODID, "jei_mother_stages", Info.class);
 
     private static final int WIDTH = 150;
     private static final int HEIGHT = 38;
@@ -167,6 +172,85 @@ public class GolemProcessCategory implements IRecipeCategory<GolemProcessCategor
         for (MachineRecipe o : table) total += o.weight();
         String pct = String.format(java.util.Locale.ROOT, "%.1f", 100.0 * r.weight() / Math.max(1, total));
         return Component.translatable("golemmancy.jei.proc.chance", pct, r.minCount(), r.maxCount());
+    }
+
+    // ------------------------------------------------------------------ Trabalhos no mundo lidos dos dados
+
+    /** Martelo de Golem: um bloco vira outro ({@code recipe/hammering/}). */
+    public static List<Info> hammerRecipes() {
+        ItemStack st = new ItemStack(ModItems.GOLEM_HAMMER.get());
+        List<Info> out = new ArrayList<>();
+        for (MachineRecipe r : data(MachineRecipe.Kind.HAMMERING)) {
+            out.add(new Info(st, inputsOf(r), List.of(r.result()), MachineRecipes.label(r),
+                    Component.translatable("golemmancy.jei.proc.hammer.2"),
+                    Component.translatable("golemmancy.jei.proc.hammer.3"), Component.empty()));
+        }
+        return out;
+    }
+
+    /** Peneira de Golem: cada receita é um item que o bloco pode dar ({@code recipe/sieving/}). */
+    public static List<Info> sieveRecipes() {
+        ItemStack st = new ItemStack(ModItems.GOLEM_SIEVE.get());
+        List<Info> out = new ArrayList<>();
+        for (MachineRecipe r : data(MachineRecipe.Kind.SIEVING)) {
+            String pct = String.format(java.util.Locale.ROOT, "%.0f", 100.0 * r.chance());
+            out.add(new Info(st, inputsOf(r), List.of(r.result()), MachineRecipes.label(r),
+                    Component.translatable("golemmancy.jei.proc.chance", pct, r.minCount(), r.maxCount()),
+                    Component.translatable("golemmancy.jei.proc.sieve.3"), Component.empty()));
+        }
+        return out;
+    }
+
+    /** Pesca do golem com Vara ({@code recipe/golem_fishing/}). */
+    public static List<Info> fishingRecipes() {
+        ItemStack st = new ItemStack(ModItems.FISHING_ROD_PART.get());
+        List<MachineRecipe> table = data(MachineRecipe.Kind.GOLEM_FISHING);
+        List<Info> out = new ArrayList<>();
+        for (MachineRecipe r : table) {
+            out.add(new Info(st, List.of(List.of(new ItemStack(Items.WATER_BUCKET))), List.of(r.result()),
+                    MachineRecipes.label(r), chance(r, table),
+                    Component.translatable("golemmancy.jei.proc.fishing.1"), Component.empty()));
+        }
+        return out;
+    }
+
+    /** Habitat de borboletas: as flores de cada receita atraem a borboleta dela ({@code recipe/butterfly_habitat/}). */
+    public static List<Info> butterflyRecipes() {
+        ItemStack st = new ItemStack(ModBlocks.SUGAR_BLOCK.get());
+        List<Info> out = new ArrayList<>();
+        for (MachineRecipe r : data(MachineRecipe.Kind.BUTTERFLY_HABITAT)) {
+            List<List<ItemStack>> ins = new ArrayList<>(inputsOf(r));
+            ins.add(List.of(new ItemStack(ModItems.BUG_NET.get())));
+            out.add(new Info(st, ins, List.of(r.result()), MachineRecipes.label(r),
+                    Component.translatable("golemmancy.jei.proc.butterfly.1"),
+                    Component.translatable("golemmancy.jei.proc.butterfly.2"),
+                    Component.translatable("golemmancy.jei.proc.butterfly.3")));
+        }
+        return out;
+    }
+
+    /** Estágios da Montadora da Golem Mãe, na ordem ({@code recipe/mother_stage/}). */
+    public static List<Info> motherStageRecipes() {
+        ItemStack st = new ItemStack(ModBlocks.MOTHER_ASSEMBLER.get());
+        List<MachineRecipe> table = data(MachineRecipe.Kind.MOTHER_STAGE);
+        List<Info> out = new ArrayList<>();
+        for (int i = 0; i < table.size(); i++) {
+            MachineRecipe r = table.get(i);
+            List<List<ItemStack>> ins = new ArrayList<>();
+            for (var ing : r.ingredients()) ins.add(List.of(ing.getItems()));
+            Component res;
+            if (!r.fluid().isEmpty()) {
+                ins.add(List.of(bucketOf(r.fluid())));
+                res = Component.literal(r.fluid().getAmount() + " mB ").append(r.fluid().getHoverName());
+            } else {
+                ins.add(List.of(new ItemStack(ModBlocks.ENERGY_UPGRADE.get())));
+                res = Component.literal(r.energy() + " RF");
+            }
+            out.add(new Info(st, ins, List.of(st),
+                    Component.translatable("golemmancy.jei.proc.mother.stage", i + 1, table.size()), res,
+                    Component.translatable("golemmancy.jei.proc.mother.stage_hint"), Component.empty()));
+        }
+        return out;
     }
 
     public static List<Info> woodProcessorRecipes() {
@@ -324,23 +408,6 @@ public class GolemProcessCategory implements IRecipeCategory<GolemProcessCategor
 
     public static List<Info> worldWorkRecipes() {
         return List.of(
-                new Info(new ItemStack(ModItems.GOLEM_HAMMER.get()),
-                        List.of(List.of(new ItemStack(Items.STONE), new ItemStack(Items.COBBLESTONE),
-                                        new ItemStack(Items.GRAVEL), new ItemStack(Items.SAND)),
-                                List.of(new ItemStack(Items.NETHERRACK), new ItemStack(Items.DEEPSLATE))),
-                        List.of(new ItemStack(Items.GRAVEL), new ItemStack(Items.SAND)),
-                        Component.translatable("golemmancy.jei.proc.hammer.title"),
-                        Component.translatable("golemmancy.jei.proc.hammer.1"),
-                        Component.translatable("golemmancy.jei.proc.hammer.2"),
-                        Component.translatable("golemmancy.jei.proc.hammer.3")),
-                new Info(new ItemStack(ModItems.GOLEM_SIEVE.get()),
-                        List.of(List.of(new ItemStack(Items.GRAVEL), new ItemStack(Items.SAND),
-                                new ItemStack(Items.DIRT), new ItemStack(Items.SOUL_SAND), new ItemStack(Items.CLAY))),
-                        List.of(new ItemStack(Items.IRON_NUGGET), new ItemStack(Items.REDSTONE), new ItemStack(Items.QUARTZ)),
-                        Component.translatable("golemmancy.jei.proc.sieve.title"),
-                        Component.translatable("golemmancy.jei.proc.sieve.1"),
-                        Component.translatable("golemmancy.jei.proc.sieve.2"),
-                        Component.translatable("golemmancy.jei.proc.sieve.3")),
                 new Info(new ItemStack(ModItems.WATERING_CAN.get()),
                         List.of(List.of(new ItemStack(Items.BONE_MEAL)), List.of(new ItemStack(ModItems.JUICE_BUCKET.get()))),
                         List.of(new ItemStack(Items.WHEAT), new ItemStack(Items.OAK_SAPLING)),
@@ -362,16 +429,7 @@ public class GolemProcessCategory implements IRecipeCategory<GolemProcessCategor
                         Component.translatable("golemmancy.jei.proc.advanced_placer.title"),
                         Component.translatable("golemmancy.jei.proc.advanced_placer.1"),
                         Component.translatable("golemmancy.jei.proc.advanced_placer.2"),
-                        Component.translatable("golemmancy.jei.proc.advanced_placer.3")),
-                new Info(new ItemStack(ModBlocks.SUGAR_BLOCK.get()),
-                        List.of(List.of(new ItemStack(ModItems.BUG_NET.get())),
-                                List.of(new ItemStack(Items.DANDELION), new ItemStack(Items.CORNFLOWER),
-                                        new ItemStack(Items.POPPY), new ItemStack(Items.LILY_OF_THE_VALLEY))),
-                        List.of(new ItemStack(ModItems.GOLDEN_BUTTERFLY.get()), new ItemStack(ModItems.AZURE_BUTTERFLY.get())),
-                        Component.translatable("golemmancy.jei.proc.butterfly.title"),
-                        Component.translatable("golemmancy.jei.proc.butterfly.1"),
-                        Component.translatable("golemmancy.jei.proc.butterfly.2"),
-                        Component.translatable("golemmancy.jei.proc.butterfly.3"))
+                        Component.translatable("golemmancy.jei.proc.advanced_placer.3"))
         );
     }
 

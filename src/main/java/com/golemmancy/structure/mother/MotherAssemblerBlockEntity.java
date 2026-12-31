@@ -60,7 +60,6 @@ public class MotherAssemblerBlockEntity extends StationControllerBlockEntity imp
     public static final int SLOT_A = 0;
     public static final int SLOT_B = 1;
     public static final int SIZE = 2;
-    public static final int TOTAL_STAGES = 4;
     /** Limite de golems lutadores na arena da luta final (§10). */
     public static final int MAX_FIGHTERS = 8;
 
@@ -75,18 +74,57 @@ public class MotherAssemblerBlockEntity extends StationControllerBlockEntity imp
     public static final int DATA_STATUS = 8;
     public static final int DATA_FIGHTERS = 9;
     public static final int DATA_DEFEATED = 10;
-    public static final int DATA_COUNT = 11;
+    public static final int DATA_TOTAL = 11;
+    public static final int DATA_COUNT = 12;
 
-    /** Definição dos requisitos de cada estágio (0..3). */
-    public record StageReq(Item itemA, int countA, Item itemB, int countB, boolean usesJuice, int resourceAmount) {}
+    /**
+     * Requisitos de um estágio, lidos de {@code recipe/mother_stage/} (na ordem dos arquivos): 2 itens com
+     * quantidade e um líquido (pelo Upgrade de Líquidos) ou RF (pelo Upgrade de Energia).
+     */
+    public record StageReq(net.minecraft.world.item.crafting.Ingredient itemA, int countA,
+                           net.minecraft.world.item.crafting.Ingredient itemB, int countB,
+                           net.neoforged.neoforge.fluids.FluidStack fluid, int energy) {
+        static final StageReq NONE = new StageReq(net.minecraft.world.item.crafting.Ingredient.EMPTY, 0,
+                net.minecraft.world.item.crafting.Ingredient.EMPTY, 0, net.neoforged.neoforge.fluids.FluidStack.EMPTY, 0);
 
-    public static StageReq stageReq(int stage) {
-        return switch (Math.clamp(stage, 0, TOTAL_STAGES - 1)) {
-            case 0 -> new StageReq(Items.IRON_BLOCK, 16, Items.COPPER_BLOCK, 16, true, 2000);
-            case 1 -> new StageReq(Items.DIAMOND, 8, Items.ANCIENT_DEBRIS, 8, false, 10000);
-            case 2 -> new StageReq(ModItems.ADVANCED_BRAIN.get(), 2, ModItems.COPPER_BATTERY.get(), 4, true, 4000);
-            default -> new StageReq(ModItems.BLOB_CORE.get(), 8, ModItems.BLOB_ESSENCE.get(), 16, false, 20000);
-        };
+        public boolean usesFluid() {
+            return !fluid.isEmpty();
+        }
+
+        public int resourceAmount() {
+            return usesFluid() ? fluid.getAmount() : energy;
+        }
+
+        public ItemStack ghostA() {
+            ItemStack[] it = itemA.getItems();
+            return it.length == 0 ? ItemStack.EMPTY : it[0];
+        }
+
+        public ItemStack ghostB() {
+            ItemStack[] it = itemB.getItems();
+            return it.length == 0 ? ItemStack.EMPTY : it[0];
+        }
+    }
+
+    /** Quantos estágios a Mãe tem (um por arquivo de dados). */
+    public static int totalStages(@Nullable net.minecraft.world.level.Level level) {
+        return com.golemmancy.structure.MachineRecipes.count(level, com.golemmancy.structure.MachineRecipe.Kind.MOTHER_STAGE);
+    }
+
+    public static StageReq stageReq(@Nullable net.minecraft.world.level.Level level, int stage) {
+        int total = totalStages(level);
+        if (total == 0) return StageReq.NONE;
+        var r = com.golemmancy.structure.MachineRecipes.at(level, com.golemmancy.structure.MachineRecipe.Kind.MOTHER_STAGE,
+                Math.clamp(stage, 0, total - 1));
+        var a = r.ingredient(0);
+        var b = r.ingredient(1);
+        return new StageReq(a == null ? net.minecraft.world.item.crafting.Ingredient.EMPTY : a.ingredient(), a == null ? 0 : a.count(),
+                b == null ? net.minecraft.world.item.crafting.Ingredient.EMPTY : b.ingredient(), b == null ? 0 : b.count(),
+                r.fluid(), r.energy());
+    }
+
+    private int total() {
+        return totalStages(level);
     }
 
     private final ItemStackHandler items = new ItemStackHandler(SIZE) {
@@ -109,19 +147,20 @@ public class MotherAssemblerBlockEntity extends StationControllerBlockEntity imp
     private final ContainerData data = new ContainerData() {
         @Override
         public int get(int index) {
-            StageReq req = stage < TOTAL_STAGES ? stageReq(stage) : stageReq(TOTAL_STAGES - 1);
+            StageReq req = stageReq(level, stage);
             return switch (index) {
                 case DATA_STAGE -> stage;
-                case DATA_DONE_A -> stage >= TOTAL_STAGES ? req.countA() : doneA;
+                case DATA_DONE_A -> stage >= total() ? req.countA() : doneA;
                 case DATA_NEED_A -> req.countA();
-                case DATA_DONE_B -> stage >= TOTAL_STAGES ? req.countB() : doneB;
+                case DATA_DONE_B -> stage >= total() ? req.countB() : doneB;
                 case DATA_NEED_B -> req.countB();
-                case DATA_DONE_RES -> stage >= TOTAL_STAGES ? req.resourceAmount() : doneResource;
+                case DATA_DONE_RES -> stage >= total() ? req.resourceAmount() : doneResource;
                 case DATA_NEED_RES -> req.resourceAmount();
                 case DATA_PERCENT -> getTotalPercent();
                 case DATA_STATUS -> getStatus().ordinal();
                 case DATA_FIGHTERS -> fightersNearby;
                 case DATA_DEFEATED -> defeated ? 1 : 0;
+                case DATA_TOTAL -> total();
                 default -> 0;
             };
         }
@@ -162,13 +201,14 @@ public class MotherAssemblerBlockEntity extends StationControllerBlockEntity imp
 
     /** Progresso total de 0 a 100% somando os 4 estágios (nunca cai sozinho). */
     public int getTotalPercent() {
-        if (stage >= TOTAL_STAGES) return 100;
-        StageReq req = stageReq(stage);
-        double partA = Math.min(1.0, (double) doneA / req.countA());
-        double partB = Math.min(1.0, (double) doneB / req.countB());
-        double partR = Math.min(1.0, (double) doneResource / req.resourceAmount());
+        int total = total();
+        if (stage >= total) return 100;
+        StageReq req = stageReq(level, stage);
+        double partA = req.countA() <= 0 ? 1.0 : Math.min(1.0, (double) doneA / req.countA());
+        double partB = req.countB() <= 0 ? 1.0 : Math.min(1.0, (double) doneB / req.countB());
+        double partR = req.resourceAmount() <= 0 ? 1.0 : Math.min(1.0, (double) doneResource / req.resourceAmount());
         double stageFraction = (partA + partB + partR) / 3.0;
-        return Math.clamp((int) Math.round((stage + stageFraction) * 25.0), 0, 99);
+        return Math.clamp((int) Math.round((stage + stageFraction) * 100.0 / total), 0, 99);
     }
 
     /** Operado por Golem de Argila ou Ferro com Mãos Hábeis (como a Montadora de Golems). */
@@ -208,17 +248,17 @@ public class MotherAssemblerBlockEntity extends StationControllerBlockEntity imp
         // Efeito visual de construção gradual no centro oco 3×3×3 da estrutura.
         if (stage > 0 && server.getGameTime() % 10 == 0) {
             BlockPos center = getInteriorCenter();
-            server.sendParticles(stage >= TOTAL_STAGES ? ParticleTypes.END_ROD : ParticleTypes.ENCHANT,
+            server.sendParticles(stage >= total() ? ParticleTypes.END_ROD : ParticleTypes.ENCHANT,
                     center.getX() + 0.5, center.getY() + 0.5 + stage * 0.35, center.getZ() + 0.5,
                     stage * 2, 0.4, 0.3, 0.4, 0.02);
         }
 
-        if (stage >= TOTAL_STAGES) {
+        if (stage >= total()) {
             setLit(true);
             return StationStatus.READY;
         }
 
-        StageReq req = stageReq(stage);
+        StageReq req = stageReq(level, stage);
         int interval = Math.max(2, Math.round(6 / getUpgradeSpeedMultiplier()));
         if (++workTick < interval) {
             return StationStatus.WORKING;
@@ -230,7 +270,7 @@ public class MotherAssemblerBlockEntity extends StationControllerBlockEntity imp
         // Consome Item A continuamente.
         if (doneA < req.countA()) {
             ItemStack a = items.getStackInSlot(SLOT_A);
-            if (!a.isEmpty() && a.is(req.itemA())) {
+            if (!a.isEmpty() && req.itemA().test(a)) {
                 items.extractItem(SLOT_A, 1, false);
                 doneA++;
                 progressed = true;
@@ -239,7 +279,7 @@ public class MotherAssemblerBlockEntity extends StationControllerBlockEntity imp
         // Consome Item B continuamente.
         if (doneB < req.countB()) {
             ItemStack b = items.getStackInSlot(SLOT_B);
-            if (!b.isEmpty() && b.is(req.itemB())) {
+            if (!b.isEmpty() && req.itemB().test(b)) {
                 items.extractItem(SLOT_B, 1, false);
                 doneB++;
                 progressed = true;
@@ -247,9 +287,9 @@ public class MotherAssemblerBlockEntity extends StationControllerBlockEntity imp
         }
         // Consome Suco ou RF continuamente dos Upgrades acoplados.
         if (doneResource < req.resourceAmount()) {
-            if (req.usesJuice()) {
+            if (req.usesFluid()) {
                 int step = Math.min(250, req.resourceAmount() - doneResource);
-                if (hasUpgrade(StructureUpgradeBlock.Kind.FLUID) && consumeUpgradeFluid(ModFluids.JUICE.get(), step)) {
+                if (hasUpgrade(StructureUpgradeBlock.Kind.FLUID) && consumeUpgradeFluid(req.fluid().getFluid(), step)) {
                     doneResource += step;
                     progressed = true;
                 }
@@ -273,7 +313,7 @@ public class MotherAssemblerBlockEntity extends StationControllerBlockEntity imp
                     center.getZ() + 0.5, 25, 0.8, 0.8, 0.8, 0.1);
             server.playSound(null, worldPosition, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.8F, 1.1F);
             setChanged();
-            return stage >= TOTAL_STAGES ? StationStatus.READY : StationStatus.WORKING;
+            return stage >= total() ? StationStatus.READY : StationStatus.WORKING;
         }
 
         if (progressed) {
@@ -284,7 +324,7 @@ public class MotherAssemblerBlockEntity extends StationControllerBlockEntity imp
 
         setLit(false);
         if (doneResource < req.resourceAmount()) {
-            if (req.usesJuice()) {
+            if (req.usesFluid()) {
                 return hasUpgrade(StructureUpgradeBlock.Kind.FLUID) ? StationStatus.NO_FLUID : StationStatus.MISSING_UPGRADE;
             }
             return hasUpgrade(StructureUpgradeBlock.Kind.ENERGY) ? StationStatus.NO_ENERGY : StationStatus.MISSING_UPGRADE;
@@ -294,7 +334,7 @@ public class MotherAssemblerBlockEntity extends StationControllerBlockEntity imp
 
     /** Inicia a luta final (botão na tela quando 100% montada e com 1 a 8 golems lutadores posicionados). */
     public boolean trySummonMother(@Nullable Player player) {
-        if (!(level instanceof ServerLevel server) || !isFormed() || defeated || stage < TOTAL_STAGES) return false;
+        if (!(level instanceof ServerLevel server) || !isFormed() || defeated || stage < total()) return false;
         if (getActiveMother() != null) return false;
         // Uma Mãe acordada por jogador (D91).
         if (player != null) {
@@ -359,7 +399,7 @@ public class MotherAssemblerBlockEntity extends StationControllerBlockEntity imp
     /** Chamado pela Golem Mãe se ela derrotar todos os golems e recuar (§10: perde 25% do progresso). */
     public void onFightLost() {
         this.activeMotherId = null;
-        this.stage = Math.max(0, TOTAL_STAGES - 1); // Recua para estágio 3/4 (75%).
+        this.stage = Math.max(0, total() - 1); // Recua para o último estágio.
         this.doneA = 0;
         this.doneB = 0;
         this.doneResource = 0;
@@ -435,7 +475,7 @@ public class MotherAssemblerBlockEntity extends StationControllerBlockEntity imp
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         if (tag.contains("Items")) items.deserializeNBT(registries, tag.getCompound("Items"));
-        stage = Math.clamp(tag.getInt("Stage"), 0, TOTAL_STAGES);
+        stage = Math.max(0, tag.getInt("Stage")); // o número de estágios vem dos dados, lidos depois
         doneA = Math.max(0, tag.getInt("DoneA"));
         doneB = Math.max(0, tag.getInt("DoneB"));
         doneResource = Math.max(0, tag.getInt("DoneResource"));
@@ -457,12 +497,12 @@ public class MotherAssemblerBlockEntity extends StationControllerBlockEntity imp
 
         @Override
         public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            if (stage >= TOTAL_STAGES || defeated || stack.isEmpty()) return stack;
-            StageReq req = stageReq(stage);
-            if (slot == SLOT_A && stack.is(req.itemA()) && doneA < req.countA()) {
+            if (stage >= total() || defeated || stack.isEmpty()) return stack;
+            StageReq req = stageReq(level, stage);
+            if (slot == SLOT_A && req.itemA().test(stack) && doneA < req.countA()) {
                 return items.insertItem(SLOT_A, stack, simulate);
             }
-            if (slot == SLOT_B && stack.is(req.itemB()) && doneB < req.countB()) {
+            if (slot == SLOT_B && req.itemB().test(stack) && doneB < req.countB()) {
                 return items.insertItem(SLOT_B, stack, simulate);
             }
             return stack;
@@ -480,9 +520,9 @@ public class MotherAssemblerBlockEntity extends StationControllerBlockEntity imp
 
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            if (stage >= TOTAL_STAGES || defeated) return false;
-            StageReq req = stageReq(stage);
-            return (slot == SLOT_A && stack.is(req.itemA())) || (slot == SLOT_B && stack.is(req.itemB()));
+            if (stage >= total() || defeated) return false;
+            StageReq req = stageReq(level, stage);
+            return (slot == SLOT_A && req.itemA().test(stack)) || (slot == SLOT_B && req.itemB().test(stack));
         }
     }
 }

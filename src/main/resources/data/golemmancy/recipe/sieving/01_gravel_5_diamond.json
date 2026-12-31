@@ -1,0 +1,13 @@
+{
+  "type": "golemmancy:sieving",
+  "ingredients": [
+    {
+      "item": "minecraft:gravel",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "minecraft:diamond"
+  },
+  "chance": 0.04
+}

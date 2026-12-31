@@ -137,7 +137,7 @@ public class MotherGolemGameTests {
 
             // Avança para Estágio 4 concluído (100%) para testar o despertar, limite de lutadores e recuo -25%.
             CompoundTag nbt = asm.saveWithoutMetadata(helper.getLevel().registryAccess());
-            nbt.putInt("Stage", MotherAssemblerBlockEntity.TOTAL_STAGES);
+            nbt.putInt("Stage", MotherAssemblerBlockEntity.totalStages(helper.getLevel()));
             asm.loadWithComponents(nbt, helper.getLevel().registryAccess());
             helper.assertTrue(asm.getTotalPercent() == 100, "Montador devia estar em 100%");
 

@@ -35,6 +35,54 @@ public class DataDrivenGameTests {
      * D38, D40 e a Suqueira nos dados: cada família de estrutura pede a sua peça no operador, a Suqueira tem
      * 9 receitas (nenhuma faz Suco) e o diamante ficou raro na Mineradora Avançada.
      */
+    /**
+     * Martelo, Peneira, pesca, conserto, Portal, estágios da Mãe e borboletas saem dos dados, com os números
+     * de sempre.
+     */
+    @GameTest(template = SMALL)
+    public static void worldWorkAndBossDataFromFiles(GameTestHelper helper) {
+        var level = helper.getLevel();
+        helper.assertTrue(com.golemmancy.world.BlockProcessingRecipes.hammerResult(level, net.minecraft.world.level.block.Blocks.STONE)
+                == net.minecraft.world.level.block.Blocks.COBBLESTONE, "Martelo: pedra não vira pedregulho");
+        helper.assertTrue(!com.golemmancy.world.BlockProcessingRecipes.canHammer(level, net.minecraft.world.level.block.Blocks.DIAMOND_BLOCK),
+                "Martelo aceita bloco de diamante");
+        var gravel = com.golemmancy.world.BlockProcessingRecipes.sieveDrops(level, net.minecraft.world.level.block.Blocks.GRAVEL);
+        helper.assertTrue(gravel.size() == 5, "Peneira: cascalho com " + gravel.size() + " itens");
+        var clay = com.golemmancy.world.BlockProcessingRecipes.rollSieve(level, net.minecraft.world.level.block.Blocks.CLAY, level.getRandom());
+        helper.assertTrue(clay.stream().anyMatch(st -> st.is(net.minecraft.world.item.Items.CLAY_BALL) && st.getCount() >= 2),
+                "Peneira: argila sempre dá 2+ bolas de argila");
+        int fishWeight = 0;
+        for (var r : com.golemmancy.structure.MachineRecipes.of(level, com.golemmancy.structure.MachineRecipe.Kind.GOLEM_FISHING)) fishWeight += r.weight();
+        helper.assertTrue(fishWeight == 100, "pesca com peso total " + fishWeight);
+        helper.assertTrue(com.golemmancy.registry.ModDataMaps.repairAmount(com.golemmancy.registry.ModEntities.STRAW_GOLEM.get(),
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WHEAT)) == 4F, "trigo não cura 4 no golem de palha");
+        helper.assertTrue(com.golemmancy.registry.ModDataMaps.repairAmount(com.golemmancy.registry.ModEntities.WOOD_GOLEM.get(),
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BIRCH_LOG)) == 10F, "tora não cura 10 no golem de madeira");
+        helper.assertTrue(com.golemmancy.structure.energy.ChargingStationBlockEntity.isRepairIngredient(
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_BLOCK)), "bloco de ferro não conserta");
+        helper.assertTrue(!com.golemmancy.structure.energy.ChargingStationBlockEntity.isRepairIngredient(
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND)), "diamante conserta golem");
+        helper.assertTrue(com.golemmancy.structure.portal.DimensionalPortalBlockEntity.isCatalyst(
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE)), "osso não alimenta o Portal");
+        helper.assertTrue(com.golemmancy.structure.mother.MotherAssemblerBlockEntity.totalStages(level) == 4, "Mãe sem 4 estágios");
+        var first = com.golemmancy.structure.mother.MotherAssemblerBlockEntity.stageReq(level, 0);
+        helper.assertTrue(first.countA() == 16 && first.itemA().test(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_BLOCK))
+                && first.usesFluid() && first.resourceAmount() == 2000, "1º estágio da Mãe mudou");
+        // Borboleta: flores azuis em volta do Bloco de Açúcar atraem a Celeste.
+        net.minecraft.core.BlockPos sugar = new net.minecraft.core.BlockPos(3, 1, 3);
+        helper.setBlock(sugar, com.golemmancy.registry.ModBlocks.SUGAR_BLOCK.get());
+        for (int dx = -1; dx <= 1; dx += 2) {
+            helper.setBlock(sugar.offset(dx, 0, 1), net.minecraft.world.level.block.Blocks.CORNFLOWER);
+            helper.setBlock(sugar.offset(dx, 0, -1), net.minecraft.world.level.block.Blocks.CORNFLOWER);
+        }
+        helper.setBlock(sugar.offset(1, 0, 0), net.minecraft.world.level.block.Blocks.DANDELION);
+        var golem = helper.spawn(com.golemmancy.registry.ModEntities.STRAW_GOLEM.get(), new net.minecraft.core.BlockPos(1, 1, 1));
+        var goal = new com.golemmancy.entity.ai.ButterflyHabitatGoal(golem, 1.0);
+        var picked = goal.chooseButterflyFor(helper.absolutePos(sugar));
+        helper.assertTrue(picked == com.golemmancy.registry.ModItems.AZURE_BUTTERFLY.get(), "borboleta escolhida: " + picked);
+        helper.succeed();
+    }
+
     @GameTest(template = SMALL)
     public static void operatorPartsJuicerAndMiningData(GameTestHelper helper) {
         java.util.Map<net.minecraft.world.level.block.Block, net.minecraft.world.item.Item> parts = java.util.Map.of(

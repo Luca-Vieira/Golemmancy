@@ -566,10 +566,10 @@ public class EnergyGameTests {
     public static void hurtGolemsRepairWithOwnMaterial(GameTestHelper helper) {
         floor(helper, 11);
         ChargingStationBlockEntity charger = buildCharger(helper, new BlockPos(5, 2, 6));
-        // Abastece pelo porto de golem: trigo (palha) e tábuas (madeira). Pedra é recusada.
+        // Abastece pelo porto de golem: trigo (palha) e tábuas (madeira). Diamante não conserta nenhum golem.
         IItemHandler port = charger.getPortItemHandler();
-        helper.assertTrue(port.insertItem(0, new ItemStack(Items.COBBLESTONE, 4), false).getCount() == 4,
-                "porto aceitou pedra como ingrediente de conserto");
+        helper.assertTrue(port.insertItem(0, new ItemStack(Items.DIAMOND, 4), false).getCount() == 4,
+                "porto aceitou diamante como ingrediente de conserto");
         helper.assertTrue(port.insertItem(0, new ItemStack(Items.WHEAT, 2), false).isEmpty(), "porto recusou trigo");
         helper.assertTrue(port.insertItem(1, new ItemStack(Items.OAK_PLANKS, 2), false).isEmpty(), "porto recusou tábuas");
 

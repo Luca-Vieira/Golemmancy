@@ -47,7 +47,16 @@ public final class DevRecipeModel {
         AQUATIC("aquatic", com.golemmancy.registry.ModBlocks.AQUATIC_FARM, 0, false, MachineRecipe.Kind.AQUATIC_CATCH,
                 RESULT | WEIGHT),
         TRAP("trap", com.golemmancy.registry.ModBlocks.MOB_TRAP, 0, false, MachineRecipe.Kind.TRAP_LOOT,
-                RESULT | WEIGHT | MODE, "overworld", "nether", "end");
+                RESULT | WEIGHT | MODE, "overworld", "nether", "end"),
+        // Trabalhos dos golems no mundo e a Golem Mãe.
+        HAMMER("hammer", com.golemmancy.registry.ModItems.GOLEM_HAMMER, 1, false, MachineRecipe.Kind.HAMMERING, RESULT),
+        SIEVE("sieve", com.golemmancy.registry.ModItems.GOLEM_SIEVE, 1, false, MachineRecipe.Kind.SIEVING, RESULT | CHANCE),
+        FISHING("fishing", com.golemmancy.registry.ModItems.FISHING_ROD_PART, 0, false, MachineRecipe.Kind.GOLEM_FISHING,
+                RESULT | WEIGHT),
+        BUTTERFLY("butterfly", com.golemmancy.registry.ModBlocks.SUGAR_BLOCK, 1, false,
+                MachineRecipe.Kind.BUTTERFLY_HABITAT, RESULT),
+        MOTHER("mother", com.golemmancy.registry.ModBlocks.MOTHER_ASSEMBLER, 2, true, MachineRecipe.Kind.MOTHER_STAGE,
+                FLUID_IN | ENERGY);
 
         final String key;
         private final Object icon;
@@ -115,6 +124,8 @@ public final class DevRecipeModel {
     static final int TICKS = 32;
     static final int WEIGHT = 64;
     static final int MODE = 128;
+    /** Chance de 0 a 100% de sair o resultado, com quantidade mínima (Peneira). */
+    static final int CHANCE = 256;
 
     /** Um espaço: item, etiqueta (#planks) ou um ingrediente que o editor não entende (passa intacto). */
     static final class Ing {
@@ -219,6 +230,7 @@ public final class DevRecipeModel {
     int fluidOutAmount;
     Ing bonus = new Ing();
     int bonusChance = 100;
+    int chance = 100;
     int min = 1;
     String mode = "";
     /** O JSON original: campos que o editor não mexe voltam daqui. */
@@ -273,6 +285,11 @@ public final class DevRecipeModel {
         Component base = s.isEmpty() ? Component.literal(id.isEmpty() ? "?" : id) : s.getHoverName();
         if (s.isEmpty() && !fluidOut.isEmpty()) {
             base = Component.literal(fluidOutAmount + " mB ").append(fluidName(fluidOut));
+        }
+        if (tab == Tab.MOTHER) {
+            // Estágio da Mãe: não tem resultado; mostra o 1º item pedido.
+            ItemStack a = in[0].stacks().isEmpty() ? ItemStack.EMPTY : in[0].stacks().getFirst();
+            base = a.isEmpty() ? Component.literal(id) : Component.literal(in[0].count + "× ").append(a.getHoverName());
         }
         if (tab.has(MODE)) {
             return Component.empty().append(out.count > 1 && tab != Tab.TRAP ? Component.literal(out.count + "× ").append(base) : base)
@@ -367,6 +384,7 @@ public final class DevRecipeModel {
                     m.weight = json.has("weight") ? json.get("weight").getAsInt() : 1;
                     m.min = json.has("min") ? json.get("min").getAsInt() : 1;
                     m.mode = json.has("mode") ? json.get("mode").getAsString() : "";
+                    m.chance = json.has("chance") ? Math.round(json.get("chance").getAsFloat() * 100) : 100;
                 }
             }
             JsonElement res = json.get("result");
@@ -475,7 +493,7 @@ public final class DevRecipeModel {
     private JsonObject processJson() {
         JsonObject json = extra.deepCopy();
         for (String k : new String[]{"ingredients", "fluid", "result", "fluid_result", "bonus", "bonus_chance",
-                "energy", "ticks", "weight", "min", "mode"}) {
+                "energy", "ticks", "weight", "min", "mode", "chance"}) {
             json.remove(k);
         }
         json.addProperty("type", "golemmancy:" + tab.kind.id);
@@ -511,6 +529,10 @@ public final class DevRecipeModel {
             if (min != 1) json.addProperty("min", Math.max(1, min));
         }
         if (tab.has(MODE) && !mode.isEmpty()) json.addProperty("mode", mode);
+        if (tab.has(CHANCE)) {
+            if (chance < 100) json.addProperty("chance", Math.max(0, chance) / 100F);
+            if (min != 1) json.addProperty("min", Math.max(1, min));
+        }
         return json;
     }
 

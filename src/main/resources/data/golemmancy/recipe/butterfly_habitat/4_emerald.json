@@ -1,0 +1,12 @@
+{
+  "type": "golemmancy:butterfly_habitat",
+  "ingredients": [
+    {
+      "tag": "minecraft:flowers",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "golemmancy:emerald_butterfly"
+  }
+}

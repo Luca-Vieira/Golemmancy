@@ -1,0 +1,14 @@
+{
+  "type": "golemmancy:sieving",
+  "ingredients": [
+    {
+      "item": "minecraft:soul_sand",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "minecraft:quartz",
+    "count": 2
+  },
+  "chance": 0.55
+}

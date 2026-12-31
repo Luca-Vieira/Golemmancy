@@ -79,12 +79,6 @@ public class StrawGolem extends BaseGolem {
         return 16;
     }
 
-    @Override
-    public float getRepairAmount(ItemStack stack) {
-        if (stack.is(Items.WHEAT)) return 4.0F;
-        if (stack.is(Items.HAY_BLOCK)) return 8.0F;
-        return 0.0F;
-    }
 
     @Override
     protected void registerGoals() {

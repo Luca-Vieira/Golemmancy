@@ -1,0 +1,14 @@
+{
+  "type": "golemmancy:sieving",
+  "ingredients": [
+    {
+      "item": "minecraft:gravel",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "minecraft:gold_nugget",
+    "count": 2
+  },
+  "chance": 0.2
+}

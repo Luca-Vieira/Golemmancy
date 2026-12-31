@@ -778,7 +778,7 @@ public class WorldBlockWorkGoal extends Goal {
     private void hammerBlockAt(BlockPos pos) {
         if (!(golem.level() instanceof ServerLevel serverLevel)) return;
         BlockState cur = serverLevel.getBlockState(pos);
-        Block next = BlockProcessingRecipes.hammerResult(cur.getBlock());
+        Block next = BlockProcessingRecipes.hammerResult(serverLevel, cur.getBlock());
         if (next == null) return;
         serverLevel.setBlockAndUpdate(pos, next.defaultBlockState());
         serverLevel.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, cur),
@@ -813,7 +813,7 @@ public class WorldBlockWorkGoal extends Goal {
 
     private boolean isValidHammerBlock(BlockPos pos) {
         Block block = golem.level().getBlockState(pos).getBlock();
-        if (!BlockProcessingRecipes.canHammer(block)) return false;
+        if (!BlockProcessingRecipes.canHammer(golem.level(), block)) return false;
         // Se o jogador colocou um filtro no ponto de entrega, o Martelo para quando o bloco já atingiu o estágio desejado.
         PointFilter stopFilter = golem.getFilter(true);
         if (hasFilterList(stopFilter) && filterMatches(stopFilter, new ItemStack(block))) {
@@ -863,10 +863,10 @@ public class WorldBlockWorkGoal extends Goal {
     private void sieveBlockAt(BlockPos pos) {
         if (!(golem.level() instanceof ServerLevel serverLevel)) return;
         BlockState cur = serverLevel.getBlockState(pos);
-        if (!BlockProcessingRecipes.canSieve(cur.getBlock())) return;
+        if (!BlockProcessingRecipes.canSieve(serverLevel, cur.getBlock())) return;
         if (!sieveOutputAllowed(cur.getBlock())) return;
         // Tudo o que sai vai junto para a entrega, mesmo o que o filtro não pediu: nada some (D116).
-        List<ItemStack> drops = BlockProcessingRecipes.rollSieve(cur.getBlock(), golem.getRandom());
+        List<ItemStack> drops = BlockProcessingRecipes.rollSieve(serverLevel, cur.getBlock(), golem.getRandom());
         if (!roomFor(drops)) return;
         serverLevel.removeBlock(pos, false);
         for (ItemStack d : drops) golem.stowInLoad(d);
@@ -902,7 +902,7 @@ public class WorldBlockWorkGoal extends Goal {
 
     private boolean isValidSieveBlock(BlockPos pos) {
         Block block = golem.level().getBlockState(pos).getBlock();
-        return BlockProcessingRecipes.canSieve(block) && sieveOutputAllowed(block);
+        return BlockProcessingRecipes.canSieve(golem.level(), block) && sieveOutputAllowed(block);
     }
 
     /**
@@ -912,10 +912,8 @@ public class WorldBlockWorkGoal extends Goal {
     private boolean sieveOutputAllowed(Block block) {
         PointFilter filter = golem.getFilter(true);
         if (!hasFilterList(filter)) return true;
-        List<BlockProcessingRecipes.SieveDrop> outputs = BlockProcessingRecipes.allSieve().get(block);
-        if (outputs == null) return false;
-        for (BlockProcessingRecipes.SieveDrop drop : outputs) {
-            if (filterMatches(filter, new ItemStack(drop.item()))) return true;
+        for (com.golemmancy.structure.MachineRecipe drop : BlockProcessingRecipes.sieveDrops(golem.level(), block)) {
+            if (filterMatches(filter, drop.result())) return true;
         }
         return false;
     }
@@ -1059,7 +1057,8 @@ public class WorldBlockWorkGoal extends Goal {
                 if (fishingTicks >= FISHING_DURATION_TICKS) {
                     fishingTicks = 0;
                     // O que vier vai junto para a entrega, mesmo fora do filtro: nada some (D116).
-                    golem.stowInLoad(rollFishingCatch());
+                    ItemStack fished = rollFishingCatch();
+                    if (!fished.isEmpty()) golem.stowInLoad(fished);
                     server.sendParticles(ParticleTypes.BUBBLE_POP,
                             targetBlock.getX() + 0.5, targetBlock.getY() + 1.0, targetBlock.getZ() + 0.5,
                             6, 0.2, 0.15, 0.2, 0.03);
@@ -1099,11 +1098,6 @@ public class WorldBlockWorkGoal extends Goal {
                 && golem.level().getBlockState(pos.above()).isAir();
     }
 
-    /** Tudo o que a pesca pode dar (os mesmos itens de {@link #rollFishingCatch}). */
-    private static final List<net.minecraft.world.item.Item> FISHING_CATCHES = List.of(
-            Items.COD, Items.SALMON, Items.PUFFERFISH, Items.TROPICAL_FISH, Items.INK_SAC, Items.LEATHER,
-            Items.STRING, Items.NAUTILUS_SHELL, Items.NAME_TAG, Items.SADDLE);
-
     private boolean fishingAllowed = true;
     private long fishingAllowedCheckedAt = -1000L;
 
@@ -1115,8 +1109,8 @@ public class WorldBlockWorkGoal extends Goal {
         PointFilter filter = golem.getFilter(true);
         fishingAllowed = !hasFilterList(filter);
         if (!fishingAllowed) {
-            for (net.minecraft.world.item.Item item : FISHING_CATCHES) {
-                if (filterMatches(filter, new ItemStack(item))) {
+            for (com.golemmancy.structure.MachineRecipe r : fishingTable()) {
+                if (filterMatches(filter, r.result())) {
                     fishingAllowed = true;
                     break;
                 }
@@ -1125,18 +1119,14 @@ public class WorldBlockWorkGoal extends Goal {
         return fishingAllowed;
     }
 
+    /** O que a pesca pode dar: {@code recipe/golem_fishing/}, sorteado pelo peso. */
+    private List<com.golemmancy.structure.MachineRecipe> fishingTable() {
+        return com.golemmancy.structure.MachineRecipes.of(golem.level(),
+                com.golemmancy.structure.MachineRecipe.Kind.GOLEM_FISHING);
+    }
+
     private ItemStack rollFishingCatch() {
-        int roll = golem.getRandom().nextInt(100);
-        if (roll < 42) return new ItemStack(Items.COD);
-        if (roll < 64) return new ItemStack(Items.SALMON);
-        if (roll < 74) return new ItemStack(Items.PUFFERFISH);
-        if (roll < 78) return new ItemStack(Items.TROPICAL_FISH);
-        if (roll < 84) return new ItemStack(Items.INK_SAC);
-        if (roll < 88) return new ItemStack(Items.LEATHER);
-        if (roll < 92) return new ItemStack(Items.STRING);
-        if (roll < 96) return new ItemStack(Items.NAUTILUS_SHELL);
-        if (roll < 98) return new ItemStack(Items.NAME_TAG);
-        return new ItemStack(Items.SADDLE);
+        return com.golemmancy.structure.MachineRecipes.roll(fishingTable(), golem.getRandom());
     }
 
     // ---------------------------------------------------------------- navegação, depósito e reservas

@@ -320,7 +320,7 @@ Resumo; a versão completa está no [`PROJETO.md`](PROJETO.md) §3–5.
 | Visual | Apenas partículas coloridas (zero entidades de borboleta) |
 
 - 🔨 Se uma condição deixa de valer (flores quebradas ou mais de 1 Bloco de Açúcar na chunk), o golem **para e espera**.
-- 🔨 **Desempenho:** 150 caçadores de borboletas ociosos custam **~2,26 µs por golem por tick** (~0,34 ms para todos).
+- 🔨 **Desempenho:** 150 caçadores de borboletas ociosos custam **~1,83 µs por golem por tick** (~0,28 ms para todos; era ~2,26 µs: a borboleta do habitat agora é escolhida a cada 2 s, não a cada passo).
 - ✅ **Haverá outros habitats** além das borboletas.
 
 ### 5.2 Processamento de bloco (um bloco + peça) 🔨
@@ -658,7 +658,7 @@ Cada upgrade tem **o mesmo papel em todo lugar**. A tela de cada estrutura tem u
   - recebe itens e líquidos/RF **continuamente** pelos portos e upgrades;
   - tem uma **barra de progresso por 4 estágios (0–100%)** que **nunca cai sozinha**;
   - mostra partículas crescentes no interior oco `3×3×3` conforme os estágios avançam.
-- 🔨 **Entradas dos 4 estágios** (conectando as grandes linhas de produção):
+- 🔨 **Entradas dos 4 estágios** (conectando as grandes linhas de produção; nos dados, em `recipe/mother_stage/`, e um datapack pode mudar ou somar estágios):
   - **Estágio 1 (0–25%):** 16 Blocos de Ferro + 16 Blocos de Cobre + 2.000 mB de Suco;
   - **Estágio 2 (25–50%):** 8 Diamantes + 8 Detritos Ancestrais + 10.000 RF;
   - **Estágio 3 (50–75%):** 2 Cérebros Avançados + 4 Baterias de Cobre + 4.000 mB de Suco;
@@ -837,10 +837,19 @@ Cada linha mostra **quem faz o quê**. As setas (→) são transporte feito por 
   | Ramos de pesquisa (cor, ordem, golem pesquisador) | `golemmancy_research_branch/<ramo>.json` |
   | Projetos de pesquisa (posição, pré-requisitos, amostras, tempo, suco, bônus, o que libera) | `golemmancy_research/<projeto>.json` |
   | Objetivos da aba Progresso do Livro (era, coluna, pré-requisitos, ícone, gatilhos) | `golemmancy_progress/<objetivo>.json` |
+  | Martelo de Golem: que bloco vira que bloco | receitas `recipe/hammering/` |
+  | Peneira de Golem: o que cada bloco dá, com chance e quantidade | receitas `recipe/sieving/` (uma por item; `chance` de 0 a 1, `min` e a quantidade do resultado) |
+  | Pesca do golem com Vara | receitas `recipe/golem_fishing/` (sorteio pelo `weight`) |
+  | Habitat de borboletas: que flores atraem que borboleta | receitas `recipe/butterfly_habitat/` + etiquetas `tags/item/butterfly_flowers/<cor>.json`; cada flor conta para a 1ª receita que a aceita, vence a com mais flores, e sem flores contadas vale a última |
+  | Estágios da Montadora da Golem Mãe (2 itens + líquido ou RF), na ordem dos arquivos | receitas `recipe/mother_stage/` (quantos arquivos, tantos estágios) |
+  | Que item conserta que golem, e quanto | `data_maps/entity_type/golem_repair.json` |
+  | Catalisadores do Portal Dimensional | etiqueta `tags/item/portal_catalysts.json` |
 
   - Os ramos, projetos e objetivos vão do servidor para o cliente ao entrar no mundo e a cada `/reload` (o Livro e a Bancada mostram o que está nos dados).
   - A trava de uma estrutura ou golem fica no projeto que a libera (`"unlocks": {"structures": [...], "golems": [...]}`).
   - A ordem dos projetos (`order`) importa: a Bancada guarda o número do projeto escolhido.
+  - Martelo, Peneira, pesca, borboletas e estágios da Mãe ganharam abas no JEI (lidas dos dados) e no editor de receitas do `/golemmancy dev`.
+  - O Carregador passou a aceitar no porto todo item que conserta algum golem. Antes a lista do código tinha esquecido os golems de pedra e de ferro (pedra, ardósia, tijolos de pedra, ferro).
 - **Página "Progressão" no `/golemmancy dev` (31/12/2026).** Terceira página, ao lado de Valores e Receitas, com 4 abas: projetos de pesquisa, objetivos do Livro, números das peças e multiplicadores dos golems.
   - À esquerda, a lista com busca (dourado = mudado, azul = novo); à direita, um campo por valor, com o original do mod em cinza.
   - Listas vão separadas por vírgula; amostras como `item*quantidade`. Campo vazio = vale o padrão (aparece em cinza no campo).

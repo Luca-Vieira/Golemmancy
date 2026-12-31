@@ -1,0 +1,12 @@
+{
+  "type": "golemmancy:hammering",
+  "ingredients": [
+    {
+      "item": "minecraft:blackstone",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "minecraft:basalt"
+  }
+}

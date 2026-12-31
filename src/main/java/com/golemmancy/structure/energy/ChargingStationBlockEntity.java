@@ -417,18 +417,7 @@ public class ChargingStationBlockEntity extends StationControllerBlockEntity imp
 
     /** Este item serve para consertar algum golem? (Usado pelo porto inteligente e pela tela.) */
     public static boolean isRepairIngredient(ItemStack stack) {
-        if (stack.isEmpty()) return false;
-        return stack.is(Items.WHEAT)
-                || stack.is(Items.HAY_BLOCK)
-                || stack.is(ItemTags.PLANKS)
-                || stack.is(ItemTags.LOGS)
-                || stack.is(ItemTags.WOOL)
-                || stack.is(Items.CLAY_BALL)
-                || stack.is(Items.BRICK)
-                || stack.is(ItemTags.TERRACOTTA)
-                || stack.is(Items.COPPER_INGOT)
-                || stack.is(Items.COPPER_BLOCK)
-                || stack.is(Items.CUT_COPPER);
+        return com.golemmancy.registry.ModDataMaps.repairsAnyGolem(stack);
     }
 
     @Override

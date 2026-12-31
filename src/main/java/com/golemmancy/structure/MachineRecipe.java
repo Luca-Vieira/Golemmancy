@@ -29,13 +29,14 @@ import java.util.List;
  *   <li>{@code fluid}: líquido gasto; {@code fluid_result}: líquido produzido (Suqueira);</li>
  *   <li>{@code result}: item produzido; nas fazendas, a quantidade é o máximo e {@code min} o mínimo;</li>
  *   <li>{@code bonus} + {@code bonus_chance}: item extra (Processador de Madeira);</li>
- *   <li>{@code energy} (RF), {@code ticks}, {@code weight} (peso no sorteio), {@code mode} (modo da estrutura).</li>
+ *   <li>{@code energy} (RF), {@code ticks}, {@code weight} (peso no sorteio), {@code mode} (modo da estrutura);</li>
+ *   <li>{@code chance}: chance de 0 a 1 de sair o resultado (Peneira).</li>
  * </ul>
  * A ordem das receitas na tela da estrutura segue o nome do arquivo (por isso os arquivos do mod começam com número).
  */
 public record MachineRecipe(Kind kind, List<SizedIngredient> ingredients, FluidStack fluid, ItemStack result,
                             FluidStack fluidResult, ItemStack bonus, float bonusChance, int energy, int ticks,
-                            int weight, int min, String mode) implements Recipe<RecipeInput> {
+                            int weight, int min, String mode, float chance) implements Recipe<RecipeInput> {
 
     /** As estruturas que leem processos de dados. */
     public enum Kind {
@@ -45,7 +46,17 @@ public record MachineRecipe(Kind kind, List<SizedIngredient> ingredients, FluidS
         BRAIN_CULTIVATION("brain_cultivation"),
         WOOD_PROCESSING("wood_processing"),
         AQUATIC_CATCH("aquatic_catch"),
-        TRAP_LOOT("trap_loot");
+        TRAP_LOOT("trap_loot"),
+        /** Martelo de Golem: bloco do mundo (ingrediente) vira outro bloco (resultado). */
+        HAMMERING("hammering"),
+        /** Peneira de Golem: cada receita é um item que o bloco peneirado pode dar, com {@code chance}. */
+        SIEVING("sieving"),
+        /** Pesca do golem com Vara: sorteio por {@code weight}. */
+        GOLEM_FISHING("golem_fishing"),
+        /** Estágios da Montadora da Golem Mãe, na ordem dos arquivos: 2 itens + líquido ou RF. */
+        MOTHER_STAGE("mother_stage"),
+        /** Habitat de borboletas: a borboleta (resultado) que as flores do ingrediente atraem. */
+        BUTTERFLY_HABITAT("butterfly_habitat");
 
         public final String id;
 
@@ -62,6 +73,7 @@ public record MachineRecipe(Kind kind, List<SizedIngredient> ingredients, FluidS
         bonus = bonus.copy();
         weight = Math.max(1, weight);
         min = Math.max(0, min);
+        chance = Math.clamp(chance, 0F, 1F);
     }
 
     /** Ingrediente {@code i}, ou {@code null} se a receita tem menos entradas. */
@@ -131,9 +143,10 @@ public record MachineRecipe(Kind kind, List<SizedIngredient> ingredients, FluidS
                     Codec.INT.optionalFieldOf("ticks", 0).forGetter(MachineRecipe::ticks),
                     Codec.INT.optionalFieldOf("weight", 1).forGetter(MachineRecipe::weight),
                     Codec.INT.optionalFieldOf("min", 1).forGetter(MachineRecipe::min),
-                    Codec.STRING.optionalFieldOf("mode", "").forGetter(MachineRecipe::mode)
-            ).apply(instance, (ing, fl, res, flr, bon, ch, en, ti, we, mi, mo) ->
-                    new MachineRecipe(kind, ing, fl, res, flr, bon, ch, en, ti, we, mi, mo)));
+                    Codec.STRING.optionalFieldOf("mode", "").forGetter(MachineRecipe::mode),
+                    Codec.FLOAT.optionalFieldOf("chance", 1.0F).forGetter(MachineRecipe::chance)
+            ).apply(instance, (ing, fl, res, flr, bon, ch, en, ti, we, mi, mo, c) ->
+                    new MachineRecipe(kind, ing, fl, res, flr, bon, ch, en, ti, we, mi, mo, c)));
             this.streamCodec = StreamCodec.of((buf, r) -> {
                 SizedIngredient.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(buf, r.ingredients());
                 FluidStack.OPTIONAL_STREAM_CODEC.encode(buf, r.fluid());
@@ -146,13 +159,15 @@ public record MachineRecipe(Kind kind, List<SizedIngredient> ingredients, FluidS
                 buf.writeVarInt(r.weight());
                 buf.writeVarInt(r.min());
                 buf.writeUtf(r.mode());
+                buf.writeFloat(r.chance());
             }, buf -> new MachineRecipe(kind,
                     SizedIngredient.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buf),
                     FluidStack.OPTIONAL_STREAM_CODEC.decode(buf),
                     ItemStack.OPTIONAL_STREAM_CODEC.decode(buf),
                     FluidStack.OPTIONAL_STREAM_CODEC.decode(buf),
                     ItemStack.OPTIONAL_STREAM_CODEC.decode(buf),
-                    buf.readFloat(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readUtf()));
+                    buf.readFloat(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readUtf(),
+                    buf.readFloat()));
         }
 
         @Override

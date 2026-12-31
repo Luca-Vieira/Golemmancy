@@ -81,7 +81,22 @@ public class GolemmancyJeiPlugin implements IModPlugin {
                         Component.translatable("block.golemmancy.mob_trap")),
                 new GolemProcessCategory(helper, GolemProcessCategory.TYPE_BRAINS,
                         new ItemStack(ModBlocks.BRAIN_CULTIVATOR.get()),
-                        Component.translatable("block.golemmancy.brain_cultivator"))
+                        Component.translatable("block.golemmancy.brain_cultivator")),
+                new GolemProcessCategory(helper, GolemProcessCategory.TYPE_HAMMER,
+                        new ItemStack(ModItems.GOLEM_HAMMER.get()),
+                        Component.translatable("item.golemmancy.golem_hammer")),
+                new GolemProcessCategory(helper, GolemProcessCategory.TYPE_SIEVE,
+                        new ItemStack(ModItems.GOLEM_SIEVE.get()),
+                        Component.translatable("item.golemmancy.golem_sieve")),
+                new GolemProcessCategory(helper, GolemProcessCategory.TYPE_FISHING,
+                        new ItemStack(ModItems.FISHING_ROD_PART.get()),
+                        Component.translatable("item.golemmancy.fishing_rod_part")),
+                new GolemProcessCategory(helper, GolemProcessCategory.TYPE_BUTTERFLY,
+                        new ItemStack(ModBlocks.SUGAR_BLOCK.get()),
+                        Component.translatable("golemmancy.jei.proc.butterfly.title")),
+                new GolemProcessCategory(helper, GolemProcessCategory.TYPE_MOTHER,
+                        new ItemStack(ModBlocks.MOTHER_ASSEMBLER.get()),
+                        Component.translatable("golemmancy.jei.category.mother_stages"))
         );
     }
 
@@ -110,6 +125,11 @@ public class GolemmancyJeiPlugin implements IModPlugin {
         registration.addRecipes(GolemProcessCategory.TYPE_ELECTRIFIER, GolemProcessCategory.electrifierRecipes());
         registration.addRecipes(GolemProcessCategory.TYPE_AQUATIC, GolemProcessCategory.aquaticRecipes());
         registration.addRecipes(GolemProcessCategory.TYPE_MOBTRAP, GolemProcessCategory.mobTrapRecipes());
+        registration.addRecipes(GolemProcessCategory.TYPE_HAMMER, GolemProcessCategory.hammerRecipes());
+        registration.addRecipes(GolemProcessCategory.TYPE_SIEVE, GolemProcessCategory.sieveRecipes());
+        registration.addRecipes(GolemProcessCategory.TYPE_FISHING, GolemProcessCategory.fishingRecipes());
+        registration.addRecipes(GolemProcessCategory.TYPE_BUTTERFLY, GolemProcessCategory.butterflyRecipes());
+        registration.addRecipes(GolemProcessCategory.TYPE_MOTHER, GolemProcessCategory.motherStageRecipes());
         // Cultivo de cérebros é receita de verdade; a pesquisa e os grupos só de texto viram informação do item.
         List<GolemProcessCategory.Info> brains = GolemProcessCategory.brainsAndResearchRecipes();
         registration.addRecipes(GolemProcessCategory.TYPE_BRAINS, brains.stream()
@@ -210,6 +230,12 @@ public class GolemmancyJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.MOB_TRAP.get()), GolemProcessCategory.TYPE_MOBTRAP);
 
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.BRAIN_CULTIVATOR.get()), GolemProcessCategory.TYPE_BRAINS);
+        registration.addRecipeCatalyst(new ItemStack(ModItems.GOLEM_HAMMER.get()), GolemProcessCategory.TYPE_HAMMER);
+        registration.addRecipeCatalyst(new ItemStack(ModItems.GOLEM_SIEVE.get()), GolemProcessCategory.TYPE_SIEVE);
+        registration.addRecipeCatalyst(new ItemStack(ModItems.FISHING_ROD_PART.get()), GolemProcessCategory.TYPE_FISHING);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.SUGAR_BLOCK.get()), GolemProcessCategory.TYPE_BUTTERFLY);
+        registration.addRecipeCatalyst(new ItemStack(ModItems.BUG_NET.get()), GolemProcessCategory.TYPE_BUTTERFLY);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.MOTHER_ASSEMBLER.get()), GolemProcessCategory.TYPE_MOTHER);
     }
 
     @Override

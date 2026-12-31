@@ -348,8 +348,9 @@ public abstract class BaseGolem extends PathfinderMob {
     }
 
     /** Quanto de vida este item recupera ao consertar este golem (0 = item não serve para este material). */
+    /** Quanto este item conserta o golem: {@code data_maps/entity_type/golem_repair.json}. */
     public float getRepairAmount(ItemStack stack) {
-        return 0.0F;
+        return com.golemmancy.registry.ModDataMaps.repairAmount(getType(), stack);
     }
 
     /** Multiplicador base de velocidade em estruturas do material (dados: {@code golem_speed}; ex.: Argila = 1,25×). */

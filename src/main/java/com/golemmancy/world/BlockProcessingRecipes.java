@@ -1,123 +1,112 @@
 package com.golemmancy.world;
 
-import java.util.Collections;
-import java.util.LinkedHashMap;
+import com.golemmancy.structure.MachineRecipe;
+import com.golemmancy.structure.MachineRecipes;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import javax.annotation.Nullable;
+
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.Nullable;
-
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-
 /**
- * Receitas de processamento de blocos no mundo (§5.2):
+ * Receitas de processamento de blocos no mundo (§5.2), lidas dos arquivos de dados:
  * <ul>
- *   <li><b>Martelo de Golem:</b> transforma um bloco no lugar (ex.: Pedra → Pedregulho → Cascalho → Areia → Argila).</li>
- *   <li><b>Peneira de Golem:</b> consome o bloco e extrai itens sorteados (ex.: Cascalho → Sílex, Ferro, Ouro, Diamante).</li>
+ *   <li><b>Martelo de Golem</b> ({@code recipe/hammering/}): o bloco do ingrediente vira o bloco do resultado
+ *   (ex.: Pedra → Pedregulho → Cascalho → Areia → Argila).</li>
+ *   <li><b>Peneira de Golem</b> ({@code recipe/sieving/}): cada receita é um item que o bloco pode dar, entre
+ *   {@code min} e a quantidade do resultado, com {@code chance}.</li>
  * </ul>
- * lookup O(1) por bloco, pronto para futura extensão por datapacks/KubeJS.
+ * O que cada bloco dá fica guardado até as receitas mudarem (o golem pergunta isso ao varrer a área).
  */
 public final class BlockProcessingRecipes {
-    public record SieveDrop(Item item, int min, int max, float chance) {}
-
-    private static final Map<Block, Block> HAMMER = new LinkedHashMap<>();
-    private static final Map<Block, List<SieveDrop>> SIEVE = new LinkedHashMap<>();
-
-    static {
-        // Martelo: cadeia de trituração no mundo.
-        HAMMER.put(Blocks.STONE, Blocks.COBBLESTONE);
-        HAMMER.put(Blocks.COBBLESTONE, Blocks.GRAVEL);
-        HAMMER.put(Blocks.GRAVEL, Blocks.SAND);
-        HAMMER.put(Blocks.SAND, Blocks.CLAY);
-        HAMMER.put(Blocks.DEEPSLATE, Blocks.COBBLED_DEEPSLATE);
-        HAMMER.put(Blocks.COBBLED_DEEPSLATE, Blocks.GRAVEL);
-        HAMMER.put(Blocks.SANDSTONE, Blocks.SAND);
-        HAMMER.put(Blocks.RED_SANDSTONE, Blocks.RED_SAND);
-        HAMMER.put(Blocks.NETHERRACK, Blocks.SOUL_SAND);
-        HAMMER.put(Blocks.BLACKSTONE, Blocks.BASALT);
-        HAMMER.put(Blocks.END_STONE, Blocks.SAND);
-
-        // Peneira: extração de recursos de blocos soltos.
-        SIEVE.put(Blocks.GRAVEL, List.of(
-                new SieveDrop(Items.FLINT, 1, 1, 0.75F),
-                new SieveDrop(Items.IRON_NUGGET, 1, 3, 0.50F),
-                new SieveDrop(Items.COAL, 1, 1, 0.30F),
-                new SieveDrop(Items.GOLD_NUGGET, 1, 2, 0.20F),
-                new SieveDrop(Items.DIAMOND, 1, 1, 0.04F)
-        ));
-        SIEVE.put(Blocks.SAND, List.of(
-                new SieveDrop(Items.RAW_COPPER, 1, 1, 0.35F),
-                new SieveDrop(Items.REDSTONE, 1, 2, 0.35F),
-                new SieveDrop(Items.LAPIS_LAZULI, 1, 2, 0.25F),
-                new SieveDrop(Items.CLAY_BALL, 1, 2, 0.30F),
-                new SieveDrop(Items.EMERALD, 1, 1, 0.03F)
-        ));
-        SIEVE.put(Blocks.RED_SAND, List.of(
-                new SieveDrop(Items.REDSTONE, 1, 3, 0.50F),
-                new SieveDrop(Items.GOLD_NUGGET, 1, 3, 0.35F),
-                new SieveDrop(Items.RAW_COPPER, 1, 1, 0.30F)
-        ));
-        SIEVE.put(Blocks.DIRT, List.of(
-                new SieveDrop(Items.WHEAT_SEEDS, 1, 2, 0.55F),
-                new SieveDrop(Items.BONE_MEAL, 1, 1, 0.35F),
-                new SieveDrop(Items.OAK_SAPLING, 1, 1, 0.20F),
-                new SieveDrop(Items.COBBLESTONE, 1, 1, 0.35F)
-        ));
-        SIEVE.put(Blocks.SOUL_SAND, List.of(
-                new SieveDrop(Items.QUARTZ, 1, 2, 0.55F),
-                new SieveDrop(Items.GLOWSTONE_DUST, 1, 2, 0.40F),
-                new SieveDrop(Items.GOLD_NUGGET, 1, 3, 0.30F),
-                new SieveDrop(Items.NETHER_WART, 1, 1, 0.20F)
-        ));
-        SIEVE.put(Blocks.CLAY, List.of(
-                new SieveDrop(Items.CLAY_BALL, 2, 4, 1.00F),
-                new SieveDrop(Items.LAPIS_LAZULI, 1, 1, 0.25F),
-                new SieveDrop(Items.QUARTZ, 1, 1, 0.15F)
-        ));
-    }
-
     private BlockProcessingRecipes() {}
 
+    /** Lista de receitas de um lado (servidor ou cliente) e o que já foi achado para cada bloco. */
+    private static final class Lookup<T> {
+        List<MachineRecipe> source = List.of();
+        final Map<Block, T> byBlock = new HashMap<>();
+    }
+
+    private static final Lookup<Block> HAMMER_SERVER = new Lookup<>();
+    private static final Lookup<Block> HAMMER_CLIENT = new Lookup<>();
+    private static final Lookup<List<MachineRecipe>> SIEVE_SERVER = new Lookup<>();
+    private static final Lookup<List<MachineRecipe>> SIEVE_CLIENT = new Lookup<>();
+
+    private static boolean accepts(MachineRecipe r, Block block) {
+        var ing = r.ingredient(0);
+        return ing != null && ing.ingredient().test(new ItemStack(block));
+    }
+
+    /** O bloco em que o Martelo transforma {@code input}, ou {@code null}. */
     @Nullable
-    public static Block hammerResult(Block input) {
-        return HAMMER.get(input);
+    public static Block hammerResult(@Nullable Level level, Block input) {
+        if (level == null) return null;
+        List<MachineRecipe> list = MachineRecipes.of(level, MachineRecipe.Kind.HAMMERING);
+        Lookup<Block> l = level.isClientSide() ? HAMMER_CLIENT : HAMMER_SERVER;
+        synchronized (l) {
+            if (l.source != list) {
+                l.source = list;
+                l.byBlock.clear();
+            }
+            Block found = l.byBlock.computeIfAbsent(input, b -> {
+                for (MachineRecipe r : list) {
+                    if (!accepts(r, b)) continue;
+                    Block out = Block.byItem(r.result().getItem());
+                    if (out != Blocks.AIR) return out;
+                }
+                return Blocks.AIR;
+            });
+            return found == Blocks.AIR ? null : found;
+        }
     }
 
-    public static boolean canHammer(Block input) {
-        return HAMMER.containsKey(input);
+    public static boolean canHammer(@Nullable Level level, Block input) {
+        return hammerResult(level, input) != null;
     }
 
-    public static boolean canSieve(Block input) {
-        return SIEVE.containsKey(input);
+    /** O que a Peneira pode tirar de {@code input} (vazio se o bloco não é peneirável). */
+    public static List<MachineRecipe> sieveDrops(@Nullable Level level, Block input) {
+        if (level == null) return List.of();
+        List<MachineRecipe> list = MachineRecipes.of(level, MachineRecipe.Kind.SIEVING);
+        Lookup<List<MachineRecipe>> l = level.isClientSide() ? SIEVE_CLIENT : SIEVE_SERVER;
+        synchronized (l) {
+            if (l.source != list) {
+                l.source = list;
+                l.byBlock.clear();
+            }
+            return l.byBlock.computeIfAbsent(input, b -> {
+                List<MachineRecipe> out = new ArrayList<>();
+                for (MachineRecipe r : list) if (accepts(r, b) && !r.result().isEmpty()) out.add(r);
+                return List.copyOf(out);
+            });
+        }
     }
 
-    public static Map<Block, Block> allHammer() {
-        return Collections.unmodifiableMap(HAMMER);
+    public static boolean canSieve(@Nullable Level level, Block input) {
+        return !sieveDrops(level, input).isEmpty();
     }
 
-    public static Map<Block, List<SieveDrop>> allSieve() {
-        return Collections.unmodifiableMap(SIEVE);
-    }
-
-    /** Sorteia os drops de peneirar um bloco (garante ao menos o primeiro item da lista se todos falharem). */
-    public static List<ItemStack> rollSieve(Block input, RandomSource random) {
-        List<SieveDrop> drops = SIEVE.get(input);
-        if (drops == null || drops.isEmpty()) return List.of();
-        java.util.ArrayList<ItemStack> out = new java.util.ArrayList<>();
-        for (SieveDrop d : drops) {
+    /** Sorteia o que sai ao peneirar um bloco (se tudo falhar, sai o primeiro item da lista na quantidade mínima). */
+    public static List<ItemStack> rollSieve(@Nullable Level level, Block input, RandomSource random) {
+        List<MachineRecipe> drops = sieveDrops(level, input);
+        if (drops.isEmpty()) return List.of();
+        List<ItemStack> out = new ArrayList<>();
+        for (MachineRecipe d : drops) {
             if (random.nextFloat() < d.chance()) {
-                int count = d.min() == d.max() ? d.min() : d.min() + random.nextInt(d.max() - d.min() + 1);
-                out.add(new ItemStack(d.item(), count));
+                int min = d.minCount();
+                int max = d.maxCount();
+                out.add(d.result().copyWithCount(min >= max ? max : min + random.nextInt(max - min + 1)));
             }
         }
         if (out.isEmpty()) {
-            SieveDrop fallback = drops.getFirst();
-            out.add(new ItemStack(fallback.item(), fallback.min()));
+            MachineRecipe first = drops.getFirst();
+            out.add(first.result().copyWithCount(first.minCount()));
         }
         return out;
     }

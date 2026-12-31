@@ -1,0 +1,13 @@
+{
+  "type": "golemmancy:sieving",
+  "ingredients": [
+    {
+      "item": "minecraft:soul_sand",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "minecraft:nether_wart"
+  },
+  "chance": 0.2
+}

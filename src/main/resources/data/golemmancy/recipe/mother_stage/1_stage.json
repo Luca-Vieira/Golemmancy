@@ -1,0 +1,17 @@
+{
+  "type": "golemmancy:mother_stage",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_block",
+      "count": 16
+    },
+    {
+      "item": "minecraft:copper_block",
+      "count": 16
+    }
+  ],
+  "fluid": {
+    "id": "golemmancy:juice",
+    "amount": 2000
+  }
+}
