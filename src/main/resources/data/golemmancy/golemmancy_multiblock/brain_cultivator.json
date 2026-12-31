@@ -1,7 +1,7 @@
 {
   "_comentario": "Forma PROVISÓRIA de Cultivador de Cérebros. Troque por \"schematic\": \"golemmancy:brain_cultivator\" quando a esquemática do Create estiver pronta.",
   "controller": "golemmancy:brain_cultivator",
-  "formed_model": false,
+  "formed_model": true,
   "pattern": [
     [
       "SSS",
@@ -26,5 +26,10 @@
     "O": "golemmancy:golem_port",
     "U": "golemmancy:upgrade_port",
     "C": "golemmancy:brain_cultivator"
+  },
+  "animated_model": {
+    "model": "golemmancy:brain_cultivator",
+    "scale": 1,
+    "max_distance": 48
   }
 }

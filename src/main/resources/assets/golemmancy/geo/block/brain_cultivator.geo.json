@@ -1,0 +1,179 @@
+{
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.brain_cultivator",
+    "texture_width": 64,
+    "texture_height": 64,
+    "visible_bounds_width": 4,
+    "visible_bounds_height": 4,
+    "visible_bounds_offset": [
+     0,
+     1,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "cerebro",
+     "pivot": [
+      0,
+      11,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -8,
+        4,
+        -8
+       ],
+       "size": [
+        16,
+        12,
+        16
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          0,
+          0
+         ],
+         "uv_size": [
+          16,
+          12
+         ]
+        },
+        "south": {
+         "uv": [
+          0,
+          0
+         ],
+         "uv_size": [
+          16,
+          12
+         ]
+        },
+        "west": {
+         "uv": [
+          0,
+          0
+         ],
+         "uv_size": [
+          16,
+          12
+         ]
+        },
+        "east": {
+         "uv": [
+          0,
+          0
+         ],
+         "uv_size": [
+          16,
+          12
+         ]
+        },
+        "up": {
+         "uv": [
+          0,
+          0
+         ],
+         "uv_size": [
+          16,
+          16
+         ]
+        },
+        "down": {
+         "uv": [
+          0,
+          0
+         ],
+         "uv_size": [
+          16,
+          16
+         ]
+        }
+       }
+      },
+      {
+       "origin": [
+        -2,
+        16,
+        -2
+       ],
+       "size": [
+        4,
+        3,
+        4
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          22,
+          13
+         ],
+         "uv_size": [
+          4,
+          3
+         ]
+        },
+        "south": {
+         "uv": [
+          22,
+          13
+         ],
+         "uv_size": [
+          4,
+          3
+         ]
+        },
+        "west": {
+         "uv": [
+          22,
+          13
+         ],
+         "uv_size": [
+          4,
+          3
+         ]
+        },
+        "east": {
+         "uv": [
+          22,
+          13
+         ],
+         "uv_size": [
+          4,
+          3
+         ]
+        },
+        "up": {
+         "uv": [
+          22,
+          6
+         ],
+         "uv_size": [
+          4,
+          4
+         ]
+        },
+        "down": {
+         "uv": [
+          22,
+          6
+         ],
+         "uv_size": [
+          4,
+          4
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

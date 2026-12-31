@@ -114,7 +114,72 @@ def glow():
     return img
 
 
+def barrel_side():
+    img = plate('#8a6236', var=6, seed=11)
+    for y in range(16):
+        for x in range(16):
+            if x % 4 == 3:
+                img.putpixel((x, y), hexc('#5e4022'))
+    for y in (2, 13):
+        for x in range(16):
+            img.putpixel((x, y), hexc('#4a4a50'))
+            img.putpixel((x, y + 1), hexc('#2e2e32'))
+    return img
+
+
+def barrel_top():
+    img = plate('#9a7040', var=5, seed=12)
+    frame(img, '#6e6e76', '#4a4a50', '#2e2e32')
+    rect(img, 5, 5, 10, 10, '#6a4a28')
+    rect(img, 6, 6, 9, 9, '#3a2814')
+    return img
+
+
+def amethyst():
+    img = plate('#8a5cc8', var=10, seed=13)
+    for y in range(16):
+        for x in range(16):
+            h = hsh(x, y, 13) % 9
+            if h == 0:
+                img.putpixel((x, y), hexc('#d8b4ff'))
+            elif h == 1:
+                img.putpixel((x, y), hexc('#5a3490'))
+    return img
+
+
+def redstone():
+    img = plate('#b0160e', var=10, seed=14)
+    for y in range(16):
+        for x in range(16):
+            if hsh(x, y, 14) % 7 == 0:
+                img.putpixel((x, y), hexc('#ff5a3a'))
+    return img
+
+
+def crafting():
+    """Tampo da mesa de trabalho: tábua com a grade 3x3 marcada."""
+    img = M.planks()
+    for i in (1, 5, 10, 14):
+        for j in range(1, 15):
+            img.putpixel((i, j), hexc('#4a3218'))
+            img.putpixel((j, i), hexc('#4a3218'))
+    return img
+
+
+def brain():
+    img = plate('#e89aa8', var=6, seed=15)
+    for y in range(16):
+        for x in range(16):
+            if (x + 2 * (y // 3)) % 6 == 0 or (y % 5 == 2 and x % 3 == 0):
+                img.putpixel((x, y), hexc('#b8606e'))
+            elif hsh(x, y, 15) % 11 == 0:
+                img.putpixel((x, y), hexc('#ffd0d8'))
+    return img
+
+
 TILES = {
+    'barrel_side': barrel_side, 'barrel_top': barrel_top, 'amethyst': amethyst, 'redstone': redstone,
+    'crafting': crafting, 'brain': brain,
     'water': lambda: liquid('#3a6fd8', '#7aa6f0', '#2a52a8', 1),
     'juice': lambda: liquid('#f08a2a', '#ffc070', '#c0601a', 2),
     'lava': lambda: liquid('#e0581a', '#ffd040', '#8a2a10', 3),

@@ -1,0 +1,95 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "idle": {
+   "loop": true,
+   "animation_length": 2.0,
+   "bones": {
+    "grade": {
+     "scale": {
+      "0.0": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "2.0": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    }
+   }
+  },
+  "working": {
+   "loop": true,
+   "animation_length": 0.8,
+   "bones": {
+    "grade": {
+     "scale": {
+      "0.0": [
+       0.8,
+       0.8,
+       0.8
+      ],
+      "0.4": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "0.8": [
+       0.8,
+       0.8,
+       0.8
+      ]
+     }
+    }
+   }
+  },
+  "form": {
+   "loop": false,
+   "animation_length": 0.4,
+   "bones": {
+    "grade": {
+     "scale": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.4": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    }
+   }
+  },
+  "done": {
+   "loop": false,
+   "animation_length": 0.3,
+   "bones": {
+    "grade": {
+     "scale": {
+      "0.0": [
+       1,
+       1,
+       1
+      ],
+      "0.15": [
+       1.5,
+       1.5,
+       1.5
+      ],
+      "0.3": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   }
+  }
+ }
+}

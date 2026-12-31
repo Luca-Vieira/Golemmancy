@@ -1,7 +1,7 @@
 {
   "_comentario": "Forma PROVISÓRIA de Estoque de Itens (Grande). Troque por \"schematic\": \"golemmancy:large_item_stock\" quando a esquemática do Create estiver pronta.",
   "controller": "golemmancy:large_item_stock",
-  "formed_model": false,
+  "formed_model": true,
   "pattern": [
     [
       "PPP",
@@ -24,5 +24,10 @@
     "B": "minecraft:barrel",
     "O": "golemmancy:golem_port",
     "C": "golemmancy:large_item_stock"
+  },
+  "animated_model": {
+    "model": "golemmancy:large_item_stock",
+    "scale": 1,
+    "max_distance": 48
   }
 }

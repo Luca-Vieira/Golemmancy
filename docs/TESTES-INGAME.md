@@ -1138,6 +1138,14 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 
 **Observação:**
 
+## Modelos montados — leva 2 (31/12)
+
+### M.2 Mesa Avançada, Cultivador, Estoques e Upgrade do Nether
+- Monte a Mesa Avançada (a grade acende trabalhando), o Cultivador de Cérebros (o cérebro boia e pulsa), os 6 Estoques (barris com tampa que abre, tanque com nível, bateria com luz) e o Upgrade do Nether (fogo).
+- Confira se algo pisca ou fica fora do lugar, e se os portos estão onde você clica.
+
+**Observação:**
+
 ## Girar estruturas e ajustar peças (31/12)
 
 ### G.1 Girar a forma com a Batuta

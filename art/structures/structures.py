@@ -4,6 +4,7 @@ animada que mostra o que a máquina faz).
 
 Uso: python art/structures/structures.py            → grava modelos, partes animadas e animações
      python art/structures/structures.py --preview  → também grava art/previews/structures_v2.png
+     python art/structures/structures.py <nomes> --preview → só essas; prévia em art/previews/structures_v3.png
 """
 import json
 import os
@@ -266,6 +267,144 @@ def pump(base, body, liquid, ctrl, window):
     return s, bones, anims
 
 
+
+BARREL = {'side': 'barrel_side', 'top': 'barrel_top'}
+
+
+def glow_pulse(bone, lo=0.6, hi=1.25):
+    return {
+        'idle': {bone: {'scale': kf((0, (lo, lo, lo)), (2, (lo, lo, lo)))}},
+        'working': {bone: {'scale': kf((0, (0.8, 0.8, 0.8)), (0.4, (hi, hi, hi)), (0.8, (0.8, 0.8, 0.8)))}},
+        'form': {bone: {'scale': kf((0, (0, 0, 0)), (0.4, (lo, lo, lo)))}},
+        'done': {bone: {'scale': kf((0, (1, 1, 1)), (0.15, (1.5, 1.5, 1.5)), (0.3, (1, 1, 1)))}},
+    }
+
+
+def advanced_table():
+    s = [B(-15, -8, -15, 31, 4, 31, 'oak_planks')] + band(4)
+    s += [B(x, 4, z, x + 3, 14, z + 3, 'oak_log') for x in (-11, 24) for z in (-9, 17)]
+    s += [B(-12, 14, -10, 28, 17, 21, 'smooth_stone'), B(-3, 17, -3, 19, 18, 13, 'crafting'),
+          B(-12, 17, 17, 28, 20, 21, 'oak_planks')]
+    s += [B(-10, 17, -8, -6, 21, -4, IRON), B(22, 17, -8, 25, 19, -2, BRASS)]   # morsa e régua
+    s += lectern(5, 15, 'advanced_table', house='smooth_stone')
+    bones = [('grade', (8, 18.2, 5), [B(-2, 18, -2, 18, 18.4, 12, 'glow')])]
+    return s, bones, glow_pulse('grade', 0.0, 1.0)
+
+
+def brain_cultivator():
+    s = [B(-15, -16, -15, 31, -4, 31, 'smooth_stone')] + band(-4)
+    s += [B(-12, -3, -12, 28, 19, 28, 'glass'), B(-11, -3, -11, 27, 1, 27, 'juice')]
+    s += [B(-15, 19, -15, 31, 25, 31, 'smooth_stone')] + band(19)
+    s += [B(4, 25, 4, 12, 29, 12, 'amethyst'), B(6, 29, 6, 10, 31, 10, 'amethyst')]
+    s += lectern(-3, 11, 'brain_cultivator', house='smooth_stone')
+    bones = [('cerebro', (8, 11, 8), [B(0, 4, 0, 16, 16, 16, 'brain'), B(6, 16, 6, 10, 19, 10, DARK)])]
+    anims = {
+        'idle': {'cerebro': {'position': kf((0, (0, 0, 0)), (2, (0, 0, 0)))}},
+        'working': {'cerebro': {'position': kf((0, (0, 0, 0)), (1.0, (0, 1.5, 0)), (2.0, (0, 0, 0))),
+                                'scale': kf((0, (1, 1, 1)), (0.5, (1.06, 1.06, 1.06)), (1.0, (1, 1, 1)))}},
+        'form': {'cerebro': {'scale': kf((0, (0.3, 0.3, 0.3)), (0.4, (1, 1, 1)))}},
+        'done': {'cerebro': {'scale': kf((0, (1, 1, 1)), (0.15, (1.15, 1.15, 1.15)), (0.3, (1, 1, 1)))}},
+    }
+    return s, bones, anims
+
+
+def lid_anims(bone):
+    return {
+        'idle': {bone: {'rotation': kf((0, (0, 0, 0)), (2, (0, 0, 0)))}},
+        'working': {bone: {'rotation': kf((0, (0, 0, 0)), (0.3, (-25, 0, 0)), (0.8, (-25, 0, 0)), (1.1, (0, 0, 0)),
+                                          (2.0, (0, 0, 0)))}},
+        'form': {bone: {'rotation': kf((0, (-40, 0, 0)), (0.4, (0, 0, 0)))}},
+        'done': {bone: {'rotation': kf((0, (0, 0, 0)), (0.3, (0, 0, 0)))}},
+    }
+
+
+def small_item_stock():
+    s = [B(-15, -8, -15, 31, 4, 31, 'oak_planks')] + band(4)
+    s += [B(-14, 4, -14, -3, 20, -3, BARREL), B(19, 4, -14, 30, 20, -3, BARREL),
+          B(-14, 4, 19, -3, 20, 30, BARREL), B(19, 4, 19, 30, 20, 30, BARREL), B(2, 4, 18, 14, 18, 30, BARREL)]
+    s += [B(-1, 4, 2, 17, 12, 14, 'spruce_planks'), B(-1, 12, 2, 17, 13, 14, BRASS)]   # caixote no meio
+    s += lectern(5, 17, 'small_item_stock', house='oak_planks')
+    bones = [('tampa', (8, 18, 30), [B(2, 18, 18, 14, 19, 30, 'barrel_top')])]
+    return s, bones, lid_anims('tampa')
+
+
+def large_item_stock():
+    s = [B(-15, -16, -15, 31, -4, 31, 'spruce_planks')] + band(-4)
+    s += [B(-14, -4, -14, -3, 12, -3, BARREL), B(19, -4, -14, 30, 12, -3, BARREL),
+          B(2, -4, 18, 14, 12, 30, BARREL), B(-2, -4, 2, 18, 8, 14, 'spruce_planks')]
+    s += [B(-15, 12, -15, 31, 16, 31, 'spruce_planks')] + band(16)
+    s += [B(-14, 16, -14, -3, 30, -3, BARREL), B(19, 16, -14, 30, 30, -3, BARREL), B(-14, 16, 19, -3, 30, 30, BARREL),
+          B(19, 16, 19, 30, 30, 30, BARREL), B(2, 16, 2, 14, 28, 14, BARREL)]
+    s += lectern(-3, 11, 'large_item_stock', house='spruce_planks')
+    bones = [('tampa', (8, 28, 14), [B(2, 28, 2, 14, 29, 14, 'barrel_top')])]
+    return s, bones, lid_anims('tampa')
+
+
+def level_anims(bone, lo=0.9, hi=1.0):
+    return {
+        'idle': {bone: {'scale': kf((0, (1, lo, 1)), (2, (1, lo, 1)))}},
+        'working': {bone: {'scale': kf((0, (1, lo, 1)), (1.0, (1, hi, 1)), (2.0, (1, lo, 1)))}},
+        'form': {bone: {'scale': kf((0, (1, 0.1, 1)), (0.4, (1, lo, 1)))}},
+        'done': {bone: {'scale': kf((0, (1, hi, 1)), (0.3, (1, lo, 1)))}},
+    }
+
+
+def small_fluid_stock():
+    s = [B(-15, -8, -15, 31, 4, 31, 'smooth_stone')] + band(4)
+    s += [B(-12, 4, -12, 28, 22, 28, 'glass'), B(-13, 22, -13, 29, 25, 29, 'smooth_stone')] + band(22, -13, 29)
+    s += [B(4, 25, 4, 12, 27, 12, DARK), B(6, 27, 6, 10, 29, 10, BRASS)]   # bocal
+    s += lectern(5, 17, 'small_fluid_stock', house='smooth_stone')
+    bones = [('nivel', (8, 6, 8), [B(-11, 6, -11, 27, 20, 27, 'water')])]
+    return s, bones, level_anims('nivel', 0.85, 1.0)
+
+
+def large_fluid_stock():
+    s = [B(-15, -16, -15, 31, -4, 31, 'cut_copper')] + band(-4)
+    s += [B(-12, -4, -12, 28, 28, 28, 'glass')]
+    s += [B(-13, y, -13, 29, y + 2, 29, 'cut_copper') for y in (-4, 11, 28)]
+    s += [B(x, -4, z, x + 3, 30, z + 3, 'cut_copper') for x in (-14, 27) for z in (-14, 27)]
+    s += lectern(-3, 11, 'large_fluid_stock', house='cut_copper')
+    bones = [('nivel', (8, -2, 8), [B(-11, -2, -11, 27, 26, 27, 'water')])]
+    return s, bones, level_anims('nivel', 0.8, 1.0)
+
+
+def small_energy_stock():
+    s = [B(-15, -8, -15, 31, 4, 31, 'deepslate_bricks')] + band(4)
+    s += [B(-11, 4, -11, 27, 20, 27, 'copper'), B(-12, 20, -12, 28, 22, 28, 'polished_deepslate')] + band(20, -12, 28)
+    s += [B(-5, 22, -5, 21, 24, 21, 'polished_deepslate'), B(2, 24, 2, 14, 27, 14, 'coil')]
+    s += [B(x, 6, -12, x + 3, 18, -11, 'shaft') for x in (-9, 19)]
+    s += lectern(5, 17, 'small_energy_stock', house='copper')
+    bones = [('carga', (8, 12, -11.5), [B(-8.5, 7, -12.2, -6.5, 17, -12, 'glow'), B(19.5, 7, -12.2, 21.5, 17, -12, 'glow')])]
+    return s, bones, level_anims('carga', 0.5, 1.0)
+
+
+def large_energy_stock():
+    s = [B(-15, -16, -15, 31, -4, 31, 'deepslate_bricks')] + band(-4)
+    s += [B(-12, -4, -12, 28, 26, 28, 'copper'), B(-13, 26, -13, 29, 28, 29, 'polished_deepslate')]
+    s += band(11, -13, 29) + band(26, -13, 29)
+    s += [B(1, 14, -13, 15, 25, -12, 'glass'), B(2, 15, -12, 14, 24, -11, 'redstone')]
+    s += [B(2, 28, 2, 14, 31, 14, 'coil')]
+    s += lectern(-3, 10, 'large_energy_stock', house='copper')
+    bones = [('nucleo', (8, 19.5, -12.5), [B(3, 16, -13.2, 13, 23, -13, 'glow')])]
+    return s, bones, glow_pulse('nucleo', 0.5, 1.0)
+
+
+def nether_upgrade():
+    s = [B(-7, -8, -7, 23, 2, 23, 'nether_bricks'), B(-8, 2, -8, 24, 3, 24, BRASS)]
+    s += [B(x, 3, z, x + 5, 24, z + 5, 'obsidian') for x in (-7, 18) for z in (-7, 18)]
+    s += [B(-7, 19, -7, 23, 24, 23, 'obsidian'), B(-2, 3, -2, 18, 6, 18, 'nether_bricks')]
+    s += [B(1, 4, -8, 15, 16, -7, 'machine/nether_upgrade_front')]
+    bones = [('chamas', (8, 6, 8), [B(0, 6, 0, 16, 16, 16, 'part/mat/fire')])]
+    anims = {
+        'idle': {'chamas': {'scale': kf((0, (0.8, 0.4, 0.8)), (2, (0.8, 0.4, 0.8)))}},
+        'working': {'chamas': {'scale': kf((0, (0.9, 0.8, 0.9)), (0.3, (1, 1.05, 1)), (0.6, (0.9, 0.85, 0.9)),
+                                           (1.0, (1, 1.1, 1)), (1.4, (0.9, 0.8, 0.9)))}},
+        'form': {'chamas': {'scale': kf((0, (0, 0, 0)), (0.4, (0.8, 0.4, 0.8)))}},
+        'done': {'chamas': {'scale': kf((0, (1, 1, 1)), (0.15, (1.1, 1.3, 1.1)), (0.3, (1, 1, 1)))}},
+    }
+    return s, bones, anims
+
+
 STRUCTURES = {
     'great_furnace': great_furnace, 'juicer': juicer, 'decanter': decanter, 'golem_assembler': golem_assembler,
     'power_generator': power_generator, 'charging_station': charging_station, 'basic_miner': basic_miner,
@@ -273,6 +412,11 @@ STRUCTURES = {
     'water_pump': lambda: pump('cobblestone', 'oak_planks', 'water', 'water_pump', 'glass'),
     'juice_pump': lambda: pump('stone_bricks', 'cut_copper', 'juice', 'juice_pump', 'glass'),
     'lava_pump': lambda: pump('deepslate_bricks', 'polished_deepslate', 'lava', 'lava_pump', 'obsidian'),
+    'advanced_table': advanced_table, 'brain_cultivator': brain_cultivator,
+    'small_item_stock': small_item_stock, 'large_item_stock': large_item_stock,
+    'small_fluid_stock': small_fluid_stock, 'large_fluid_stock': large_fluid_stock,
+    'small_energy_stock': small_energy_stock, 'large_energy_stock': large_energy_stock,
+    'nether_upgrade': nether_upgrade,
 }
 
 # Pose de cada parte animada na prévia (rotação extra, para mostrar o movimento)
@@ -301,7 +445,10 @@ PORT_TEX = {'golemmancy:golem_port': 'machine/golem_port', 'golemmancy:rotation_
 PORT_HOUSE = {'great_furnace': 'bricks', 'juicer': 'cut_copper', 'decanter': 'terracotta',
               'golem_assembler': 'terracotta', 'power_generator': 'oak_planks', 'charging_station': 'stone_bricks',
               'basic_miner': 'oak_planks', 'wood_processor': 'oak_planks', 'water_pump': 'oak_planks',
-              'juice_pump': 'cut_copper', 'lava_pump': 'polished_deepslate'}
+              'juice_pump': 'cut_copper', 'lava_pump': 'polished_deepslate', 'advanced_table': 'oak_planks',
+              'brain_cultivator': 'smooth_stone', 'small_item_stock': 'oak_planks', 'large_item_stock': 'spruce_planks',
+              'small_fluid_stock': 'smooth_stone', 'large_fluid_stock': 'cut_copper', 'small_energy_stock': 'copper',
+              'large_energy_stock': 'copper', 'nether_upgrade': 'nether_bricks'}
 DEPTH = 4  # quanto a moldura do porto entra na estrutura (pixels)
 
 
@@ -309,14 +456,15 @@ def port_cells(name):
     """Portos da forma: (canto da célula, textura). Camada 0 = baixo, fileira 0 = frente, coluna = x."""
     d = json.load(open(os.path.join(MULTIBLOCKS, name + '.json'), encoding='utf-8'))
     layers = d['pattern']
-    y0 = -16 if len(layers) >= 3 else -8
+    # O centro do modelo (8, 8, 8) fica no centro da forma.
+    y0, z0, x0 = 8 - 8 * len(layers), 8 - 8 * len(layers[0]), 8 - 8 * len(layers[0][0])
     out = []
     for li, layer in enumerate(layers):
         for ri, row in enumerate(layer):
             for ci, ch in enumerate(row):
                 block = d['key'].get(ch)
                 if block in PORT_TEX:
-                    out.append(((-16 + 16 * ci, y0 + 16 * li, -16 + 16 * ri), PORT_TEX[block]))
+                    out.append(((x0 + 16 * ci, y0 + 16 * li, z0 + 16 * ri), PORT_TEX[block]))
     return out
 
 
@@ -415,8 +563,11 @@ def with_ports(name, static):
 
 def main():
     want_preview = '--preview' in sys.argv
+    only = [a for a in sys.argv[1:] if not a.startswith('--')]
     sheets = []
     for name, fn in STRUCTURES.items():
+        if only and name not in only:
+            continue
         static, bones, anims = fn()
         static, regions = with_ports(name, static)
         for _, _, bs in bones:
@@ -447,7 +598,7 @@ def main():
             x, y = (i % cols) * w, (i // cols) * h
             sheet.alpha_composite(im, (x, y))
             d.text((x + 8, y + 6), name, fill=(255, 255, 255, 255))
-        sheet.save(os.path.join(ROOT, 'art', 'previews', 'structures_v2.png'))
+        sheet.save(os.path.join(ROOT, 'art', 'previews', 'structures_v3.png' if only else 'structures_v2.png'))
 
 
 if __name__ == '__main__':

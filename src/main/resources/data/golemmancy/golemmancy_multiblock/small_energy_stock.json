@@ -1,7 +1,7 @@
 {
   "_comentario": "Forma PROVISÓRIA de Estoque de Energia (Pequeno). Troque por \"schematic\": \"golemmancy:small_energy_stock\" quando a esquemática do Create estiver pronta.",
   "controller": "golemmancy:small_energy_stock",
-  "formed_model": false,
+  "formed_model": true,
   "pattern": [
     [
       "DDD",
@@ -20,5 +20,10 @@
     "O": "golemmancy:golem_port",
     "R": "golemmancy:rotation_port",
     "C": "golemmancy:small_energy_stock"
+  },
+  "animated_model": {
+    "model": "golemmancy:small_energy_stock",
+    "scale": 1,
+    "max_distance": 48
   }
 }
