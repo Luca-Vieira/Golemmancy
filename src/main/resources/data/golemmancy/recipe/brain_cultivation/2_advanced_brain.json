@@ -1,0 +1,25 @@
+{
+  "type": "golemmancy:brain_cultivation",
+  "ingredients": [
+    {
+      "item": "golemmancy:simple_brain"
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 2
+    },
+    {
+      "item": "minecraft:glowstone_dust",
+      "count": 4
+    }
+  ],
+  "fluid": {
+    "id": "golemmancy:juice",
+    "amount": 1000
+  },
+  "result": {
+    "id": "golemmancy:advanced_brain"
+  },
+  "energy": 2000,
+  "ticks": 180
+}

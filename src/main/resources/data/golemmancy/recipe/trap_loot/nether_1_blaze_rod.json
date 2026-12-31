@@ -1,0 +1,9 @@
+{
+  "type": "golemmancy:trap_loot",
+  "mode": "nether",
+  "result": {
+    "id": "minecraft:blaze_rod",
+    "count": 2
+  },
+  "weight": 28
+}

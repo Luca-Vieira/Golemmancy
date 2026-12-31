@@ -1,0 +1,13 @@
+{
+  "type": "golemmancy:wood_processing",
+  "ingredients": [
+    {
+      "item": "minecraft:warped_stem"
+    }
+  ],
+  "mode": "slabs",
+  "result": {
+    "id": "minecraft:warped_slab",
+    "count": 12
+  }
+}

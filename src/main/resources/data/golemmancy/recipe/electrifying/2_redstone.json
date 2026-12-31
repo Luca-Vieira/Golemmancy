@@ -1,0 +1,14 @@
+{
+  "type": "golemmancy:electrifying",
+  "ingredients": [
+    {
+      "item": "minecraft:glowstone_dust",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "minecraft:redstone",
+    "count": 4
+  },
+  "energy": 2000
+}

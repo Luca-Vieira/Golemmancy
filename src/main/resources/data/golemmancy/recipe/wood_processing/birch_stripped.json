@@ -1,0 +1,15 @@
+{
+  "type": "golemmancy:wood_processing",
+  "ingredients": [
+    {
+      "item": "minecraft:birch_log"
+    }
+  ],
+  "mode": "stripped",
+  "result": {
+    "id": "minecraft:stripped_birch_log"
+  },
+  "bonus": {
+    "id": "minecraft:stick"
+  }
+}

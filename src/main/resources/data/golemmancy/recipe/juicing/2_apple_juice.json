@@ -1,0 +1,21 @@
+{
+  "type": "golemmancy:juicing",
+  "ingredients": [
+    {
+      "item": "minecraft:apple",
+      "count": 2
+    },
+    {
+      "item": "minecraft:sugar",
+      "count": 2
+    }
+  ],
+  "fluid": {
+    "id": "minecraft:water",
+    "amount": 500
+  },
+  "fluid_result": {
+    "id": "golemmancy:juice",
+    "amount": 1000
+  }
+}

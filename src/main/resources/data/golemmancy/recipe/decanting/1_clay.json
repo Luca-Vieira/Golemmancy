@@ -1,0 +1,17 @@
+{
+  "type": "golemmancy:decanting",
+  "ingredients": [
+    {
+      "item": "minecraft:dirt",
+      "count": 4
+    }
+  ],
+  "fluid": {
+    "id": "minecraft:water",
+    "amount": 250
+  },
+  "result": {
+    "id": "minecraft:clay_ball",
+    "count": 8
+  }
+}

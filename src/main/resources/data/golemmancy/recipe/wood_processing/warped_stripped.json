@@ -1,0 +1,15 @@
+{
+  "type": "golemmancy:wood_processing",
+  "ingredients": [
+    {
+      "item": "minecraft:warped_stem"
+    }
+  ],
+  "mode": "stripped",
+  "result": {
+    "id": "minecraft:stripped_warped_stem"
+  },
+  "bonus": {
+    "id": "minecraft:stick"
+  }
+}

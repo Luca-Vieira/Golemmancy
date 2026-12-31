@@ -1,12 +1,13 @@
 package com.golemmancy.structure.electrifier;
 
+import com.golemmancy.structure.MachineRecipe;
+import com.golemmancy.structure.MachineRecipes;
 import java.util.List;
 
 import javax.annotation.Nullable;
 
 import com.golemmancy.entity.CopperGolem;
 import com.golemmancy.registry.ModBlockEntities;
-import com.golemmancy.registry.ModItems;
 import com.golemmancy.structure.StationControllerBlockEntity;
 import com.golemmancy.structure.StationStatus;
 import com.golemmancy.structure.upgrade.StructureUpgradeBlock;
@@ -26,7 +27,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
@@ -66,20 +66,18 @@ public class ElectrifierBlockEntity extends StationControllerBlockEntity impleme
     public static final int DATA_UPGRADES = 6;
     public static final int DATA_COUNT = 7;
 
-    public record Recipe(Item input, int inputCount, Item output, int outputCount, int rfCost) {}
-
-    public static final List<Recipe> RECIPES = List.of(
-            new Recipe(Items.IRON_INGOT, 1, ModItems.ELECTRIFIED_INGOT.get(), 1, 4000),
-            new Recipe(Items.GLOWSTONE_DUST, 2, Items.REDSTONE, 4, 2000),
-            new Recipe(Items.COAL, 4, Items.DIAMOND, 1, 6000),
-            new Recipe(ModItems.BLOB_ESSENCE.get(), 2, ModItems.BLOB_CORE.get(), 1, 5000)
-    );
+    /** Processo para o item de entrada (dos dados: {@code data/golemmancy/recipe/electrifying/}). */
+    @Nullable
+    public MachineRecipe findRecipe(ItemStack stack) {
+        return findRecipe(level, stack);
+    }
 
     @Nullable
-    public static Recipe findRecipe(ItemStack stack) {
+    public static MachineRecipe findRecipe(@Nullable net.minecraft.world.level.Level level, ItemStack stack) {
         if (stack.isEmpty()) return null;
-        for (Recipe r : RECIPES) {
-            if (stack.is(r.input())) return r;
+        for (MachineRecipe r : MachineRecipes.of(level, MachineRecipe.Kind.ELECTRIFYING)) {
+            var ing = r.ingredient(0);
+            if (ing != null && ing.ingredient().test(stack)) return r;
         }
         return null;
     }
@@ -188,20 +186,20 @@ public class ElectrifierBlockEntity extends StationControllerBlockEntity impleme
         harvestEnergy(server);
 
         ItemStack input = items.getStackInSlot(INPUT_SLOT);
-        Recipe recipe = findRecipe(input);
-        if (recipe == null || input.getCount() < recipe.inputCount()) {
+        MachineRecipe recipe = findRecipe(input);
+        if (recipe == null || input.getCount() < recipe.ingredient(0).count() || recipe.result().isEmpty()) {
             progress = 0;
             setLit(storedCharge > 0);
             return StationStatus.NO_INPUT;
         }
 
-        ItemStack out = new ItemStack(recipe.output(), recipe.outputCount());
+        ItemStack out = recipe.result().copy();
         if (!ItemHandlerHelper.insertItemStacked(outputs, out.copy(), true).isEmpty()) {
             setLit(false);
             return StationStatus.OUTPUT_FULL;
         }
 
-        if (storedCharge < recipe.rfCost()) {
+        if (storedCharge < recipe.energy()) {
             setLit(false);
             return StationStatus.NO_ENERGY;
         }
@@ -216,8 +214,8 @@ public class ElectrifierBlockEntity extends StationControllerBlockEntity impleme
 
         if (++progress >= workTotal) {
             progress = 0;
-            storedCharge -= recipe.rfCost();
-            items.extractItem(INPUT_SLOT, recipe.inputCount(), false);
+            storedCharge -= recipe.energy();
+            items.extractItem(INPUT_SLOT, recipe.ingredient(0).count(), false);
             ItemHandlerHelper.insertItemStacked(outputs, out, false);
             server.sendParticles(ParticleTypes.ELECTRIC_SPARK, worldPosition.getX() + 0.5, worldPosition.getY() + 1.5,
                     worldPosition.getZ() + 0.5, 10, 0.3, 0.3, 0.3, 0.08);

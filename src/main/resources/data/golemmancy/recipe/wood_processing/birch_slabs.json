@@ -1,0 +1,13 @@
+{
+  "type": "golemmancy:wood_processing",
+  "ingredients": [
+    {
+      "item": "minecraft:birch_log"
+    }
+  ],
+  "mode": "slabs",
+  "result": {
+    "id": "minecraft:birch_slab",
+    "count": 12
+  }
+}

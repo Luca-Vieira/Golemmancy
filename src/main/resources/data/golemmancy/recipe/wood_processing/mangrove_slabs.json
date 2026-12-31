@@ -1,0 +1,13 @@
+{
+  "type": "golemmancy:wood_processing",
+  "ingredients": [
+    {
+      "item": "minecraft:mangrove_log"
+    }
+  ],
+  "mode": "slabs",
+  "result": {
+    "id": "minecraft:mangrove_slab",
+    "count": 12
+  }
+}

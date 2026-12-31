@@ -1,0 +1,9 @@
+{
+  "type": "golemmancy:trap_loot",
+  "mode": "overworld",
+  "result": {
+    "id": "minecraft:string",
+    "count": 3
+  },
+  "weight": 16
+}

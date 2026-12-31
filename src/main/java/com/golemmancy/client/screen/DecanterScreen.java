@@ -1,5 +1,7 @@
 package com.golemmancy.client.screen;
 
+import com.golemmancy.structure.MachineRecipe;
+import com.golemmancy.structure.MachineRecipes;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -37,12 +39,20 @@ public class DecanterScreen extends AbstractContainerScreen<DecanterMenu> {
     }
 
     private int currentRecipe() {
-        return Math.floorMod(menu.getData(DecanterBlockEntity.DATA_RECIPE), DecanterBlockEntity.RECIPE_COUNT);
+        return Math.floorMod(menu.getData(DecanterBlockEntity.DATA_RECIPE), recipeCount());
+    }
+
+    private int recipeCount() {
+        return Math.max(1, MachineRecipes.count(minecraft == null ? null : minecraft.level, DecanterBlockEntity.KIND));
+    }
+
+    private MachineRecipe recipeAt(int i) {
+        return MachineRecipes.at(minecraft == null ? null : minecraft.level, DecanterBlockEntity.KIND, i);
     }
 
     private Component recipeLabel() {
         return SteampunkDropdown.selectLabel(
-                Component.translatable("golemmancy.screen.decanter.recipe_" + currentRecipe()), dropdown != null);
+                MachineRecipes.label(recipeAt(currentRecipe())), dropdown != null);
     }
 
     private void toggleDropdown() {
@@ -52,16 +62,14 @@ public class DecanterScreen extends AbstractContainerScreen<DecanterMenu> {
         }
         int cur = currentRecipe();
         List<SteampunkDropdown.Option> opts = new ArrayList<>();
-        for (int i = 0; i < DecanterBlockEntity.RECIPE_COUNT; i++) {
-            opts.add(new SteampunkDropdown.Option(
-                    Component.translatable("golemmancy.screen.decanter.recipe_" + i),
-                    Component.translatable("golemmancy.screen.decanter.req_" + i)));
+        for (int i = 0; i < recipeCount(); i++) {
+            opts.add(new SteampunkDropdown.Option(MachineRecipes.label(recipeAt(i)), MachineRecipes.requirement(recipeAt(i))));
         }
         dropdown = new SteampunkDropdown(leftPos + 8, topPos + 19, 16, imageWidth - 16,
                 width, height, opts, cur, target -> {
                     dropdown = null;
                     SteampunkDropdown.sendCycleClicks(minecraft, menu.containerId,
-                            DecanterMenu.BUTTON_CYCLE_RECIPE, cur, target, DecanterBlockEntity.RECIPE_COUNT);
+                            DecanterMenu.BUTTON_CYCLE_RECIPE, cur, target, recipeCount());
                 });
     }
 
@@ -110,10 +118,12 @@ public class DecanterScreen extends AbstractContainerScreen<DecanterMenu> {
             SteampunkUi.drawSlot(graphics, x + slot.x - 1, y + slot.y - 1);
         }
 
-        var r = DecanterBlockEntity.recipeFor(currentRecipe());
-        drawGhost(graphics, 0, new ItemStack(r.itemA(), r.countA()), x + DecanterMenu.SLOT_A_X, y + DecanterMenu.SLOTS_Y);
-        if (r.itemB() != null) {
-            drawGhost(graphics, 1, new ItemStack(r.itemB(), r.countB()), x + DecanterMenu.SLOT_B_X, y + DecanterMenu.SLOTS_Y);
+        var r = recipeAt(currentRecipe());
+        if (r != null) {
+            drawGhost(graphics, 0, MachineRecipes.display(r.ingredient(0)), x + DecanterMenu.SLOT_A_X, y + DecanterMenu.SLOTS_Y);
+            if (r.ingredient(1) != null) {
+                drawGhost(graphics, 1, MachineRecipes.display(r.ingredient(1)), x + DecanterMenu.SLOT_B_X, y + DecanterMenu.SLOTS_Y);
+            }
         }
 
         int progress = menu.getData(DecanterBlockEntity.DATA_PROGRESS);
@@ -137,7 +147,7 @@ public class DecanterScreen extends AbstractContainerScreen<DecanterMenu> {
                 imageWidth, titleLabelX, titleLabelY);
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
 
-        Component req = Component.translatable("golemmancy.screen.decanter.req_" + currentRecipe());
+        Component req = MachineRecipes.requirement(recipeAt(currentRecipe()));
         int bx = imageWidth - 8;
         int mask = menu.getData(DecanterBlockEntity.DATA_UPGRADES);
         if ((mask & StructureUpgrades.MASK_CRANK_ACTIVE) != 0) {

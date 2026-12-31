@@ -80,7 +80,7 @@ public class ElectrifierMenu extends AbstractContainerMenu {
 
         if (index < 2) {
             if (!moveItemStackTo(stack, 2, 38, true)) return ItemStack.EMPTY;
-        } else if (ElectrifierBlockEntity.findRecipe(stack) != null) {
+        } else if (ElectrifierBlockEntity.findRecipe(player.level(), stack) != null) {
             if (!moveItemStackTo(stack, 0, 1, false)) return ItemStack.EMPTY;
         } else if (index < 29) {
             if (!moveItemStackTo(stack, 29, 38, false)) return ItemStack.EMPTY;

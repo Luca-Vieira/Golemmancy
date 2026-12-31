@@ -1,5 +1,6 @@
 package com.golemmancy.compat.jei;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.golemmancy.Golemmancy;
@@ -7,6 +8,8 @@ import com.golemmancy.client.screen.SteampunkUi;
 import com.golemmancy.registry.ModBlocks;
 import com.golemmancy.registry.ModDataComponents;
 import com.golemmancy.registry.ModItems;
+import com.golemmancy.structure.MachineRecipe;
+import com.golemmancy.structure.MachineRecipes;
 
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
@@ -139,224 +142,147 @@ public class GolemProcessCategory implements IRecipeCategory<GolemProcessCategor
         return out;
     }
 
-    // ------------------------------------------------------------------ 1. Processador de Madeira (4 receitas reais)
+    // ------------------------------------------------------------------ Processos lidos dos dados
+    // Tudo aqui sai das receitas (data/golemmancy/recipe/<tipo>/): o que um modpack mudar aparece no JEI.
+
+    private static List<MachineRecipe> data(MachineRecipe.Kind kind) {
+        return MachineRecipes.of(Minecraft.getInstance().level, kind);
+    }
+
+    /** Cada ingrediente vira um espaço (com as variações de etiqueta); o líquido vira o balde dele. */
+    private static List<List<ItemStack>> inputsOf(MachineRecipe r) {
+        List<List<ItemStack>> out = new ArrayList<>();
+        for (var ing : r.ingredients()) out.add(List.of(ing.getItems()));
+        if (!r.fluid().isEmpty()) out.add(List.of(bucketOf(r.fluid())));
+        return out;
+    }
+
+    private static ItemStack bucketOf(net.neoforged.neoforge.fluids.FluidStack fluid) {
+        ItemStack bucket = new ItemStack(fluid.getFluid().getBucket());
+        return bucket.isEmpty() ? new ItemStack(Items.BUCKET) : bucket;
+    }
+
+    private static Component chance(MachineRecipe r, List<MachineRecipe> table) {
+        int total = 0;
+        for (MachineRecipe o : table) total += o.weight();
+        String pct = String.format(java.util.Locale.ROOT, "%.1f", 100.0 * r.weight() / Math.max(1, total));
+        return Component.translatable("golemmancy.jei.proc.chance", pct, r.minCount(), r.maxCount());
+    }
 
     public static List<Info> woodProcessorRecipes() {
         ItemStack st = new ItemStack(ModBlocks.WOOD_PROCESSOR.get());
-        List<ItemStack> logs = List.of(Ingredient.of(ItemTags.LOGS).getItems());
-        return List.of(
-                new Info(st, List.of(logs), List.of(new ItemStack(Items.OAK_PLANKS, 6), new ItemStack(Items.PAPER)),
-                        Component.translatable("golemmancy.jei.wood.planks.title"),
-                        Component.translatable("golemmancy.jei.proc.wood.1"),
-                        Component.translatable("golemmancy.jei.proc.wood.2"),
-                        Component.translatable("golemmancy.jei.proc.wood.3")),
-                new Info(st, List.of(logs), List.of(new ItemStack(Items.STICK, 12)),
-                        Component.translatable("golemmancy.jei.wood.sticks.title"),
-                        Component.translatable("golemmancy.jei.proc.wood.1"),
-                        Component.translatable("golemmancy.jei.proc.wood.2"),
-                        Component.translatable("golemmancy.jei.proc.wood.3")),
-                new Info(st, List.of(List.of(new ItemStack(Items.OAK_LOG))),
-                        List.of(new ItemStack(Items.STRIPPED_OAK_LOG), new ItemStack(Items.STICK)),
-                        Component.translatable("golemmancy.jei.wood.strip.title"),
-                        Component.translatable("golemmancy.jei.proc.wood.1"),
-                        Component.translatable("golemmancy.jei.proc.wood.2"),
-                        Component.translatable("golemmancy.jei.proc.wood.3")),
-                new Info(st, List.of(logs), List.of(new ItemStack(Items.OAK_SLAB, 12)),
-                        Component.translatable("golemmancy.jei.wood.slabs.title"),
-                        Component.translatable("golemmancy.jei.proc.wood.1"),
-                        Component.translatable("golemmancy.jei.proc.wood.2"),
-                        Component.translatable("golemmancy.jei.proc.wood.3"))
-        );
+        List<Info> out = new ArrayList<>();
+        for (MachineRecipe r : data(MachineRecipe.Kind.WOOD_PROCESSING)) {
+            List<ItemStack> outputs = new ArrayList<>();
+            outputs.add(r.result());
+            if (!r.bonus().isEmpty()) outputs.add(r.bonus());
+            Component bonus = r.bonus().isEmpty() ? Component.translatable("golemmancy.jei.proc.wood.2")
+                    : Component.translatable("golemmancy.jei.proc.bonus", r.bonus().getHoverName(),
+                            Math.round(r.bonusChance() * 100));
+            out.add(new Info(st, inputsOf(r), outputs,
+                    Component.translatable("golemmancy.screen.wood.mode." + r.mode()).append(": ").append(MachineRecipes.label(r)),
+                    bonus,
+                    Component.translatable("golemmancy.jei.proc.wood.2"),
+                    Component.translatable("golemmancy.jei.proc.wood.3")));
+        }
+        return out;
     }
-
-    // ------------------------------------------------------------------ 2. Suqueira (4 receitas reais)
 
     public static List<Info> juicerRecipes() {
         ItemStack st = new ItemStack(ModBlocks.JUICER.get());
-        return List.of(
-                new Info(st,
-                        List.of(List.of(new ItemStack(Items.WHEAT, 4)), List.of(new ItemStack(Items.SUGAR_CANE, 4))),
-                        List.of(new ItemStack(ModItems.JUICE_BUCKET.get())),
-                        Component.translatable("golemmancy.screen.juicer.recipe_0"),
-                        Component.translatable("golemmancy.jei.proc.juicer.1"),
-                        Component.translatable("golemmancy.jei.proc.juicer.2"),
-                        Component.translatable("golemmancy.jei.proc.juicer.3")),
-                new Info(st,
-                        List.of(List.of(new ItemStack(Items.APPLE, 2)), List.of(new ItemStack(Items.SUGAR, 2)),
-                                List.of(new ItemStack(Items.WATER_BUCKET))),
-                        List.of(new ItemStack(ModItems.JUICE_BUCKET.get())),
-                        Component.translatable("golemmancy.screen.juicer.recipe_1"),
-                        Component.translatable("golemmancy.jei.proc.juicer.1"),
-                        Component.translatable("golemmancy.jei.proc.juicer.2"),
-                        Component.translatable("golemmancy.jei.proc.juicer.3")),
-                new Info(st,
-                        List.of(List.of(new ItemStack(Items.KELP, 4))),
-                        List.of(new ItemStack(Items.WATER_BUCKET)),
-                        Component.translatable("golemmancy.screen.juicer.recipe_2"),
-                        Component.translatable("golemmancy.jei.proc.juicer.1"),
-                        Component.translatable("golemmancy.jei.proc.juicer.2"),
-                        Component.translatable("golemmancy.jei.proc.juicer.3")),
-                new Info(st,
-                        List.of(List.of(new ItemStack(Items.MAGMA_CREAM, 2)), List.of(new ItemStack(Items.COBBLESTONE, 4))),
-                        List.of(new ItemStack(Items.LAVA_BUCKET)),
-                        Component.translatable("golemmancy.screen.juicer.recipe_3"),
-                        Component.translatable("golemmancy.jei.proc.juicer.1"),
-                        Component.translatable("golemmancy.jei.proc.juicer.2"),
-                        Component.translatable("golemmancy.jei.proc.juicer.3"))
-        );
+        List<Info> out = new ArrayList<>();
+        for (MachineRecipe r : data(MachineRecipe.Kind.JUICING)) {
+            out.add(new Info(st, inputsOf(r), List.of(bucketOf(r.fluidResult())),
+                    MachineRecipes.label(r),
+                    MachineRecipes.requirement(r),
+                    r.fluid().isEmpty() ? Component.empty() : Component.translatable("golemmancy.jei.proc.needs_fluid_upgrade"),
+                    Component.translatable("golemmancy.jei.proc.juicer.3")));
+        }
+        return out;
     }
-
-    // ------------------------------------------------------------------ 3. Decantador (4 receitas reais)
 
     public static List<Info> decanterRecipes() {
         ItemStack st = new ItemStack(ModBlocks.DECANTER.get());
-        return List.of(
-                new Info(st,
-                        List.of(List.of(new ItemStack(Items.DIRT, 4)), List.of(new ItemStack(Items.WATER_BUCKET))),
-                        List.of(new ItemStack(Items.CLAY_BALL, 8)),
-                        Component.translatable("golemmancy.screen.decanter.recipe_0"),
-                        Component.translatable("golemmancy.screen.decanter.req_0"),
-                        Component.translatable("golemmancy.jei.proc.decanter.3"),
-                        Component.translatable("golemmancy.jei.proc.decanter.1")),
-                new Info(st,
-                        List.of(List.of(new ItemStack(Items.SAND, 4)), List.of(new ItemStack(ModItems.JUICE_BUCKET.get()))),
-                        List.of(new ItemStack(Items.GLOWSTONE_DUST, 4)),
-                        Component.translatable("golemmancy.screen.decanter.recipe_1"),
-                        Component.translatable("golemmancy.screen.decanter.req_1"),
-                        Component.translatable("golemmancy.jei.proc.decanter.3"),
-                        Component.translatable("golemmancy.jei.proc.decanter.1")),
-                new Info(st,
-                        List.of(List.of(new ItemStack(Items.COBBLESTONE, 4)), List.of(new ItemStack(Items.LAVA_BUCKET))),
-                        List.of(new ItemStack(Items.OBSIDIAN, 2)),
-                        Component.translatable("golemmancy.screen.decanter.recipe_2"),
-                        Component.translatable("golemmancy.screen.decanter.req_2"),
-                        Component.translatable("golemmancy.jei.proc.decanter.3"),
-                        Component.translatable("golemmancy.jei.proc.decanter.2")),
-                new Info(st,
-                        List.of(List.of(new ItemStack(ModItems.BLOB_ESSENCE.get(), 2)),
-                                List.of(new ItemStack(Items.QUARTZ, 2)),
-                                List.of(new ItemStack(ModItems.JUICE_BUCKET.get()))),
-                        List.of(new ItemStack(ModItems.BLOB_CORE.get())),
-                        Component.translatable("golemmancy.screen.decanter.recipe_3"),
-                        Component.translatable("golemmancy.screen.decanter.req_3"),
-                        Component.translatable("golemmancy.jei.proc.decanter.3"),
-                        Component.translatable("golemmancy.jei.proc.decanter.2"))
-        );
+        List<Info> out = new ArrayList<>();
+        for (MachineRecipe r : data(MachineRecipe.Kind.DECANTING)) {
+            out.add(new Info(st, inputsOf(r), List.of(r.result()),
+                    MachineRecipes.label(r),
+                    MachineRecipes.requirement(r),
+                    Component.translatable("golemmancy.jei.proc.decanter.3"),
+                    Component.empty()));
+        }
+        return out;
     }
-
-    // ------------------------------------------------------------------ 4. Eletrificador (4 receitas reais)
 
     public static List<Info> electrifierRecipes() {
         ItemStack st = new ItemStack(ModBlocks.ELECTRIFIER.get());
-        return List.of(
-                new Info(st,
-                        List.of(List.of(new ItemStack(Items.IRON_INGOT)), List.of(new ItemStack(ModBlocks.ENERGY_UPGRADE.get()))),
-                        List.of(new ItemStack(ModItems.ELECTRIFIED_INGOT.get())),
-                        Component.translatable("golemmancy.jei.electrifier.ingot.title"),
-                        Component.translatable("golemmancy.jei.proc.electrifier.1"),
-                        Component.translatable("golemmancy.jei.proc.electrifier.2"),
-                        Component.translatable("golemmancy.jei.proc.electrifier.3")),
-                new Info(st,
-                        List.of(List.of(new ItemStack(Items.COAL, 4))),
-                        List.of(new ItemStack(Items.DIAMOND)),
-                        Component.translatable("golemmancy.jei.electrifier.diamond.title"),
-                        Component.translatable("golemmancy.jei.proc.electrifier.1"),
-                        Component.translatable("golemmancy.jei.proc.electrifier.2"),
-                        Component.translatable("golemmancy.jei.proc.electrifier.3")),
-                new Info(st,
-                        List.of(List.of(new ItemStack(Items.GLOWSTONE_DUST, 2))),
-                        List.of(new ItemStack(Items.REDSTONE, 4)),
-                        Component.translatable("golemmancy.jei.electrifier.redstone.title"),
-                        Component.translatable("golemmancy.jei.proc.electrifier.1"),
-                        Component.translatable("golemmancy.jei.proc.electrifier.3"),
-                        Component.translatable("golemmancy.jei.proc.electrifier.2")),
-                new Info(st,
-                        List.of(List.of(new ItemStack(ModItems.BLOB_ESSENCE.get(), 2))),
-                        List.of(new ItemStack(ModItems.BLOB_CORE.get())),
-                        Component.translatable("golemmancy.jei.electrifier.core.title"),
-                        Component.translatable("golemmancy.jei.proc.electrifier.1"),
-                        Component.translatable("golemmancy.jei.proc.electrifier.3"),
-                        Component.translatable("golemmancy.jei.proc.electrifier.2"))
-        );
+        List<Info> out = new ArrayList<>();
+        for (MachineRecipe r : data(MachineRecipe.Kind.ELECTRIFYING)) {
+            out.add(new Info(st, inputsOf(r), List.of(r.result()),
+                    MachineRecipes.label(r),
+                    Component.translatable("golemmancy.jei.proc.energy", r.energy()),
+                    Component.translatable("golemmancy.jei.proc.electrifier.1"),
+                    Component.empty()));
+        }
+        return out;
     }
-
-    // ------------------------------------------------------------------ 5. Farm Aquática
 
     public static List<Info> aquaticRecipes() {
         ItemStack st = new ItemStack(ModBlocks.AQUATIC_FARM.get());
-        return List.of(
-                new Info(st,
-                        List.of(List.of(new ItemStack(Items.WATER_BUCKET), new ItemStack(ModItems.JUICE_BUCKET.get())),
-                                List.of(new ItemStack(ModBlocks.FLUID_UPGRADE.get()))),
-                        List.of(new ItemStack(Items.KELP), new ItemStack(Items.COD)),
-                        Component.translatable("golemmancy.jei.proc.aquatic.title"),
-                        Component.translatable("golemmancy.jei.proc.aquatic.1"),
-                        Component.translatable("golemmancy.jei.proc.aquatic.2"),
-                        Component.translatable("golemmancy.jei.proc.aquatic.3")),
-                new Info(st,
-                        List.of(List.of(new ItemStack(ModItems.JUICE_BUCKET.get())),
-                                List.of(new ItemStack(ModItems.ASSEMBLED_COPPER_GOLEM.get()))),
-                        List.of(new ItemStack(Items.PRISMARINE_SHARD), new ItemStack(Items.HEART_OF_THE_SEA)),
-                        Component.translatable("golemmancy.jei.aquatic.rare.title"),
-                        Component.translatable("golemmancy.jei.proc.aquatic.1"),
-                        Component.translatable("golemmancy.jei.proc.aquatic.2"),
-                        Component.translatable("golemmancy.jei.proc.aquatic.3"))
-        );
+        List<MachineRecipe> table = data(MachineRecipe.Kind.AQUATIC_CATCH);
+        List<ItemStack> water = List.of(new ItemStack(Items.WATER_BUCKET), new ItemStack(ModItems.JUICE_BUCKET.get()));
+        List<Info> out = new ArrayList<>();
+        for (MachineRecipe r : table) {
+            out.add(new Info(st, List.of(water, List.of(new ItemStack(ModBlocks.FLUID_UPGRADE.get()))), List.of(r.result()),
+                    MachineRecipes.label(r),
+                    chance(r, table),
+                    Component.translatable("golemmancy.jei.proc.aquatic.2"),
+                    Component.translatable("golemmancy.jei.proc.aquatic.3")));
+        }
+        return out;
     }
-
-    // ------------------------------------------------------------------ 6. Mobtrap (3 modos)
 
     public static List<Info> mobTrapRecipes() {
         ItemStack st = new ItemStack(ModBlocks.MOB_TRAP.get());
         List<ItemStack> weapons = List.of(new ItemStack(ModItems.GOLEM_SWORD.get()), new ItemStack(ModItems.GOLEM_SPEAR.get()),
                 new ItemStack(ModItems.GOLEM_CROSSBOW.get()), new ItemStack(ModItems.GOLEM_FLAMETHROWER.get()));
-        return List.of(
-                new Info(st, List.of(weapons),
-                        List.of(new ItemStack(Items.ROTTEN_FLESH), new ItemStack(Items.GUNPOWDER)),
-                        Component.translatable("golemmancy.screen.mobtrap.mode_0"),
-                        Component.translatable("golemmancy.screen.mobtrap.req_0"),
-                        Component.translatable("golemmancy.jei.proc.mobtrap.1"),
-                        Component.translatable("golemmancy.jei.proc.mobtrap.2")),
-                new Info(st,
-                        List.of(weapons, List.of(new ItemStack(ModBlocks.ENERGY_UPGRADE.get()), new ItemStack(ModItems.JUICE_BUCKET.get()))),
-                        List.of(new ItemStack(Items.BLAZE_ROD), new ItemStack(Items.GHAST_TEAR)),
-                        Component.translatable("golemmancy.screen.mobtrap.mode_1"),
-                        Component.translatable("golemmancy.screen.mobtrap.req_1"),
-                        Component.translatable("golemmancy.jei.proc.mobtrap.1"),
-                        Component.translatable("golemmancy.jei.proc.mobtrap.2")),
-                new Info(st,
-                        List.of(weapons, List.of(new ItemStack(ModBlocks.ENERGY_UPGRADE.get())),
-                                List.of(new ItemStack(ModItems.JUICE_BUCKET.get()))),
-                        List.of(new ItemStack(Items.ENDER_PEARL), new ItemStack(Items.SHULKER_SHELL)),
-                        Component.translatable("golemmancy.screen.mobtrap.mode_2"),
-                        Component.translatable("golemmancy.screen.mobtrap.req_2"),
-                        Component.translatable("golemmancy.jei.proc.mobtrap.1"),
-                        Component.translatable("golemmancy.jei.proc.mobtrap.3"))
-        );
+        String[] modes = {"overworld", "nether", "end"};
+        List<Info> out = new ArrayList<>();
+        for (int m = 0; m < modes.length; m++) {
+            List<MachineRecipe> table = new ArrayList<>();
+            for (MachineRecipe r : data(MachineRecipe.Kind.TRAP_LOOT)) if (r.mode().equals(modes[m])) table.add(r);
+            for (MachineRecipe r : table) {
+                out.add(new Info(st, List.of(weapons), List.of(r.result()),
+                        Component.translatable("golemmancy.screen.mobtrap.mode_" + m),
+                        Component.empty().append(MachineRecipes.label(r)).append(" · ").append(chance(r, table)),
+                        Component.translatable("golemmancy.screen.mobtrap.req_" + m),
+                        Component.translatable("golemmancy.jei.proc.mobtrap.1")));
+            }
+        }
+        return out;
+    }
+
+    /** Processos do Cultivador de Cérebros (dos dados). */
+    private static List<Info> brainRecipes() {
+        ItemStack st = new ItemStack(ModBlocks.BRAIN_CULTIVATOR.get());
+        List<Info> out = new ArrayList<>();
+        for (MachineRecipe r : data(MachineRecipe.Kind.BRAIN_CULTIVATION)) {
+            Component req = MachineRecipes.requirement(r);
+            if (r.energy() > 0) req = Component.empty().append(req).append(" + " + r.energy() + " RF");
+            out.add(new Info(st, inputsOf(r), List.of(r.result()),
+                    MachineRecipes.label(r),
+                    req,
+                    Component.translatable("golemmancy.jei.proc.brain.tank"),
+                    Component.translatable("golemmancy.jei.proc.brain.bonus")));
+        }
+        return out;
     }
 
     // ------------------------------------------------------------------ 7. Cérebros & Pesquisa
 
     public static List<Info> brainsAndResearchRecipes() {
-        return List.of(
-                new Info(new ItemStack(ModBlocks.BRAIN_CULTIVATOR.get()),
-                        List.of(List.of(new ItemStack(Items.PAPER, 4)),
-                                List.of(new ItemStack(Items.REDSTONE, 4)),
-                                List.of(new ItemStack(ModItems.JUICE_BUCKET.get()))),
-                        List.of(new ItemStack(ModItems.SIMPLE_BRAIN.get())),
-                        Component.translatable("golemmancy.jei.proc.brain_simple.title"),
-                        Component.translatable("golemmancy.jei.proc.brain_simple.1"),
-                        Component.translatable("golemmancy.jei.proc.brain.tank"),
-                        Component.translatable("golemmancy.jei.proc.brain.bonus")),
-                new Info(new ItemStack(ModBlocks.BRAIN_CULTIVATOR.get()),
-                        List.of(List.of(new ItemStack(ModItems.SIMPLE_BRAIN.get())),
-                                List.of(new ItemStack(Items.DIAMOND, 2)),
-                                List.of(new ItemStack(Items.GLOWSTONE_DUST, 4))),
-                        List.of(new ItemStack(ModItems.ADVANCED_BRAIN.get())),
-                        Component.translatable("golemmancy.jei.proc.brain_adv.title"),
-                        Component.translatable("golemmancy.jei.proc.brain_adv.1"),
-                        Component.translatable("golemmancy.jei.proc.brain_adv.2"),
-                        Component.translatable("golemmancy.jei.proc.brain.bonus")),
+        List<Info> out = new ArrayList<>(brainRecipes());
+        out.addAll(List.of(
                 new Info(new ItemStack(ModBlocks.RESEARCH_BENCH.get()),
                         List.of(List.of(new ItemStack(ModItems.QUILL_AND_INK.get())),
                                 List.of(new ItemStack(ModItems.RESEARCH_BOOK.get()))),
@@ -365,7 +291,8 @@ public class GolemProcessCategory implements IRecipeCategory<GolemProcessCategor
                         Component.translatable("golemmancy.jei.proc.research.1"),
                         Component.translatable("golemmancy.jei.proc.research.2"),
                         Component.translatable("golemmancy.jei.proc.research.3"))
-        );
+        ));
+        return out;
     }
 
     // ------------------------------------------------------------------ 8. Portal Dimensional & Golem Mãe

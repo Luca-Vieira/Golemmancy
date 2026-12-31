@@ -1,0 +1,8 @@
+{
+  "type": "golemmancy:trap_loot",
+  "mode": "end",
+  "result": {
+    "id": "minecraft:shulker_shell"
+  },
+  "weight": 18
+}

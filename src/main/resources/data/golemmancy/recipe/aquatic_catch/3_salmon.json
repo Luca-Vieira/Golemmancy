@@ -1,0 +1,8 @@
+{
+  "type": "golemmancy:aquatic_catch",
+  "result": {
+    "id": "minecraft:salmon",
+    "count": 2
+  },
+  "weight": 14
+}

@@ -1,0 +1,17 @@
+{
+  "type": "golemmancy:juicing",
+  "ingredients": [
+    {
+      "item": "minecraft:magma_cream",
+      "count": 2
+    },
+    {
+      "item": "minecraft:cobblestone",
+      "count": 4
+    }
+  ],
+  "fluid_result": {
+    "id": "minecraft:lava",
+    "amount": 1000
+  }
+}

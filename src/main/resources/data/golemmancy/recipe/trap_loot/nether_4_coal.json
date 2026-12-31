@@ -1,0 +1,9 @@
+{
+  "type": "golemmancy:trap_loot",
+  "mode": "nether",
+  "result": {
+    "id": "minecraft:coal",
+    "count": 3
+  },
+  "weight": 16
+}

@@ -1,0 +1,9 @@
+{
+  "type": "golemmancy:trap_loot",
+  "mode": "end",
+  "result": {
+    "id": "minecraft:ender_pearl",
+    "count": 2
+  },
+  "weight": 35
+}

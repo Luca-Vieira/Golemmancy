@@ -1,0 +1,25 @@
+{
+  "type": "golemmancy:brain_cultivation",
+  "ingredients": [
+    {
+      "item": "minecraft:paper",
+      "count": 4
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 4
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 2
+    }
+  ],
+  "fluid": {
+    "id": "golemmancy:juice",
+    "amount": 500
+  },
+  "result": {
+    "id": "golemmancy:simple_brain"
+  },
+  "ticks": 120
+}

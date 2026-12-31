@@ -1,0 +1,13 @@
+{
+  "type": "golemmancy:wood_processing",
+  "ingredients": [
+    {
+      "tag": "minecraft:logs"
+    }
+  ],
+  "mode": "sticks",
+  "result": {
+    "id": "minecraft:stick",
+    "count": 12
+  }
+}

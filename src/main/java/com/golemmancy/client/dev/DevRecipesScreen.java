@@ -81,6 +81,8 @@ public class DevRecipesScreen extends Screen {
     private final List<int[]> slots = new ArrayList<>();
     private int fluidX = -1;
     private int fluidY = -1;
+    private int fluidOutX = -1;
+    private int fluidOutY = -1;
 
     private record PickItem(Item item, String name, String id) {}
 
@@ -222,14 +224,18 @@ public class DevRecipesScreen extends Screen {
         int tabW = (w - 16 - (tabs - 1) * 2) / tabs;
         for (int i = 0; i < tabs; i++) {
             Tab t = Tab.values()[i];
-            addRenderableWidget(SteampunkButton.tab(left + 8 + i * (tabW + 2), top + 22, tabW, 18,
-                    Component.literal("    ").append(t.title()), b -> {
+            // Com muitas abas, cada uma mostra só o ícone; o nome aparece ao passar o mouse.
+            boolean fits = font.width(t.title()) + 26 <= tabW;
+            SteampunkButton tb = SteampunkButton.tab(left + 8 + i * (tabW + 2), top + 22, tabW, 18,
+                    fits ? Component.literal("    ").append(t.title()) : Component.empty(), b -> {
                         tab = t;
                         edit = null;
                         listScroll = 0;
                         filterList();
                         rebuildWidgets();
-                    }).setSelected(t == tab));
+                    });
+            tb.setSelected(t == tab);
+            addRenderableWidget(fits ? tb : tb.withTooltip(t.title()));
         }
 
         EditBox search = new EditBox(font, listX, bodyTop, LIST_W, 14, Component.translatable("golemmancy.dev.recipe.search"));
@@ -261,6 +267,7 @@ public class DevRecipesScreen extends Screen {
 
         slots.clear();
         fluidX = fluidY = -1;
+        fluidOutX = fluidOutY = -1;
         if (edit != null) buildEditor();
     }
 
@@ -288,6 +295,19 @@ public class DevRecipesScreen extends Screen {
                 arrowX = x0 + 44;
             }
             case MINING -> arrowX = x0;
+            case JUICING, DECANTING, ELECTRIFYING, BRAIN, WOOD, AQUATIC, TRAP -> {
+                for (int i = 0; i < m.tab.inputs; i++) slots.add(new int[]{i, x0 + i * 18, y0 + 8});
+                arrowX = processArrowX(m, x0);
+                if (m.tab.has(DevRecipeModel.FLUID_IN)) {
+                    fluidX = x0;
+                    fluidY = y0 + 32;
+                }
+                if (m.tab.has(DevRecipeModel.FLUID_OUT)) {
+                    fluidOutX = arrowX + 28;
+                    fluidOutY = y0 + 18;
+                }
+                if (m.tab.has(DevRecipeModel.BONUS)) slots.add(new int[]{10, arrowX + 48, y0 + 18});
+            }
             default -> {
                 for (int i = 0; i < 4; i++) slots.add(new int[]{i, x0 + i * 18, y0 + 8});
                 arrowX = x0 + 78;
@@ -297,7 +317,7 @@ public class DevRecipesScreen extends Screen {
                 }
             }
         }
-        slots.add(new int[]{9, arrowX + 28, y0 + 18});
+        if (m.tab.kind == null || m.tab.has(DevRecipeModel.RESULT)) slots.add(new int[]{9, arrowX + 28, y0 + 18});
 
         // Números e escolhas abaixo da caixa.
         int fy = boxY + 66 + 4;
@@ -327,6 +347,36 @@ public class DevRecipesScreen extends Screen {
                 fy += 20;
             }
             case ASSEMBLY -> fy = numberField("golemmancy.dev.recipe.f.ticks", fieldX, fy, () -> m.ticks, v -> m.ticks = v);
+            case JUICING, DECANTING, ELECTRIFYING, BRAIN, WOOD, AQUATIC, TRAP -> {
+                if (m.tab.has(DevRecipeModel.MODE)) {
+                    addRenderableWidget(SteampunkButton.copper(edX, fy, edW, 16,
+                            Component.translatable("golemmancy.dev.recipe.mode." + m.mode), b -> {
+                                String[] modes = m.tab.modes;
+                                m.mode = modes[Math.floorMod(indexOf(modes, m.mode) + (hasShiftDown() ? -1 : 1), modes.length)];
+                                b.setMessage(Component.translatable("golemmancy.dev.recipe.mode." + m.mode));
+                            }).withTooltip(Component.translatable("golemmancy.dev.recipe.mode.tip")));
+                    fy += 20;
+                }
+                if (m.tab.has(DevRecipeModel.FLUID_IN)) {
+                    fy = numberField("golemmancy.dev.recipe.f.fluid", fieldX, fy, () -> m.fluidAmount, v -> m.fluidAmount = v);
+                }
+                if (m.tab.has(DevRecipeModel.FLUID_OUT)) {
+                    fy = numberField("golemmancy.dev.recipe.f.fluid_out", fieldX, fy, () -> m.fluidOutAmount, v -> m.fluidOutAmount = v);
+                }
+                if (m.tab.has(DevRecipeModel.BONUS)) {
+                    fy = numberField("golemmancy.dev.recipe.f.bonus_chance", fieldX, fy, () -> m.bonusChance, v -> m.bonusChance = v);
+                }
+                if (m.tab.has(DevRecipeModel.ENERGY)) {
+                    fy = numberField("golemmancy.dev.recipe.f.energy", fieldX, fy, () -> m.energy, v -> m.energy = v);
+                }
+                if (m.tab.has(DevRecipeModel.TICKS)) {
+                    fy = numberField("golemmancy.dev.recipe.f.ticks", fieldX, fy, () -> m.ticks, v -> m.ticks = v);
+                }
+                if (m.tab.has(DevRecipeModel.WEIGHT)) {
+                    fy = numberField("golemmancy.dev.recipe.f.weight", fieldX, fy, () -> m.weight, v -> m.weight = v);
+                    fy = numberField("golemmancy.dev.recipe.f.min", fieldX, fy, () -> m.min, v -> m.min = v);
+                }
+            }
             case MINING -> {
                 addRenderableWidget(SteampunkButton.copper(edX, fy, edW, 16,
                         Component.translatable("golemmancy.dev.recipe.tier." + m.tier), b -> {
@@ -355,6 +405,11 @@ public class DevRecipesScreen extends Screen {
                 Component.translatable("golemmancy.dev.recipe.restore"), b -> send("restore", m.id, ""));
         restore.active = m.status.equals(DevRecipes.CHANGED) || m.status.equals(DevRecipes.DISABLED);
         addRenderableWidget(restore.withTooltip(Component.translatable("golemmancy.dev.recipe.restore.tip")));
+    }
+
+    /** Onde fica a seta nos processos de estrutura: depois das entradas, ou depois do ícone da estrutura. */
+    private static int processArrowX(DevRecipeModel m, int x0) {
+        return m.tab.inputs > 0 ? x0 + m.tab.inputs * 18 + 6 : x0 + 24;
     }
 
     /** Linha "rótulo ........ [campo]"; devolve o y da próxima linha. */
@@ -443,6 +498,7 @@ public class DevRecipesScreen extends Screen {
     @Nullable
     private Ing slotIng(int index) {
         if (edit == null) return null;
+        if (index == 10) return edit.bonus;
         return index == 9 ? edit.out : edit.in[index];
     }
 
@@ -461,7 +517,7 @@ public class DevRecipesScreen extends Screen {
             int i = listScroll + (int) ((my - bodyTop - 18) / ROW_H);
             if (i < visible.size()) {
                 edit = visible.get(i).copy();
-                selectedSlot = edit.tab == Tab.MINING ? 9 : 0;
+                selectedSlot = edit.tab == Tab.MINING || (edit.tab.kind != null && edit.tab.inputs == 0) ? 9 : 0;
                 rebuildWidgets();
                 return true;
             }
@@ -477,7 +533,7 @@ public class DevRecipesScreen extends Screen {
                 int count = target.isEmpty() ? 1 : target.count;
                 target.clear();
                 target.count = count;
-                String tag = hasShiftDown() && selectedSlot != 9 ? tagOf(item) : null;
+                String tag = hasShiftDown() && selectedSlot < 9 ? tagOf(item) : null;
                 if (tag != null) target.tag = tag;
                 else target.item = BuiltInRegistries.ITEM.getKey(item).toString();
                 advanceSlot();
@@ -494,6 +550,15 @@ public class DevRecipesScreen extends Screen {
             selectedSlot = s[0];
             return true;
         }
+        if (edit != null && fluidOutX >= 0 && mx >= fluidOutX && mx < fluidOutX + 18 && my >= fluidOutY && my < fluidOutY + 18) {
+            int dir = button == 1 ? -1 : 1;
+            edit.fluidOut = FLUIDS[Math.floorMod(indexOf(FLUIDS, edit.fluidOut) + dir, FLUIDS.length)];
+            if (!edit.fluidOut.isEmpty() && edit.fluidOutAmount <= 0) {
+                edit.fluidOutAmount = 500;
+                rebuildWidgets();
+            }
+            return true;
+        }
         if (edit != null && fluidX >= 0 && mx >= fluidX && mx < fluidX + 18 && my >= fluidY && my < fluidY + 18) {
             int dir = button == 1 ? -1 : 1;
             edit.fluid = FLUIDS[Math.floorMod(indexOf(FLUIDS, edit.fluid) + dir, FLUIDS.length)];
@@ -508,9 +573,9 @@ public class DevRecipesScreen extends Screen {
 
     /** Depois de escolher um item, pula para o próximo espaço vazio de entrada (agiliza montar a grade). */
     private void advanceSlot() {
-        if (edit == null || selectedSlot == 9) return;
+        if (edit == null || selectedSlot >= 9) return;
         for (int[] s : slots) {
-            if (s[0] != 9 && s[0] > selectedSlot && slotIng(s[0]) != null && slotIng(s[0]).isEmpty()) {
+            if (s[0] < 9 && s[0] > selectedSlot && slotIng(s[0]) != null && slotIng(s[0]).isEmpty()) {
                 selectedSlot = s[0];
                 return;
             }
@@ -543,7 +608,7 @@ public class DevRecipesScreen extends Screen {
             return true;
         }
         int[] s = slotAt(mx, my);
-        if (s != null && edit != null && (s[0] == 9 || edit.tab.counted) && edit.tab != Tab.SMELTING) {
+        if (s != null && edit != null && (s[0] >= 9 || edit.tab.counted) && edit.tab != Tab.SMELTING) {
             Ing ing = slotIng(s[0]);
             if (ing != null && !ing.isEmpty()) {
                 int step = hasShiftDown() ? 8 : 1;
@@ -572,7 +637,11 @@ public class DevRecipesScreen extends Screen {
         // Ícones das abas.
         int tabs = Tab.values().length;
         int tabW = (w - 16 - (tabs - 1) * 2) / tabs;
-        for (int i = 0; i < tabs; i++) g.renderItem(Tab.values()[i].icon(), left + 10 + i * (tabW + 2), top + 23);
+        for (int i = 0; i < tabs; i++) {
+            boolean fits = font.width(Tab.values()[i].title()) + 26 <= tabW;
+            int ix = fits ? left + 10 + i * (tabW + 2) : left + 8 + i * (tabW + 2) + (tabW - 16) / 2;
+            g.renderItem(Tab.values()[i].icon(), ix, top + 23);
+        }
 
         List<Component> tip = null;
         tip = renderList(g, mouseX, mouseY, tip);
@@ -600,7 +669,7 @@ public class DevRecipesScreen extends Screen {
             boolean sel = edit != null && !edit.isDraft() && edit.id.equals(m.id);
             if (sel) g.fill(listX, y, listX + LIST_W, y + ROW_H, 0x60F2C25A);
             else if (hover) g.fill(listX, y, listX + LIST_W, y + ROW_H, 0x30FFFFFF);
-            List<ItemStack> st = m.out.stacks();
+            List<ItemStack> st = m.out.stacks().isEmpty() && !m.fluidOut.isEmpty() ? List.of(bucketOf(m.fluidOut)) : m.out.stacks();
             if (!st.isEmpty()) g.renderItem(st.getFirst(), listX + 1, y + 1);
             int color = m.status.equals(DevRecipes.DISABLED) ? 0xFF9C6A60 : 0xFFE6DCC8;
             String name = ScreenText.fit(font, m.name().getString(), LIST_W - 30);
@@ -680,14 +749,16 @@ public class DevRecipesScreen extends Screen {
             case CRAFTING -> x0 + 60;
             case SMELTING -> x0 + 44;
             case MINING -> x0;
+            case JUICING, DECANTING, ELECTRIFYING, BRAIN, WOOD, AQUATIC, TRAP -> processArrowX(m, x0);
             default -> x0 + 78;
         };
+        if (m.tab.kind != null && m.tab.inputs == 0) g.renderItem(m.tab.icon(), x0 + 1, y0 + 19);
         if (m.tab != Tab.MINING) SteampunkUi.drawArrow(g, arrowX, y0 + 19, 0F);
         else ScreenText.drawFitted(g, font, Component.translatable("golemmancy.dev.recipe.tier." + m.tier),
                 x0, y0 + 2, edW - 16, 0xFFE6DCC8, false);
         for (int[] s : slots) {
             Ing ing = slotIng(s[0]);
-            if (s[0] == 9 || s[0] == selectedSlot) SteampunkUi.drawGoldSlot(g, s[1], s[2]);
+            if (s[0] >= 9 || s[0] == selectedSlot) SteampunkUi.drawGoldSlot(g, s[1], s[2]);
             else SteampunkUi.drawSlot(g, s[1], s[2]);
             if (s[0] == selectedSlot) g.fill(s[1] + 1, s[2] + 1, s[1] + 17, s[2] + 17, 0x30F2C25A);
             if (ing == null || ing.isEmpty()) continue;
@@ -695,22 +766,25 @@ public class DevRecipesScreen extends Screen {
             if (!st.isEmpty()) {
                 ItemStack shown = st.get((int) ((Util.getMillis() / 1000) % st.size()));
                 g.renderItem(shown, s[1] + 1, s[2] + 1);
-                boolean showCount = s[0] == 9 || m.tab.counted;
+                boolean showCount = s[0] >= 9 || m.tab.counted;
                 g.renderItemDecorations(font, shown, s[1] + 1, s[2] + 1, showCount && ing.count > 1 ? Integer.toString(ing.count) : "");
             } else {
                 g.drawString(font, "?", s[1] + 6, s[2] + 5, 0xFFD0503C, false);
             }
             if (!ing.tag.isEmpty()) g.drawString(font, "#", s[1] + 1, s[2] + 1, 0xFF9FE0FF, true);
         }
+        if (fluidOutX >= 0) {
+            SteampunkUi.drawGoldSlot(g, fluidOutX, fluidOutY);
+            g.renderItem(bucketOf(m.fluidOut), fluidOutX + 1, fluidOutY + 1);
+            if (mx >= fluidOutX && mx < fluidOutX + 18 && my >= fluidOutY && my < fluidOutY + 18) {
+                tip = List.of(m.fluidOut.isEmpty() ? Component.translatable("golemmancy.dev.recipe.no_fluid")
+                                : Component.literal(m.fluidOutAmount + " mB ").append(DevRecipeModel.fluidName(m.fluidOut)),
+                        Component.translatable("golemmancy.dev.recipe.fluid_out_tip").withStyle(ChatFormatting.GRAY));
+            }
+        }
         if (fluidX >= 0) {
             SteampunkUi.drawSlot(g, fluidX, fluidY);
-            ItemStack bucket = switch (m.fluid) {
-                case "golemmancy:juice" -> DevRecipeModel.stackOf("golemmancy:juice_bucket", 1);
-                case "minecraft:water" -> new ItemStack(Items.WATER_BUCKET);
-                case "minecraft:lava" -> new ItemStack(Items.LAVA_BUCKET);
-                default -> new ItemStack(Items.BUCKET);
-            };
-            g.renderItem(bucket, fluidX + 1, fluidY + 1);
+            g.renderItem(bucketOf(m.fluid), fluidX + 1, fluidY + 1);
             String info = m.fluid.isEmpty() ? Component.translatable("golemmancy.dev.recipe.no_fluid").getString()
                     : m.fluidAmount + " mB";
             g.drawString(font, ScreenText.fit(font, info, edW - 40), fluidX + 22, fluidY + 5, 0xFF9FD0FF, false);
@@ -730,11 +804,21 @@ public class DevRecipesScreen extends Screen {
                 if (!st.isEmpty()) tip.add(st.getFirst().getHoverName());
                 tip.add(Component.literal(ing.describe()).withStyle(ChatFormatting.DARK_GRAY));
             } else {
-                tip.add(Component.translatable(s[0] == 9 ? "golemmancy.dev.recipe.result" : "golemmancy.dev.recipe.input"));
+                tip.add(Component.translatable(s[0] == 10 ? "golemmancy.dev.recipe.bonus_slot"
+                        : s[0] == 9 ? "golemmancy.dev.recipe.result" : "golemmancy.dev.recipe.input"));
             }
             tip.add(Component.translatable("golemmancy.dev.recipe.slot_hint").withStyle(ChatFormatting.GRAY));
         }
         return tip;
+    }
+
+    private static ItemStack bucketOf(String fluid) {
+        return switch (fluid) {
+            case "golemmancy:juice" -> DevRecipeModel.stackOf("golemmancy:juice_bucket", 1);
+            case "minecraft:water" -> new ItemStack(Items.WATER_BUCKET);
+            case "minecraft:lava" -> new ItemStack(Items.LAVA_BUCKET);
+            default -> new ItemStack(Items.BUCKET);
+        };
     }
 
     @Override

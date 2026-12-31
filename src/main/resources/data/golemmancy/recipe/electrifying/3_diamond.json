@@ -1,0 +1,13 @@
+{
+  "type": "golemmancy:electrifying",
+  "ingredients": [
+    {
+      "item": "minecraft:coal",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "minecraft:diamond"
+  },
+  "energy": 6000
+}

@@ -1,0 +1,10 @@
+{
+  "type": "golemmancy:trap_loot",
+  "mode": "overworld",
+  "result": {
+    "id": "minecraft:arrow",
+    "count": 4
+  },
+  "weight": 14,
+  "min": 2
+}

@@ -1,6 +1,9 @@
 package com.golemmancy.structure.wood;
 
-import java.util.Map;
+import com.golemmancy.structure.MachineRecipe;
+import com.golemmancy.structure.MachineRecipes;
+
+import java.util.List;
 
 import javax.annotation.Nullable;
 
@@ -14,7 +17,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -63,20 +65,48 @@ public class WoodProcessorBlockEntity extends StationControllerBlockEntity imple
     public static final int DATA_UPGRADES = 4;
     public static final int DATA_COUNT = 5;
 
-    private record WoodFamily(Item planks, Item stripped, Item slab) {}
+    private static final String[] MODE_KEYS = {"planks", "sticks", "stripped", "slabs"};
 
-    private static final Map<Item, WoodFamily> FAMILIES = Map.ofEntries(
-            Map.entry(Items.OAK_LOG, new WoodFamily(Items.OAK_PLANKS, Items.STRIPPED_OAK_LOG, Items.OAK_SLAB)),
-            Map.entry(Items.SPRUCE_LOG, new WoodFamily(Items.SPRUCE_PLANKS, Items.STRIPPED_SPRUCE_LOG, Items.SPRUCE_SLAB)),
-            Map.entry(Items.BIRCH_LOG, new WoodFamily(Items.BIRCH_PLANKS, Items.STRIPPED_BIRCH_LOG, Items.BIRCH_SLAB)),
-            Map.entry(Items.JUNGLE_LOG, new WoodFamily(Items.JUNGLE_PLANKS, Items.STRIPPED_JUNGLE_LOG, Items.JUNGLE_SLAB)),
-            Map.entry(Items.ACACIA_LOG, new WoodFamily(Items.ACACIA_PLANKS, Items.STRIPPED_ACACIA_LOG, Items.ACACIA_SLAB)),
-            Map.entry(Items.DARK_OAK_LOG, new WoodFamily(Items.DARK_OAK_PLANKS, Items.STRIPPED_DARK_OAK_LOG, Items.DARK_OAK_SLAB)),
-            Map.entry(Items.MANGROVE_LOG, new WoodFamily(Items.MANGROVE_PLANKS, Items.STRIPPED_MANGROVE_LOG, Items.MANGROVE_SLAB)),
-            Map.entry(Items.CHERRY_LOG, new WoodFamily(Items.CHERRY_PLANKS, Items.STRIPPED_CHERRY_LOG, Items.CHERRY_SLAB)),
-            Map.entry(Items.CRIMSON_STEM, new WoodFamily(Items.CRIMSON_PLANKS, Items.STRIPPED_CRIMSON_STEM, Items.CRIMSON_SLAB)),
-            Map.entry(Items.WARPED_STEM, new WoodFamily(Items.WARPED_PLANKS, Items.STRIPPED_WARPED_STEM, Items.WARPED_SLAB))
-    );
+    /**
+     * Processo do modo atual para este tronco (dos dados: {@code data/golemmancy/recipe/wood_processing/}). Vale o
+     * primeiro na ordem dos arquivos: os de uma madeira específica vêm antes dos de "qualquer tronco".
+     */
+    @Nullable
+    public MachineRecipe recipeFor(ItemStack log, int mode) {
+        if (log.isEmpty()) return null;
+        // A procura roda a cada tick de trabalho: guarda a última resposta até mudar o tronco, o modo ou as receitas.
+        List<MachineRecipe> list = MachineRecipes.of(level, MachineRecipe.Kind.WOOD_PROCESSING);
+        if (list == cachedList && log.getItem() == cachedLog && mode == cachedMode) return cachedRecipe;
+        String key = MODE_KEYS[Math.floorMod(mode, MODE_KEYS.length)];
+        MachineRecipe found = null;
+        for (MachineRecipe r : list) {
+            var ing = r.ingredient(0);
+            if (r.mode().equals(key) && ing != null && ing.ingredient().test(log)) {
+                found = r;
+                break;
+            }
+        }
+        cachedList = list;
+        cachedLog = log.getItem();
+        cachedMode = mode;
+        cachedRecipe = found;
+        return found;
+    }
+
+    @Nullable private List<MachineRecipe> cachedList;
+    @Nullable private Item cachedLog;
+    private int cachedMode = -1;
+    @Nullable private MachineRecipe cachedRecipe;
+
+    /** Aceita qualquer item que algum processo de madeira use (em qualquer modo). */
+    private boolean isProcessable(ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        for (MachineRecipe r : MachineRecipes.of(level, MachineRecipe.Kind.WOOD_PROCESSING)) {
+            var ing = r.ingredient(0);
+            if (ing != null && ing.ingredient().test(stack)) return true;
+        }
+        return false;
+    }
 
     private final ItemStackHandler items = new ItemStackHandler(SIZE) {
         @Override
@@ -86,7 +116,7 @@ public class WoodProcessorBlockEntity extends StationControllerBlockEntity imple
 
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return slot != INPUT_SLOT || stack.is(ItemTags.LOGS);
+            return slot != INPUT_SLOT || isProcessable(stack);
         }
     };
     private final IItemHandler outputs = new RangedWrapper(items, OUTPUT_MAIN, SIZE);
@@ -148,13 +178,20 @@ public class WoodProcessorBlockEntity extends StationControllerBlockEntity imple
     protected StationStatus work() {
         if (level == null) return StationStatus.NOT_FORMED;
         ItemStack input = items.getStackInSlot(INPUT_SLOT);
-        if (input.isEmpty() || !input.is(ItemTags.LOGS)) {
+        if (input.isEmpty()) {
             progress = 0;
             setLit(false);
             return StationStatus.NO_INPUT;
         }
 
-        ItemStack mainOut = outputFor(input, mode);
+        MachineRecipe recipe = recipeFor(input, mode);
+        int need = recipe == null ? 1 : recipe.ingredient(0).count();
+        if (recipe != null && input.getCount() < need) {
+            progress = 0;
+            setLit(false);
+            return StationStatus.NO_INPUT;
+        }
+        ItemStack mainOut = recipe == null ? ItemStack.EMPTY : recipe.result().copy();
         if (mainOut.isEmpty()) {
             progress = 0;
             setLit(false);
@@ -179,35 +216,17 @@ public class WoodProcessorBlockEntity extends StationControllerBlockEntity imple
 
         if (++progress >= workTotal) {
             progress = 0;
-            items.extractItem(INPUT_SLOT, 1, false);
+            items.extractItem(INPUT_SLOT, need, false);
             if (rfBoost) consumeUpgradeEnergy(ENERGY_BOOST_RF);
             ItemHandlerHelper.insertItemStacked(outputs, mainOut, false);
-            ItemStack bonus = bonusFor(mode);
+            ItemStack bonus = recipe.bonus().isEmpty() || level.random.nextFloat() >= recipe.bonusChance()
+                    ? ItemStack.EMPTY : recipe.bonus().copy();
             if (!bonus.isEmpty()) {
                 ItemHandlerHelper.insertItemStacked(outputs, bonus, false);
             }
             setChanged();
         }
         return StationStatus.WORKING;
-    }
-
-    private ItemStack outputFor(ItemStack log, int mode) {
-        WoodFamily fam = FAMILIES.getOrDefault(log.getItem(),
-                new WoodFamily(Items.OAK_PLANKS, Items.STRIPPED_OAK_LOG, Items.OAK_SLAB));
-        return switch (mode) {
-            case MODE_STICKS -> new ItemStack(Items.STICK, 12);
-            case MODE_STRIPPED -> new ItemStack(fam.stripped(), 1);
-            case MODE_SLABS -> new ItemStack(fam.slab(), 12);
-            default -> new ItemStack(fam.planks(), 6);
-        };
-    }
-
-    private ItemStack bonusFor(int mode) {
-        if (mode == MODE_STRIPPED) return new ItemStack(Items.STICK, 1);
-        if (mode == MODE_PLANKS && level != null && level.random.nextFloat() < 0.25F) {
-            return new ItemStack(Items.PAPER, 1);
-        }
-        return ItemStack.EMPTY;
     }
 
     @Override
@@ -265,7 +284,7 @@ public class WoodProcessorBlockEntity extends StationControllerBlockEntity imple
 
         @Override
         public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            if (slot != INPUT_SLOT || !stack.is(ItemTags.LOGS)) return stack;
+            if (slot != INPUT_SLOT || !isProcessable(stack)) return stack;
             return items.insertItem(INPUT_SLOT, stack, simulate);
         }
 
@@ -276,6 +295,6 @@ public class WoodProcessorBlockEntity extends StationControllerBlockEntity imple
         }
 
         @Override public int getSlotLimit(int slot) { return items.getSlotLimit(slot); }
-        @Override public boolean isItemValid(int slot, ItemStack stack) { return slot == INPUT_SLOT && stack.is(ItemTags.LOGS); }
+        @Override public boolean isItemValid(int slot, ItemStack stack) { return slot == INPUT_SLOT && isProcessable(stack); }
     }
 }

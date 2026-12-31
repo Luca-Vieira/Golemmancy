@@ -1,0 +1,17 @@
+{
+  "type": "golemmancy:wood_processing",
+  "ingredients": [
+    {
+      "item": "minecraft:warped_stem"
+    }
+  ],
+  "mode": "planks",
+  "result": {
+    "id": "minecraft:warped_planks",
+    "count": 6
+  },
+  "bonus": {
+    "id": "minecraft:paper"
+  },
+  "bonus_chance": 0.25
+}

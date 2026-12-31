@@ -1,0 +1,13 @@
+{
+  "type": "golemmancy:wood_processing",
+  "ingredients": [
+    {
+      "item": "minecraft:cherry_log"
+    }
+  ],
+  "mode": "slabs",
+  "result": {
+    "id": "minecraft:cherry_slab",
+    "count": 12
+  }
+}

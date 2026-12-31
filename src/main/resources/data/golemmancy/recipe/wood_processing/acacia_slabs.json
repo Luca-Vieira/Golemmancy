@@ -1,0 +1,13 @@
+{
+  "type": "golemmancy:wood_processing",
+  "ingredients": [
+    {
+      "item": "minecraft:acacia_log"
+    }
+  ],
+  "mode": "slabs",
+  "result": {
+    "id": "minecraft:acacia_slab",
+    "count": 12
+  }
+}

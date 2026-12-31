@@ -1,5 +1,7 @@
 package com.golemmancy.client.screen;
 
+import com.golemmancy.structure.MachineRecipe;
+import com.golemmancy.structure.MachineRecipes;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -37,12 +39,20 @@ public class JuicerScreen extends AbstractContainerScreen<JuicerMenu> {
     }
 
     private int currentRecipe() {
-        return Math.floorMod(menu.getData(JuicerBlockEntity.DATA_RECIPE), JuicerBlockEntity.RECIPE_COUNT);
+        return Math.floorMod(menu.getData(JuicerBlockEntity.DATA_RECIPE), recipeCount());
+    }
+
+    private int recipeCount() {
+        return Math.max(1, MachineRecipes.count(minecraft == null ? null : minecraft.level, JuicerBlockEntity.KIND));
+    }
+
+    private MachineRecipe recipeAt(int i) {
+        return MachineRecipes.at(minecraft == null ? null : minecraft.level, JuicerBlockEntity.KIND, i);
     }
 
     private Component recipeLabel() {
         return SteampunkDropdown.selectLabel(
-                Component.translatable("golemmancy.screen.juicer.recipe_" + currentRecipe()), dropdown != null);
+                MachineRecipes.label(recipeAt(currentRecipe())), dropdown != null);
     }
 
     private void toggleDropdown() {
@@ -52,15 +62,14 @@ public class JuicerScreen extends AbstractContainerScreen<JuicerMenu> {
         }
         int cur = currentRecipe();
         List<SteampunkDropdown.Option> opts = new ArrayList<>();
-        for (int i = 0; i < JuicerBlockEntity.RECIPE_COUNT; i++) {
-            opts.add(new SteampunkDropdown.Option(
-                    Component.translatable("golemmancy.screen.juicer.recipe_" + i), null));
+        for (int i = 0; i < recipeCount(); i++) {
+            opts.add(new SteampunkDropdown.Option(MachineRecipes.label(recipeAt(i)), MachineRecipes.requirement(recipeAt(i))));
         }
         dropdown = new SteampunkDropdown(leftPos + 8, topPos + 19, 16, imageWidth - 16,
                 width, height, opts, cur, target -> {
                     dropdown = null;
                     SteampunkDropdown.sendCycleClicks(minecraft, menu.containerId,
-                            JuicerMenu.BUTTON_CYCLE_RECIPE, cur, target, JuicerBlockEntity.RECIPE_COUNT);
+                            JuicerMenu.BUTTON_CYCLE_RECIPE, cur, target, recipeCount());
                 });
     }
 
@@ -109,10 +118,12 @@ public class JuicerScreen extends AbstractContainerScreen<JuicerMenu> {
             SteampunkUi.drawSlot(graphics, x + slot.x - 1, y + slot.y - 1);
         }
 
-        var r = JuicerBlockEntity.recipeFor(currentRecipe());
-        drawGhost(graphics, 0, new ItemStack(r.itemA(), r.countA()), x + JuicerMenu.SLOT_A_X, y + JuicerMenu.SLOTS_Y);
-        if (r.itemB() != null) {
-            drawGhost(graphics, 1, new ItemStack(r.itemB(), r.countB()), x + JuicerMenu.SLOT_B_X, y + JuicerMenu.SLOTS_Y);
+        var r = recipeAt(currentRecipe());
+        if (r != null) {
+            drawGhost(graphics, 0, MachineRecipes.display(r.ingredient(0)), x + JuicerMenu.SLOT_A_X, y + JuicerMenu.SLOTS_Y);
+            if (r.ingredient(1) != null) {
+                drawGhost(graphics, 1, MachineRecipes.display(r.ingredient(1)), x + JuicerMenu.SLOT_B_X, y + JuicerMenu.SLOTS_Y);
+            }
         }
 
         int progress = menu.getData(JuicerBlockEntity.DATA_PROGRESS);

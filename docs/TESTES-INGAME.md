@@ -1191,6 +1191,15 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 
 **Observação:**
 
+### DEV.3 Processos das estruturas no editor
+- No editor de receitas, as 7 abas novas (só com ícone) são: Suqueira, Decantador, Eletrificador, Cultivador de Cérebros, Processador de Madeira, Farm Aquática e Armadilha. Passe o mouse para ver o nome.
+- **Alterar:** no Eletrificador, abra "Diamante" e mude a energia para 100. Salve e eletrifique 4 carvões: deve gastar bem menos RF. Depois clique em **Restaurar**.
+- **Nova:** na Suqueira, crie uma receita (ex.: 4 melancias → 1.000 mB de suco; clique no balde da saída para escolher o líquido). Abra a Suqueira: o processo novo aparece na lista.
+- **Sorteio:** na Farm Aquática, aumente o peso do Coração do Mar e veja se ele sai mais vezes.
+- **Telas e JEI:** as listas de processos da Suqueira, Decantador e Cultivador e as receitas no JEI agora vêm dos dados (o nome do processo é o produto).
+
+**Observação:**
+
 ## Golems dentro das estruturas (31/12)
 
 ### D.1 Corredor dentro da roda do Gerador

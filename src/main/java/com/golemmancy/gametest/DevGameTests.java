@@ -129,6 +129,56 @@ public class DevGameTests {
     }
 
     /**
+     * Processo de estrutura criado pelo editor vale na estrutura: um Eletrificador passa a aceitar ouro e, ao
+     * apagar o processo, volta ao que era.
+     */
+    @GameTest(template = SMALL, batch = "dev_tools_machine", timeoutTicks = 1200)
+    public static void devRecipeEditorMachineProcessWorks(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var level = helper.getLevel();
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(DevRecipes.NAMESPACE, "teste_eletrificar_ouro");
+        ItemStack gold = new ItemStack(Items.GOLD_INGOT);
+        helper.assertTrue(com.golemmancy.structure.electrifier.ElectrifierBlockEntity.findRecipe(level, gold) == null,
+                "o ouro já tinha processo no Eletrificador");
+        List<String> errors = new ArrayList<>();
+        AtomicBoolean done = new AtomicBoolean();
+        JsonObject made = new JsonObject();
+        made.addProperty("type", "golemmancy:electrifying");
+        JsonArray ings = new JsonArray();
+        JsonObject ing = new JsonObject();
+        ing.addProperty("item", "minecraft:gold_ingot");
+        ing.addProperty("count", 2);
+        ings.add(ing);
+        made.add("ingredients", ings);
+        JsonObject res = new JsonObject();
+        res.addProperty("id", "minecraft:diamond");
+        res.addProperty("count", 3);
+        made.add("result", res);
+        made.addProperty("energy", 1234);
+        DevRecipes.save(server, id.toString(), made.toString(), m1 -> {
+            var r = com.golemmancy.structure.electrifier.ElectrifierBlockEntity.findRecipe(level, gold);
+            if (r == null) {
+                errors.add("processo novo não chegou ao Eletrificador: " + m1.getString());
+            } else {
+                if (r.energy() != 1234) errors.add("energia errada: " + r.energy());
+                if (r.ingredient(0).count() != 2) errors.add("quantidade de entrada errada");
+                if (!r.result().is(Items.DIAMOND) || r.result().getCount() != 3) errors.add("resultado errado: " + r.result());
+            }
+            DevRecipes.restore(server, id.toString(), m2 -> {
+                if (com.golemmancy.structure.electrifier.ElectrifierBlockEntity.findRecipe(level, gold) != null) {
+                    errors.add("processo apagado continua no Eletrificador");
+                }
+                done.set(true);
+            });
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(done.get(), "editor ainda trabalhando");
+            helper.assertTrue(errors.isEmpty(), String.join("; ", errors));
+            Golemmancy.LOGGER.info("[teste] editor criou um processo de Eletrificador, a estrutura usou e depois esqueceu");
+        });
+    }
+
+    /**
      * O editor lê e remonta todas as receitas do mod sem estragar nenhuma: cada uma, depois de passar pelo editor,
      * ainda é aceita pelo leitor de receitas do Minecraft e dá o mesmo resultado.
      */
@@ -137,6 +187,7 @@ public class DevGameTests {
         var server = helper.getLevel().getServer();
         var ops = RegistryOps.create(JsonOps.INSTANCE, server.registryAccess());
         int checked = 0;
+        int machines = 0;
         List<String> errors = new ArrayList<>();
         for (RecipeHolder<?> holder : server.getRecipeManager().getRecipes()) {
             if (!holder.id().getNamespace().equals(Golemmancy.MODID)) continue;
@@ -160,11 +211,19 @@ public class DevGameTests {
             if (!ItemStack.isSameItemSameComponents(a, b) || a.getCount() != b.getCount()) {
                 errors.add(holder.id() + ": resultado mudou");
             }
+            // Processos das estruturas: tudo tem de voltar igual (líquidos, chances, pesos, modos).
+            if (holder.value() instanceof com.golemmancy.structure.MachineRecipe) {
+                JsonElement again = Recipe.CODEC.encodeStart(ops, decoded).result().orElse(null);
+                if (!json.equals(again)) errors.add(holder.id() + ": processo mudou (" + again + ")");
+                machines++;
+            }
             checked++;
         }
         helper.assertTrue(errors.isEmpty(), String.join("; ", errors.subList(0, Math.min(5, errors.size()))));
         helper.assertTrue(checked > 150, "poucas receitas conferidas: " + checked);
-        Golemmancy.LOGGER.info("[teste] editor de receitas leu e remontou {} receitas do mod sem erro", checked);
+        helper.assertTrue(machines >= 70, "poucos processos de estrutura conferidos: " + machines);
+        Golemmancy.LOGGER.info("[teste] editor de receitas leu e remontou {} receitas do mod sem erro ({} processos de estrutura)",
+                checked, machines);
         helper.succeed();
     }
 

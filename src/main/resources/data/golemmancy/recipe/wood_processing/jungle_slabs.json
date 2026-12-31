@@ -1,0 +1,13 @@
+{
+  "type": "golemmancy:wood_processing",
+  "ingredients": [
+    {
+      "item": "minecraft:jungle_log"
+    }
+  ],
+  "mode": "slabs",
+  "result": {
+    "id": "minecraft:jungle_slab",
+    "count": 12
+  }
+}

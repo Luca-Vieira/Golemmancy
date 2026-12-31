@@ -1,0 +1,13 @@
+{
+  "type": "golemmancy:wood_processing",
+  "ingredients": [
+    {
+      "item": "minecraft:oak_log"
+    }
+  ],
+  "mode": "slabs",
+  "result": {
+    "id": "minecraft:oak_slab",
+    "count": 12
+  }
+}

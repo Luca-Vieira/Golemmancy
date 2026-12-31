@@ -1,0 +1,10 @@
+{
+  "type": "golemmancy:trap_loot",
+  "mode": "end",
+  "result": {
+    "id": "minecraft:slime_ball",
+    "count": 4
+  },
+  "weight": 25,
+  "min": 2
+}

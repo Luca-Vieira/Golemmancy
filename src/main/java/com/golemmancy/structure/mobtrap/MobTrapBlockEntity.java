@@ -1,5 +1,7 @@
 package com.golemmancy.structure.mobtrap;
 
+import com.golemmancy.structure.MachineRecipe;
+import com.golemmancy.structure.MachineRecipes;
 import javax.annotation.Nullable;
 
 import com.golemmancy.entity.BaseGolem;
@@ -21,9 +23,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
@@ -59,29 +59,6 @@ public class MobTrapBlockEntity extends StationControllerBlockEntity implements 
     public static final int DATA_UPGRADES = 4;
     public static final int DATA_COUNT = 5;
 
-    private record Drop(Item item, int weight, int min, int max) {}
-
-    private static final Drop[] OVERWORLD_DROPS = {
-            new Drop(Items.ROTTEN_FLESH, 24, 2, 4),
-            new Drop(Items.BONE, 22, 1, 3),
-            new Drop(Items.ARROW, 14, 2, 4),
-            new Drop(Items.STRING, 16, 1, 3),
-            new Drop(Items.GUNPOWDER, 14, 1, 2),
-            new Drop(Items.SPIDER_EYE, 10, 1, 2)
-    };
-    private static final Drop[] NETHER_DROPS = {
-            new Drop(Items.BLAZE_ROD, 28, 1, 2),
-            new Drop(Items.MAGMA_CREAM, 24, 1, 2),
-            new Drop(Items.GOLD_NUGGET, 22, 3, 6),
-            new Drop(Items.COAL, 16, 1, 3),
-            new Drop(Items.GHAST_TEAR, 10, 1, 1)
-    };
-    private static final Drop[] END_DROPS = {
-            new Drop(Items.ENDER_PEARL, 35, 1, 2),
-            new Drop(Items.SLIME_BALL, 25, 2, 4),
-            new Drop(Items.PHANTOM_MEMBRANE, 22, 1, 2),
-            new Drop(Items.SHULKER_SHELL, 18, 1, 1)
-    };
 
     private final ItemStackHandler outputs = new ItemStackHandler(OUTPUT_SLOTS) {
         @Override
@@ -206,22 +183,18 @@ public class MobTrapBlockEntity extends StationControllerBlockEntity implements 
         return StationStatus.WORKING;
     }
 
+    /** Sorteia um saque do modo atual pelos pesos (dos dados: {@code data/golemmancy/recipe/trap_loot/}). */
     private ItemStack rollDrop(RandomSource random, int mode) {
-        Drop[] table = switch (mode) {
-            case MODE_NETHER -> NETHER_DROPS;
-            case MODE_END -> END_DROPS;
-            default -> OVERWORLD_DROPS;
+        String key = switch (mode) {
+            case MODE_NETHER -> "nether";
+            case MODE_END -> "end";
+            default -> "overworld";
         };
-        int roll = random.nextInt(100);
-        int acc = 0;
-        for (Drop d : table) {
-            acc += d.weight();
-            if (roll < acc) {
-                int qty = d.min() + random.nextInt(d.max() - d.min() + 1);
-                return new ItemStack(d.item(), qty);
-            }
+        java.util.List<MachineRecipe> table = new java.util.ArrayList<>();
+        for (MachineRecipe r : MachineRecipes.of(level, MachineRecipe.Kind.TRAP_LOOT)) {
+            if (r.mode().equals(key)) table.add(r);
         }
-        return new ItemStack(table[0].item(), table[0].min());
+        return MachineRecipes.roll(table, random);
     }
 
     private boolean isCompletelyFull() {

@@ -1,0 +1,10 @@
+{
+  "type": "golemmancy:trap_loot",
+  "mode": "nether",
+  "result": {
+    "id": "minecraft:gold_nugget",
+    "count": 6
+  },
+  "weight": 22,
+  "min": 3
+}

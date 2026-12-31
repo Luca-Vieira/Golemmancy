@@ -1,0 +1,9 @@
+{
+  "type": "golemmancy:trap_loot",
+  "mode": "nether",
+  "result": {
+    "id": "minecraft:magma_cream",
+    "count": 2
+  },
+  "weight": 24
+}

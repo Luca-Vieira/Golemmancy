@@ -37,5 +37,21 @@ public final class ModRecipes {
     public static final DeferredHolder<RecipeSerializer<?>, MiningRecipe.Serializer> MINING_SERIALIZER =
             RECIPE_SERIALIZERS.register("mining", MiningRecipe.Serializer::new);
 
+    /** Processos das estruturas (Suqueira, Decantador, Eletrificador...), um tipo de receita por estrutura. */
+    public static final java.util.Map<com.golemmancy.structure.MachineRecipe.Kind,
+            DeferredHolder<RecipeType<?>, RecipeType<com.golemmancy.structure.MachineRecipe>>> MACHINE_TYPES =
+            new java.util.EnumMap<>(com.golemmancy.structure.MachineRecipe.Kind.class);
+    public static final java.util.Map<com.golemmancy.structure.MachineRecipe.Kind,
+            DeferredHolder<RecipeSerializer<?>, com.golemmancy.structure.MachineRecipe.Serializer>> MACHINE_SERIALIZERS =
+            new java.util.EnumMap<>(com.golemmancy.structure.MachineRecipe.Kind.class);
+
+    static {
+        for (var kind : com.golemmancy.structure.MachineRecipe.Kind.values()) {
+            MACHINE_TYPES.put(kind, RECIPE_TYPES.register(kind.id, () -> RecipeType.simple(Golemmancy.id(kind.id))));
+            MACHINE_SERIALIZERS.put(kind, RECIPE_SERIALIZERS.register(kind.id,
+                    () -> new com.golemmancy.structure.MachineRecipe.Serializer(kind)));
+        }
+    }
+
     private ModRecipes() {}
 }

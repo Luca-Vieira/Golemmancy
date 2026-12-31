@@ -796,7 +796,8 @@ Cada linha mostra **quem faz o quê**. As setas (→) são transporte feito por 
     - Fornalha: tempo e experiência;
     - Mesa Avançada: tempo, líquido (clique no balde para trocar entre suco, água e lava) e mB, energia (RF) e pesquisa exigida;
     - Montadora: tempo;
-    - Mineradoras: qual mineradora e peso do sorteio.
+    - Mineradoras: qual mineradora e peso do sorteio;
+    - **processos das estruturas** (uma aba cada, só com ícone; o nome aparece ao passar o mouse): Suqueira (entradas, líquido que entra e líquido que sai), Decantador (entradas, líquido e resultado), Eletrificador (entrada, resultado e RF), Cultivador de Cérebros (3 entradas, suco, RF e tempo), Processador de Madeira (tronco, resultado, bônus com chance e modo), Farm Aquática e Armadilha (resultado, peso do sorteio, quantidade mínima e máxima; a Armadilha também tem o modo Overworld, Nether ou End).
   - **À direita:** todos os itens do jogo (os do mod primeiro), com busca.
   - **Como montar:** clique num espaço para marcá-lo e depois num item à direita. **Shift + clique** no item usa a etiqueta dele (ex.: qualquer tábua), marcada com **#**. Botão direito limpa o espaço; a roda do mouse muda a quantidade.
   - **Salvar** confere a receita com o próprio leitor do Minecraft (uma receita estragada é recusada com o motivo), grava e recarrega: vale na hora.
@@ -804,5 +805,9 @@ Cada linha mostra **quem faz o quê**. As setas (→) são transporte feito por 
 - **Arquivos (valem para todos os mundos, dá para editar à mão):**
   - valores: `config/golemmancy/values.json`, só o que mudou (`"golem.straw_golem.carry": 6`). Depois de editar à mão, `/golemmancy dev reload` relê o arquivo;
   - receitas: `config/golemmancy/datapack/`, um pacote de dados sempre ligado, por cima do mod. Receita alterada ou desativada fica no mesmo caminho da original (`data/golemmancy/recipe/...`); a desativada leva a condição `neoforge:false`. Receita nova fica em `data/golemmancy_dev/recipe/<nome>.json`. Restaurar apaga o arquivo.
-- 💡 Próximos passos possíveis: números das peças, processos das máquinas que ainda estão no código (Espremedor, Decantador, Fornão) no editor, custo das pesquisas.
+- **Processos das estruturas em dados (31/12/2026, regra do autor: nada de processo fixo no código).** Os processos da Suqueira, Decantador, Eletrificador, Cultivador de Cérebros, Processador de Madeira, Farm Aquática e Armadilha são receitas JSON em `data/golemmancy/recipe/<tipo>/` (`juicing`, `decanting`, `electrifying`, `brain_cultivation`, `wood_processing`, `aquatic_catch`, `trap_loot`). Os números padrão são os mesmos de antes.
+  - Um datapack (ou o editor) pode mudar, desligar ou criar processos; a tela da estrutura, o JEI e o editor mostram o que está nos dados.
+  - A ordem dos processos na tela segue o nome do arquivo (os do mod começam com número). No Processador de Madeira vale o primeiro processo do modo que aceita o tronco: os de uma madeira específica vêm antes dos de "qualquer tronco".
+  - O Fornão usa as receitas de fornalha do Minecraft (aba Fornalha).
+- 💡 Próximos passos possíveis: números das peças e custo das pesquisas em dados.
 

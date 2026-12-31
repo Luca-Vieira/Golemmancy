@@ -1,5 +1,7 @@
 package com.golemmancy.structure.brain;
 
+import com.golemmancy.structure.MachineRecipe;
+import com.golemmancy.structure.MachineRecipes;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -23,7 +25,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
@@ -189,14 +190,16 @@ public class BrainCultivatorBlockEntity extends StationControllerBlockEntity imp
         return mode;
     }
 
+    /** {@code mode} é o número do processo escolhido (0 = o primeiro, o cérebro simples). */
     public void setMode(int mode) {
-        this.mode = mode == MODE_ADVANCED ? MODE_ADVANCED : MODE_SIMPLE;
+        int count = MachineRecipes.count(level, MachineRecipe.Kind.BRAIN_CULTIVATION);
+        this.mode = count == 0 ? 0 : Math.floorMod(mode, count);
         this.progress = 0;
         setChanged();
     }
 
     public void toggleMode() {
-        setMode(mode == MODE_SIMPLE ? MODE_ADVANCED : MODE_SIMPLE);
+        setMode(mode + 1);
     }
 
     public boolean isNearResearchBench() {
@@ -218,31 +221,32 @@ public class BrainCultivatorBlockEntity extends StationControllerBlockEntity imp
         }
 
         pourBucket();
-        boolean adv = mode == MODE_ADVANCED;
-        if (!hasRequiredItems(adv)) {
+        MachineRecipe r = recipe();
+        if (r == null || !hasRequiredItems(r)) {
             progress = 0;
             setLit(false);
             return StationStatus.NO_INPUT;
         }
-        int juiceNeeded = adv ? ADVANCED_JUICE_MB : SIMPLE_JUICE_MB;
+        int juiceNeeded = r.fluid().getAmount();
         if (availableJuice() < juiceNeeded) {
             setLit(false);
             return StationStatus.NO_FLUID;
         }
-        if (adv) {
+        boolean needsEnergy = r.energy() > 0;
+        if (needsEnergy) {
             if (!hasUpgrade(StructureUpgradeBlock.Kind.ENERGY)) {
                 progress = 0;
                 setLit(false);
                 return StationStatus.MISSING_UPGRADE;
             }
-            if (!hasUpgradeEnergy(ADVANCED_RF)) {
+            if (!hasUpgradeEnergy(r.energy())) {
                 setLit(false);
                 return StationStatus.NO_ENERGY;
             }
         }
 
-        ItemStack result = new ItemStack(adv ? ModItems.ADVANCED_BRAIN.get() : ModItems.SIMPLE_BRAIN.get());
-        if (!ItemHandlerHelper.insertItemStacked(outputs, result.copy(), true).isEmpty()) {
+        ItemStack result = r.result().copy();
+        if (result.isEmpty() || !ItemHandlerHelper.insertItemStacked(outputs, result.copy(), true).isEmpty()) {
             setLit(false);
             return StationStatus.OUTPUT_FULL;
         }
@@ -254,14 +258,14 @@ public class BrainCultivatorBlockEntity extends StationControllerBlockEntity imp
 
         float speed = (op == null ? 1.0F : op.getStationSpeedMultiplier()) * getUpgradeSpeedMultiplier();
         if (nearResearchBench) speed *= 1.5F;
-        workTotal = Math.max(1, Math.round((adv ? ADVANCED_TICKS : SIMPLE_TICKS) / speed));
+        workTotal = Math.max(1, Math.round(Math.max(1, r.ticks()) / speed));
         setLit(true);
 
         if (++progress >= workTotal) {
             progress = 0;
-            consumeRequiredItems(adv);
+            consumeRequiredItems(r);
             consumeJuice(juiceNeeded);
-            if (adv) consumeUpgradeEnergy(ADVANCED_RF);
+            if (needsEnergy) consumeUpgradeEnergy(r.energy());
             ItemHandlerHelper.insertItemStacked(outputs, result, false);
             setChanged();
         }
@@ -321,41 +325,37 @@ public class BrainCultivatorBlockEntity extends StationControllerBlockEntity imp
         nearResearchBench = false;
     }
 
-    private boolean hasRequiredItems(boolean adv) {
-        if (!adv) {
-            return countItem(Items.PAPER) >= 4 && countItem(Items.REDSTONE) >= 4 && countItem(Items.GOLD_INGOT) >= 2;
+    private boolean hasRequiredItems(MachineRecipe r) {
+        for (var ing : r.ingredients()) {
+            if (countItem(ing.ingredient()) < ing.count()) return false;
         }
-        return countItem(ModItems.SIMPLE_BRAIN.get()) >= 1
-                && countItem(Items.DIAMOND) >= 2
-                && countItem(Items.GLOWSTONE_DUST) >= 4;
+        return true;
     }
 
-    private void consumeRequiredItems(boolean adv) {
-        if (!adv) {
-            takeItem(Items.PAPER, 4);
-            takeItem(Items.REDSTONE, 4);
-            takeItem(Items.GOLD_INGOT, 2);
-        } else {
-            takeItem(ModItems.SIMPLE_BRAIN.get(), 1);
-            takeItem(Items.DIAMOND, 2);
-            takeItem(Items.GLOWSTONE_DUST, 4);
-        }
+    private void consumeRequiredItems(MachineRecipe r) {
+        for (var ing : r.ingredients()) takeItem(ing.ingredient(), ing.count());
     }
 
-    private int countItem(Item item) {
+    /** Processo escolhido (dos dados: {@code data/golemmancy/recipe/brain_cultivation/}). */
+    @Nullable
+    public MachineRecipe recipe() {
+        return MachineRecipes.at(level, MachineRecipe.Kind.BRAIN_CULTIVATION, mode);
+    }
+
+    private int countItem(net.minecraft.world.item.crafting.Ingredient item) {
         int total = 0;
         for (int i = INPUT_START; i < INPUT_START + INPUT_COUNT; i++) {
             ItemStack s = items.getStackInSlot(i);
-            if (!s.isEmpty() && s.is(item)) total += s.getCount();
+            if (!s.isEmpty() && item.test(s)) total += s.getCount();
         }
         return total;
     }
 
-    private void takeItem(Item item, int count) {
+    private void takeItem(net.minecraft.world.item.crafting.Ingredient item, int count) {
         int rem = count;
         for (int i = INPUT_START; i < INPUT_START + INPUT_COUNT && rem > 0; i++) {
             ItemStack s = items.getStackInSlot(i);
-            if (s.isEmpty() || !s.is(item)) continue;
+            if (s.isEmpty() || !item.test(s)) continue;
             int take = Math.min(rem, s.getCount());
             items.extractItem(i, take, false);
             rem -= take;
@@ -402,7 +402,7 @@ public class BrainCultivatorBlockEntity extends StationControllerBlockEntity imp
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         if (tag.contains("Items")) items.deserializeNBT(registries, tag.getCompound("Items"));
-        mode = tag.getInt("Mode") == MODE_ADVANCED ? MODE_ADVANCED : MODE_SIMPLE;
+        mode = Math.max(0, tag.getInt("Mode"));
         progress = tag.getInt("Progress");
         if (tag.contains("Tank")) tank.readFromNBT(registries, tag.getCompound("Tank"));
     }
@@ -436,14 +436,12 @@ public class BrainCultivatorBlockEntity extends StationControllerBlockEntity imp
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             if (slot == BUCKET_IN_SLOT) return stack.is(ModItems.JUICE_BUCKET.get());
-            if (mode == MODE_SIMPLE) {
-                return (slot == 0 && stack.is(Items.PAPER))
-                        || (slot == 1 && stack.is(Items.REDSTONE))
-                        || (slot == 2 && stack.is(Items.GOLD_INGOT));
+            if (slot >= INPUT_START && slot < INPUT_START + INPUT_COUNT) {
+                MachineRecipe r = recipe();
+                var ing = r == null ? null : r.ingredient(slot - INPUT_START);
+                return ing != null && ing.ingredient().test(stack);
             }
-            return (slot == 0 && stack.is(ModItems.SIMPLE_BRAIN.get()))
-                    || (slot == 1 && stack.is(Items.DIAMOND))
-                    || (slot == 2 && stack.is(Items.GLOWSTONE_DUST));
+            return false;
         }
     }
 }

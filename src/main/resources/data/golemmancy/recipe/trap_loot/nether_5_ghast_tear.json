@@ -1,0 +1,8 @@
+{
+  "type": "golemmancy:trap_loot",
+  "mode": "nether",
+  "result": {
+    "id": "minecraft:ghast_tear"
+  },
+  "weight": 10
+}

@@ -1,0 +1,17 @@
+{
+  "type": "golemmancy:wood_processing",
+  "ingredients": [
+    {
+      "item": "minecraft:spruce_log"
+    }
+  ],
+  "mode": "planks",
+  "result": {
+    "id": "minecraft:spruce_planks",
+    "count": 6
+  },
+  "bonus": {
+    "id": "minecraft:paper"
+  },
+  "bonus_chance": 0.25
+}

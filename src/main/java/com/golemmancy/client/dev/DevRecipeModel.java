@@ -3,6 +3,7 @@ package com.golemmancy.client.dev;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.golemmancy.structure.MachineRecipe;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -31,24 +32,56 @@ public final class DevRecipeModel {
         SMELTING("smelting", Items.FURNACE, 1, false),
         ADVANCED("advanced", com.golemmancy.registry.ModItems.ADVANCED_TABLE, 4, true),
         ASSEMBLY("assembly", com.golemmancy.registry.ModItems.GOLEM_ASSEMBLER, 4, true),
-        MINING("mining", com.golemmancy.registry.ModItems.BASIC_MINER, 0, false);
+        MINING("mining", com.golemmancy.registry.ModItems.BASIC_MINER, 0, false),
+        // Processos das estruturas (MachineRecipe): o que cada uma usa.
+        JUICING("juicing", com.golemmancy.registry.ModBlocks.JUICER, 2, true, MachineRecipe.Kind.JUICING,
+                FLUID_IN | FLUID_OUT),
+        DECANTING("decanting", com.golemmancy.registry.ModBlocks.DECANTER, 2, true, MachineRecipe.Kind.DECANTING,
+                FLUID_IN | RESULT),
+        ELECTRIFYING("electrifying", com.golemmancy.registry.ModBlocks.ELECTRIFIER, 1, true,
+                MachineRecipe.Kind.ELECTRIFYING, RESULT | ENERGY),
+        BRAIN("brain", com.golemmancy.registry.ModBlocks.BRAIN_CULTIVATOR, 3, true,
+                MachineRecipe.Kind.BRAIN_CULTIVATION, FLUID_IN | RESULT | ENERGY | TICKS),
+        WOOD("wood", com.golemmancy.registry.ModBlocks.WOOD_PROCESSOR, 1, true, MachineRecipe.Kind.WOOD_PROCESSING,
+                RESULT | BONUS | MODE, "planks", "sticks", "stripped", "slabs"),
+        AQUATIC("aquatic", com.golemmancy.registry.ModBlocks.AQUATIC_FARM, 0, false, MachineRecipe.Kind.AQUATIC_CATCH,
+                RESULT | WEIGHT),
+        TRAP("trap", com.golemmancy.registry.ModBlocks.MOB_TRAP, 0, false, MachineRecipe.Kind.TRAP_LOOT,
+                RESULT | WEIGHT | MODE, "overworld", "nether", "end");
 
         final String key;
         private final Object icon;
         final int inputs;
         /** Entradas com quantidade (cada espaço pode pedir 4 ferros, por exemplo). */
         final boolean counted;
+        /** Processo de estrutura que esta aba edita ({@code null} nas abas de receitas comuns). */
+        @Nullable final MachineRecipe.Kind kind;
+        final int flags;
+        final String[] modes;
 
         Tab(String key, Object icon, int inputs, boolean counted) {
+            this(key, icon, inputs, counted, null, 0);
+        }
+
+        Tab(String key, Object icon, int inputs, boolean counted, @Nullable MachineRecipe.Kind kind, int flags,
+            String... modes) {
             this.key = key;
             this.icon = icon;
             this.inputs = inputs;
             this.counted = counted;
+            this.kind = kind;
+            this.flags = flags;
+            this.modes = modes;
+        }
+
+        boolean has(int flag) {
+            return (flags & flag) != 0;
         }
 
         ItemStack icon() {
             if (icon instanceof Item item) return new ItemStack(item);
             if (icon instanceof net.neoforged.neoforge.registries.DeferredItem<?> d) return new ItemStack(d.get());
+            if (icon instanceof net.neoforged.neoforge.registries.DeferredBlock<?> b) return new ItemStack(b.get());
             return ItemStack.EMPTY;
         }
 
@@ -64,10 +97,24 @@ public final class DevRecipeModel {
                 case "golemmancy:advanced_crafting" -> ADVANCED;
                 case "golemmancy:golem_assembly" -> ASSEMBLY;
                 case "golemmancy:mining" -> MINING;
-                default -> null;
+                default -> {
+                    for (Tab t : values()) {
+                        if (t.kind != null && type.equals("golemmancy:" + t.kind.id)) yield t;
+                    }
+                    yield null;
+                }
             };
         }
     }
+
+    static final int FLUID_IN = 1;
+    static final int FLUID_OUT = 2;
+    static final int RESULT = 4;
+    static final int BONUS = 8;
+    static final int ENERGY = 16;
+    static final int TICKS = 32;
+    static final int WEIGHT = 64;
+    static final int MODE = 128;
 
     /** Um espaço: item, etiqueta (#planks) ou um ingrediente que o editor não entende (passa intacto). */
     static final class Ing {
@@ -167,6 +214,13 @@ public final class DevRecipeModel {
     int weight = 10;
     int cookTime = 200;
     float xp = 0.1F;
+    // Processos das estruturas.
+    String fluidOut = "";
+    int fluidOutAmount;
+    Ing bonus = new Ing();
+    int bonusChance = 100;
+    int min = 1;
+    String mode = "";
     /** O JSON original: campos que o editor não mexe voltam daqui. */
     JsonObject extra = new JsonObject();
 
@@ -178,7 +232,8 @@ public final class DevRecipeModel {
         DevRecipeModel m = new DevRecipeModel();
         m.tab = tab;
         m.status = "draft";
-        m.ticks = tab == Tab.ASSEMBLY ? 100 : 60;
+        m.ticks = tab == Tab.ASSEMBLY ? 100 : tab == Tab.BRAIN ? 120 : 60;
+        if (tab.modes.length > 0) m.mode = tab.modes[0];
         return m;
     }
 
@@ -199,6 +254,12 @@ public final class DevRecipeModel {
         c.weight = weight;
         c.cookTime = cookTime;
         c.xp = xp;
+        c.fluidOut = fluidOut;
+        c.fluidOutAmount = fluidOutAmount;
+        c.bonus = bonus.copy();
+        c.bonusChance = bonusChance;
+        c.min = min;
+        c.mode = mode;
         c.extra = extra.deepCopy();
         return c;
     }
@@ -210,11 +271,18 @@ public final class DevRecipeModel {
     Component name() {
         ItemStack s = out.stacks().isEmpty() ? ItemStack.EMPTY : out.stacks().getFirst();
         Component base = s.isEmpty() ? Component.literal(id.isEmpty() ? "?" : id) : s.getHoverName();
+        if (s.isEmpty() && !fluidOut.isEmpty()) {
+            base = Component.literal(fluidOutAmount + " mB ").append(fluidName(fluidOut));
+        }
+        if (tab.has(MODE)) {
+            return Component.empty().append(out.count > 1 && tab != Tab.TRAP ? Component.literal(out.count + "× ").append(base) : base)
+                    .append(" (").append(Component.translatable("golemmancy.dev.recipe.mode_short." + mode)).append(")");
+        }
         if (tab == Tab.MINING) {
             return Component.empty().append(base).append(" · ")
                     .append(Component.translatable("golemmancy.dev.recipe.tier." + tier));
         }
-        if (out.count > 1 && tab != Tab.MINING) return Component.literal(out.count + "× ").append(base);
+        if (out.count > 1 && tab != Tab.MINING && !tab.has(WEIGHT)) return Component.literal(out.count + "× ").append(base);
         return base;
     }
 
@@ -272,7 +340,34 @@ public final class DevRecipeModel {
                     m.tier = json.has("tier") ? json.get("tier").getAsString() : "basic";
                     m.weight = json.has("weight") ? json.get("weight").getAsInt() : 10;
                 }
-                default -> { }
+                default -> {
+                    // Processo de estrutura (MachineRecipe).
+                    if (json.has("ingredients")) {
+                        JsonArray ings = json.getAsJsonArray("ingredients");
+                        for (int i = 0; i < Math.min(3, ings.size()); i++) m.in[i] = ingOf(ings.get(i), true);
+                    }
+                    if (json.has("fluid") && json.get("fluid").isJsonObject()) {
+                        JsonObject f = json.getAsJsonObject("fluid");
+                        m.fluid = f.has("id") ? f.get("id").getAsString() : "";
+                        m.fluidAmount = f.has("amount") ? f.get("amount").getAsInt() : 0;
+                    }
+                    if (json.has("fluid_result") && json.get("fluid_result").isJsonObject()) {
+                        JsonObject f = json.getAsJsonObject("fluid_result");
+                        m.fluidOut = f.has("id") ? f.get("id").getAsString() : "";
+                        m.fluidOutAmount = f.has("amount") ? f.get("amount").getAsInt() : 0;
+                    }
+                    if (json.has("bonus") && json.get("bonus").isJsonObject()) {
+                        JsonObject b = json.getAsJsonObject("bonus");
+                        m.bonus.item = b.has("id") ? b.get("id").getAsString() : "";
+                        m.bonus.count = b.has("count") ? b.get("count").getAsInt() : 1;
+                    }
+                    m.bonusChance = json.has("bonus_chance") ? Math.round(json.get("bonus_chance").getAsFloat() * 100) : 100;
+                    m.energy = json.has("energy") ? json.get("energy").getAsInt() : 0;
+                    m.ticks = json.has("ticks") ? json.get("ticks").getAsInt() : 0;
+                    m.weight = json.has("weight") ? json.get("weight").getAsInt() : 1;
+                    m.min = json.has("min") ? json.get("min").getAsInt() : 1;
+                    m.mode = json.has("mode") ? json.get("mode").getAsString() : "";
+                }
             }
             JsonElement res = json.get("result");
             if (res != null && res.isJsonObject()) {
@@ -315,6 +410,7 @@ public final class DevRecipeModel {
     /** Monta a receita; {@code null} se faltar entrada ou resultado (a mensagem explica). */
     @Nullable
     public JsonObject toJson() {
+        if (tab.kind != null) return processJson();
         if (out.item.isEmpty()) return null;
         JsonObject json = extra.deepCopy();
         for (String k : new String[]{"pattern", "key", "ingredients", "ingredient", "result", "ticks", "energy",
@@ -372,6 +468,64 @@ public final class DevRecipeModel {
         if (out.count > 1) res.addProperty("count", out.count);
         json.add("result", res);
         return json;
+    }
+
+    /** Processo de estrutura: só os campos que a aba usa. */
+    @Nullable
+    private JsonObject processJson() {
+        JsonObject json = extra.deepCopy();
+        for (String k : new String[]{"ingredients", "fluid", "result", "fluid_result", "bonus", "bonus_chance",
+                "energy", "ticks", "weight", "min", "mode"}) {
+            json.remove(k);
+        }
+        json.addProperty("type", "golemmancy:" + tab.kind.id);
+        if (tab.inputs > 0) {
+            JsonArray ings = new JsonArray();
+            for (int i = 0; i < tab.inputs; i++) if (!in[i].isEmpty()) ings.add(ingJson(in[i], true));
+            if (ings.isEmpty()) return null;
+            json.add("ingredients", ings);
+        }
+        if (tab.has(FLUID_IN) && !fluid.isEmpty() && fluidAmount > 0) json.add("fluid", fluidJson(fluid, fluidAmount));
+        if (tab.has(FLUID_OUT)) {
+            if (fluidOut.isEmpty() || fluidOutAmount <= 0) return null;
+            json.add("fluid_result", fluidJson(fluidOut, fluidOutAmount));
+        }
+        if (tab.has(RESULT)) {
+            if (out.item.isEmpty()) return null;
+            JsonObject res = new JsonObject();
+            res.addProperty("id", out.item);
+            if (out.count > 1) res.addProperty("count", out.count);
+            json.add("result", res);
+        }
+        if (tab.has(BONUS) && !bonus.item.isEmpty()) {
+            JsonObject b = new JsonObject();
+            b.addProperty("id", bonus.item);
+            if (bonus.count > 1) b.addProperty("count", bonus.count);
+            json.add("bonus", b);
+            if (bonusChance < 100) json.addProperty("bonus_chance", Math.max(0, bonusChance) / 100F);
+        }
+        if (tab.has(ENERGY) && energy > 0) json.addProperty("energy", energy);
+        if (tab.has(TICKS) && ticks > 0) json.addProperty("ticks", ticks);
+        if (tab.has(WEIGHT)) {
+            json.addProperty("weight", Math.max(1, weight));
+            if (min != 1) json.addProperty("min", Math.max(1, min));
+        }
+        if (tab.has(MODE) && !mode.isEmpty()) json.addProperty("mode", mode);
+        return json;
+    }
+
+    private static JsonObject fluidJson(String id, int amount) {
+        JsonObject f = new JsonObject();
+        f.addProperty("id", id);
+        f.addProperty("amount", amount);
+        return f;
+    }
+
+    static Component fluidName(String id) {
+        ResourceLocation rl = ResourceLocation.tryParse(id);
+        if (rl == null) return Component.literal(id);
+        var fluid = BuiltInRegistries.FLUID.get(rl);
+        return fluid.getFluidType().getDescription();
     }
 
     private boolean shapedInto(JsonObject json) {

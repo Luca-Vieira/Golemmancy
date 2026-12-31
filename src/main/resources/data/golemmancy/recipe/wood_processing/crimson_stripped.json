@@ -1,0 +1,15 @@
+{
+  "type": "golemmancy:wood_processing",
+  "ingredients": [
+    {
+      "item": "minecraft:crimson_stem"
+    }
+  ],
+  "mode": "stripped",
+  "result": {
+    "id": "minecraft:stripped_crimson_stem"
+  },
+  "bonus": {
+    "id": "minecraft:stick"
+  }
+}

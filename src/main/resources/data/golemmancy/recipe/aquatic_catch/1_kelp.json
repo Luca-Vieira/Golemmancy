@@ -1,0 +1,9 @@
+{
+  "type": "golemmancy:aquatic_catch",
+  "result": {
+    "id": "minecraft:kelp",
+    "count": 4
+  },
+  "weight": 26,
+  "min": 2
+}

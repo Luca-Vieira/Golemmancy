@@ -1,0 +1,13 @@
+{
+  "type": "golemmancy:wood_processing",
+  "ingredients": [
+    {
+      "item": "minecraft:spruce_log"
+    }
+  ],
+  "mode": "slabs",
+  "result": {
+    "id": "minecraft:spruce_slab",
+    "count": 12
+  }
+}

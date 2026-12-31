@@ -1,0 +1,9 @@
+{
+  "type": "golemmancy:trap_loot",
+  "mode": "end",
+  "result": {
+    "id": "minecraft:phantom_membrane",
+    "count": 2
+  },
+  "weight": 22
+}

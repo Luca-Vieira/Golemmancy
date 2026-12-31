@@ -1,10 +1,10 @@
 package com.golemmancy.structure.decanter;
 
+import com.golemmancy.structure.MachineRecipe;
+import com.golemmancy.structure.MachineRecipes;
 import javax.annotation.Nullable;
 
 import com.golemmancy.registry.ModBlockEntities;
-import com.golemmancy.registry.ModFluids;
-import com.golemmancy.registry.ModItems;
 import com.golemmancy.structure.StationControllerBlockEntity;
 import com.golemmancy.structure.StationStatus;
 import com.golemmancy.structure.upgrade.StructureUpgradeBlock;
@@ -19,12 +19,9 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.ItemStackHandler;
@@ -48,7 +45,6 @@ public class DecanterBlockEntity extends StationControllerBlockEntity implements
     public static final int SIZE = 3;
     public static final int BASE_TICKS = 90;
     public static final int ENERGY_BOOST_RF = 300;
-    public static final int RECIPE_COUNT = 4;
 
     public static final int DATA_PROGRESS = 0;
     public static final int DATA_TOTAL = 1;
@@ -57,18 +53,13 @@ public class DecanterBlockEntity extends StationControllerBlockEntity implements
     public static final int DATA_UPGRADES = 4;
     public static final int DATA_COUNT = 5;
 
-    public record DecanterRecipe(Item itemA, int countA, @Nullable Item itemB, int countB,
-                                 Fluid fluid, int fluidMb, Item output, int outputCount) {}
-
-    public static DecanterRecipe recipeFor(int index) {
-        return switch (Math.floorMod(index, RECIPE_COUNT)) {
-            case 1 -> new DecanterRecipe(Items.SAND, 4, null, 0, ModFluids.JUICE.get(), 500, Items.GLOWSTONE_DUST, 4);
-            case 2 -> new DecanterRecipe(Items.COBBLESTONE, 4, null, 0, Fluids.LAVA, 500, Items.OBSIDIAN, 2);
-            case 3 -> new DecanterRecipe(ModItems.BLOB_ESSENCE.get(), 2, Items.QUARTZ, 2,
-                    ModFluids.JUICE.get(), 500, ModItems.BLOB_CORE.get(), 1);
-            default -> new DecanterRecipe(Items.DIRT, 4, null, 0, Fluids.WATER, 250, Items.CLAY_BALL, 8);
-        };
+    /** Processo escolhido (os processos vêm dos dados: {@code data/golemmancy/recipe/decanting/}). */
+    @Nullable
+    public MachineRecipe recipe() {
+        return MachineRecipes.at(level, KIND, recipeIndex);
     }
+
+    public static final MachineRecipe.Kind KIND = MachineRecipe.Kind.DECANTING;
 
     private final ItemStackHandler items = new ItemStackHandler(SIZE) {
         @Override
@@ -117,7 +108,8 @@ public class DecanterBlockEntity extends StationControllerBlockEntity implements
     }
 
     public void setRecipeIndex(int index) {
-        this.recipeIndex = Math.floorMod(index, RECIPE_COUNT);
+        int count = MachineRecipes.count(level, KIND);
+        this.recipeIndex = count == 0 ? 0 : Math.floorMod(index, count);
         this.progress = 0;
         setChanged();
     }
@@ -129,24 +121,29 @@ public class DecanterBlockEntity extends StationControllerBlockEntity implements
     @Override
     protected StationStatus work() {
         if (level == null) return StationStatus.NOT_FORMED;
-        DecanterRecipe r = recipeFor(recipeIndex);
+        MachineRecipe r = recipe();
 
-        if (!hasInputs(r)) {
+        if (r == null || !hasInputs(r)) {
             progress = 0;
             setLit(false);
             return StationStatus.NO_INPUT;
         }
-        if (!hasUpgrade(StructureUpgradeBlock.Kind.FLUID)) {
+        boolean needsFluid = !r.fluid().isEmpty();
+        if (needsFluid && !hasUpgrade(StructureUpgradeBlock.Kind.FLUID)) {
             progress = 0;
             setLit(false);
             return StationStatus.MISSING_UPGRADE;
         }
-        if (!hasUpgradeFluid(r.fluid(), r.fluidMb())) {
+        if (needsFluid && !hasUpgradeFluid(r.fluid().getFluid(), r.fluid().getAmount())) {
             setLit(false);
             return StationStatus.NO_FLUID;
         }
 
-        ItemStack out = new ItemStack(r.output(), r.outputCount());
+        ItemStack out = r.result().copy();
+        if (out.isEmpty()) {
+            setLit(false);
+            return StationStatus.NO_INPUT;
+        }
         if (!ItemHandlerHelper.insertItemStacked(outputs, out.copy(), true).isEmpty()) {
             setLit(false);
             return StationStatus.OUTPUT_FULL;
@@ -166,7 +163,7 @@ public class DecanterBlockEntity extends StationControllerBlockEntity implements
         if (++progress >= workTotal) {
             progress = 0;
             consumeInputs(r);
-            consumeUpgradeFluid(r.fluid(), r.fluidMb());
+            if (needsFluid) consumeUpgradeFluid(r.fluid().getFluid(), r.fluid().getAmount());
             if (rfBoost) consumeUpgradeEnergy(ENERGY_BOOST_RF);
             ItemHandlerHelper.insertItemStacked(outputs, out, false);
             setChanged();
@@ -174,30 +171,31 @@ public class DecanterBlockEntity extends StationControllerBlockEntity implements
         return StationStatus.WORKING;
     }
 
-    private boolean hasInputs(DecanterRecipe r) {
-        if (countItem(r.itemA()) < r.countA()) return false;
-        return r.itemB() == null || countItem(r.itemB()) >= r.countB();
+    private boolean hasInputs(MachineRecipe r) {
+        for (var ing : r.ingredients()) {
+            if (countItem(ing.ingredient()) < ing.count()) return false;
+        }
+        return true;
     }
 
-    private void consumeInputs(DecanterRecipe r) {
-        takeItem(r.itemA(), r.countA());
-        if (r.itemB() != null) takeItem(r.itemB(), r.countB());
+    private void consumeInputs(MachineRecipe r) {
+        for (var ing : r.ingredients()) takeItem(ing.ingredient(), ing.count());
     }
 
-    private int countItem(Item target) {
+    private int countItem(net.minecraft.world.item.crafting.Ingredient target) {
         int total = 0;
         for (int i = 0; i < OUTPUT_SLOT; i++) {
             ItemStack s = items.getStackInSlot(i);
-            if (s.is(target)) total += s.getCount();
+            if (!s.isEmpty() && target.test(s)) total += s.getCount();
         }
         return total;
     }
 
-    private void takeItem(Item target, int amount) {
+    private void takeItem(net.minecraft.world.item.crafting.Ingredient target, int amount) {
         int left = amount;
         for (int i = 0; i < OUTPUT_SLOT && left > 0; i++) {
             ItemStack s = items.getStackInSlot(i);
-            if (!s.is(target)) continue;
+            if (s.isEmpty() || !target.test(s)) continue;
             int take = Math.min(left, s.getCount());
             items.extractItem(i, take, false);
             left -= take;
@@ -249,8 +247,16 @@ public class DecanterBlockEntity extends StationControllerBlockEntity implements
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         if (tag.contains("Items")) items.deserializeNBT(registries, tag.getCompound("Items"));
-        recipeIndex = Math.floorMod(tag.getInt("RecipeIndex"), RECIPE_COUNT);
+        recipeIndex = Math.max(0, tag.getInt("RecipeIndex"));
         progress = tag.getInt("Progress");
+    }
+
+    /** O espaço A recebe o 1º ingrediente do processo, o B o 2º. */
+    private static boolean accepts(@Nullable MachineRecipe r, int slot, ItemStack stack) {
+        if (r == null) return false;
+        int i = slot == SLOT_A ? 0 : slot == SLOT_B ? 1 : -1;
+        var ing = i < 0 ? null : r.ingredient(i);
+        return ing != null && ing.ingredient().test(stack);
     }
 
     private class PortItemHandler implements IItemHandler {
@@ -259,10 +265,8 @@ public class DecanterBlockEntity extends StationControllerBlockEntity implements
 
         @Override
         public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            DecanterRecipe r = recipeFor(recipeIndex);
-            if (slot == SLOT_A && stack.is(r.itemA())) return items.insertItem(SLOT_A, stack, simulate);
-            if (slot == SLOT_B && r.itemB() != null && stack.is(r.itemB())) return items.insertItem(SLOT_B, stack, simulate);
-            return stack;
+            MachineRecipe r = recipe();
+            return accepts(r, slot, stack) ? items.insertItem(slot, stack, simulate) : stack;
         }
 
         @Override
@@ -275,8 +279,8 @@ public class DecanterBlockEntity extends StationControllerBlockEntity implements
 
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            DecanterRecipe r = recipeFor(recipeIndex);
-            return (slot == SLOT_A && stack.is(r.itemA())) || (slot == SLOT_B && r.itemB() != null && stack.is(r.itemB()));
+            MachineRecipe r = recipe();
+            return accepts(r, slot, stack);
         }
     }
 }

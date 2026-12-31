@@ -1,0 +1,15 @@
+{
+  "type": "golemmancy:wood_processing",
+  "ingredients": [
+    {
+      "item": "minecraft:jungle_log"
+    }
+  ],
+  "mode": "stripped",
+  "result": {
+    "id": "minecraft:stripped_jungle_log"
+  },
+  "bonus": {
+    "id": "minecraft:stick"
+  }
+}

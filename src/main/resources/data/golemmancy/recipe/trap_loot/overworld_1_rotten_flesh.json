@@ -1,0 +1,10 @@
+{
+  "type": "golemmancy:trap_loot",
+  "mode": "overworld",
+  "result": {
+    "id": "minecraft:rotten_flesh",
+    "count": 4
+  },
+  "weight": 24,
+  "min": 2
+}

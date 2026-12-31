@@ -1,0 +1,9 @@
+{
+  "type": "golemmancy:trap_loot",
+  "mode": "overworld",
+  "result": {
+    "id": "minecraft:gunpowder",
+    "count": 2
+  },
+  "weight": 14
+}

@@ -1,0 +1,17 @@
+{
+  "type": "golemmancy:decanting",
+  "ingredients": [
+    {
+      "item": "minecraft:sand",
+      "count": 4
+    }
+  ],
+  "fluid": {
+    "id": "golemmancy:juice",
+    "amount": 500
+  },
+  "result": {
+    "id": "minecraft:glowstone_dust",
+    "count": 4
+  }
+}

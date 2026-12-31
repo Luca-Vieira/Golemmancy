@@ -1,0 +1,15 @@
+{
+  "type": "golemmancy:wood_processing",
+  "ingredients": [
+    {
+      "item": "minecraft:dark_oak_log"
+    }
+  ],
+  "mode": "stripped",
+  "result": {
+    "id": "minecraft:stripped_dark_oak_log"
+  },
+  "bonus": {
+    "id": "minecraft:stick"
+  }
+}

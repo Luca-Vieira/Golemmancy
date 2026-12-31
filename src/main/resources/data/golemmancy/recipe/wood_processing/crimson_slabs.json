@@ -1,0 +1,13 @@
+{
+  "type": "golemmancy:wood_processing",
+  "ingredients": [
+    {
+      "item": "minecraft:crimson_stem"
+    }
+  ],
+  "mode": "slabs",
+  "result": {
+    "id": "minecraft:crimson_slab",
+    "count": 12
+  }
+}

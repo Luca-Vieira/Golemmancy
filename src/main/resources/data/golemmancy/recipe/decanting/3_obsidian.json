@@ -1,0 +1,17 @@
+{
+  "type": "golemmancy:decanting",
+  "ingredients": [
+    {
+      "item": "minecraft:cobblestone",
+      "count": 4
+    }
+  ],
+  "fluid": {
+    "id": "minecraft:lava",
+    "amount": 500
+  },
+  "result": {
+    "id": "minecraft:obsidian",
+    "count": 2
+  }
+}

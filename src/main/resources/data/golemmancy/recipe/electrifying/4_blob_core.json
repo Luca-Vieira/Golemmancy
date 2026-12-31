@@ -1,0 +1,13 @@
+{
+  "type": "golemmancy:electrifying",
+  "ingredients": [
+    {
+      "item": "golemmancy:blob_essence",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "golemmancy:blob_core"
+  },
+  "energy": 5000
+}

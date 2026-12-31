@@ -1,5 +1,7 @@
 package com.golemmancy.client.screen;
 
+import com.golemmancy.structure.MachineRecipe;
+import com.golemmancy.structure.MachineRecipes;
 import java.util.List;
 
 import javax.annotation.Nullable;
@@ -40,16 +42,20 @@ public class BrainCultivatorScreen extends AbstractContainerScreen<BrainCultivat
                 modeLabel(), b -> toggleDropdown()));
     }
 
+    private int recipeCount() {
+        return Math.max(1, MachineRecipes.count(minecraft == null ? null : minecraft.level, MachineRecipe.Kind.BRAIN_CULTIVATION));
+    }
+
+    private MachineRecipe recipeAt(int i) {
+        return MachineRecipes.at(minecraft == null ? null : minecraft.level, MachineRecipe.Kind.BRAIN_CULTIVATION, i);
+    }
+
     private int currentMode() {
-        return menu.getData(BrainCultivatorBlockEntity.DATA_MODE) == BrainCultivatorBlockEntity.MODE_ADVANCED ? 1 : 0;
+        return Math.floorMod(menu.getData(BrainCultivatorBlockEntity.DATA_MODE), recipeCount());
     }
 
     private Component modeLabel() {
-        boolean adv = currentMode() == 1;
-        return SteampunkDropdown.selectLabel(
-                Component.translatable(adv ? "golemmancy.screen.brain.mode_advanced"
-                        : "golemmancy.screen.brain.mode_simple"),
-                dropdown != null);
+        return SteampunkDropdown.selectLabel(MachineRecipes.label(recipeAt(currentMode())), dropdown != null);
     }
 
     private void toggleDropdown() {
@@ -58,21 +64,23 @@ public class BrainCultivatorScreen extends AbstractContainerScreen<BrainCultivat
             return;
         }
         int cur = currentMode();
-        List<SteampunkDropdown.Option> opts = List.of(
-                new SteampunkDropdown.Option(
-                        Component.translatable("golemmancy.screen.brain.mode_simple"),
-                        Component.translatable("golemmancy.screen.brain.req_simple")),
-                new SteampunkDropdown.Option(
-                        Component.translatable("golemmancy.screen.brain.mode_advanced"),
-                        Component.translatable("golemmancy.screen.brain.req_advanced"))
-        );
+        List<SteampunkDropdown.Option> opts = new java.util.ArrayList<>();
+        for (int i = 0; i < recipeCount(); i++) {
+            opts.add(new SteampunkDropdown.Option(MachineRecipes.label(recipeAt(i)), requirement(recipeAt(i))));
+        }
         dropdown = new SteampunkDropdown(leftPos + 8, topPos + 19, 16, imageWidth - 16,
                 width, height, opts, cur, target -> {
                     dropdown = null;
-                    if (target != cur && minecraft != null && minecraft.gameMode != null) {
-                        minecraft.gameMode.handleInventoryButtonClick(menu.containerId, BrainCultivatorMenu.BUTTON_TOGGLE_MODE);
-                    }
+                    SteampunkDropdown.sendCycleClicks(minecraft, menu.containerId,
+                            BrainCultivatorMenu.BUTTON_TOGGLE_MODE, cur, target, recipeCount());
                 });
+    }
+
+    /** O que o processo pede, com a energia quando houver. */
+    private static Component requirement(MachineRecipe r) {
+        var req = MachineRecipes.requirement(r);
+        if (r != null && r.energy() > 0) req = Component.empty().append(req).append(" + " + r.energy() + " RF");
+        return req;
     }
 
     @Override
@@ -114,15 +122,13 @@ public class BrainCultivatorScreen extends AbstractContainerScreen<BrainCultivat
             SteampunkUi.drawSlot(graphics, x + slot.x - 1, y + slot.y - 1);
         }
 
-        boolean adv = currentMode() == 1;
-        ItemStack[] ghosts = adv
-                ? new ItemStack[] {new ItemStack(ModItems.SIMPLE_BRAIN.get(), 1), new ItemStack(Items.DIAMOND, 2), new ItemStack(Items.GLOWSTONE_DUST, 4)}
-                : new ItemStack[] {new ItemStack(Items.PAPER, 4), new ItemStack(Items.REDSTONE, 4), new ItemStack(Items.GOLD_INGOT, 2)};
+        MachineRecipe r = recipeAt(currentMode());
         for (int i = 0; i < 3; i++) {
-            if (!menu.slots.get(i).hasItem()) {
+            ItemStack ghost = r == null ? ItemStack.EMPTY : MachineRecipes.display(r.ingredient(i));
+            if (!ghost.isEmpty() && !menu.slots.get(i).hasItem()) {
                 int sx = x + BrainCultivatorMenu.INPUT_X + i * 20;
                 int sy = y + BrainCultivatorMenu.INPUT_Y;
-                graphics.renderFakeItem(ghosts[i], sx, sy);
+                graphics.renderFakeItem(ghost, sx, sy);
                 graphics.pose().pushPose();
                 graphics.pose().translate(0, 0, 200);
                 graphics.fill(sx, sy, sx + 16, sy + 16, 0x90201A17);
@@ -157,9 +163,7 @@ public class BrainCultivatorScreen extends AbstractContainerScreen<BrainCultivat
                 imageWidth, titleLabelX, titleLabelY);
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SteampunkUi.TEXT_MUTED, false);
 
-        boolean adv = currentMode() == 1;
-        Component req = Component.translatable(adv ? "golemmancy.screen.brain.req_advanced"
-                : "golemmancy.screen.brain.req_simple");
+        Component req = requirement(recipeAt(currentMode()));
 
         int bx = imageWidth - 8;
         if (menu.getData(BrainCultivatorBlockEntity.DATA_BENCH_BONUS) != 0) {

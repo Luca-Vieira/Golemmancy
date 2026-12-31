@@ -100,7 +100,10 @@ O mundo vai ter muitos golems. Regras para todo código que roda por tick ou por
   - O que o cliente precisa ver vai por `SynchedEntityData` ou por mensagens em `network/`.
   - Código só de cliente fica em `client/`.
 - **Todo texto do jogador vem de chaves de tradução**, em `pt_br.json` **e** `en_us.json`. Nada de texto fixo no código.
-- **Definido por dados sempre que der:** etiquetas, arquivos de forma, regras de nome. Pense em quem vai estender com o KubeJS, mas não escreva integração com o KubeJS até o autor pedir.
+- **Nada de processo fixo no código (regra do autor, 31/12/2026).** Receitas, processos das estruturas, sorteios, custos e progressão ficam em **arquivos de dados** (receitas JSON em `data/golemmancy/recipe/<tipo>/`, etiquetas, arquivos de forma), editáveis por datapack e pelo `/golemmancy dev`. O código só lê os dados; o JEI e as telas mostram o que está nos dados. Processos fixos impedem criadores de modpack de mudar receitas e a progressão.
+  - Processo de estrutura novo: use `MachineRecipe` (um tipo de receita por estrutura) ou crie um tipo de receita próprio, com os padrões do mod em arquivos JSON.
+  - Achou algo ainda fixo no código? Avise o autor e ofereça passar para dados.
+- Pense em quem vai estender com o KubeJS, mas não escreva integração com o KubeJS até o autor pedir.
 - **Regras do jogo que o código respeita:**
   - **cheio = parar e esperar**: nunca derrubar itens nem derramar líquidos;
   - golem sem ordens fica no posto;

@@ -1,0 +1,12 @@
+{
+  "type": "golemmancy:electrifying",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ingot"
+    }
+  ],
+  "result": {
+    "id": "golemmancy:electrified_ingot"
+  },
+  "energy": 4000
+}

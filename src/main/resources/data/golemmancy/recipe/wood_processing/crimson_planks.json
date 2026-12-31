@@ -1,0 +1,17 @@
+{
+  "type": "golemmancy:wood_processing",
+  "ingredients": [
+    {
+      "item": "minecraft:crimson_stem"
+    }
+  ],
+  "mode": "planks",
+  "result": {
+    "id": "minecraft:crimson_planks",
+    "count": 6
+  },
+  "bonus": {
+    "id": "minecraft:paper"
+  },
+  "bonus_chance": 0.25
+}

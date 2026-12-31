@@ -1,5 +1,7 @@
 package com.golemmancy.structure.aquatic;
 
+import com.golemmancy.structure.MachineRecipe;
+import com.golemmancy.structure.MachineRecipes;
 import javax.annotation.Nullable;
 
 import com.golemmancy.registry.ModBlockEntities;
@@ -19,9 +21,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -49,19 +49,6 @@ public class AquaticFarmBlockEntity extends StationControllerBlockEntity impleme
     public static final int DATA_UPGRADES = 3;
     public static final int DATA_COUNT = 4;
 
-    private record Drop(Item item, int weight, int min, int max) {}
-
-    private static final Drop[] DROPS = {
-            new Drop(Items.KELP, 26, 2, 4),
-            new Drop(Items.COD, 20, 1, 2),
-            new Drop(Items.SALMON, 14, 1, 2),
-            new Drop(Items.INK_SAC, 14, 1, 2),
-            new Drop(Items.PRISMARINE_SHARD, 12, 1, 2),
-            new Drop(Items.PRISMARINE_CRYSTALS, 8, 1, 2),
-            new Drop(Items.NAUTILUS_SHELL, 4, 1, 1),
-            new Drop(Items.HEART_OF_THE_SEA, 2, 1, 1)
-    };
-    private static final int TOTAL_WEIGHT = 100;
 
     private final ItemStackHandler outputs = new ItemStackHandler(OUTPUT_SLOTS) {
         @Override
@@ -140,17 +127,12 @@ public class AquaticFarmBlockEntity extends StationControllerBlockEntity impleme
         return StationStatus.WORKING;
     }
 
+    /** Sorteia uma pesca pelos pesos (dos dados: {@code data/golemmancy/recipe/aquatic_catch/}). */
     private ItemStack rollDrop(RandomSource random, int multiplier) {
-        int roll = random.nextInt(TOTAL_WEIGHT);
-        int acc = 0;
-        for (Drop d : DROPS) {
-            acc += d.weight();
-            if (roll < acc) {
-                int qty = d.min() + random.nextInt(d.max() - d.min() + 1);
-                return new ItemStack(d.item(), qty * multiplier);
-            }
-        }
-        return new ItemStack(Items.KELP, 2 * multiplier);
+        ItemStack drop = MachineRecipes.roll(MachineRecipes.of(level, MachineRecipe.Kind.AQUATIC_CATCH), random);
+        if (drop.isEmpty()) return drop;
+        drop.setCount(Math.min(drop.getMaxStackSize(), drop.getCount() * multiplier));
+        return drop;
     }
 
     private boolean isCompletelyFull() {

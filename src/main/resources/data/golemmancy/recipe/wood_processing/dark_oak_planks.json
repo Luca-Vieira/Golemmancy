@@ -1,0 +1,17 @@
+{
+  "type": "golemmancy:wood_processing",
+  "ingredients": [
+    {
+      "item": "minecraft:dark_oak_log"
+    }
+  ],
+  "mode": "planks",
+  "result": {
+    "id": "minecraft:dark_oak_planks",
+    "count": 6
+  },
+  "bonus": {
+    "id": "minecraft:paper"
+  },
+  "bonus_chance": 0.25
+}
