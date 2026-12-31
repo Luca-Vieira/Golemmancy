@@ -1408,3 +1408,9 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 - Com cheats ligados: `/golemmancy dev research all` conclui as 36 pesquisas; `/golemmancy dev research reset` apaga todas.
 
 **Observação:**
+
+### PQ.6 Crafting da Interface com qualquer madeira
+- Ponha na rede tábuas de tipos diferentes (ex.: 3 de carvalho e 5 de bétula), sem 8 de um tipo só.
+- Na Interface, puxe a receita do Baú pelo "+" do JEI e peça 1. A Interface deve craftar o baú usando as tábuas misturadas.
+
+**Observação:**

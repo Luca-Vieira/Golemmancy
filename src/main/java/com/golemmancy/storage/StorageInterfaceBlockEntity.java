@@ -39,6 +39,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
@@ -144,6 +145,8 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
         final ItemStack result;
         int crafts;
         @Nullable RecipeHolder<CraftingRecipe> recipe;
+        /** O que cada espaço aceita (montado da receita; não é salvo, refaz ao carregar). */
+        @Nullable List<Ingredient> slots;
 
         CraftOrder(List<ItemStack> pattern, ItemStack result, int crafts) {
             this.pattern = pattern;
@@ -813,50 +816,110 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
         if (craftOrder != null && !samePattern(craftOrder.pattern, items)) {
             return Component.translatable("golemmancy.message.craft_busy", craftOrder.result.getHoverName());
         }
-        Map<ItemKey, Integer> perCraft = perCraft(items);
+        List<Ingredient> slots = slotIngredients(recipe.get().value(), items);
+        Map<Ingredient, Integer> perCraft = perCraft(slots);
+        Map<Ingredient, ItemStack> shown = shownItems(slots, items);
+        Map<Ingredient, Map<ItemKey, Long>> variants = new IdentityHashMap<>();
         int possible = crafts;
         MutableComponent missing = Component.empty();
-        for (Map.Entry<ItemKey, Integer> entry : perCraft.entrySet()) {
-            long available = available(entry.getKey());
+        for (Map.Entry<Ingredient, Integer> entry : perCraft.entrySet()) {
+            Map<ItemKey, Long> found = networkMatching(entry.getKey());
+            variants.put(entry.getKey(), found);
+            long available = 0;
+            for (long n : found.values()) available += n;
             int enough = (int) Math.max(0, Math.min(Integer.MAX_VALUE, available / entry.getValue()));
             if (enough < 1) {
                 if (!missing.getSiblings().isEmpty()) missing.append(", ");
-                missing.append(entry.getKey().stack().getHoverName());
+                missing.append(shown.get(entry.getKey()).getHoverName());
             }
             possible = Math.min(possible, enough);
         }
         // A reserva do crafting tem tamanho limitado.
-        while (possible > 0 && stacksNeeded(perCraft, possible) > CRAFT_BUFFER_SLOTS) possible--;
+        while (possible > 0 && stacksNeeded(perCraft, shown, possible) > CRAFT_BUFFER_SLOTS) possible--;
         if (possible <= 0) return Component.translatable("golemmancy.message.craft_missing", missing);
 
-        for (Map.Entry<ItemKey, Integer> entry : perCraft.entrySet()) addRequest(entry.getKey(), entry.getValue() * possible, true);
+        // Cada espaço aceita qualquer item da receita (ex.: qualquer tábua): pede primeiro o que a rede tem mais.
+        boolean direct = true;
+        for (Map.Entry<Ingredient, Integer> entry : perCraft.entrySet()) {
+            int left = entry.getValue() * possible;
+            List<Map.Entry<ItemKey, Long>> options = new ArrayList<>(variants.get(entry.getKey()).entrySet());
+            options.sort((x, y) -> Long.compare(y.getValue(), x.getValue()));
+            for (Map.Entry<ItemKey, Long> option : options) {
+                if (left <= 0) break;
+                int take = (int) Math.min(left, option.getValue());
+                addRequest(option.getKey(), take, true);
+                if (availableDirect(option.getKey()) < take) direct = false;
+                left -= take;
+            }
+        }
         ItemStack result = patternResult.getStackInSlot(0).copy();
         if (craftOrder == null) {
             craftOrder = new CraftOrder(items, result, possible);
             craftOrder.recipe = recipe.get();
+            craftOrder.slots = slots;
         } else {
             craftOrder.crafts += possible;
         }
         setChanged();
         // Todos os ingredientes estão encostados na interface: nenhum golem precisa buscar.
-        boolean direct = true;
-        for (Map.Entry<ItemKey, Integer> entry : perCraft.entrySet()) {
-            if (availableDirect(entry.getKey()) < (long) entry.getValue() * possible) direct = false;
-        }
         return Component.translatable(direct ? "golemmancy.message.craft_ordered_direct" : "golemmancy.message.craft_ordered",
                 possible, result.getHoverName());
     }
 
-    private static Map<ItemKey, Integer> perCraft(List<ItemStack> items) {
-        Map<ItemKey, Integer> perCraft = new LinkedHashMap<>();
-        for (ItemStack stack : items) if (!stack.isEmpty()) perCraft.merge(ItemKey.of(stack), 1, Integer::sum);
+    /**
+     * O que cada espaço da grade aceita: o ingrediente da receita que aceita o item desenhado ali. Se mais de
+     * um aceita, fica o mais restrito (menos opções), para não trocar um item por outro que a receita recusaria.
+     */
+    static List<Ingredient> slotIngredients(CraftingRecipe recipe, List<ItemStack> pattern) {
+        List<Ingredient> out = new ArrayList<>(pattern.size());
+        for (ItemStack stack : pattern) {
+            if (stack.isEmpty()) {
+                out.add(Ingredient.EMPTY);
+                continue;
+            }
+            Ingredient best = null;
+            for (Ingredient ing : recipe.getIngredients()) {
+                if (ing.isEmpty() || !ing.test(stack)) continue;
+                if (best == null || ing.getItems().length < best.getItems().length) best = ing;
+            }
+            out.add(best != null ? best : Ingredient.of(stack));
+        }
+        return out;
+    }
+
+    /** Quantos de cada ingrediente um crafting gasta (espaços com o mesmo ingrediente somam). */
+    private static Map<Ingredient, Integer> perCraft(List<Ingredient> slots) {
+        Map<Ingredient, Integer> perCraft = new IdentityHashMap<>();
+        for (Ingredient ing : slots) if (!ing.isEmpty()) perCraft.merge(ing, 1, Integer::sum);
         return perCraft;
     }
 
-    private static int stacksNeeded(Map<ItemKey, Integer> perCraft, int crafts) {
+    /** O item desenhado na grade para cada ingrediente (para nomes e tamanho de pilha). */
+    private static Map<Ingredient, ItemStack> shownItems(List<Ingredient> slots, List<ItemStack> pattern) {
+        Map<Ingredient, ItemStack> shown = new IdentityHashMap<>();
+        for (int i = 0; i < slots.size(); i++) if (!slots.get(i).isEmpty()) shown.putIfAbsent(slots.get(i), pattern.get(i));
+        return shown;
+    }
+
+    /** Itens da rede que servem para o ingrediente, com quanto há de cada (descontando o já pedido). */
+    private Map<ItemKey, Long> networkMatching(Ingredient ing) {
+        Map<ItemKey, Long> found = new LinkedHashMap<>();
+        for (StoragePoint point : points()) {
+            IItemHandler handler = point.handler();
+            for (int i = 0; i < handler.getSlots(); i++) {
+                ItemStack stack = handler.getStackInSlot(i);
+                if (!stack.isEmpty() && ing.test(stack)) found.merge(ItemKey.of(stack), (long) stack.getCount(), Long::sum);
+            }
+        }
+        found.replaceAll((key, n) -> Math.max(0, n - requested(key)));
+        found.values().removeIf(n -> n <= 0);
+        return found;
+    }
+
+    private static int stacksNeeded(Map<Ingredient, Integer> perCraft, Map<Ingredient, ItemStack> shown, int crafts) {
         int stacks = 0;
-        for (Map.Entry<ItemKey, Integer> entry : perCraft.entrySet()) {
-            int max = entry.getKey().stack().getMaxStackSize();
+        for (Map.Entry<Ingredient, Integer> entry : perCraft.entrySet()) {
+            int max = Math.max(1, shown.get(entry.getKey()).getMaxStackSize());
             stacks += (entry.getValue() * crafts + max - 1) / max;
         }
         return stacks;
@@ -954,18 +1017,36 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements MenuProv
                 return false;
             }
         }
-        Map<ItemKey, Integer> perCraft = perCraft(order.pattern);
-        for (Map.Entry<ItemKey, Integer> entry : perCraft.entrySet()) {
-            if (StorageUtil.count(craftBuffer, entry.getKey()) < entry.getValue()) return false;
+        if (order.slots == null) order.slots = slotIngredients(order.recipe.value(), order.pattern);
+        // Monta a grade com o que chegou na reserva: cada espaço pega um item que o ingrediente aceita
+        // (as tábuas podem vir misturadas).
+        List<ItemStack> grid = new ArrayList<>(PATTERN_SLOTS);
+        int[] used = new int[CRAFT_BUFFER_SLOTS];
+        int[] from = new int[PATTERN_SLOTS];
+        for (int i = 0; i < PATTERN_SLOTS; i++) {
+            Ingredient ing = i < order.slots.size() ? order.slots.get(i) : Ingredient.EMPTY;
+            from[i] = -1;
+            if (ing.isEmpty()) {
+                grid.add(ItemStack.EMPTY);
+                continue;
+            }
+            for (int b = 0; b < CRAFT_BUFFER_SLOTS && from[i] < 0; b++) {
+                ItemStack have = craftBuffer.getStackInSlot(b);
+                if (have.getCount() - used[b] > 0 && ing.test(have)) {
+                    used[b]++;
+                    from[i] = b;
+                }
+            }
+            if (from[i] < 0) return false;
+            grid.add(craftBuffer.getStackInSlot(from[i]).copyWithCount(1));
         }
-        CraftingInput craftInput = CraftingInput.of(3, 3, order.pattern);
+        CraftingInput craftInput = CraftingInput.of(3, 3, grid);
+        if (!order.recipe.value().matches(craftInput, level)) return false;
         ItemStack result = order.recipe.value().assemble(craftInput, level.registryAccess());
         if (result.isEmpty() || !StorageUtil.insert(output, result, true).isEmpty()) return false;
         NonNullList<ItemStack> remaining = order.recipe.value().getRemainingItems(craftInput);
 
-        for (Map.Entry<ItemKey, Integer> entry : perCraft.entrySet()) {
-            StorageUtil.extract(craftBuffer, entry.getKey(), entry.getValue(), false);
-        }
+        for (int b = 0; b < CRAFT_BUFFER_SLOTS; b++) if (used[b] > 0) craftBuffer.extractItem(b, used[b], false);
         StorageUtil.insert(output, result, false);
         // O que sobra da receita (ex.: baldes vazios) vai para a entrada, para ser guardado.
         for (ItemStack leftover : remaining) {

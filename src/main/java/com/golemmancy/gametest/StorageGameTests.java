@@ -343,6 +343,31 @@ public class StorageGameTests {
         });
     }
 
+    /**
+     * Receita com etiqueta (qualquer tábua): o desenho pede carvalho, mas a rede só tem 3 de carvalho e 5 de
+     * bétula. A interface aceita as duas misturadas e crafta o baú.
+     */
+    @GameTest(template = EMPTY)
+    public static void craftAcceptsAnyPlankFromTag(GameTestHelper helper) {
+        floor(helper);
+        StorageInterfaceBlockEntity network = placeInterface(helper);
+        helper.setBlock(new BlockPos(2, 1, 1), Blocks.CHEST);
+        ChestBlockEntity chest = helper.getBlockEntity(new BlockPos(2, 1, 1));
+        chest.setItem(0, new ItemStack(Items.OAK_PLANKS, 3));
+        chest.setItem(1, new ItemStack(Items.BIRCH_PLANKS, 5));
+        for (int i = 0; i < 9; i++) {
+            if (i != 4) network.getPattern().setStackInSlot(i, new ItemStack(Items.OAK_PLANKS));
+        }
+        helper.assertTrue(network.getPatternResult().getStackInSlot(0).is(Items.CHEST), "a receita do baú não foi reconhecida");
+        String key = messageKey(network.orderCraft(1));
+        helper.assertTrue(key.equals("golemmancy.message.craft_ordered_direct"), "recusou tábuas misturadas: " + key);
+        helper.succeedWhen(() -> {
+            int chests = StorageUtil.count(network.getOutput(), ItemKey.of(new ItemStack(Items.CHEST)));
+            helper.assertTrue(chests == 1, "baús na saída: " + chests);
+            helper.assertTrue(chest.isEmpty(), "sobrou tábua no baú da rede");
+        });
+    }
+
     private static String messageKey(net.minecraft.network.chat.Component message) {
         return message.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t ? t.getKey() : "";
     }
