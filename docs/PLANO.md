@@ -666,7 +666,8 @@ Cada upgrade tem **o mesmo papel em todo lugar**. A tela de cada estrutura tem u
 
 ### 11.1 Como a pesquisa funciona
 
-1. 🔨 **Cada tecnologia é um projeto** que pede até **4 amostras** de itens (inclusive peças, Suco, Lingotes Eletrificados, Cérebros e Essências), entregues à mão ou por golems na **Bancada de Pesquisa**.
+1. 🔨 **Cada tecnologia é um projeto** que pede até **4 amostras** de itens (inclusive peças, Lingotes Eletrificados, Cérebros e Essências), entregues à mão ou por golems na **Bancada de Pesquisa**.
+   - 🔨 **Suco em mB** (✅ 31/12/2026): os projetos que pediam Balde de Suco agora pedem **1.000 mB de suco** no tanque da Bancada (4.000 mB). Entra por golem com **Tanque de Líquido** (rota até a Bancada) ou com um **Balde de Suco** na mão do jogador. A tela mostra a barra laranja do suco. Projetos: Agro Indústria, Alquimia Suco e Mestria Fluida.
 2. 🔨 **Pesquisa em árvore:** **24 tecnologias em 6 ramos** com pré-requisitos, exibidas no **Livro de Golemancia** (entregue grátis ao entrar no mundo junto com o **Guia em 12 capítulos**; progresso salvo no mundo).
 3. 🔨 **Começo de jogo:** a **Bancada de Pesquisa** permite pesquisar manualmente (+10% por clique), incentivando golems pesquisadores com Pena e Tinteiro; o minigame entra quando a D102 for decidida.
 4. 🔨 **Cada ramo de pesquisa pede um golem específico** (com cérebro e **Pena e Tinteiro**) e concede **bônus passivos reais na fábrica** a cada projeto concluído:

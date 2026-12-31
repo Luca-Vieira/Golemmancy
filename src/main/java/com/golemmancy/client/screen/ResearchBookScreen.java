@@ -552,6 +552,10 @@ public class ResearchBookScreen extends Screen {
             tip.add(Component.literal("• " + sample.count() + "× ")
                     .append(sample.asStack().getHoverName()).withStyle(ChatFormatting.WHITE));
         }
+        if (hovered.juiceMb() > 0) {
+            tip.add(Component.literal("• ").append(Component.translatable("golemmancy.screen.research.juice_short",
+                    hovered.juiceMb())).withStyle(ChatFormatting.GOLD));
+        }
         List<Component> unlocks = unlocksOf(hovered.id());
         if (!unlocks.isEmpty()) {
             MutableComponent line = Component.translatable("golemmancy.screen.book.unlocks").withStyle(ChatFormatting.LIGHT_PURPLE);

@@ -1149,6 +1149,13 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 
 **Observação:**
 
+### P.6 Suco em mB na Bancada
+- Escolha o projeto **Alquimia Suco** na Bancada: aparece a barra "Suco: 1000 mB" ao lado das amostras.
+- Clique na Bancada com um Balde de Suco: o suco entra e o balde volta vazio.
+- Com um golem de cobre com Tanque de Líquido, faça uma rota de uma Bomba de Suco até a Bancada.
+
+**Observação:**
+
 ### P.5 Aviso de objetivo na tela
 - Desperte um golem de palha num mundo novo: aparece um aviso no canto da tela com "Feito: ..." e o próximo passo.
 - Ao sair e voltar ao mundo, os objetivos antigos não devem avisar de novo.

@@ -65,6 +65,17 @@ public class ResearchBenchBlock extends BaseEntityBlock {
                 : createTickerHelper(type, ModBlockEntities.RESEARCH_BENCH.get(), ResearchBenchBlockEntity::serverTick);
     }
 
+    /** Balde de Suco na mão: despeja no tanque da Bancada (as pesquisas pedem suco em mB). */
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state,
+            Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+        if (level.getBlockEntity(pos) instanceof ResearchBenchBlockEntity bench
+                && net.neoforged.neoforge.fluids.FluidUtil.interactWithFluidHandler(player, hand, bench.getFluidHandler())) {
+            return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
+        return super.useItemOn(stack, state, level, pos, player, hand, hit);
+    }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof ResearchBenchBlockEntity bench) {

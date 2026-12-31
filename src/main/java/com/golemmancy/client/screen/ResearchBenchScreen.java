@@ -142,6 +142,12 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
             }
         }
 
+        if (node != null && node.juiceMb() > 0) {
+            int juice = menu.getData(ResearchBenchBlockEntity.DATA_JUICE);
+            SteampunkUi.drawHorizontalBar(graphics, x + JUICE_X, y + JUICE_Y, JUICE_W, 8,
+                    Math.min(1.0F, (float) juice / node.juiceMb()), 0xFFF2A65A, 0xFFB0602A);
+        }
+
         int progress = menu.getData(ResearchBenchBlockEntity.DATA_PROGRESS);
         int total = Math.max(1, menu.getData(ResearchBenchBlockEntity.DATA_TOTAL));
         int state = menu.getData(ResearchBenchBlockEntity.DATA_STATE);
@@ -163,6 +169,10 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
         ResearchNodes.Node node = ResearchNodes.byIndex(menu.getData(ResearchBenchBlockEntity.DATA_NODE));
         if (node != null) {
             ScreenText.drawFitted(graphics, font, node.branch().label(), 96, 43, 78, node.branch().color(), false);
+            if (node.juiceMb() > 0) {
+                ScreenText.drawFitted(graphics, font, Component.translatable("golemmancy.screen.research.juice_short",
+                        node.juiceMb()), JUICE_X, JUICE_Y - 9, JUICE_W, 0xFFF2C08A, false);
+            }
         }
     }
 
@@ -186,9 +196,23 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
         };
     }
 
+    /** Barra do suco pedido, à direita das amostras. */
+    private static final int JUICE_X = 96;
+    private static final int JUICE_Y = 62;
+    private static final int JUICE_W = 78;
+
     @Override
     protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
         ResearchNodes.Node node = ResearchNodes.byIndex(menu.getData(ResearchBenchBlockEntity.DATA_NODE));
+        if (node != null && node.juiceMb() > 0 && mouseX >= leftPos + JUICE_X && mouseX < leftPos + JUICE_X + JUICE_W
+                && mouseY >= topPos + JUICE_Y - 2 && mouseY < topPos + JUICE_Y + 10) {
+            graphics.renderComponentTooltip(font, List.of(
+                    Component.translatable("golemmancy.screen.research.juice",
+                            menu.getData(ResearchBenchBlockEntity.DATA_JUICE), node.juiceMb()),
+                    Component.translatable("golemmancy.screen.research.juice.tip").withStyle(net.minecraft.ChatFormatting.GRAY)),
+                    mouseX, mouseY);
+            return;
+        }
         if (node != null) {
             List<ResearchNodes.Sample> samples = node.samples();
             for (int i = 0; i < samples.size() && i < ResearchBenchBlockEntity.SAMPLE_SLOTS; i++) {

@@ -51,7 +51,10 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
     public static final int DATA_PROGRESS = 1;
     public static final int DATA_TOTAL = 2;
     public static final int DATA_STATE = 3;
-    public static final int DATA_COUNT = 4;
+    public static final int DATA_JUICE = 4;
+    public static final int DATA_COUNT = 5;
+    /** Tanque de suco da Bancada (as pesquisas pedem até 1.000 mB). */
+    public static final int TANK_CAPACITY = 4000;
 
     public static final int STATE_SELECT = 0;
     public static final int STATE_LOCKED = 1;
@@ -67,6 +70,52 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
         }
     };
     private final IItemHandler portHandler = new SamplePortHandler();
+    private final net.neoforged.neoforge.fluids.capability.templates.FluidTank tank =
+            new net.neoforged.neoforge.fluids.capability.templates.FluidTank(TANK_CAPACITY,
+                    fs -> fs.getFluid().isSame(com.golemmancy.registry.ModFluids.JUICE.get())) {
+                @Override
+                protected void onContentsChanged() {
+                    setChanged();
+                }
+            };
+    /** O que os golems com tanque e os baldes enxergam: só entra suco, nada sai (cheio = recusa). */
+    private final net.neoforged.neoforge.fluids.capability.IFluidHandler fillOnly =
+            new net.neoforged.neoforge.fluids.capability.IFluidHandler() {
+                @Override
+                public int getTanks() {
+                    return 1;
+                }
+
+                @Override
+                public net.neoforged.neoforge.fluids.FluidStack getFluidInTank(int t) {
+                    return tank.getFluid();
+                }
+
+                @Override
+                public int getTankCapacity(int t) {
+                    return TANK_CAPACITY;
+                }
+
+                @Override
+                public boolean isFluidValid(int t, net.neoforged.neoforge.fluids.FluidStack stack) {
+                    return tank.isFluidValid(stack);
+                }
+
+                @Override
+                public int fill(net.neoforged.neoforge.fluids.FluidStack resource, FluidAction action) {
+                    return tank.fill(resource, action);
+                }
+
+                @Override
+                public net.neoforged.neoforge.fluids.FluidStack drain(net.neoforged.neoforge.fluids.FluidStack resource, FluidAction action) {
+                    return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
+                }
+
+                @Override
+                public net.neoforged.neoforge.fluids.FluidStack drain(int maxDrain, FluidAction action) {
+                    return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
+                }
+            };
 
     private int selectedIndex = 0;
     private int progress;
@@ -83,6 +132,7 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
                 case DATA_PROGRESS -> progress;
                 case DATA_TOTAL -> node == null ? 100 : workTicks(node);
                 case DATA_STATE -> uiState;
+                case DATA_JUICE -> tank.getFluidAmount();
                 default -> 0;
             };
         }
@@ -103,6 +153,14 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
 
     public ItemStackHandler getSamples() {
         return samples;
+    }
+
+    public net.neoforged.neoforge.fluids.capability.IFluidHandler getFluidHandler() {
+        return fillOnly;
+    }
+
+    public int getJuice() {
+        return tank.getFluidAmount();
     }
 
     public IItemHandler getPortItemHandler() {
@@ -234,10 +292,11 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
             }
             if (count < sample.count()) return false;
         }
-        return true;
+        return tank.getFluidAmount() >= node.juiceMb();
     }
 
     private void consumeAllSamples(ResearchNodes.Node node) {
+        if (node.juiceMb() > 0) tank.drain(node.juiceMb(), net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
         for (ResearchNodes.Sample sample : node.samples()) {
             int remaining = sample.count();
             for (int i = 0; i < SAMPLE_SLOTS && remaining > 0; i++) {
@@ -276,6 +335,7 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.put("Samples", samples.serializeNBT(registries));
+        tag.put("Tank", tank.writeToNBT(registries, new CompoundTag()));
         tag.putInt("Selected", selectedIndex);
         tag.putInt("Progress", progress);
     }
@@ -284,6 +344,7 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         if (tag.contains("Samples")) samples.deserializeNBT(registries, tag.getCompound("Samples"));
+        if (tag.contains("Tank")) tank.readFromNBT(registries, tag.getCompound("Tank"));
         selectedIndex = Math.clamp(tag.getInt("Selected"), 0, Math.max(0, ResearchNodes.all().size() - 1));
         progress = tag.getInt("Progress");
     }

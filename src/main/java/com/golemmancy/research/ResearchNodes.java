@@ -79,8 +79,16 @@ public final class ResearchNodes {
         }
     }
 
+    /**
+     * Um projeto. {@code juiceMb} é o suco pedido (0 = nenhum): entra no tanque da Bancada por golem com tanque
+     * ou por balde na mão do jogador.
+     */
     public record Node(String id, Branch branch, int col, int row, List<String> prereqs,
-                       List<Sample> samples, int workTicks) {
+                       List<Sample> samples, int workTicks, int juiceMb) {
+        public Node(String id, Branch branch, int col, int row, List<String> prereqs, List<Sample> samples, int workTicks) {
+            this(id, branch, col, row, prereqs, samples, workTicks, 0);
+        }
+
         public Component title() {
             return Component.translatable("golemmancy.research." + id);
         }
@@ -117,7 +125,7 @@ public final class ResearchNodes {
                                 new Sample(Items.KELP, 16), new Sample(ModItems.PLANTER.get(), 1)), 220),
                 new Node("agro_apex", Branch.FARMING, 3, 0, List.of("botanical_growth"),
                         List.of(new Sample(Items.HAY_BLOCK, 16), new Sample(Items.PAPER, 32),
-                                new Sample(Items.INK_SAC, 16), new Sample(ModItems.JUICE_BUCKET.get(), 1)), 260),
+                                new Sample(Items.INK_SAC, 16)), 260, 1000),
 
                 // 1. Ramo Produção (Argila) — +6% velocidade em todas as estações por pesquisa
                 new Node("workshop_foundations", Branch.PRODUCTION, 0, 1, List.of(),
@@ -137,13 +145,13 @@ public final class ResearchNodes {
                         List.of(new Sample(Items.COPPER_INGOT, 32), new Sample(Items.GLASS, 32), new Sample(Items.BUCKET, 4)), 140),
                 new Node("juice_alchemy", Branch.FLUIDS, 1, 2, List.of("fluid_dynamics"),
                         List.of(new Sample(Items.COPPER_INGOT, 24), new Sample(Items.REDSTONE, 32),
-                                new Sample(ModItems.JUICE_BUCKET.get(), 1), new Sample(Items.SUGAR, 16)), 200),
+                                new Sample(Items.SUGAR, 16)), 200, 1000),
                 new Node("deep_extraction", Branch.FLUIDS, 2, 2, List.of("juice_alchemy"),
                         List.of(new Sample(Items.OBSIDIAN, 16), new Sample(Items.DIAMOND, 8),
                                 new Sample(Items.LAVA_BUCKET, 1), new Sample(Items.QUARTZ, 16)), 240),
                 new Node("hydro_mastery", Branch.FLUIDS, 3, 2, List.of("deep_extraction"),
                         List.of(new Sample(Items.PRISMARINE_SHARD, 16), new Sample(Items.GLOWSTONE_DUST, 24),
-                                new Sample(ModItems.FLUID_TANK_PART.get(), 1), new Sample(ModItems.JUICE_BUCKET.get(), 1)), 300),
+                                new Sample(ModItems.FLUID_TANK_PART.get(), 1)), 300, 1000),
 
                 // 3. Ramo Mineração (Pedra) — +8% velocidade em Mineradoras por pesquisa
                 new Node("quarry_basics", Branch.MINING, 0, 3, List.of("workshop_foundations"),

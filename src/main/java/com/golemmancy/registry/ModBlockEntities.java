@@ -269,6 +269,9 @@ public final class ModBlockEntities {
         // Bancada de Pesquisa: golems podem entregar amostras diretamente sem lado.
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, RESEARCH_BENCH.get(),
                 (bench, side) -> side == null ? bench.getPortItemHandler() : null);
+        // ...e suco pelo tanque (golem com Tanque de Líquido).
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, RESEARCH_BENCH.get(),
+                (bench, side) -> side == null ? bench.getFluidHandler() : null);
         // Interface de Entrega: golems terrestres inserem na Entrada e retiram da Saída (sem lado).
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, DELIVERY_INTERFACE.get(),
                 (delivery, side) -> side == null ? delivery.getGolemItemHandler() : null);

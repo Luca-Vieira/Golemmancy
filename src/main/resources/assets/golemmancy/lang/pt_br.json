@@ -1224,5 +1224,8 @@
   "golemmancy.dev.recipe.err_empty": "Coloque pelo menos um item na grade.",
   "golemmancy.dev.recipe.err_missing": "Não existe receita %s.",
   "golemmancy.dev.recipe.err_load": "Não deu para abrir %s.",
-  "golemmancy.dev.recipe.err_io": "Erro no arquivo: %s"
+  "golemmancy.dev.recipe.err_io": "Erro no arquivo: %s",
+  "golemmancy.screen.research.juice": "Suco: %s / %s mB",
+  "golemmancy.screen.research.juice.tip": "Golem com Tanque de Líquido entrega aqui, ou use um Balde de Suco na Bancada.",
+  "golemmancy.screen.research.juice_short": "Suco: %s mB"
 }

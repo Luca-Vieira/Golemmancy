@@ -241,6 +241,53 @@ public class ResearchAndBrainsGameTests {
         });
     }
 
+    /**
+     * Pesquisas com suco pedem mB no tanque da Bancada: com as amostras e sem suco o golem não termina; com
+     * 1.000 mB entregues pelo tanque (como o golem com Tanque de Líquido faz) termina e o suco é gasto.
+     * Lote próprio: mexe na pesquisa do mundo (bônus de líquidos) e desfaz no fim.
+     */
+    @GameTest(template = MEDIUM, timeoutTicks = 400, batch = "research_juice")
+    public static void researchBenchNeedsJuiceInTank(GameTestHelper helper) {
+        resetArena(helper);
+        var server = helper.getLevel().getServer();
+        ResearchSavedData saved = ResearchSavedData.get(helper.getLevel());
+        boolean hadPrereq = saved.isCompleted("fluid_dynamics");
+        saved.complete(server, "fluid_dynamics");
+
+        BlockPos benchPos = new BlockPos(5, 1, 5);
+        helper.setBlock(benchPos, ModBlocks.RESEARCH_BENCH.get());
+        ResearchBenchBlockEntity bench = helper.getBlockEntity(benchPos);
+        bench.selectNodeById("juice_alchemy");
+        helper.assertTrue(bench.getSelectedNode() != null && bench.getSelectedNode().juiceMb() == 1000,
+                "Alquimia do Suco devia pedir 1.000 mB");
+        bench.getSamples().setStackInSlot(0, new ItemStack(Items.COPPER_INGOT, 24));
+        bench.getSamples().setStackInSlot(1, new ItemStack(Items.REDSTONE, 32));
+        bench.getSamples().setStackInSlot(2, new ItemStack(Items.SUGAR, 16));
+
+        var fluids = helper.getLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
+                helper.absolutePos(benchPos), null);
+        helper.assertTrue(fluids != null, "Bancada sem tanque para os golems");
+        helper.assertTrue(fluids.fill(new FluidStack(Fluids.WATER, 1000), IFluidHandler.FluidAction.EXECUTE) == 0,
+                "tanque aceitou água");
+
+        com.golemmancy.entity.CopperGolem researcher = helper.spawn(ModEntities.COPPER_GOLEM.get(), new BlockPos(5, 1, 4));
+        researcher.setPart(PartSlot.ARMS_INDEX, new ItemStack(ModItems.QUILL_AND_INK.get()));
+
+        helper.runAtTickTime(80, () -> {
+            helper.assertFalse(saved.isCompleted("juice_alchemy"), "pesquisou sem o suco");
+            helper.assertTrue(fluids.fill(new FluidStack(ModFluids.JUICE.get(), 1000), IFluidHandler.FluidAction.EXECUTE) == 1000,
+                    "tanque recusou o suco");
+            helper.assertTrue(fluids.drain(100, IFluidHandler.FluidAction.EXECUTE).isEmpty(), "deu para tirar suco da Bancada");
+        });
+        helper.runAfterDelay(81, () -> helper.succeedWhen(() -> {
+            helper.assertTrue(saved.isCompleted("juice_alchemy"), "não terminou com o suco (tanque " + bench.getJuice() + ")");
+            helper.assertTrue(bench.getJuice() == 0, "o suco não foi gasto: " + bench.getJuice());
+            saved.uncompleteForTest(server, "juice_alchemy");
+            if (!hadPrereq) saved.uncompleteForTest(server, "fluid_dynamics");
+            Golemmancy.LOGGER.info("[teste] Bancada: pesquisa com suco em mB (tanque) OK");
+        }));
+    }
+
     private static BlockPos findAirNeighbor(GameTestHelper helper, BlockPos portAbs) {
         for (Direction d : Direction.values()) {
             BlockPos cand = portAbs.relative(d);

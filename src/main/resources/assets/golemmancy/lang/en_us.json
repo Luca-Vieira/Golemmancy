@@ -1224,5 +1224,8 @@
   "golemmancy.dev.recipe.err_empty": "Put at least one item in the grid.",
   "golemmancy.dev.recipe.err_missing": "No recipe named %s.",
   "golemmancy.dev.recipe.err_load": "Could not open %s.",
-  "golemmancy.dev.recipe.err_io": "File error: %s"
+  "golemmancy.dev.recipe.err_io": "File error: %s",
+  "golemmancy.screen.research.juice": "Juice: %s / %s mB",
+  "golemmancy.screen.research.juice.tip": "A golem with a Liquid Tank delivers here, or use a Juice Bucket on the Bench.",
+  "golemmancy.screen.research.juice_short": "Juice: %s mB"
 }
