@@ -1,0 +1,19 @@
+{
+  "type": "golemmancy:advanced_crafting",
+  "research": "seed_vault",
+  "ingredients": [
+    {
+      "item": "minecraft:wheat_seeds",
+      "count": 8
+    }
+  ],
+  "fluid": {
+    "id": "golemmancy:juice",
+    "amount": 250
+  },
+  "result": {
+    "id": "minecraft:bone_meal",
+    "count": 6
+  },
+  "ticks": 60
+}

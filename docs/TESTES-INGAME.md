@@ -1156,6 +1156,13 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 
 **Observação:**
 
+### P.7 Pesquisas que liberam receitas
+- No Livro, aba Pesquisa: agora há 6 colunas; os projetos novos têm um cantinho dourado e a dica diz "Libera: ...".
+- Na Mesa Avançada, escolha "2 Cestos" sem a pesquisa **Celeiro**: a tela diz "Precisa de pesquisa". No JEI aparece um cadeado.
+- Faça o Celeiro e veja a Mesa produzir.
+
+**Observação:**
+
 ### P.5 Aviso de objetivo na tela
 - Desperte um golem de palha num mundo novo: aparece um aviso no canto da tela com "Feito: ..." e o próximo passo.
 - Ao sair e voltar ao mundo, os objetivos antigos não devem avisar de novo.

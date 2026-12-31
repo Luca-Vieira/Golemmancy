@@ -1,0 +1,23 @@
+{
+  "type": "golemmancy:advanced_crafting",
+  "research": "forged_arms",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 5
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 1
+    }
+  ],
+  "fluid": {
+    "id": "minecraft:lava",
+    "amount": 250
+  },
+  "result": {
+    "id": "golemmancy:golem_sword",
+    "count": 1
+  },
+  "ticks": 120
+}

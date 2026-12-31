@@ -1,0 +1,23 @@
+{
+  "type": "golemmancy:advanced_crafting",
+  "research": "tempered_tools",
+  "ingredients": [
+    {
+      "item": "minecraft:cobblestone",
+      "count": 5
+    },
+    {
+      "item": "minecraft:stick",
+      "count": 2
+    }
+  ],
+  "fluid": {
+    "id": "minecraft:lava",
+    "amount": 100
+  },
+  "result": {
+    "id": "golemmancy:stone_pickaxe_part",
+    "count": 2
+  },
+  "ticks": 80
+}

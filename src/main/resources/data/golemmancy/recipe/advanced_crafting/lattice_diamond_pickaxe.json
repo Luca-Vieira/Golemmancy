@@ -1,0 +1,24 @@
+{
+  "type": "golemmancy:advanced_crafting",
+  "research": "diamond_lattice",
+  "ingredients": [
+    {
+      "item": "minecraft:diamond",
+      "count": 5
+    },
+    {
+      "item": "minecraft:stick",
+      "count": 2
+    }
+  ],
+  "fluid": {
+    "id": "minecraft:lava",
+    "amount": 1000
+  },
+  "energy": 4000,
+  "result": {
+    "id": "golemmancy:diamond_pickaxe_part",
+    "count": 1
+  },
+  "ticks": 200
+}

@@ -1,0 +1,24 @@
+{
+  "type": "golemmancy:advanced_crafting",
+  "research": "reactive_plating",
+  "ingredients": [
+    {
+      "item": "minecraft:diamond",
+      "count": 1
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 2
+    },
+    {
+      "item": "minecraft:stick",
+      "count": 2
+    }
+  ],
+  "energy": 2000,
+  "result": {
+    "id": "golemmancy:golem_spear",
+    "count": 2
+  },
+  "ticks": 140
+}

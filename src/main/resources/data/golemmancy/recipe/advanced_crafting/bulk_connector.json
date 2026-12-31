@@ -1,0 +1,19 @@
+{
+  "type": "golemmancy:advanced_crafting",
+  "research": "bulk_logistics",
+  "ingredients": [
+    {
+      "tag": "minecraft:wool",
+      "count": 1
+    },
+    {
+      "item": "minecraft:stick",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "golemmancy:connector",
+    "count": 8
+  },
+  "ticks": 40
+}

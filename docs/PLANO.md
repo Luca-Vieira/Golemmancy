@@ -682,6 +682,24 @@ Cada upgrade tem **o mesmo papel em todo lugar**. A tela de cada estrutura tem u
 | Combate | Ferro | `+8%` dano de combate dos golems (até `+32%`) |
 
 5. ✅ **A Golem Mãe é a última etapa.**
+5b. 🔨 **Pesquisa libera receitas** (✅ decidido em 31/12/2026). Cada ramo ganhou **2 projetos de receita** (de 24 para 36). Eles **não dão bônus** (os tetos acima continuam) e liberam **receitas melhores na Mesa Avançada** (mais barato ou mais por vez). Sem a pesquisa, a Mesa mostra "Precisa de pesquisa"; o JEI mostra um cadeado e a pesquisa no (i). No Livro, os projetos de receita têm um cantinho dourado e a dica diz o que liberam.
+
+| Ramo | Projeto (pede) | Libera na Mesa Avançada |
+|---|---|---|
+| Plantações | **Celeiro** (Silvicultura) | 2 Cestos (8 gravetos + 1 linha) · 6 farinhas de osso (8 sementes + 250 mB suco) · 2 Chapéus de palha (6 trigos + 250 mB água) |
+| Plantações | **Solo Vivo** (Celeiro + Botânica) | 2 Cestos de ração · 4 blocos de musgo (pedregulho + farinha de osso + água) |
+| Produção | **Série** (Cultivo de Cérebros) | 2 Luvas de couro · 2 Luvas de forno (qualquer lã) · 2 Mãos Hábeis (+1.000 RF) |
+| Produção | **Fundição** (Série + Indústria) | 3 Corações de Despertar (+500 mB suco, 4.000 RF) · 2 Placas de armadura (+2.000 RF) |
+| Líquidos | **Vasos** (Alquimia Suco) | 2 Tanques de líquido · 2 Tanques internos |
+| Líquidos | **Síntese Doce** (Vasos + Profundezas) | Balde de Suco de açúcar e água · Regador barato |
+| Mineração | **Têmpera** (Veios Fundos) | Picareta de ferro com 5 ferros (lava) · 2 Picaretas de pedra |
+| Mineração | **Malha Diamante** (Têmpera + Perfuração) | Picareta de diamante com 5 diamantes (lava + 4.000 RF) |
+| Logística | **Granel** (Redes Inteligentes) | 8 Conectores · 3 Portos de Golem |
+| Logística | **Bolsos Fundos** (Granel + Carga Pesada) | Barril de carga e Aspirador mais baratos |
+| Combate | **Armas Forjadas** (Comando Neural) | Espada e Escudo de golem sem gastar espada nem escudo |
+| Combate | **Blindagem** (Armas Forjadas + Estudos Abissais) | Explosão de gelo barata · 2 Lanças |
+
+   - As receitas ficam em `data/golemmancy/recipe/advanced_crafting/` com o campo `"research"`; dá para criar outras pela interface de desenvolvedor ou à mão.
 6. 🔨 **Travas de pesquisa** (✅ decidido em 31/12/2026: "travar o avançado"; a aba Progresso continua como está). As eras 1–3 ficam livres. Da era 4 em diante, a estrutura **não monta** e o golem **não desperta nem sai do item** sem a pesquisa do ramo. A ordem evita becos sem saída: a argila pesquisa o que libera o cobre, o cobre o que libera a pedra, a pedra o que libera o ferro.
 
 | Libera | Pesquisa | Quem pesquisa |

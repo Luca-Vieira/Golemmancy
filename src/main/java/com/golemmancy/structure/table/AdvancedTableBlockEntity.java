@@ -439,6 +439,11 @@ public class AdvancedTableBlockEntity extends StationControllerBlockEntity imple
     }
 
     private StationStatus workAdvanced(AdvancedCraftingRecipe recipe) {
+        if (recipe.requiresResearch() && !com.golemmancy.research.ResearchLocks.isUnlocked(level, recipe.research())) {
+            progress = 0;
+            setLit(false);
+            return StationStatus.NEEDS_RESEARCH;
+        }
         if (!hasAdvancedIngredients(recipe)) {
             progress = 0;
             setLit(false);

@@ -1,0 +1,23 @@
+{
+  "type": "golemmancy:advanced_crafting",
+  "research": "tempered_tools",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 5
+    },
+    {
+      "item": "minecraft:stick",
+      "count": 2
+    }
+  ],
+  "fluid": {
+    "id": "minecraft:lava",
+    "amount": 250
+  },
+  "result": {
+    "id": "golemmancy:iron_pickaxe_part",
+    "count": 1
+  },
+  "ticks": 120
+}

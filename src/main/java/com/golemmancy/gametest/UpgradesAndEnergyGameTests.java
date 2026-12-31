@@ -264,6 +264,64 @@ public class UpgradesAndEnergyGameTests {
         });
     }
 
+    /**
+     * Receitas melhores da Mesa Avançada pedem pesquisa: sem o Celeiro, "2 Cestos" fica em "Precisa de pesquisa";
+     * com a pesquisa, sai. Confere também que toda pesquisa de receita tem receita e toda receita aponta para
+     * uma pesquisa que existe. Lote próprio: liga a regra das travas só aqui.
+     */
+    @GameTest(template = MEDIUM, timeoutTicks = 300, batch = "research_recipes")
+    public static void advancedTableRecipeNeedsResearch(GameTestHelper helper) {
+        resetArena(helper);
+        var server = helper.getLevel().getServer();
+        var rule = helper.getLevel().getGameRules().getRule(com.golemmancy.research.ResearchLocks.RULE);
+        var research = com.golemmancy.research.ResearchSavedData.get(helper.getLevel());
+        boolean had = research.isCompleted("seed_vault");
+        research.uncompleteForTest(server, "seed_vault");
+        rule.set(true, server);
+
+        var all = com.golemmancy.structure.table.AdvancedCraftingRecipes.all(helper.getLevel());
+        for (var holder : all) {
+            String r = holder.value().research();
+            helper.assertTrue(r.isEmpty() || com.golemmancy.research.ResearchNodes.byId(r) != null,
+                    "receita " + holder.id() + " pede pesquisa que não existe: " + r);
+        }
+        for (var node : com.golemmancy.research.ResearchNodes.all()) {
+            if (node.givesBonus()) continue;
+            helper.assertTrue(all.stream().anyMatch(h -> h.value().research().equals(node.id())),
+                    "pesquisa de receita sem receita: " + node.id());
+        }
+
+        Player creative = makeCreativePlayer(helper);
+        BlockPos tablePos = new BlockPos(3, 2, 3);
+        helper.setBlock(tablePos, ModBlocks.ADVANCED_TABLE.get().defaultBlockState()
+                .setValue(StationControllerBlock.FACING, Direction.NORTH));
+        AdvancedTableBlockEntity table = helper.getBlockEntity(tablePos);
+        table.autoBuild(creative);
+        table.tryForm();
+        helper.assertTrue(table.isFormed(), "Mesa Avançada não montou");
+        ClayGolem clay = helper.spawn(ModEntities.CLAY_GOLEM.get(), new BlockPos(3, 1, 2));
+        clay.setPart(PartSlot.ARMS_INDEX, new ItemStack(ModItems.LEATHER_GLOVES.get()));
+        table.replaceOperator(clay);
+        table.selectAdvancedRecipeById("bulk_basket");
+        helper.assertTrue(table.getSelectedAdvancedRecipe() != null, "receita bulk_basket não carregou");
+        table.getItems().setStackInSlot(0, new ItemStack(Items.STICK, 8));
+        table.getItems().setStackInSlot(1, new ItemStack(Items.STRING, 1));
+
+        helper.runAtTickTime(30, () -> {
+            helper.assertTrue(table.getStatus() == StationStatus.NEEDS_RESEARCH,
+                    "sem o Celeiro devia acusar NEEDS_RESEARCH, acusou " + table.getStatus());
+            research.complete(server, "seed_vault");
+        });
+        helper.runAfterDelay(31, () -> helper.succeedWhen(() -> {
+            ItemStack out = table.getItems().getStackInSlot(AdvancedTableBlockEntity.OUTPUT_START);
+            helper.assertTrue(out.is(ModItems.BASKET.get()) && out.getCount() == 2,
+                    "não fez 2 Cestos com a pesquisa (status " + table.getStatus() + ")");
+            if (!had) research.uncompleteForTest(server, "seed_vault");
+            rule.set(false, server);
+            Golemmancy.LOGGER.info("[teste] Mesa Avançada: receita travada por pesquisa e liberada OK");
+        }));
+    }
+
     /** Mesa Avançada fabrica Bateria de Cobre usando Upgrade de Líquidos (Suco) + Upgrade de Energia (RF). */
     @GameTest(template = MEDIUM, timeoutTicks = 200)
     public static void advancedTableCraftsCopperBatteryWithUpgrades(GameTestHelper helper) {

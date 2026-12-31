@@ -1,0 +1,28 @@
+{
+  "type": "golemmancy:advanced_crafting",
+  "research": "precision_casting",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 6
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 4
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 1
+    }
+  ],
+  "fluid": {
+    "id": "golemmancy:juice",
+    "amount": 500
+  },
+  "energy": 4000,
+  "result": {
+    "id": "golemmancy:awakening_core",
+    "count": 3
+  },
+  "ticks": 140
+}

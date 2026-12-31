@@ -103,6 +103,7 @@ public class ResearchBookScreen extends Screen {
 
     @Override
     protected void init() {
+        nodeIcons = null;
         super.init();
         int left = (width - PANEL_W) / 2;
         int top = (height - PANEL_H) / 2;
@@ -385,26 +386,37 @@ public class ResearchBookScreen extends Screen {
             graphics.fill(left + 74, cy, left + PANEL_W - 14, cy + 1, 0xFF6B5232);
         }
 
+        // A largura de cada coluna depende de quantas colunas há (6 hoje); estreita = só o ícone.
+        int cols = 1;
+        for (ResearchNodes.Node node : ResearchNodes.all()) cols = Math.max(cols, node.col() + 1);
+        int colW = Math.min(64, (PANEL_W - 14 - 74) / cols);
+        int nodeW = colW - 2;
         ResearchNodes.Node hovered = null;
         for (ResearchNodes.Node node : ResearchNodes.all()) {
-            int nx = left + 74 + node.col() * 64;
+            int nx = left + 74 + node.col() * colW;
             int ny = top + 34 + node.row() * 26;
             boolean done = completed.contains(node.id());
             boolean unlocked = node.isUnlockedBy(completed);
-            boolean over = mouseX >= nx && mouseX < nx + NODE_W && mouseY >= ny && mouseY < ny + NODE_H;
+            boolean over = mouseX >= nx && mouseX < nx + nodeW && mouseY >= ny && mouseY < ny + NODE_H;
             if (over) hovered = node;
 
             int bgTop = done ? 0xFF2F7A38 : (unlocked ? 0xFF2D5B88 : 0xFF3E3833);
             int bgBot = done ? 0xFF1F5326 : (unlocked ? 0xFF1E3E5E : 0xFF2B2623);
             int border = over ? SteampunkUi.BG_FRAME_HIGHLIGHT : (done ? 0xFF7BE082 : (unlocked ? 0xFF7DD3FC : 0xFF665645));
-            graphics.fill(nx - 1, ny - 1, nx + NODE_W + 1, ny + NODE_H + 1, border);
-            graphics.fillGradient(nx, ny, nx + NODE_W, ny + NODE_H, bgTop, bgBot);
+            graphics.fill(nx - 1, ny - 1, nx + nodeW + 1, ny + NODE_H + 1, border);
+            graphics.fillGradient(nx, ny, nx + nodeW, ny + NODE_H, bgTop, bgBot);
 
-            if (!node.samples().isEmpty()) {
-                graphics.renderFakeItem(node.samples().getFirst().asStack(), nx + 2, ny + 3);
+            ItemStack icon = iconOf(node);
+            boolean narrow = nodeW < 50;
+            if (!icon.isEmpty()) graphics.renderFakeItem(icon, narrow ? nx + (nodeW - 16) / 2 : nx + 2, ny + 3);
+            if (!narrow) {
+                ScreenText.drawFitted(graphics, font, node.title(), nx + 20, ny + 7, nodeW - 22,
+                        done || unlocked ? 0xFFFDF5E2 : 0xFFB0A393, true);
             }
-            ScreenText.drawFitted(graphics, font, node.title(), nx + 20, ny + 7, NODE_W - 22,
-                    done || unlocked ? 0xFFFDF5E2 : 0xFFB0A393, true);
+            if (!node.givesBonus()) {
+                // Projeto de receita: cantinho dourado.
+                graphics.fill(nx + nodeW - 4, ny, nx + nodeW, ny + 4, 0xFFE0A830);
+            }
         }
 
         // Rodapé com os bônus passivos ativos na fábrica.
@@ -596,9 +608,15 @@ public class ResearchBookScreen extends Screen {
         return node != null ? node.title() : Component.literal(id);
     }
 
-    /** Nomes do que a pesquisa libera (estruturas e golems). */
+    /** Nomes do que a pesquisa libera (estruturas, golems e receitas da Mesa Avançada). */
     private static List<Component> unlocksOf(String research) {
         List<Component> out = new ArrayList<>();
+        for (var holder : com.golemmancy.structure.table.AdvancedCraftingRecipes.all(net.minecraft.client.Minecraft.getInstance().level)) {
+            var r = holder.value();
+            if (r.research().equals(research)) {
+                out.add(Component.literal(r.result().getCount() + "× ").append(r.result().getHoverName()));
+            }
+        }
         ResearchLocks.golems().forEach((path, r) -> {
             if (r.equals(research)) out.add(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
                     .get(ResourceLocation.fromNamespaceAndPath(com.golemmancy.Golemmancy.MODID, path)).getDescription());
@@ -622,5 +640,30 @@ public class ResearchBookScreen extends Screen {
         graphics.fill(x + 1, y + 4, x + 6, y + 7, 0xFFE0A830);
         graphics.fill(x + 3, y + 5, x + 4, y + 7, 0xFF3A2A12);
         graphics.pose().popPose();
+    }
+
+    /** Ícones dos nós, montados uma vez por tela aberta (nada de procurar receitas a cada quadro). */
+    @Nullable
+    private java.util.Map<String, ItemStack> nodeIcons;
+
+    /** Ícone do nó: o resultado da primeira receita que ele libera, ou a primeira amostra. */
+    private ItemStack iconOf(ResearchNodes.Node node) {
+        if (nodeIcons == null) {
+            nodeIcons = new java.util.HashMap<>();
+            var recipes = com.golemmancy.structure.table.AdvancedCraftingRecipes.all(net.minecraft.client.Minecraft.getInstance().level);
+            for (ResearchNodes.Node n : ResearchNodes.all()) {
+                ItemStack icon = n.samples().isEmpty() ? ItemStack.EMPTY : n.samples().getFirst().asStack();
+                if (!n.givesBonus()) {
+                    for (var holder : recipes) {
+                        if (holder.value().research().equals(n.id())) {
+                            icon = holder.value().result();
+                            break;
+                        }
+                    }
+                }
+                nodeIcons.put(n.id(), icon);
+            }
+        }
+        return nodeIcons.getOrDefault(node.id(), ItemStack.EMPTY);
     }
 }

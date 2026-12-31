@@ -1,0 +1,23 @@
+{
+  "type": "golemmancy:advanced_crafting",
+  "research": "pressure_vessels",
+  "ingredients": [
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 6
+    },
+    {
+      "item": "minecraft:glass",
+      "count": 6
+    },
+    {
+      "item": "minecraft:bucket",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "golemmancy:fluid_tank_part",
+    "count": 2
+  },
+  "ticks": 100
+}

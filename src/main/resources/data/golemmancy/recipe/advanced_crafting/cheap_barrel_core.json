@@ -1,0 +1,27 @@
+{
+  "type": "golemmancy:advanced_crafting",
+  "research": "deep_pockets",
+  "ingredients": [
+    {
+      "item": "minecraft:barrel",
+      "count": 1
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 2
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 2
+    }
+  ],
+  "fluid": {
+    "id": "golemmancy:juice",
+    "amount": 500
+  },
+  "result": {
+    "id": "golemmancy:barrel_core",
+    "count": 1
+  },
+  "ticks": 100
+}

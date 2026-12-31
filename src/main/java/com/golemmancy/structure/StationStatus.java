@@ -25,7 +25,9 @@ public enum StationStatus {
     ARENA_BLOCKED(0xAA2222),
     ARENA_FULL(0x8A6D00),
     FIGHT_ACTIVE(0x9C27B0),
-    COMPLETED(0xB8860B);
+    COMPLETED(0xB8860B),
+    /** A receita escolhida pede uma pesquisa ainda não feita (fica no fim: o número de cada estado é salvo). */
+    NEEDS_RESEARCH(0x9C27B0);
 
     private final int color;
 

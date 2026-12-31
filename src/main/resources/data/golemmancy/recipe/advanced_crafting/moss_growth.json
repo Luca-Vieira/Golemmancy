@@ -1,0 +1,23 @@
+{
+  "type": "golemmancy:advanced_crafting",
+  "research": "living_soil",
+  "ingredients": [
+    {
+      "item": "minecraft:cobblestone",
+      "count": 4
+    },
+    {
+      "item": "minecraft:bone_meal",
+      "count": 2
+    }
+  ],
+  "fluid": {
+    "id": "minecraft:water",
+    "amount": 500
+  },
+  "result": {
+    "id": "minecraft:moss_block",
+    "count": 4
+  },
+  "ticks": 80
+}

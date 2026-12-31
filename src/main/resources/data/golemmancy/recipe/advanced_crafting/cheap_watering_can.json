@@ -1,0 +1,23 @@
+{
+  "type": "golemmancy:advanced_crafting",
+  "research": "sweet_synthesis",
+  "ingredients": [
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 2
+    },
+    {
+      "item": "minecraft:bucket",
+      "count": 1
+    }
+  ],
+  "fluid": {
+    "id": "golemmancy:juice",
+    "amount": 250
+  },
+  "result": {
+    "id": "golemmancy:watering_can",
+    "count": 1
+  },
+  "ticks": 80
+}

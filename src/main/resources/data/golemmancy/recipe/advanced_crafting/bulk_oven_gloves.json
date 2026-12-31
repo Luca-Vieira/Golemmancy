@@ -1,0 +1,19 @@
+{
+  "type": "golemmancy:advanced_crafting",
+  "research": "mass_production",
+  "ingredients": [
+    {
+      "item": "minecraft:leather",
+      "count": 3
+    },
+    {
+      "tag": "minecraft:wool",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "golemmancy:oven_gloves",
+    "count": 2
+  },
+  "ticks": 80
+}

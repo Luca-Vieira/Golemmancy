@@ -30,16 +30,25 @@ import net.neoforged.neoforge.fluids.FluidStack;
  * aparece automaticamente na tela da Mesa Avançada e na aba dedicada do JEI.
  */
 public record AdvancedCraftingRecipe(List<SizedIngredient> ingredients, FluidStack fluid, int energy,
-                                     ItemStack result, int ticks) implements Recipe<RecipeInput> {
+                                     ItemStack result, int ticks, String research) implements Recipe<RecipeInput> {
     public static final int MAX_INGREDIENTS = 4;
 
+    /**
+     * {@code research}: projeto da Bancada que libera a receita ({@code ""} = livre). A Mesa recusa a receita
+     * enquanto a pesquisa não estiver feita (respeita a regra {@code golemmancyResearchLocks}).
+     */
     public AdvancedCraftingRecipe(List<SizedIngredient> ingredients, FluidStack fluid, int energy,
-                                  ItemStack result, int ticks) {
+                                  ItemStack result, int ticks, String research) {
         this.ingredients = List.copyOf(ingredients);
         this.fluid = fluid == null ? FluidStack.EMPTY : fluid.copy();
         this.energy = Math.max(0, energy);
         this.result = result.copy();
         this.ticks = Math.max(1, ticks);
+        this.research = research == null ? "" : research;
+    }
+
+    public boolean requiresResearch() {
+        return !research.isEmpty();
     }
 
     public boolean requiresFluid() {
@@ -112,7 +121,9 @@ public record AdvancedCraftingRecipe(List<SizedIngredient> ingredients, FluidSta
                 ItemStack.STRICT_CODEC.fieldOf("result")
                         .forGetter(AdvancedCraftingRecipe::result),
                 Codec.INT.optionalFieldOf("ticks", 60)
-                        .forGetter(AdvancedCraftingRecipe::ticks)
+                        .forGetter(AdvancedCraftingRecipe::ticks),
+                Codec.STRING.optionalFieldOf("research", "")
+                        .forGetter(AdvancedCraftingRecipe::research)
         ).apply(instance, AdvancedCraftingRecipe::new));
 
         public static final StreamCodec<RegistryFriendlyByteBuf, AdvancedCraftingRecipe> STREAM_CODEC = StreamCodec.composite(
@@ -121,6 +132,7 @@ public record AdvancedCraftingRecipe(List<SizedIngredient> ingredients, FluidSta
                 ByteBufCodecs.VAR_INT, AdvancedCraftingRecipe::energy,
                 ItemStack.STREAM_CODEC, AdvancedCraftingRecipe::result,
                 ByteBufCodecs.VAR_INT, AdvancedCraftingRecipe::ticks,
+                ByteBufCodecs.STRING_UTF8, AdvancedCraftingRecipe::research,
                 AdvancedCraftingRecipe::new);
 
         @Override

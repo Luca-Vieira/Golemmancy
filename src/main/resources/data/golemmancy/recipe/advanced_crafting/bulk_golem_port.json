@@ -1,0 +1,19 @@
+{
+  "type": "golemmancy:advanced_crafting",
+  "research": "bulk_logistics",
+  "ingredients": [
+    {
+      "item": "minecraft:barrel",
+      "count": 2
+    },
+    {
+      "item": "minecraft:stick",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "golemmancy:golem_port",
+    "count": 3
+  },
+  "ticks": 60
+}

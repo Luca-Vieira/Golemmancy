@@ -42,7 +42,7 @@ public class ResearchSavedData extends SavedData {
             int combat = 0;
             for (String id : completed) {
                 ResearchNodes.Node node = ResearchNodes.byId(id);
-                if (node == null) continue;
+                if (node == null || !node.givesBonus()) continue;
                 switch (node.branch()) {
                     case FARMING -> farming++;
                     case PRODUCTION -> production++;

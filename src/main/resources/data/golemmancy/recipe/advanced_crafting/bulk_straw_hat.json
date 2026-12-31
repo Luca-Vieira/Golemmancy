@@ -1,0 +1,19 @@
+{
+  "type": "golemmancy:advanced_crafting",
+  "research": "seed_vault",
+  "ingredients": [
+    {
+      "item": "minecraft:wheat",
+      "count": 6
+    }
+  ],
+  "fluid": {
+    "id": "minecraft:water",
+    "amount": 250
+  },
+  "result": {
+    "id": "golemmancy:straw_hat",
+    "count": 2
+  },
+  "ticks": 60
+}

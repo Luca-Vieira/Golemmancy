@@ -97,6 +97,14 @@ public final class ResearchNodes {
             return Component.translatable("golemmancy.research." + id + ".desc");
         }
 
+        /**
+         * Os 4 primeiros projetos de cada ramo dão bônus passivo; os de receita (colunas 4 e 5) só liberam
+         * receitas da Mesa Avançada, para os tetos de bônus continuarem os mesmos.
+         */
+        public boolean givesBonus() {
+            return col < RECIPE_COL;
+        }
+
         public boolean isUnlockedBy(Set<String> completed) {
             for (String p : prereqs) {
                 if (!completed.contains(p)) return false;
@@ -104,6 +112,9 @@ public final class ResearchNodes {
             return true;
         }
     }
+
+    /** Primeira coluna dos projetos que liberam receitas. */
+    public static final int RECIPE_COL = 4;
 
     private static List<Node> ALL;
     private static Map<String, Node> BY_ID;
@@ -190,7 +201,46 @@ public final class ResearchNodes {
                                 new Sample(Items.BLAZE_ROD, 8), new Sample(ModItems.ELECTRIFIED_INGOT.get(), 8)), 280),
                 new Node("mother_blueprint", Branch.COMBAT, 3, 5, List.of("abyssal_studies", "master_assembly", "nether_geology"),
                         List.of(new Sample(ModItems.ADVANCED_BRAIN.get(), 2), new Sample(Items.ANCIENT_DEBRIS, 4),
-                                new Sample(ModItems.BLOB_CORE.get(), 8), new Sample(Items.DIAMOND_BLOCK, 4)), 360)
+                                new Sample(ModItems.BLOB_CORE.get(), 8), new Sample(Items.DIAMOND_BLOCK, 4)), 360),
+
+                // Projetos de receita (colunas 4 e 5): liberam receitas melhores na Mesa Avançada, sem bônus.
+                // Ficam no fim da lista para não mudar o número dos projetos já escolhidos nas Bancadas.
+                new Node("seed_vault", Branch.FARMING, 4, 0, List.of("forestry_mastery"),
+                        List.of(new Sample(Items.WHEAT_SEEDS, 64), new Sample(Items.BONE_MEAL, 32),
+                                new Sample(Items.HAY_BLOCK, 8)), 160),
+                new Node("living_soil", Branch.FARMING, 5, 0, List.of("seed_vault", "botanical_growth"),
+                        List.of(new Sample(Items.MOSS_BLOCK, 16), new Sample(Items.SUGAR_CANE, 32),
+                                new Sample(ModItems.FEED_BASKET.get(), 1)), 220, 1000),
+                new Node("mass_production", Branch.PRODUCTION, 4, 1, List.of("brain_cultivation"),
+                        List.of(new Sample(Items.LEATHER, 32), new Sample(Items.STRING, 16),
+                                new Sample(ModItems.LEATHER_GLOVES.get(), 1)), 180),
+                new Node("precision_casting", Branch.PRODUCTION, 5, 1, List.of("mass_production", "industrial_automation"),
+                        List.of(new Sample(Items.IRON_BLOCK, 8), new Sample(Items.REDSTONE_BLOCK, 4),
+                                new Sample(ModItems.AWAKENING_CORE.get(), 2)), 260),
+                new Node("pressure_vessels", Branch.FLUIDS, 4, 2, List.of("juice_alchemy"),
+                        List.of(new Sample(Items.COPPER_BLOCK, 8), new Sample(Items.GLASS, 32),
+                                new Sample(ModItems.FLUID_TANK_PART.get(), 1)), 200),
+                new Node("sweet_synthesis", Branch.FLUIDS, 5, 2, List.of("pressure_vessels", "deep_extraction"),
+                        List.of(new Sample(ModBlocks.SUGAR_BLOCK.get().asItem(), 8), new Sample(Items.HONEY_BOTTLE, 8),
+                                new Sample(ModItems.WATERING_CAN.get(), 1)), 240, 1000),
+                new Node("tempered_tools", Branch.MINING, 4, 3, List.of("deep_veins"),
+                        List.of(new Sample(Items.IRON_BLOCK, 6), new Sample(Items.LAVA_BUCKET, 1),
+                                new Sample(ModItems.IRON_PICKAXE_PART.get(), 1)), 220),
+                new Node("diamond_lattice", Branch.MINING, 5, 3, List.of("tempered_tools", "obsidian_drilling"),
+                        List.of(new Sample(Items.DIAMOND, 16), new Sample(Items.OBSIDIAN, 16),
+                                new Sample(ModItems.DIAMOND_PICKAXE_PART.get(), 1)), 300),
+                new Node("bulk_logistics", Branch.LOGISTICS, 4, 4, List.of("smart_networks"),
+                        List.of(new Sample(ModBlocks.CONNECTOR.get().asItem(), 32), new Sample(Items.BARREL, 8),
+                                new Sample(Items.WHITE_WOOL, 32)), 180),
+                new Node("deep_pockets", Branch.LOGISTICS, 5, 4, List.of("bulk_logistics", "heavy_haul"),
+                        List.of(new Sample(Items.HOPPER, 8), new Sample(Items.LEATHER, 24),
+                                new Sample(ModItems.BARREL_CORE.get(), 1)), 240),
+                new Node("forged_arms", Branch.COMBAT, 4, 5, List.of("neural_command"),
+                        List.of(new Sample(Items.IRON_BLOCK, 8), new Sample(Items.GOLD_INGOT, 8),
+                                new Sample(ModItems.GOLEM_SWORD.get(), 1)), 220),
+                new Node("reactive_plating", Branch.COMBAT, 5, 5, List.of("forged_arms", "abyssal_studies"),
+                        List.of(new Sample(Items.PACKED_ICE, 32), new Sample(ModItems.BLOB_ESSENCE.get(), 8),
+                                new Sample(ModItems.ARMOR_PLATE.get(), 2)), 280, 1000)
         );
         Map<String, Node> map = new LinkedHashMap<>();
         for (Node n : list) map.put(n.id(), n);

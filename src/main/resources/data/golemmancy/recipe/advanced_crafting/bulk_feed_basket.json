@@ -1,0 +1,19 @@
+{
+  "type": "golemmancy:advanced_crafting",
+  "research": "living_soil",
+  "ingredients": [
+    {
+      "item": "minecraft:wheat",
+      "count": 6
+    },
+    {
+      "tag": "minecraft:planks",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "golemmancy:feed_basket",
+    "count": 2
+  },
+  "ticks": 80
+}

@@ -1,0 +1,24 @@
+{
+  "type": "golemmancy:advanced_crafting",
+  "research": "forged_arms",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 5
+    },
+    {
+      "tag": "minecraft:planks",
+      "count": 2
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 1
+    }
+  ],
+  "energy": 1000,
+  "result": {
+    "id": "golemmancy:golem_shield",
+    "count": 1
+  },
+  "ticks": 120
+}

@@ -1,0 +1,19 @@
+{
+  "type": "golemmancy:advanced_crafting",
+  "research": "seed_vault",
+  "ingredients": [
+    {
+      "item": "minecraft:stick",
+      "count": 8
+    },
+    {
+      "item": "minecraft:string",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "golemmancy:basket",
+    "count": 2
+  },
+  "ticks": 60
+}

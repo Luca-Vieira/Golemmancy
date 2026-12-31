@@ -108,6 +108,10 @@ public class AdvancedCraftingCategory implements IRecipeCategory<AdvancedCraftin
         if (recipe.requiresEnergy()) graphics.blitSprite(SteampunkUi.SLOT_GOLD, catX, 8, 18, 18);
         JeiVisual.arrow(graphics, 115, 10);
         JeiVisual.badge(graphics, String.format("%.1fs", recipe.ticks() / 20.0F), 126, 28);
+        if (recipe.requiresResearch()
+                && !com.golemmancy.research.ResearchSavedData.getClientCompleted().contains(recipe.research())) {
+            com.golemmancy.client.screen.ResearchBookScreen.drawPadlock(graphics, 117, 29);
+        }
         JeiVisual.info(graphics, WIDTH - 9, HEIGHT - 9, mouseX, mouseY);
     }
 
@@ -125,6 +129,13 @@ public class AdvancedCraftingCategory implements IRecipeCategory<AdvancedCraftin
         }
         lines.add(new JeiText.LineSpec(Component.translatable("golemmancy.jei.adv.time",
                 String.format("%.1f", recipe.ticks() / 20.0F)), 0x404040, 1));
+        if (recipe.requiresResearch()) {
+            var node = com.golemmancy.research.ResearchNodes.byId(recipe.research());
+            Component name = node != null ? node.title() : Component.literal(recipe.research());
+            boolean done = com.golemmancy.research.ResearchSavedData.getClientCompleted().contains(recipe.research());
+            lines.add(new JeiText.LineSpec(Component.translatable(done ? "golemmancy.jei.multiblock.research_done"
+                    : "golemmancy.jei.multiblock.research_needed", name), done ? 0x2F7A38 : 0x8A2E8A, 1));
+        }
         lines.add(new JeiText.LineSpec(Component.translatable("golemmancy.jei.adv.hint"), 0x606060, 3));
         JeiVisual.infoTooltip(tooltip, WIDTH - 9, HEIGHT - 9, mouseX, mouseY, lines);
     }
