@@ -1414,3 +1414,23 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 - Na Interface, puxe a receita do Baú pelo "+" do JEI e peça 1. A Interface deve craftar o baú usando as tábuas misturadas.
 
 **Observação:**
+
+## Operadores, Suqueira e Mineradoras (31/12)
+
+### OP.1 Peça do operador por família
+- Ponha golems sem peça para operar uma Bomba, a Suqueira, o Decantador, o Eletrificador, o Processador de Madeira e o Cultivador: a tela deve mostrar **peça errada**.
+- Com a peça certa (Chave Inglesa; Machado no Processador; Mãos Hábeis no Cultivador), eles trabalham. O JEI mostra a peça em cada estrutura.
+- Estruturas que já funcionavam com golem sem peça vão parar até o golem ganhar a peça.
+
+**Observação:**
+
+### OP.2 Receitas novas da Suqueira
+- No JEI (ou na tela da Suqueira), confira as 9 receitas: água de algas, cacto, melancia, neve, gelo e gelo compactado; lava de magma, bloco de magma e pó de blaze + netherrack.
+
+**Observação:**
+
+### OP.3 Diamante mais raro
+- Deixe uma Mineradora Avançada rodando um tempo: o diamante (8%) e a esmeralda (6%) devem sair bem menos que ouro e ferro. No Nether, o detrito antigo sai 3%.
+
+**Observação:**
+

@@ -1,6 +1,9 @@
 {
   "type": "golemmancy:mining",
   "tier": "advanced",
-  "result": { "id": "minecraft:obsidian", "count": 1 },
-  "weight": 10
+  "result": {
+    "id": "minecraft:obsidian",
+    "count": 1
+  },
+  "weight": 12
 }

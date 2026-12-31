@@ -37,5 +37,6 @@
     "scale": 1,
     "max_distance": 48
   },
-  "operator_animation": "hands"
+  "operator_animation": "hands",
+  "operator_part": "golemmancy:wrench"
 }

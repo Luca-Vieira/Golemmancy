@@ -32,5 +32,6 @@
     "scale": 1,
     "max_distance": 48
   },
-  "operator_animation": "hammer"
+  "operator_animation": "hammer",
+  "operator_part": "golemmancy:wrench"
 }

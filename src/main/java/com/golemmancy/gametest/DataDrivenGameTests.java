@@ -31,6 +31,37 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public class DataDrivenGameTests {
     private static final String SMALL = "empty_7x4x7";
 
+    /**
+     * D38, D40 e a Suqueira nos dados: cada família de estrutura pede a sua peça no operador, a Suqueira tem
+     * 9 receitas (nenhuma faz Suco) e o diamante ficou raro na Mineradora Avançada.
+     */
+    @GameTest(template = SMALL)
+    public static void operatorPartsJuicerAndMiningData(GameTestHelper helper) {
+        java.util.Map<net.minecraft.world.level.block.Block, net.minecraft.world.item.Item> parts = java.util.Map.of(
+                com.golemmancy.registry.ModBlocks.WATER_PUMP.get(), com.golemmancy.registry.ModItems.WRENCH.get(),
+                com.golemmancy.registry.ModBlocks.JUICER.get(), com.golemmancy.registry.ModItems.WRENCH.get(),
+                com.golemmancy.registry.ModBlocks.ELECTRIFIER.get(), com.golemmancy.registry.ModItems.WRENCH.get(),
+                com.golemmancy.registry.ModBlocks.WOOD_PROCESSOR.get(), com.golemmancy.registry.ModItems.GOLEM_AXE.get(),
+                com.golemmancy.registry.ModBlocks.BRAIN_CULTIVATOR.get(), com.golemmancy.registry.ModItems.NIMBLE_HANDS.get());
+        parts.forEach((block, part) -> {
+            var def = com.golemmancy.structure.MultiblockDefinitions.forController(block);
+            helper.assertTrue(def != null && def.operatorPart() == part, block + " pede " + (def == null ? null : def.operatorPart()));
+        });
+        var level = helper.getLevel();
+        var juicing = com.golemmancy.structure.MachineRecipes.of(level, com.golemmancy.structure.MachineRecipe.Kind.JUICING);
+        helper.assertTrue(juicing.size() == 9, "Suqueira com " + juicing.size() + " receitas");
+        for (var r : juicing) {
+            helper.assertTrue(!r.fluidResult().getFluid().isSame(com.golemmancy.registry.ModFluids.JUICE.get()), "Suqueira ainda faz Suco");
+        }
+        int total = 0, diamond = 0;
+        for (var r : com.golemmancy.structure.miner.MiningRecipes.forTier(level, com.golemmancy.structure.miner.MiningRecipe.Tier.ADVANCED)) {
+            total += r.weight();
+            if (r.result().is(net.minecraft.world.item.Items.DIAMOND)) diamond += r.weight();
+        }
+        helper.assertTrue(total > 0 && diamond * 100 / total <= 8, "diamante em " + (total == 0 ? 0 : diamond * 100 / total) + "%");
+        helper.succeed();
+    }
+
     @GameTest(template = SMALL)
     public static void partStatsComeFromData(GameTestHelper helper) {
         helper.assertTrue(ModItems.BASKET.get().getStats().carryBonus() == 8, "Cesto sem +8 de carga");

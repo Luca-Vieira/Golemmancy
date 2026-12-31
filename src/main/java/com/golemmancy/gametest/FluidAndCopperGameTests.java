@@ -196,6 +196,7 @@ public class FluidAndCopperGameTests {
         waterPump.autoBuild(creative);
         waterPump.tryForm();
         StrawGolem opW = helper.spawn(ModEntities.STRAW_GOLEM.get(), new BlockPos(2, 1, 3));
+        opW.setPart(com.golemmancy.entity.part.PartSlot.ARMS_INDEX, new net.minecraft.world.item.ItemStack(com.golemmancy.registry.ModItems.WRENCH.get()));
         waterPump.replaceOperator(opW);
 
         helper.setBlock(lavaCtrl, ModBlocks.LAVA_PUMP.get().defaultBlockState()
@@ -204,6 +205,7 @@ public class FluidAndCopperGameTests {
         lavaPump.autoBuild(creative);
         lavaPump.tryForm();
         CopperGolem opL = helper.spawn(ModEntities.COPPER_GOLEM.get(), new BlockPos(8, 1, 3));
+        opL.setPart(com.golemmancy.entity.part.PartSlot.ARMS_INDEX, new net.minecraft.world.item.ItemStack(com.golemmancy.registry.ModItems.WRENCH.get()));
         lavaPump.replaceOperator(opL);
 
         helper.runAtTickTime(80, () -> {

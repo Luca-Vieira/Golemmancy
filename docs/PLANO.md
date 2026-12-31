@@ -404,7 +404,7 @@ Golem de madeira com o Machado + área marcada no modo Área + ponto de **entreg
 - 🔨 O autor desenha as formas com a **esquemática do Create** (`run/schematics/<nome>.nbt`).
 - 🔨 Entrada e saída de itens pelos **portos de golem**. A maioria das estruturas também recebe **portos de upgrade** (em quantidades diferentes por estrutura, conforme quantos upgrades ela aceita).
 - ✅ **Toda estrutura precisa de um golem atribuído.**
-- Ainda falta definir o operador de cada estrutura (material e peça); isso entra nas fichas. (D38)
+- 🔨 **Peça do operador por família** (✅ D38, 31/12/2026): Mineradoras pedem a Picareta do nível; Bombas, Suqueira, Decantador e Eletrificador pedem **Chave Inglesa**; Processador de Madeira pede **Machado**; Fornão pede **Luvas de Forno**; Cultivador de Cérebros e Montadora pedem **Mãos Hábeis**; Mesa Avançada pede **Luvas de Couro**. Fica no campo `operator_part` da forma (editável por datapack).
 
 ### 8.0 Como as estruturas funcionam 🔨
 
@@ -487,9 +487,9 @@ Vale para todas as estruturas do mod (§8.3). Muitas formas ainda são provisór
 | **Bomba de lava** 🔨 | — | **Lava**, sem fim | 3×3×3 (1 Porto + 1 Upgrade). Exige chunk com Lava (máx. 2/chunk; Cobre +25% vel.) |
 | **Mineradora inicial** 🔨 | — | Minérios básicos e pedras | 3×3×3 (2 Portos + 1 Upgrade). Exige Chunk Rica em Minérios (máx. 4/nível) e Picareta de Pedra+ (Pedra +30%). Tabela por dados (`golemmancy:mining`) + JEI |
 | **Mineradora média** 🔨 | Upgrades opcionais (RF / Água / Suco) | Minérios médios | 3×4×3 (2 Portos + 2 Upgrades). Exige Picareta de Ferro+. RF +50% vel., Água +25% vel., Suco 2× drops |
-| **Mineradora avançada** 🔨 | Upgrades opcionais + Upgrade do Nether | Minérios avançados (ou Nether) | 5×4×5 (2 Portos + 3 Upgrades). Exige Picareta de Diamante. **Upgrade do Nether (`2×2×2`)** troca para recursos do Nether (Quartzo, Pedra Luminosa, Ouro, Magma, Detritos Ancestrais) |
+| **Mineradora avançada** 🔨 | Upgrades opcionais + Upgrade do Nether | Minérios avançados (ou Nether) | 5×4×5 (2 Portos + 3 Upgrades). Exige Picareta de Diamante. **Upgrade do Nether (`2×2×2`)** troca para recursos do Nether (Quartzo, Pedra Luminosa, Ouro, Magma, Detritos Ancestrais). **Sorteio (✅ D40, 31/12/2026):** Avançada: ouro 26%, ferro 26%, redstone 22%, obsidiana 12%, **diamante 8%**, **esmeralda 6%**; Nether: quartzo 32%, pepita 24%, glowstone 19%, magma 12%, netherrack 10%, **detrito antigo 3%** (em `recipe/mining/`) |
 | **Farm aquática** 🔨 | Água / Suco (opcionais) | Recursos do mar (Alga, Peixes, Tinta, Prismarinho, Náutilo, Coração do Mar) | 5×3×5 (2 Portos + 2 Upgrades). Água +50% vel., Suco 2× drops, Cobre +25%, Manivela +50% |
-| **Suqueira** 🔨 | 1 ou 2 itens (+ Água opcional) | Sempre 1 líquido (tanque 16.000 mB) | 3×3×3 (2 Portos + 2 Upgrades). Receitas: Água de algas e Lava de magma. **Não faz Suco** (✅ 31/12/2026: o Suco só sai da Bomba de Suco, num Chunk de Suco). Drenável por balde ou golem com Tanque; Cobre +25%, RF +50%, Manivela +50% |
+| **Suqueira** 🔨 | 1 ou 2 itens (+ Água opcional) | Sempre 1 líquido (tanque 16.000 mB) | 3×3×3 (2 Portos + 2 Upgrades). Receitas: Água de algas, cacto, melancia, neve, gelo e gelo compactado; Lava de magma, blocos de magma e pó de blaze + netherrack (9 receitas, em `recipe/juicing/`). **Não faz Suco** (✅ 31/12/2026: o Suco só sai da Bomba de Suco, num Chunk de Suco). Drenável por balde ou golem com Tanque; Cobre +25%, RF +50%, Manivela +50% |
 | **Decantador** 🔨 | **Líquido (Upgrade) + 1 ou 2 itens** | Sempre 1 item | 3×3×3 (2 Portos + 2 Upgrades). 5 receitas (Terra+Água→8 Argila, Areia+Suco→4 Glowstone, Pedregulho+Lava→2 Obsidiana, Essência+Quartzo+Suco→Núcleo Blob, 8 Sementes+250 mB de Suco→Óleo de Semente, D93). Cobre/Argila +25%, RF +50%, Manivela +50% |
 | **Eletrificador** 🔨 | Itens + carga (RF, chuva ou raios) | Lingote Eletrificado, Diamante, Redstone, Núcleo de Blob | 3×4×3 com para-raios no topo (2 Portos + 2 Upgrades). Acumula RF do Upgrade, chuva (+25/t), tempestade (+120/t) e raios (+15.000 RF). Cobre +25% |
 | **Processador de madeira** 🔨 | Troncos | 6 Tábuas (+Papel), 12 Gravetos, Descascado (+Graveto) ou 12 Lajes | 3×2×3 (2 Portos + 1 Upgrade). 50% mais rendimento que bancada; Madeira +30% vel., RF +50%, Manivela +50% |
@@ -780,6 +780,7 @@ Cada linha mostra **quem faz o quê**. As setas (→) são transporte feito por 
 - **Carvão (era 3):** toras → Fornão (argila + luvas de forno) → carvão vegetal. Parte do carvão **volta como combustível do próprio Fornão**: é uma linha que se sustenta sozinha.
 - **Novos golems de argila (era 3):** golem de madeira + pá cava argila no rio → Fornão queima em terracota → montadora monta o corpo.
 - **Plantação acelerada (era 1 em diante):** golem de palha + regador acelera a plantação → golem com plantador colhe → golems de lã guardam na rede.
+- **Suco (era 3, ✅ D86):** só sai da **Bomba de Suco** num Chunk de Suco, liberada pela pesquisa Dinâmica de Fluidos (golem de cobre).
 - **Cérebros (era 3 em diante):** cana (plantador) → papel (mesa avançada) → pesquisa **libera a receita** → cultivador de cérebros produz cérebros simples.
 - **Minério (eras 5–6):** mineradora + golem de pedra + picareta → minério → golem com rodas leva ao Fornão → lingotes → golems de ferro, baldes de ferro e peças.
 

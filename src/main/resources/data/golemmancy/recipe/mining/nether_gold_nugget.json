@@ -1,6 +1,9 @@
 {
   "type": "golemmancy:mining",
   "tier": "nether",
-  "result": { "id": "minecraft:gold_nugget", "count": 6 },
-  "weight": 22
+  "result": {
+    "id": "minecraft:gold_nugget",
+    "count": 6
+  },
+  "weight": 24
 }

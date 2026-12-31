@@ -854,3 +854,14 @@ Quanto cabe no inventário interno das peças que mexem com itens?
 
 ### D112. Energia de outros mods
 **Resposta:** só RF/FE, na era 4 (a sugestão). O Carregador aceita RF/FE de cabos de outros mods pelos Portos de Rotação, depois da pesquisa Automação Industrial. Ars Nouveau e outros ficam de fora.
+
+### D38. Operador de cada estrutura
+**Resposta (31/12/2026):** peça por família (a sugestão). Mineradoras pedem a Picareta do nível certo; Bombas, Suqueira, Decantador e Eletrificador pedem Chave Inglesa; Processador de Madeira pede Machado; Fornão pede Luvas de Forno; Cultivador de Cérebros pede Mãos Hábeis; Mesa Avançada (Luvas de Couro) e Montadora (Mãos Hábeis) continuam. Fica no campo `operator_part` de cada forma.
+- O Eletrificador ficou com a Chave Inglesa (e não Mãos Hábeis) porque o golem de cobre, que tem bônus nele, não usa Mãos Hábeis.
+
+### D40. Mineradoras: balanceamento
+**Resposta (31/12/2026):** diamante mais raro (a sugestão). Avançada: diamante 8%, esmeralda 6%, ouro 26%, ferro 26%, redstone 22%, obsidiana 12%. Nether: detrito antigo 3%, quartzo 32%, pepita 24%, glowstone 19%, magma 12%, netherrack 10%. Básica e Média sem mudança. Ajustável pela aba Mineradoras do `/golemmancy dev`.
+
+### D86. Era do suco
+**Resposta (31/12/2026):** era 3, com o cobre (a sugestão). O Suco só sai da Bomba de Suco, liberada pela pesquisa Dinâmica de Fluidos.
+

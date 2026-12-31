@@ -95,6 +95,7 @@ public class SpecializedStationsGameTests {
         helper.assertTrue(wp.isFormed(), "Processador de Madeira não montou");
 
         WoodGolem op = helper.spawn(ModEntities.WOOD_GOLEM.get(), new BlockPos(5, 1, 4));
+        op.setPart(com.golemmancy.entity.part.PartSlot.ARMS_INDEX, new net.minecraft.world.item.ItemStack(com.golemmancy.registry.ModItems.GOLEM_AXE.get()));
         wp.replaceOperator(op);
         wp.setMode(WoodProcessorBlockEntity.MODE_PLANKS);
         wp.getItems().setStackInSlot(WoodProcessorBlockEntity.INPUT_SLOT, new ItemStack(Items.OAK_LOG, 2));
@@ -164,6 +165,7 @@ public class SpecializedStationsGameTests {
         helper.assertTrue(el.isFormed(), "Eletrificador não montou");
 
         CopperGolem copper = helper.spawn(ModEntities.COPPER_GOLEM.get(), new BlockPos(8, 1, 2));
+        copper.setPart(com.golemmancy.entity.part.PartSlot.ARMS_INDEX, new net.minecraft.world.item.ItemStack(com.golemmancy.registry.ModItems.WRENCH.get()));
         el.replaceOperator(copper);
         el.addCharge(8000);
         el.getItems().setStackInSlot(ElectrifierBlockEntity.INPUT_SLOT, new ItemStack(Items.IRON_INGOT, 1));

@@ -121,6 +121,7 @@ public class ResearchAndBrainsGameTests {
         cult.invalidateUpgrades();
 
         ClayGolem op = helper.spawn(ModEntities.CLAY_GOLEM.get(), new BlockPos(4, 1, 2));
+        op.setPart(com.golemmancy.entity.part.PartSlot.ARMS_INDEX, new net.minecraft.world.item.ItemStack(com.golemmancy.registry.ModItems.NIMBLE_HANDS.get()));
         cult.replaceOperator(op);
 
         // Primeiro: cultiva 1 Cérebro Simples.
@@ -184,6 +185,7 @@ public class ResearchAndBrainsGameTests {
         helper.assertTrue(fluids.drain(100, IFluidHandler.FluidAction.EXECUTE).isEmpty(), "deu para tirar suco do tanque");
 
         ClayGolem op = helper.spawn(ModEntities.CLAY_GOLEM.get(), new BlockPos(4, 1, 2));
+        op.setPart(com.golemmancy.entity.part.PartSlot.ARMS_INDEX, new net.minecraft.world.item.ItemStack(com.golemmancy.registry.ModItems.NIMBLE_HANDS.get()));
         cult.replaceOperator(op);
         cult.setMode(BrainCultivatorBlockEntity.MODE_SIMPLE);
         cult.getItems().setStackInSlot(0, new ItemStack(Items.PAPER, 4));

@@ -19,31 +19,9 @@ Cada dúvida tem um número (**D29**, **D88**...), que aparece no [`PLANO.md`](P
 
 ## Novas
 
-### D102. Pesquisa no começo de jogo
-- Que tipo de **minigame**? Ex.: ligar símbolos, encaixar peças, montar um padrão.
-- O minigame aparece **só** na bancada simples (começo de jogo), ou em toda pesquisa?
-- 💡 Só na bancada simples. Depois, os golems pesquisam sozinhos.
-
-**Resposta:**
-
 ---
 
 ## Pendentes da rodada 1
-
-### D38. ⭐ Operador de cada estrutura
-Para cada estrutura: qual material de golem e qual peça de braço.
-- 💡 Vai na **ficha** de cada estrutura, junto com a esquemática.
-
-**Resposta:**
-
-### D40. 🕒 Mineradoras: balanceamento
-Que minérios entram em cada nível e com que chance.
-
-**Resposta:**
-
-### D86. 🕒 Era do suco
-
-**Resposta:**
 
 ### D87. 🕒 Ordem das eras
 Estamos ajustando aos poucos. A versão atual está no `PLANO.md`, seção 11.2.

@@ -1,6 +1,9 @@
 {
   "type": "golemmancy:mining",
   "tier": "advanced",
-  "result": { "id": "minecraft:emerald", "count": 1 },
-  "weight": 12
+  "result": {
+    "id": "minecraft:emerald",
+    "count": 1
+  },
+  "weight": 6
 }

@@ -71,6 +71,7 @@ public class FinalStationsGameTests {
         helper.assertTrue(juicer.isFormed(), "Suqueira não montou");
 
         CopperGolem op = helper.spawn(ModEntities.COPPER_GOLEM.get(), new BlockPos(5, 1, 2));
+        op.setPart(com.golemmancy.entity.part.PartSlot.ARMS_INDEX, new net.minecraft.world.item.ItemStack(com.golemmancy.registry.ModItems.WRENCH.get()));
         juicer.replaceOperator(op);
 
         IItemHandler portItems = juicer.getPortItemHandler();
@@ -112,6 +113,7 @@ public class FinalStationsGameTests {
         decanter.invalidateUpgrades();
 
         CopperGolem op = helper.spawn(ModEntities.COPPER_GOLEM.get(), new BlockPos(5, 1, 2));
+        op.setPart(com.golemmancy.entity.part.PartSlot.ARMS_INDEX, new net.minecraft.world.item.ItemStack(com.golemmancy.registry.ModItems.WRENCH.get()));
         decanter.replaceOperator(op);
 
         IItemHandler port = decanter.getPortItemHandler();
