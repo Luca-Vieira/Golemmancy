@@ -95,12 +95,10 @@ public class StrawHatItem extends GolemPartItem {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    /** Que golem o Chapéu de Palha desperta no mundo (só a palha; os demais usam o Coração de Despertar). */
+    /** Que golem o Chapéu de Palha desperta neste bloco (etiquetas {@code awakening/straw_hat/*}). */
     @javax.annotation.Nullable
     private static EntityType<? extends BaseGolem> golemFor(Level level, BlockPos pos) {
-        var state = level.getBlockState(pos);
-        if (state.is(Blocks.HAY_BLOCK)) return ModEntities.STRAW_GOLEM.get();
-        return null;
+        return GolemAwakening.golemFor(com.golemmancy.registry.ModItems.STRAW_HAT.get(), level.getBlockState(pos));
     }
 
     @Override

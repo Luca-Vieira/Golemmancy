@@ -72,7 +72,11 @@ public class Golemmancy {
         modEventBus.addListener(this::registerAttributes);
         modEventBus.addListener(ModBlockEntities::registerCapabilities);
         NeoForge.EVENT_BUS.addListener(MultiblockDefinitions::onAddReloadListeners);
+        com.golemmancy.research.ResearchNodes.registerData();
+        com.golemmancy.progress.ProgressMilestones.registerData();
+        NeoForge.EVENT_BUS.addListener(com.golemmancy.data.SyncedJsonData::onAddReloadListeners);
         modEventBus.addListener(ModNetwork::register);
+        modEventBus.addListener(com.golemmancy.registry.ModDataMaps::register);
         modEventBus.addListener(com.golemmancy.compat.CreateCompat::registerGameTests);
         NeoForge.EVENT_BUS.addListener(ModNetwork::onDatapackSync);
         // Golems andam pela plantação sem pisotear a terra arada.

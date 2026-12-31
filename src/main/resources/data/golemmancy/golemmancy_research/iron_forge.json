@@ -1,0 +1,32 @@
+{
+  "order": 20,
+  "branch": "combat",
+  "col": 0,
+  "row": 5,
+  "prereqs": [
+    "workshop_foundations"
+  ],
+  "samples": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 32
+    },
+    {
+      "item": "minecraft:smooth_stone",
+      "count": 32
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 16
+    }
+  ],
+  "work_ticks": 160,
+  "bonus": {
+    "combat_damage": 0.08
+  },
+  "unlocks": {
+    "structures": [
+      "golemmancy:mob_trap"
+    ]
+  }
+}

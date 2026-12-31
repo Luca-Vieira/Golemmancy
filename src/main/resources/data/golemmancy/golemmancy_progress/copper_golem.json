@@ -1,0 +1,12 @@
+{
+  "order": 16,
+  "era": 3,
+  "col": 0,
+  "prereqs": [
+    "golem_assembler"
+  ],
+  "icon": "golemmancy:assembled_copper_golem",
+  "triggers": [
+    "golem:copper_golem"
+  ]
+}

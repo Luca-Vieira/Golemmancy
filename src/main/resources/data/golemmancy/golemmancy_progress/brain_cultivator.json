@@ -1,0 +1,12 @@
+{
+  "order": 15,
+  "era": 2,
+  "col": 6,
+  "prereqs": [
+    "advanced_table"
+  ],
+  "icon": "golemmancy:brain_cultivator",
+  "triggers": [
+    "structure:brain_cultivator"
+  ]
+}

@@ -28,35 +28,22 @@ public final class ResearchLocks {
             GameRules.register("golemmancyResearchLocks", GameRules.Category.MISC, GameRules.BooleanValue.create(true));
 
     /** Controlador (caminho do bloco) → pesquisa exigida. */
-    private static final Map<String, String> STRUCTURES = new LinkedHashMap<>();
-    /** Golem (caminho da entidade) → pesquisa exigida para despertar ou soltar o golem montado. */
-    private static final Map<String, String> GOLEMS = new LinkedHashMap<>();
+    /** Controlador da estrutura (id completo) → pesquisa exigida. Vem do campo {@code unlocks} dos projetos. */
+    private static volatile Map<String, String> STRUCTURES = Map.of();
+    /** Golem (id completo) → pesquisa exigida. */
+    private static volatile Map<String, String> GOLEMS = Map.of();
 
-    static {
-        // Era 4 — Corrente (cobre)
-        GOLEMS.put("copper_golem", "workshop_foundations");
-        STRUCTURES.put("juicer", "fluid_dynamics");
-        STRUCTURES.put("water_pump", "fluid_dynamics");
-        STRUCTURES.put("juice_pump", "fluid_dynamics");
-        STRUCTURES.put("lava_pump", "fluid_dynamics");
-        STRUCTURES.put("decanter", "juice_alchemy");
-        STRUCTURES.put("electrifier", "industrial_automation");
-        // Era 5 — Profundezas (pedra)
-        GOLEMS.put("stone_golem", "fluid_dynamics");
-        STRUCTURES.put("basic_miner", "quarry_basics");
-        STRUCTURES.put("medium_miner", "deep_veins");
-        STRUCTURES.put("aquatic_farm", "botanical_growth");
-        STRUCTURES.put("distant_transport", "heavy_haul");
-        // Era 6 — Indústria (ferro)
-        GOLEMS.put("iron_golem", "deep_veins");
-        STRUCTURES.put("advanced_miner", "obsidian_drilling");
-        STRUCTURES.put("mob_trap", "iron_forge");
-        STRUCTURES.put("dimensional_portal", "neural_command");
-        // Fim
-        STRUCTURES.put("mother_assembler", "mother_blueprint");
+    /** Refaz as travas a partir dos projetos de pesquisa (dados). */
+    static void rebuild(java.util.List<ResearchNodes.Node> nodes) {
+        Map<String, String> structures = new LinkedHashMap<>();
+        Map<String, String> golems = new LinkedHashMap<>();
+        for (ResearchNodes.Node n : nodes) {
+            for (var id : n.unlockStructures()) structures.putIfAbsent(id.toString(), n.id());
+            for (var id : n.unlockGolems()) golems.putIfAbsent(id.toString(), n.id());
+        }
+        STRUCTURES = java.util.Collections.unmodifiableMap(structures);
+        GOLEMS = java.util.Collections.unmodifiableMap(golems);
     }
-
-    private ResearchLocks() {}
 
     /** Só para carregar a classe cedo (registra a regra de jogo na inicialização do mod). */
     public static void init() {
@@ -65,30 +52,34 @@ public final class ResearchLocks {
 
     @Nullable
     public static String forStructure(Block controller) {
-        return STRUCTURES.get(BuiltInRegistries.BLOCK.getKey(controller).getPath());
+        return STRUCTURES.get(BuiltInRegistries.BLOCK.getKey(controller).toString());
     }
 
     @Nullable
     public static String forGolem(EntityType<?> type) {
-        return GOLEMS.get(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath());
+        return GOLEMS.get(BuiltInRegistries.ENTITY_TYPE.getKey(type).toString());
     }
 
     /** Pesquisa exigida por um gatilho da aba Progresso ({@code structure:<x>} ou {@code golem:<x>}). */
     @Nullable
     public static String forTrigger(String trigger) {
-        if (trigger.startsWith("golem:")) return GOLEMS.get(trigger.substring(6));
-        if (trigger.equals("structure:fluid_pump")) return STRUCTURES.get("water_pump");
-        if (trigger.startsWith("structure:")) return STRUCTURES.get(trigger.substring(10));
+        if (trigger.startsWith("golem:")) return GOLEMS.get(full(trigger.substring(6)));
+        if (trigger.equals("structure:fluid_pump")) return STRUCTURES.get(full("water_pump"));
+        if (trigger.startsWith("structure:")) return STRUCTURES.get(full(trigger.substring(10)));
         return null;
     }
 
-    /** O que cada pesquisa libera (para o Livro e o JEI): nomes de blocos e entidades. */
+    private static String full(String id) {
+        return id.contains(":") ? id : Golemmancy.MODID + ":" + id;
+    }
+
+    /** O que cada pesquisa libera (para o Livro e o JEI): ids completos de blocos e entidades. */
     public static Map<String, String> structures() {
-        return java.util.Collections.unmodifiableMap(STRUCTURES);
+        return STRUCTURES;
     }
 
     public static Map<String, String> golems() {
-        return java.util.Collections.unmodifiableMap(GOLEMS);
+        return GOLEMS;
     }
 
     /** A pesquisa já foi feita (ou não há trava)? No cliente usa a lista sincronizada. */

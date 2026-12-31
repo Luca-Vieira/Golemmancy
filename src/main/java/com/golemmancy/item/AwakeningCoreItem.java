@@ -43,10 +43,12 @@ public class AwakeningCoreItem extends Item {
         BlockPos clicked = context.getClickedPos();
         Player player = context.getPlayer();
 
-        // Se clicar em 2 fardos de feno, avisa que Palha usa o Chapéu de Palha (mais barato).
-        if (level.getBlockState(clicked).is(Blocks.HAY_BLOCK)
-                && (level.getBlockState(clicked.below()).is(Blocks.HAY_BLOCK)
-                || level.getBlockState(clicked.above()).is(Blocks.HAY_BLOCK))) {
+        // Se clicar em blocos que o Chapéu de Palha desperta, avisa que aqui se usa o chapéu (mais barato).
+        var hat = com.golemmancy.registry.ModItems.STRAW_HAT.get();
+        var hatGolem = GolemAwakening.golemFor(hat, level.getBlockState(clicked));
+        if (hatGolem != null && advancedGolemFor(level, clicked) == null
+                && (GolemAwakening.golemFor(hat, level.getBlockState(clicked.below())) == hatGolem
+                || GolemAwakening.golemFor(hat, level.getBlockState(clicked.above())) == hatGolem)) {
             if (!level.isClientSide && player != null) {
                 player.displayClientMessage(Component.translatable("golemmancy.message.straw_uses_hat"), true);
             }
@@ -103,18 +105,10 @@ public class AwakeningCoreItem extends Item {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    /** Que golem avançado este bloco forma ao ser despertado com o Coração de Despertar. */
+    /** Que golem este bloco forma ao ser despertado com o Coração de Despertar (etiquetas {@code awakening/awakening_core/*}). */
     @Nullable
     public static EntityType<? extends BaseGolem> advancedGolemFor(Level level, BlockPos pos) {
-        var state = level.getBlockState(pos);
-        if (state.is(BlockTags.LOGS)) return ModEntities.WOOD_GOLEM.get();
-        if (state.is(BlockTags.WOOL)) return ModEntities.WOOL_GOLEM.get();
-        if (state.is(BlockTags.TERRACOTTA)) return ModEntities.CLAY_GOLEM.get();
-        if (state.is(Blocks.COPPER_BLOCK) || state.is(Blocks.CUT_COPPER)) return ModEntities.COPPER_GOLEM.get();
-        if (state.is(Blocks.STONE) || state.is(Blocks.COBBLESTONE) || state.is(Blocks.SMOOTH_STONE)
-                || state.is(Blocks.STONE_BRICKS) || state.is(Blocks.DEEPSLATE)) return ModEntities.STONE_GOLEM.get();
-        if (state.is(Blocks.IRON_BLOCK)) return ModEntities.IRON_GOLEM.get();
-        return null;
+        return GolemAwakening.golemFor(com.golemmancy.registry.ModItems.AWAKENING_CORE.get(), level.getBlockState(pos));
     }
 
     @Override

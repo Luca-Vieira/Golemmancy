@@ -32,33 +32,22 @@ public class ResearchSavedData extends SavedData {
                           int carryBonus, float combatDamageBonus) {
         public static final Bonuses NONE = new Bonuses(0.0F, 0.0F, 0.0F, 0, 0.0F);
 
+        /** Soma os bônus dos projetos concluídos (cada projeto diz o seu, nos dados). */
         public static Bonuses compute(Set<String> completed) {
             if (completed.isEmpty()) return NONE;
-            int farming = 0;
-            int production = 0;
-            int fluids = 0;
-            int mining = 0;
-            int logistics = 0;
-            int combat = 0;
+            float station = 0, fluid = 0, mining = 0, combat = 0;
+            int carry = 0;
             for (String id : completed) {
                 ResearchNodes.Node node = ResearchNodes.byId(id);
-                if (node == null || !node.givesBonus()) continue;
-                switch (node.branch()) {
-                    case FARMING -> farming++;
-                    case PRODUCTION -> production++;
-                    case FLUIDS -> fluids++;
-                    case MINING -> mining++;
-                    case LOGISTICS -> logistics++;
-                    case COMBAT -> combat++;
-                }
+                if (node == null) continue;
+                Bonuses b = node.bonus();
+                station += b.stationSpeedBonus();
+                fluid += b.fluidSpeedBonus();
+                mining += b.miningSpeedBonus();
+                carry += b.carryBonus();
+                combat += b.combatDamageBonus();
             }
-            return new Bonuses(
-                    farming * 0.05F + production * 0.06F,
-                    fluids * 0.08F,
-                    mining * 0.08F,
-                    logistics * 2,
-                    combat * 0.08F
-            );
+            return new Bonuses(station, fluid, mining, carry, combat);
         }
     }
 

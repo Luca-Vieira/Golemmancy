@@ -1,0 +1,12 @@
+{
+  "order": 28,
+  "era": 5,
+  "col": 2,
+  "prereqs": [
+    "iron_golem"
+  ],
+  "icon": "golemmancy:advanced_miner",
+  "triggers": [
+    "structure:advanced_miner"
+  ]
+}

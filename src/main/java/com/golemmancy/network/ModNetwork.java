@@ -24,6 +24,8 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 public final class ModNetwork {
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
+        registrar.playToClient(JsonFolderPayload.TYPE, JsonFolderPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> com.golemmancy.data.SyncedJsonData.acceptFromServer(payload)));
         registrar.playToClient(StructureShapesPayload.TYPE, StructureShapesPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> StructureOverlay.setShapes(payload)));
         registrar.playToClient(StructureProblemsPayload.TYPE, StructureProblemsPayload.STREAM_CODEC,
@@ -136,7 +138,10 @@ public final class ModNetwork {
     /** Ao entrar no mundo e a cada /reload: manda as formas dos multiblocos e o progresso de pesquisa. */
     public static void onDatapackSync(OnDatapackSyncEvent event) {
         StructureShapesPayload payload = StructureShapesPayload.fromDefinitions(MultiblockDefinitions.all());
+        var folders = com.golemmancy.data.SyncedJsonData.payloads();
         event.getRelevantPlayers().forEach(player -> {
+            // As pastas de dados vão primeiro: o progresso de pesquisa e do Livro usa as listas delas.
+            for (var f : folders) PacketDistributor.sendToPlayer(player, f);
             PacketDistributor.sendToPlayer(player, payload);
             ResearchSavedData.get(player.serverLevel()).syncToPlayer(player);
             com.golemmancy.progress.ProgressSavedData.get(player.serverLevel()).syncToPlayer(player);

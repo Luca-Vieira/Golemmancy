@@ -1,0 +1,12 @@
+{
+  "order": 23,
+  "era": 4,
+  "col": 2,
+  "prereqs": [
+    "basic_miner"
+  ],
+  "icon": "golemmancy:medium_miner",
+  "triggers": [
+    "structure:medium_miner"
+  ]
+}

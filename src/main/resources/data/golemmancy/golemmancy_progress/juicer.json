@@ -1,0 +1,12 @@
+{
+  "order": 17,
+  "era": 3,
+  "col": 1,
+  "prereqs": [
+    "copper_golem"
+  ],
+  "icon": "golemmancy:juicer",
+  "triggers": [
+    "structure:juicer"
+  ]
+}

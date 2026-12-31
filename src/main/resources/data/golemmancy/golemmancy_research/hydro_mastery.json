@@ -1,0 +1,28 @@
+{
+  "order": 11,
+  "branch": "fluids",
+  "col": 3,
+  "row": 2,
+  "prereqs": [
+    "deep_extraction"
+  ],
+  "samples": [
+    {
+      "item": "minecraft:prismarine_shard",
+      "count": 16
+    },
+    {
+      "item": "minecraft:glowstone_dust",
+      "count": 24
+    },
+    {
+      "item": "golemmancy:fluid_tank_part",
+      "count": 1
+    }
+  ],
+  "work_ticks": 300,
+  "juice_mb": 1000,
+  "bonus": {
+    "fluid_speed": 0.08
+  }
+}

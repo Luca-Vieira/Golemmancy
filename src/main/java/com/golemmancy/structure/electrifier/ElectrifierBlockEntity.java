@@ -208,7 +208,7 @@ public class ElectrifierBlockEntity extends StationControllerBlockEntity impleme
         if (op != null && (server.getGameTime() & 1L) == 0) op.drainWind(1);
 
         float speed = (op == null ? 1.0F : op.getStationSpeedMultiplier()) * getUpgradeSpeedMultiplier();
-        if (op instanceof CopperGolem) speed *= 1.25F;
+        if (op != null) speed *= com.golemmancy.registry.ModDataMaps.stationSpeed(op.getType(), getBlockState().getBlock());
         workTotal = Math.max(15, Math.round(BASE_TICKS / speed));
         setLit(true);
 

@@ -1,0 +1,12 @@
+{
+  "order": 20,
+  "era": 3,
+  "col": 4,
+  "prereqs": [
+    "copper_golem"
+  ],
+  "icon": "golemmancy:electrifier",
+  "triggers": [
+    "structure:electrifier"
+  ]
+}

@@ -174,7 +174,7 @@ public class MotherAssemblerBlockEntity extends StationControllerBlockEntity imp
     /** Operado por Golem de Argila ou Ferro com Mãos Hábeis (como a Montadora de Golems). */
     @Override
     public boolean canOperate(BaseGolem golem) {
-        return (golem instanceof ClayGolem || golem instanceof IronGolem)
+        return golem.getType().is(com.golemmancy.registry.ModTags.operates("mother_assembler"))
                 && golem.getPart(PartSlot.ARMS_INDEX).is(ModItems.NIMBLE_HANDS.get());
     }
 

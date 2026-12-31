@@ -1,0 +1,12 @@
+{
+  "order": 30,
+  "era": 5,
+  "col": 4,
+  "prereqs": [
+    "iron_golem"
+  ],
+  "icon": "golemmancy:dimensional_portal",
+  "triggers": [
+    "structure:dimensional_portal"
+  ]
+}

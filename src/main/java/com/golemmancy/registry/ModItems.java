@@ -35,12 +35,12 @@ public final class ModItems {
 
     /** Cabeça: Cérebro Simples (nível 1 — área 15×15 e filtros completos). */
     public static final DeferredItem<GolemPartItem> SIMPLE_BRAIN =
-            ITEMS.registerItem("simple_brain", props -> new GolemPartItem(props, PartSlot.HEAD, GolemPartItem.Stats.brain(1)),
+            ITEMS.registerItem("simple_brain", props -> new GolemPartItem(props, PartSlot.HEAD, GolemPartItem.Stats.NONE),
                     new Item.Properties().stacksTo(16));
 
     /** Cabeça: Cérebro Avançado (nível 2 — para golems de Madeira, Argila, Cobre, Pedra e Ferro). */
     public static final DeferredItem<GolemPartItem> ADVANCED_BRAIN =
-            ITEMS.registerItem("advanced_brain", props -> new GolemPartItem(props, PartSlot.HEAD, GolemPartItem.Stats.brain(2)),
+            ITEMS.registerItem("advanced_brain", props -> new GolemPartItem(props, PartSlot.HEAD, GolemPartItem.Stats.NONE),
                     new Item.Properties().stacksTo(16));
 
     /** Braços: Pena e Tinteiro. Permite ao golem pesquisar na Bancada de Pesquisa (§3.4 / §11.1). */
@@ -54,22 +54,22 @@ public final class ModItems {
 
     /** Braços: cesto de bambu. O golem leva mais itens por viagem. */
     public static final DeferredItem<GolemPartItem> BASKET =
-            ITEMS.registerItem("basket", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.carry(8)),
+            ITEMS.registerItem("basket", props -> new GolemPartItem(props, PartSlot.ARMS, GolemPartItem.Stats.NONE),
                     new Item.Properties().stacksTo(16));
 
     /** Coração: placa de ferro no peito. Mais armadura. */
     public static final DeferredItem<GolemPartItem> ARMOR_PLATE =
-            ITEMS.registerItem("armor_plate", props -> new GolemPartItem(props, PartSlot.CORE, GolemPartItem.Stats.armor(4)),
+            ITEMS.registerItem("armor_plate", props -> new GolemPartItem(props, PartSlot.CORE, GolemPartItem.Stats.NONE),
                     new Item.Properties().stacksTo(16));
 
     /** Coração: bateria de cobre. Aumenta a corda máxima (+6.000) e a carga de RF do Golem de Lã. */
     public static final DeferredItem<GolemPartItem> COPPER_BATTERY =
-            ITEMS.registerItem("copper_battery", props -> new GolemPartItem(props, PartSlot.CORE, GolemPartItem.Stats.wind(6000)),
+            ITEMS.registerItem("copper_battery", props -> new GolemPartItem(props, PartSlot.CORE, GolemPartItem.Stats.NONE),
                     new Item.Properties().stacksTo(16));
 
     /** Coração: bateria avançada. Aumenta a corda máxima (+18.000) e a carga de RF do Golem de Lã (+24.000 RF — §3.5). */
     public static final DeferredItem<GolemPartItem> ADVANCED_BATTERY =
-            ITEMS.registerItem("advanced_battery", props -> new GolemPartItem(props, PartSlot.CORE, GolemPartItem.Stats.wind(18000)),
+            ITEMS.registerItem("advanced_battery", props -> new GolemPartItem(props, PartSlot.CORE, GolemPartItem.Stats.NONE),
                     new Item.Properties().stacksTo(16));
 
     /** Coração: tanque interno (+4.000 mB de fluido e Suco 2× mais eficiente no Regador — §3.5 / §7.3). */
@@ -94,12 +94,12 @@ public final class ModItems {
 
     /** Coração: barril de carga. Transporte pesado (+32 de carga por viagem — D111). */
     public static final DeferredItem<GolemPartItem> BARREL_CORE =
-            ITEMS.registerItem("barrel_core", props -> new GolemPartItem(props, PartSlot.CORE, GolemPartItem.Stats.carry(32)),
+            ITEMS.registerItem("barrel_core", props -> new GolemPartItem(props, PartSlot.CORE, GolemPartItem.Stats.NONE),
                     new Item.Properties().stacksTo(16));
 
     /** Coração: escudo de golem (+6 armadura e -25% de dano recebido em combate — §3.4). */
     public static final DeferredItem<GolemPartItem> GOLEM_SHIELD =
-            ITEMS.registerItem("golem_shield", props -> new GolemPartItem(props, PartSlot.CORE, GolemPartItem.Stats.armor(6)),
+            ITEMS.registerItem("golem_shield", props -> new GolemPartItem(props, PartSlot.CORE, GolemPartItem.Stats.NONE),
                     new Item.Properties().stacksTo(16));
 
     /** Coração: explosão de gelo (apaga fogo, solidifica lava e congela inimigos com vida baixa — §3.5). */

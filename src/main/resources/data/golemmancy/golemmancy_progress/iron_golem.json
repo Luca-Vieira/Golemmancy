@@ -1,0 +1,12 @@
+{
+  "order": 26,
+  "era": 5,
+  "col": 0,
+  "prereqs": [
+    "stone_golem"
+  ],
+  "icon": "golemmancy:assembled_iron_golem",
+  "triggers": [
+    "golem:iron_golem"
+  ]
+}

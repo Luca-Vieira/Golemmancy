@@ -349,9 +349,9 @@ public abstract class BaseGolem extends PathfinderMob {
         return 0.0F;
     }
 
-    /** Multiplicador base de velocidade em estruturas do material (ex.: Argila = 1,25×). */
+    /** Multiplicador base de velocidade em estruturas do material (dados: {@code golem_speed}; ex.: Argila = 1,25×). */
     protected float getBaseStationSpeedMultiplier() {
-        return 1.0F;
+        return com.golemmancy.registry.ModDataMaps.golemSpeed(getType()).station();
     }
 
     /** Multiplicador efetivo de velocidade em estruturas (material + Núcleos de Eficiência no coração). */
@@ -361,7 +361,7 @@ public abstract class BaseGolem extends PathfinderMob {
 
     /** Multiplicador base de velocidade em bombas e estruturas de líquidos (ex.: Cobre = 1,25×). */
     protected float getBaseFluidStationSpeedMultiplier() {
-        return 1.0F;
+        return com.golemmancy.registry.ModDataMaps.golemSpeed(getType()).fluidStation();
     }
 
     /** Multiplicador efetivo de velocidade em estações de líquidos. */
@@ -371,7 +371,7 @@ public abstract class BaseGolem extends PathfinderMob {
 
     /** Multiplicador base de velocidade em Mineradoras (ex.: Pedra = 1,3×; Ferro = 1,25×). */
     protected float getBaseMinerSpeedMultiplier() {
-        return 1.0F;
+        return com.golemmancy.registry.ModDataMaps.golemSpeed(getType()).miner();
     }
 
     /** Multiplicador efetivo de velocidade em Mineradoras. */
@@ -400,9 +400,9 @@ public abstract class BaseGolem extends PathfinderMob {
         return internalTankBonusMb > 0;
     }
 
-    /** Multiplicador de dano em combate (ex.: Ferro = 1,25×). */
+    /** Multiplicador de dano em combate (dados: {@code golem_speed}; ex.: Ferro = 1,25×). */
     public float getCombatDamageMultiplier() {
-        return 1.0F;
+        return com.golemmancy.registry.ModDataMaps.golemSpeed(getType()).combat();
     }
 
     /** Equipado com arma de combate nos braços (Espada, Lança, Besta ou Lança-Chamas). */

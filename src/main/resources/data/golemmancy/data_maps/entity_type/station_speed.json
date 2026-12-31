@@ -1,0 +1,13 @@
+{
+  "values": {
+    "golemmancy:copper_golem": {
+      "golemmancy:electrifier": 1.25
+    },
+    "golemmancy:iron_golem": {
+      "golemmancy:mob_trap": 1.25
+    },
+    "golemmancy:wood_golem": {
+      "golemmancy:wood_processor": 1.3
+    }
+  }
+}

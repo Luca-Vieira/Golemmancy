@@ -1,0 +1,66 @@
+{
+  "values": {
+    "golemmancy:simple_brain": {
+      "brain_tier": 1
+    },
+    "golemmancy:advanced_brain": {
+      "brain_tier": 2
+    },
+    "golemmancy:quill_and_ink": {},
+    "golemmancy:basket": {
+      "carry": 8
+    },
+    "golemmancy:armor_plate": {
+      "armor": 4
+    },
+    "golemmancy:copper_battery": {
+      "wind": 6000
+    },
+    "golemmancy:advanced_battery": {
+      "wind": 18000
+    },
+    "golemmancy:internal_tank": {},
+    "golemmancy:efficiency_core": {},
+    "golemmancy:combustion_engine": {},
+    "golemmancy:vacuum_core": {},
+    "golemmancy:barrel_core": {
+      "carry": 32
+    },
+    "golemmancy:golem_shield": {
+      "armor": 6
+    },
+    "golemmancy:frost_nova_core": {},
+    "golemmancy:wheel_legs": {},
+    "golemmancy:piston_legs": {},
+    "golemmancy:float_legs": {},
+    "golemmancy:oven_gloves": {},
+    "golemmancy:planter": {},
+    "golemmancy:golem_axe": {},
+    "golemmancy:leather_gloves": {},
+    "golemmancy:nimble_hands": {},
+    "golemmancy:field_charger": {},
+    "golemmancy:wrench": {},
+    "golemmancy:fluid_tank_part": {},
+    "golemmancy:stone_pickaxe_part": {},
+    "golemmancy:iron_pickaxe_part": {},
+    "golemmancy:diamond_pickaxe_part": {},
+    "golemmancy:golem_sword": {},
+    "golemmancy:golem_spear": {},
+    "golemmancy:golem_crossbow": {},
+    "golemmancy:golem_flamethrower": {},
+    "golemmancy:block_placer": {},
+    "golemmancy:advanced_block_placer": {},
+    "golemmancy:block_breaker": {},
+    "golemmancy:watering_can": {},
+    "golemmancy:golem_hammer": {},
+    "golemmancy:golem_sieve": {},
+    "golemmancy:golem_shovel": {},
+    "golemmancy:fishing_rod_part": {},
+    "golemmancy:golem_shears": {},
+    "golemmancy:wooden_bucket_part": {},
+    "golemmancy:iron_bucket_part": {},
+    "golemmancy:feed_basket": {},
+    "golemmancy:golem_cleaver": {},
+    "golemmancy:bug_net": {}
+  }
+}

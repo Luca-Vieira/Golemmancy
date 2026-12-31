@@ -1,0 +1,12 @@
+{
+  "order": 12,
+  "era": 2,
+  "col": 3,
+  "prereqs": [
+    "clay_golem"
+  ],
+  "icon": "golemmancy:power_generator",
+  "triggers": [
+    "structure:power_generator"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "order": 4,
+  "branch": "production",
+  "col": 0,
+  "row": 1,
+  "prereqs": [],
+  "samples": [
+    {
+      "item": "minecraft:bricks",
+      "count": 32
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 32
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 16
+    }
+  ],
+  "work_ticks": 120,
+  "bonus": {
+    "station_speed": 0.06
+  },
+  "unlocks": {
+    "golems": [
+      "golemmancy:copper_golem"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "order": 18,
+  "era": 3,
+  "col": 2,
+  "prereqs": [
+    "copper_golem"
+  ],
+  "icon": "golemmancy:water_pump",
+  "triggers": [
+    "structure:water_pump",
+    "structure:juice_pump",
+    "structure:lava_pump"
+  ]
+}

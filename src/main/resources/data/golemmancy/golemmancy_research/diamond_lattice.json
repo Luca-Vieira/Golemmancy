@@ -1,0 +1,25 @@
+{
+  "order": 31,
+  "branch": "mining",
+  "col": 5,
+  "row": 3,
+  "prereqs": [
+    "tempered_tools",
+    "obsidian_drilling"
+  ],
+  "samples": [
+    {
+      "item": "minecraft:diamond",
+      "count": 16
+    },
+    {
+      "item": "minecraft:obsidian",
+      "count": 16
+    },
+    {
+      "item": "golemmancy:diamond_pickaxe_part",
+      "count": 1
+    }
+  ],
+  "work_ticks": 300
+}

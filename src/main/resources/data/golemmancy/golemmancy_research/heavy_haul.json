@@ -1,0 +1,36 @@
+{
+  "order": 18,
+  "branch": "logistics",
+  "col": 2,
+  "row": 4,
+  "prereqs": [
+    "smart_networks"
+  ],
+  "samples": [
+    {
+      "item": "minecraft:barrel",
+      "count": 16
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 16
+    },
+    {
+      "item": "golemmancy:barrel_core",
+      "count": 1
+    },
+    {
+      "item": "golemmancy:vacuum_core",
+      "count": 1
+    }
+  ],
+  "work_ticks": 240,
+  "bonus": {
+    "carry": 2
+  },
+  "unlocks": {
+    "structures": [
+      "golemmancy:distant_transport"
+    ]
+  }
+}

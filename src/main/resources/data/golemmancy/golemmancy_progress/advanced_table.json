@@ -1,0 +1,12 @@
+{
+  "order": 11,
+  "era": 2,
+  "col": 2,
+  "prereqs": [
+    "great_furnace"
+  ],
+  "icon": "golemmancy:advanced_table",
+  "triggers": [
+    "structure:advanced_table"
+  ]
+}

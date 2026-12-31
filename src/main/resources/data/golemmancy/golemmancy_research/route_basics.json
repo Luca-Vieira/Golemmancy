@@ -1,0 +1,25 @@
+{
+  "order": 16,
+  "branch": "logistics",
+  "col": 0,
+  "row": 4,
+  "prereqs": [],
+  "samples": [
+    {
+      "item": "minecraft:white_wool",
+      "count": 32
+    },
+    {
+      "item": "minecraft:chest",
+      "count": 16
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 16
+    }
+  ],
+  "work_ticks": 120,
+  "bonus": {
+    "carry": 2
+  }
+}

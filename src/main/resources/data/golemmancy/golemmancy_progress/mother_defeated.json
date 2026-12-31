@@ -1,0 +1,12 @@
+{
+  "order": 32,
+  "era": 6,
+  "col": 1,
+  "prereqs": [
+    "mother_assembler"
+  ],
+  "icon": "golemmancy:love_for_children",
+  "triggers": [
+    "mother_defeated"
+  ]
+}

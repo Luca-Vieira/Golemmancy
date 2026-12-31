@@ -1,0 +1,12 @@
+{
+  "order": 19,
+  "era": 3,
+  "col": 3,
+  "prereqs": [
+    "juicer"
+  ],
+  "icon": "golemmancy:decanter",
+  "triggers": [
+    "structure:decanter"
+  ]
+}

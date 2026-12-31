@@ -1,0 +1,12 @@
+{
+  "order": 14,
+  "era": 2,
+  "col": 5,
+  "prereqs": [
+    "advanced_table"
+  ],
+  "icon": "golemmancy:golem_assembler",
+  "triggers": [
+    "structure:golem_assembler"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "order": 25,
+  "era": 4,
+  "col": 4,
+  "prereqs": [
+    "stone_golem"
+  ],
+  "icon": "golemmancy:distant_transport",
+  "triggers": [
+    "structure:distant_transport"
+  ]
+}

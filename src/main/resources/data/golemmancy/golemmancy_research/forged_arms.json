@@ -1,0 +1,24 @@
+{
+  "order": 34,
+  "branch": "combat",
+  "col": 4,
+  "row": 5,
+  "prereqs": [
+    "neural_command"
+  ],
+  "samples": [
+    {
+      "item": "minecraft:iron_block",
+      "count": 8
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 8
+    },
+    {
+      "item": "golemmancy:golem_sword",
+      "count": 1
+    }
+  ],
+  "work_ticks": 220
+}

@@ -206,7 +206,7 @@ public class WoodProcessorBlockEntity extends StationControllerBlockEntity imple
         if (op != null && (level.getGameTime() & 1L) == 0) op.drainWind(1);
 
         float speed = op == null ? 1.0F : op.getStationSpeedMultiplier();
-        if (op instanceof WoodGolem) speed *= 1.3F;
+        if (op != null) speed *= com.golemmancy.registry.ModDataMaps.stationSpeed(op.getType(), getBlockState().getBlock());
         speed *= getUpgradeSpeedMultiplier();
         boolean rfBoost = hasUpgrade(StructureUpgradeBlock.Kind.ENERGY) && hasUpgradeEnergy(ENERGY_BOOST_RF);
         if (rfBoost) speed *= 1.5F;

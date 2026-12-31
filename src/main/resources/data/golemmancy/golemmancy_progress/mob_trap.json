@@ -1,0 +1,12 @@
+{
+  "order": 29,
+  "era": 5,
+  "col": 3,
+  "prereqs": [
+    "iron_golem"
+  ],
+  "icon": "golemmancy:mob_trap",
+  "triggers": [
+    "structure:mob_trap"
+  ]
+}

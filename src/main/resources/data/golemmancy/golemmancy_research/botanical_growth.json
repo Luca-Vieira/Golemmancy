@@ -1,0 +1,36 @@
+{
+  "order": 2,
+  "branch": "farming",
+  "col": 2,
+  "row": 0,
+  "prereqs": [
+    "forestry_mastery"
+  ],
+  "samples": [
+    {
+      "item": "minecraft:bone_meal",
+      "count": 48
+    },
+    {
+      "item": "minecraft:sugar_cane",
+      "count": 32
+    },
+    {
+      "item": "minecraft:kelp",
+      "count": 16
+    },
+    {
+      "item": "golemmancy:planter",
+      "count": 1
+    }
+  ],
+  "work_ticks": 220,
+  "bonus": {
+    "station_speed": 0.05
+  },
+  "unlocks": {
+    "structures": [
+      "golemmancy:aquatic_farm"
+    ]
+  }
+}

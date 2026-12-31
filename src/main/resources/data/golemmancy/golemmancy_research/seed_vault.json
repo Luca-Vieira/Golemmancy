@@ -1,0 +1,24 @@
+{
+  "order": 24,
+  "branch": "farming",
+  "col": 4,
+  "row": 0,
+  "prereqs": [
+    "forestry_mastery"
+  ],
+  "samples": [
+    {
+      "item": "minecraft:wheat_seeds",
+      "count": 64
+    },
+    {
+      "item": "minecraft:bone_meal",
+      "count": 32
+    },
+    {
+      "item": "minecraft:hay_block",
+      "count": 8
+    }
+  ],
+  "work_ticks": 160
+}

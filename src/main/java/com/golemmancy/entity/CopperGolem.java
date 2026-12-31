@@ -73,10 +73,6 @@ public class CopperGolem extends BaseGolem {
         return 8000;
     }
 
-    @Override
-    protected float getBaseFluidStationSpeedMultiplier() {
-        return 1.25F;
-    }
 
     @Override
     public boolean hasLegsSlot() {

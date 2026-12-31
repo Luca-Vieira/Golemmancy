@@ -185,10 +185,10 @@ public class GolemAssemblerBlockEntity extends StationControllerBlockEntity impl
         return stack.is(Items.REDSTONE) || stack.is(Items.GLOWSTONE_DUST);
     }
 
-    /** Aceita Golem de Argila ou Golem de Ferro (Ferro trabalha +50% mais rápido). */
+    /** Quem opera vem da etiqueta {@code golemmancy:operates/golem_assembler} (padrão: argila e ferro). */
     @Override
     public boolean canOperate(BaseGolem golem) {
-        return golem instanceof ClayGolem || golem instanceof IronGolem;
+        return golem.getType().is(com.golemmancy.registry.ModTags.operates("golem_assembler"));
     }
 
     @Override

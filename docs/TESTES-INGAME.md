@@ -1191,6 +1191,14 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 
 **Observação:**
 
+### DEV.4 Progressão em dados (nada deve ter mudado)
+- Abra o Livro: as abas Pesquisa (6 ramos, 36 projetos) e Progresso (7 eras) devem estar iguais a antes.
+- Desperte golens de palha (chapéu no feno) e de madeira, lã, cobre, pedra e ferro (Coração de Despertar): tudo igual a antes.
+- Passe o mouse nas peças: os números (carga do Cesto, nível dos cérebros, armadura, corda) devem ser os mesmos.
+- Num mundo com cheats, mude um número em `config/golemmancy/datapack/data/golemmancy/data_maps/item/part_stats.json` (ex.: o Cesto com `"carry": 20`), use `/reload` e veja a dica do Cesto mudar.
+
+**Observação:**
+
 ### DEV.3 Processos das estruturas no editor
 - No editor de receitas, as 7 abas novas (só com ícone) são: Suqueira, Decantador, Eletrificador, Cultivador de Cérebros, Processador de Madeira, Farm Aquática e Armadilha. Passe o mouse para ver o nome.
 - **Alterar:** no Eletrificador, abra "Diamante" e mude a energia para 100. Salve e eletrifique 4 carvões: deve gastar bem menos RF. Depois clique em **Restaurar**.

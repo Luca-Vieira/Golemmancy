@@ -1,0 +1,24 @@
+{
+  "order": 26,
+  "branch": "production",
+  "col": 4,
+  "row": 1,
+  "prereqs": [
+    "brain_cultivation"
+  ],
+  "samples": [
+    {
+      "item": "minecraft:leather",
+      "count": 32
+    },
+    {
+      "item": "minecraft:string",
+      "count": 16
+    },
+    {
+      "item": "golemmancy:leather_gloves",
+      "count": 1
+    }
+  ],
+  "work_ticks": 180
+}

@@ -1,0 +1,38 @@
+{
+  "order": 8,
+  "branch": "fluids",
+  "col": 0,
+  "row": 2,
+  "prereqs": [
+    "workshop_foundations"
+  ],
+  "samples": [
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 32
+    },
+    {
+      "item": "minecraft:glass",
+      "count": 32
+    },
+    {
+      "item": "minecraft:bucket",
+      "count": 4
+    }
+  ],
+  "work_ticks": 140,
+  "bonus": {
+    "fluid_speed": 0.08
+  },
+  "unlocks": {
+    "structures": [
+      "golemmancy:juicer",
+      "golemmancy:water_pump",
+      "golemmancy:juice_pump",
+      "golemmancy:lava_pump"
+    ],
+    "golems": [
+      "golemmancy:stone_golem"
+    ]
+  }
+}

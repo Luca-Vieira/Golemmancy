@@ -1,0 +1,25 @@
+{
+  "order": 27,
+  "branch": "production",
+  "col": 5,
+  "row": 1,
+  "prereqs": [
+    "mass_production",
+    "industrial_automation"
+  ],
+  "samples": [
+    {
+      "item": "minecraft:iron_block",
+      "count": 8
+    },
+    {
+      "item": "minecraft:redstone_block",
+      "count": 4
+    },
+    {
+      "item": "golemmancy:awakening_core",
+      "count": 2
+    }
+  ],
+  "work_ticks": 260
+}

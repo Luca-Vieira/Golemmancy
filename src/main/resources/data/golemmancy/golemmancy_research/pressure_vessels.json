@@ -1,0 +1,24 @@
+{
+  "order": 28,
+  "branch": "fluids",
+  "col": 4,
+  "row": 2,
+  "prereqs": [
+    "juice_alchemy"
+  ],
+  "samples": [
+    {
+      "item": "minecraft:copper_block",
+      "count": 8
+    },
+    {
+      "item": "minecraft:glass",
+      "count": 32
+    },
+    {
+      "item": "golemmancy:fluid_tank_part",
+      "count": 1
+    }
+  ],
+  "work_ticks": 200
+}

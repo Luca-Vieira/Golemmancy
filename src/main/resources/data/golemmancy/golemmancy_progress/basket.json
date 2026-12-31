@@ -1,0 +1,12 @@
+{
+  "order": 1,
+  "era": 0,
+  "col": 1,
+  "prereqs": [
+    "straw_golem"
+  ],
+  "icon": "golemmancy:basket",
+  "triggers": [
+    "part:basket"
+  ]
+}

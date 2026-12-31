@@ -1,0 +1,25 @@
+{
+  "order": 33,
+  "branch": "logistics",
+  "col": 5,
+  "row": 4,
+  "prereqs": [
+    "bulk_logistics",
+    "heavy_haul"
+  ],
+  "samples": [
+    {
+      "item": "minecraft:hopper",
+      "count": 8
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 24
+    },
+    {
+      "item": "golemmancy:barrel_core",
+      "count": 1
+    }
+  ],
+  "work_ticks": 240
+}

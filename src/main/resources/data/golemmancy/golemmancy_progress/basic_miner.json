@@ -1,0 +1,12 @@
+{
+  "order": 22,
+  "era": 4,
+  "col": 1,
+  "prereqs": [
+    "stone_golem"
+  ],
+  "icon": "golemmancy:basic_miner",
+  "triggers": [
+    "structure:basic_miner"
+  ]
+}

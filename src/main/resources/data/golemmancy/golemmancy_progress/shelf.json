@@ -1,0 +1,12 @@
+{
+  "order": 8,
+  "era": 1,
+  "col": 4,
+  "prereqs": [
+    "wool_golem"
+  ],
+  "icon": "golemmancy:shelf",
+  "triggers": [
+    "structure:shelf"
+  ]
+}

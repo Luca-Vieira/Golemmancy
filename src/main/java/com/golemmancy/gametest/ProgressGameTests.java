@@ -63,8 +63,7 @@ public class ProgressGameTests {
             structures.add(ProgressMilestones.structureTrigger(BuiltInRegistries.BLOCK.getKey(def.controller()).getPath()));
         }
         List<String> bad = new ArrayList<>();
-        for (ProgressMilestones.Milestone m : ProgressMilestones.all()) {
-            String t = m.trigger();
+        for (ProgressMilestones.Milestone m : ProgressMilestones.all()) for (String t : m.triggers()) {
             boolean ok;
             if (t.startsWith("golem:")) {
                 ok = BuiltInRegistries.ENTITY_TYPE.containsKey(Golemmancy.id(t.substring(6)));

@@ -1,0 +1,20 @@
+{
+  "order": 22,
+  "branch": "combat",
+  "col": 2,
+  "row": 5,
+  "prereqs": [
+    "neural_command",
+    "deep_extraction"
+  ],
+  "samples": [
+    {
+      "item": "golemmancy:blob_essence",
+      "count": 16
+    }
+  ],
+  "work_ticks": 4,
+  "bonus": {
+    "combat_damage": 0.08
+  }
+}

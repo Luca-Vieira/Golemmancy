@@ -378,8 +378,10 @@ public class ResearchBookScreen extends Screen {
         // Área rebaixada escura de diagrama técnico Steampunk para os 24 nós de pesquisa
         SteampunkUi.drawInsetBox(graphics, left + 7, top + 29, PANEL_W - 14, 165);
 
-        for (ResearchNodes.Branch branch : ResearchNodes.Branch.values()) {
-            int ry = top + 34 + branch.ordinal() * 26;
+        var branches = ResearchNodes.branches();
+        for (int bi = 0; bi < branches.size(); bi++) {
+            ResearchNodes.Branch branch = branches.get(bi);
+            int ry = top + 34 + bi * 26;
             ScreenText.drawFitted(graphics, font, branch.label(), left + 12, ry + 7, 60,
                     ScreenText.brightenForDarkBg(branch.color()), true);
             int cy = ry + NODE_H / 2;
@@ -617,13 +619,13 @@ public class ResearchBookScreen extends Screen {
                 out.add(Component.literal(r.result().getCount() + "× ").append(r.result().getHoverName()));
             }
         }
-        ResearchLocks.golems().forEach((path, r) -> {
+        ResearchLocks.golems().forEach((id, r) -> {
             if (r.equals(research)) out.add(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
-                    .get(ResourceLocation.fromNamespaceAndPath(com.golemmancy.Golemmancy.MODID, path)).getDescription());
+                    .get(ResourceLocation.parse(id)).getDescription());
         });
-        ResearchLocks.structures().forEach((path, r) -> {
+        ResearchLocks.structures().forEach((id, r) -> {
             if (r.equals(research)) out.add(net.minecraft.core.registries.BuiltInRegistries.BLOCK
-                    .get(ResourceLocation.fromNamespaceAndPath(com.golemmancy.Golemmancy.MODID, path)).getName());
+                    .get(ResourceLocation.parse(id)).getName());
         });
         return out;
     }

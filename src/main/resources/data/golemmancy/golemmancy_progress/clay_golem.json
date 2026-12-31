@@ -1,0 +1,12 @@
+{
+  "order": 9,
+  "era": 2,
+  "col": 0,
+  "prereqs": [
+    "wood_golem"
+  ],
+  "icon": "golemmancy:assembled_clay_golem",
+  "triggers": [
+    "golem:clay_golem"
+  ]
+}

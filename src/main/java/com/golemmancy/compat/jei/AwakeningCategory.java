@@ -104,72 +104,35 @@ public class AwakeningCategory implements IRecipeCategory<AwakeningCategory.Info
         return List.of(doubled);
     }
 
+    /** Uma linha por golem e item que o desperta, lida das etiquetas de despertar (dados). */
     public static List<Info> all() {
-        return List.of(
-                new Info(
-                        List.of(new ItemStack(Items.HAY_BLOCK, 2)),
-                        new ItemStack(ModItems.STRAW_HAT.get()),
-                        new ItemStack(ModItems.ASSEMBLED_STRAW_GOLEM.get()),
-                        new ItemStack(ModItems.STRAW_GOLEM_SPAWN_EGG.get()),
-                        Component.translatable("golemmancy.jei.awakening.straw.stats"),
-                        Component.translatable("golemmancy.jei.awakening.straw.slots"),
-                        Component.translatable("golemmancy.jei.awakening.straw.spec"),
-                        Component.translatable("golemmancy.jei.awakening.straw.tip")),
-                new Info(
-                        stacked(Ingredient.of(ItemTags.LOGS)),
-                        new ItemStack(ModItems.AWAKENING_CORE.get()),
-                        new ItemStack(ModItems.ASSEMBLED_WOOD_GOLEM.get()),
-                        new ItemStack(ModItems.WOOD_GOLEM_SPAWN_EGG.get()),
-                        Component.translatable("golemmancy.jei.awakening.wood.stats"),
-                        Component.translatable("golemmancy.jei.awakening.wood.slots"),
-                        Component.translatable("golemmancy.jei.awakening.wood.spec"),
-                        Component.translatable("golemmancy.jei.awakening.cheaper")),
-                new Info(
-                        stacked(Ingredient.of(ItemTags.WOOL)),
-                        new ItemStack(ModItems.AWAKENING_CORE.get()),
-                        new ItemStack(ModItems.ASSEMBLED_WOOL_GOLEM.get()),
-                        new ItemStack(ModItems.WOOL_GOLEM_SPAWN_EGG.get()),
-                        Component.translatable("golemmancy.jei.awakening.wool.stats"),
-                        Component.translatable("golemmancy.jei.awakening.wool.slots"),
-                        Component.translatable("golemmancy.jei.awakening.wool.spec"),
-                        Component.translatable("golemmancy.jei.awakening.cheaper")),
-                new Info(
-                        stacked(Ingredient.of(ItemTags.TERRACOTTA)),
-                        new ItemStack(ModItems.AWAKENING_CORE.get()),
-                        new ItemStack(ModItems.ASSEMBLED_CLAY_GOLEM.get()),
-                        new ItemStack(ModItems.CLAY_GOLEM_SPAWN_EGG.get()),
-                        Component.translatable("golemmancy.jei.awakening.clay.stats"),
-                        Component.translatable("golemmancy.jei.awakening.clay.slots"),
-                        Component.translatable("golemmancy.jei.awakening.clay.spec"),
-                        Component.translatable("golemmancy.jei.awakening.cheaper")),
-                new Info(
-                        List.of(new ItemStack(Items.COPPER_BLOCK, 2), new ItemStack(Items.CUT_COPPER, 2)),
-                        new ItemStack(ModItems.AWAKENING_CORE.get()),
-                        new ItemStack(ModItems.ASSEMBLED_COPPER_GOLEM.get()),
-                        new ItemStack(ModItems.COPPER_GOLEM_SPAWN_EGG.get()),
-                        Component.translatable("golemmancy.jei.awakening.copper.stats"),
-                        Component.translatable("golemmancy.jei.awakening.copper.slots"),
-                        Component.translatable("golemmancy.jei.awakening.copper.spec"),
-                        Component.translatable("golemmancy.jei.awakening.cheaper")),
-                new Info(
-                        List.of(new ItemStack(Items.STONE, 2), new ItemStack(Items.COBBLESTONE, 2),
-                                new ItemStack(Items.STONE_BRICKS, 2)),
-                        new ItemStack(ModItems.AWAKENING_CORE.get()),
-                        new ItemStack(ModItems.ASSEMBLED_STONE_GOLEM.get()),
-                        new ItemStack(ModItems.STONE_GOLEM_SPAWN_EGG.get()),
-                        Component.translatable("golemmancy.jei.awakening.stone.stats"),
-                        Component.translatable("golemmancy.jei.awakening.stone.slots"),
-                        Component.translatable("golemmancy.jei.awakening.stone.spec"),
-                        Component.translatable("golemmancy.jei.awakening.cheaper")),
-                new Info(
-                        List.of(new ItemStack(Items.IRON_BLOCK, 2)),
-                        new ItemStack(ModItems.AWAKENING_CORE.get()),
-                        new ItemStack(ModItems.ASSEMBLED_IRON_GOLEM.get()),
-                        new ItemStack(ModItems.IRON_GOLEM_SPAWN_EGG.get()),
-                        Component.translatable("golemmancy.jei.awakening.iron.stats"),
-                        Component.translatable("golemmancy.jei.awakening.iron.slots"),
-                        Component.translatable("golemmancy.jei.awakening.iron.spec"),
-                        Component.translatable("golemmancy.jei.awakening.cheaper"))
-        );
+        List<Info> out = new java.util.ArrayList<>();
+        List<net.minecraft.world.item.Item> activators = List.of(ModItems.STRAW_HAT.get(), ModItems.AWAKENING_CORE.get());
+        for (var g : com.golemmancy.item.GolemAwakening.GOLEMS) {
+            var type = g.get();
+            String path = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath();
+            String key = path.replace("_golem", "");
+            for (var activator : activators) {
+                List<ItemStack> blocks = new java.util.ArrayList<>();
+                for (var block : com.golemmancy.item.GolemAwakening.blocks(activator, type)) {
+                    if (block.asItem() != Items.AIR) blocks.add(new ItemStack(block.asItem(), 2));
+                }
+                if (blocks.isEmpty()) continue;
+                ItemStack assembled = itemOr("assembled_" + path);
+                ItemStack egg = itemOr(path + "_spawn_egg");
+                boolean hat = activator == ModItems.STRAW_HAT.get();
+                out.add(new Info(blocks, new ItemStack(activator), assembled, egg,
+                        Component.translatable("golemmancy.jei.awakening." + key + ".stats"),
+                        Component.translatable("golemmancy.jei.awakening." + key + ".slots"),
+                        Component.translatable("golemmancy.jei.awakening." + key + ".spec"),
+                        Component.translatable(hat ? "golemmancy.jei.awakening.straw.tip" : "golemmancy.jei.awakening.cheaper")));
+            }
+        }
+        return out;
+    }
+
+    private static ItemStack itemOr(String path) {
+        return net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(Golemmancy.id(path))
+                .map(ItemStack::new).orElse(ItemStack.EMPTY);
     }
 }

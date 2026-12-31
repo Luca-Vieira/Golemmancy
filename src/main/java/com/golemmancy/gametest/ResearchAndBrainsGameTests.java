@@ -217,7 +217,7 @@ public class ResearchAndBrainsGameTests {
         bench.getSamples().setStackInSlot(2, new ItemStack(Items.WHEAT_SEEDS, 16));
 
         // Confirma árvore expandida: 24 tecnologias em 6 ramos.
-        helper.assertTrue(ResearchNodes.all().size() == 36 && ResearchNodes.Branch.values().length == 6,
+        helper.assertTrue(ResearchNodes.all().size() == 36 && ResearchNodes.branches().size() == 6,
                 "esperava 36 pesquisas em 6 ramos, achou " + ResearchNodes.all().size());
 
         // Golem de Madeira (ramo Plantações) com Pena e Tinteiro ao lado da Bancada.

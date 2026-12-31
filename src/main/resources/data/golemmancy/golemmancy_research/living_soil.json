@@ -1,0 +1,26 @@
+{
+  "order": 25,
+  "branch": "farming",
+  "col": 5,
+  "row": 0,
+  "prereqs": [
+    "seed_vault",
+    "botanical_growth"
+  ],
+  "samples": [
+    {
+      "item": "minecraft:moss_block",
+      "count": 16
+    },
+    {
+      "item": "minecraft:sugar_cane",
+      "count": 32
+    },
+    {
+      "item": "golemmancy:feed_basket",
+      "count": 1
+    }
+  ],
+  "work_ticks": 220,
+  "juice_mb": 1000
+}

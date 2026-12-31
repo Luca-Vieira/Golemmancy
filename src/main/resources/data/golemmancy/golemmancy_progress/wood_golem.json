@@ -1,0 +1,12 @@
+{
+  "order": 4,
+  "era": 1,
+  "col": 0,
+  "prereqs": [
+    "planter"
+  ],
+  "icon": "golemmancy:assembled_wood_golem",
+  "triggers": [
+    "golem:wood_golem"
+  ]
+}

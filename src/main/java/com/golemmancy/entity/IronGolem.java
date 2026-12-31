@@ -66,22 +66,7 @@ public class IronGolem extends BaseGolem {
         return 18000;
     }
 
-    /** Versão avançada da argila: opera estruturas 50% mais rápido. */
-    @Override
-    protected float getBaseStationSpeedMultiplier() {
-        return 1.5F;
-    }
 
-    @Override
-    protected float getBaseMinerSpeedMultiplier() {
-        return 1.25F;
-    }
-
-    /** Especialista em combate: +25% de dano com qualquer arma de golem. */
-    @Override
-    public float getCombatDamageMultiplier() {
-        return 1.25F;
-    }
 
     @Override
     public boolean hasLegsSlot() {

@@ -1,0 +1,12 @@
+{
+  "order": 3,
+  "era": 0,
+  "col": 3,
+  "prereqs": [
+    "planter"
+  ],
+  "icon": "golemmancy:research_bench",
+  "triggers": [
+    "research"
+  ]
+}

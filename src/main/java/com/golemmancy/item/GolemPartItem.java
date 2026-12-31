@@ -37,30 +37,35 @@ public class GolemPartItem extends Item {
         return slot;
     }
 
+    /**
+     * Números da peça: vêm dos dados ({@code data/golemmancy/data_maps/item/part_stats.json}); os do código só valem
+     * se os dados não tiverem esta peça.
+     */
     public Stats getStats() {
-        return stats;
+        Stats data = builtInRegistryHolder().getData(com.golemmancy.registry.ModDataMaps.PART_STATS);
+        return data != null ? data : stats;
     }
 
     public boolean isBrain() {
-        return stats.brainTier() != NOT_A_BRAIN;
+        return getStats().brainTier() != NOT_A_BRAIN;
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("golemmancy.part.slot", slot.displayName()).withStyle(ChatFormatting.GOLD));
         if (isBrain()) {
-            tooltip.add(Component.translatable("golemmancy.part.brain_tier", stats.brainTier()).withStyle(ChatFormatting.BLUE));
+            tooltip.add(Component.translatable("golemmancy.part.brain_tier", getStats().brainTier()).withStyle(ChatFormatting.BLUE));
         }
-        if (stats.carryBonus() != 0) {
-            tooltip.add(Component.translatable("golemmancy.part.carry", stats.carryBonus()).withStyle(ChatFormatting.BLUE));
+        if (getStats().carryBonus() != 0) {
+            tooltip.add(Component.translatable("golemmancy.part.carry", getStats().carryBonus()).withStyle(ChatFormatting.BLUE));
         }
-        if (stats.armor() != 0) {
-            tooltip.add(Component.translatable("golemmancy.part.armor", stats.armor()).withStyle(ChatFormatting.BLUE));
+        if (getStats().armor() != 0) {
+            tooltip.add(Component.translatable("golemmancy.part.armor", getStats().armor()).withStyle(ChatFormatting.BLUE));
         }
-        if (stats.windBonus() != 0) {
-            tooltip.add(Component.translatable("golemmancy.part.wind", stats.windBonus()).withStyle(ChatFormatting.BLUE));
+        if (getStats().windBonus() != 0) {
+            tooltip.add(Component.translatable("golemmancy.part.wind", getStats().windBonus()).withStyle(ChatFormatting.BLUE));
         }
-        if (stats == Stats.NONE) {
+        if (getStats().equals(Stats.NONE)) {
             // Ferramentas: uma linha dizendo o trabalho que a peça libera.
             tooltip.add(Component.translatable(getDescriptionId() + ".desc").withStyle(ChatFormatting.GRAY));
         }

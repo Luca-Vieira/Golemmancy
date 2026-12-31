@@ -1,0 +1,12 @@
+{
+  "order": 27,
+  "era": 5,
+  "col": 1,
+  "prereqs": [
+    "iron_golem"
+  ],
+  "icon": "golemmancy:advanced_brain",
+  "triggers": [
+    "part:advanced_brain"
+  ]
+}

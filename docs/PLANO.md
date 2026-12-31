@@ -809,5 +809,21 @@ Cada linha mostra **quem faz o quê**. As setas (→) são transporte feito por 
   - Um datapack (ou o editor) pode mudar, desligar ou criar processos; a tela da estrutura, o JEI e o editor mostram o que está nos dados.
   - A ordem dos processos na tela segue o nome do arquivo (os do mod começam com número). No Processador de Madeira vale o primeiro processo do modo que aceita o tronco: os de uma madeira específica vêm antes dos de "qualquer tronco".
   - O Fornão usa as receitas de fornalha do Minecraft (aba Fornalha).
-- 💡 Próximos passos possíveis: números das peças e custo das pesquisas em dados.
+- **O resto da progressão também em dados (31/12/2026).** Tudo editável por datapack, com os mesmos números de antes:
+
+  | O quê | Arquivo |
+  |---|---|
+  | Que bloco desperta que golem, e com que item | etiquetas de blocos `tags/block/awakening/<item>/<golem>.json` (ex.: `awakening/straw_hat/straw_golem` = feno; `awakening/awakening_core/wood_golem` = `#minecraft:logs`) |
+  | Números das peças (nível de cérebro, carga, armadura, corda) | `data_maps/item/part_stats.json` |
+  | Multiplicadores de cada golem (estruturas, líquidos, mineração, combate) | `data_maps/entity_type/golem_speed.json` |
+  | Bônus de um golem numa estrutura (ex.: cobre no Eletrificador ×1,25) | `data_maps/entity_type/station_speed.json` |
+  | Quem opera a Montadora e a Montadora da Golem Mãe | etiquetas `tags/entity_type/operates/<estrutura>.json` |
+  | Ramos de pesquisa (cor, ordem, golem pesquisador) | `golemmancy_research_branch/<ramo>.json` |
+  | Projetos de pesquisa (posição, pré-requisitos, amostras, tempo, suco, bônus, o que libera) | `golemmancy_research/<projeto>.json` |
+  | Objetivos da aba Progresso do Livro (era, coluna, pré-requisitos, ícone, gatilhos) | `golemmancy_progress/<objetivo>.json` |
+
+  - Os ramos, projetos e objetivos vão do servidor para o cliente ao entrar no mundo e a cada `/reload` (o Livro e a Bancada mostram o que está nos dados).
+  - A trava de uma estrutura ou golem fica no projeto que a libera (`"unlocks": {"structures": [...], "golems": [...]}`).
+  - A ordem dos projetos (`order`) importa: a Bancada guarda o número do projeto escolhido.
+- 💡 Próximos passos possíveis: abas no `/golemmancy dev` para editar pesquisas, objetivos e números das peças pela tela (hoje só pelos arquivos).
 

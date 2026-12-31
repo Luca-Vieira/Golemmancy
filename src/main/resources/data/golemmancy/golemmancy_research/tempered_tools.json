@@ -1,0 +1,24 @@
+{
+  "order": 30,
+  "branch": "mining",
+  "col": 4,
+  "row": 3,
+  "prereqs": [
+    "deep_veins"
+  ],
+  "samples": [
+    {
+      "item": "minecraft:iron_block",
+      "count": 6
+    },
+    {
+      "item": "minecraft:lava_bucket",
+      "count": 1
+    },
+    {
+      "item": "golemmancy:iron_pickaxe_part",
+      "count": 1
+    }
+  ],
+  "work_ticks": 220
+}

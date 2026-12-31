@@ -1,0 +1,12 @@
+{
+  "order": 24,
+  "era": 4,
+  "col": 3,
+  "prereqs": [
+    "stone_golem"
+  ],
+  "icon": "golemmancy:aquatic_farm",
+  "triggers": [
+    "structure:aquatic_farm"
+  ]
+}

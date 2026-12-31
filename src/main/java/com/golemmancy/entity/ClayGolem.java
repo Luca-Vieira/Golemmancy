@@ -76,11 +76,6 @@ public class ClayGolem extends BaseGolem {
         return 2;
     }
 
-    /** Especialista em produção: opera estruturas 25% mais rápido que os outros golems. */
-    @Override
-    protected float getBaseStationSpeedMultiplier() {
-        return 1.25F;
-    }
 
     @Override
     public int getGeneratorOutput() {

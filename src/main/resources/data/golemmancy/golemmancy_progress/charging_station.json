@@ -1,0 +1,14 @@
+{
+  "order": 13,
+  "era": 2,
+  "col": 4,
+  "prereqs": [
+    "power_generator"
+  ],
+  "icon": "golemmancy:charging_station",
+  "triggers": [
+    "structure:charging_station",
+    "structure:charging_station_2",
+    "structure:charging_station_4"
+  ]
+}

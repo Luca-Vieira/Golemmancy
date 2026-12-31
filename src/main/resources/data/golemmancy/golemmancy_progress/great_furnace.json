@@ -1,0 +1,12 @@
+{
+  "order": 10,
+  "era": 2,
+  "col": 1,
+  "prereqs": [
+    "clay_golem"
+  ],
+  "icon": "golemmancy:great_furnace",
+  "triggers": [
+    "structure:great_furnace"
+  ]
+}

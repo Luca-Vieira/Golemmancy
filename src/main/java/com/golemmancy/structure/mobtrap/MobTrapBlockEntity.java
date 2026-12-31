@@ -163,7 +163,7 @@ public class MobTrapBlockEntity extends StationControllerBlockEntity implements 
         if (op != null && (level.getGameTime() & 1L) == 0) op.drainWind(1);
 
         float speed = getUpgradeSpeedMultiplier();
-        if (op instanceof IronGolem) speed *= 1.25F;
+        if (op != null) speed *= com.golemmancy.registry.ModDataMaps.stationSpeed(op.getType(), getBlockState().getBlock());
         workTotal = Math.max(20, Math.round(BASE_TICKS / speed));
         setLit(true);
 

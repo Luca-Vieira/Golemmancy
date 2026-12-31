@@ -1,0 +1,32 @@
+{
+  "order": 15,
+  "branch": "mining",
+  "col": 3,
+  "row": 3,
+  "prereqs": [
+    "obsidian_drilling",
+    "deep_extraction"
+  ],
+  "samples": [
+    {
+      "item": "minecraft:quartz",
+      "count": 32
+    },
+    {
+      "item": "minecraft:glowstone",
+      "count": 16
+    },
+    {
+      "item": "minecraft:ancient_debris",
+      "count": 4
+    },
+    {
+      "item": "golemmancy:electrified_ingot",
+      "count": 4
+    }
+  ],
+  "work_ticks": 320,
+  "bonus": {
+    "mining_speed": 0.08
+  }
+}

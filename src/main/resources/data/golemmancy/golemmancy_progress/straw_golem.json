@@ -1,0 +1,10 @@
+{
+  "order": 0,
+  "era": 0,
+  "col": 0,
+  "prereqs": [],
+  "icon": "golemmancy:assembled_straw_golem",
+  "triggers": [
+    "golem:straw_golem"
+  ]
+}

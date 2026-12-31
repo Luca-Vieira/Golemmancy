@@ -1,0 +1,38 @@
+{
+  "order": 23,
+  "branch": "combat",
+  "col": 3,
+  "row": 5,
+  "prereqs": [
+    "abyssal_studies",
+    "master_assembly",
+    "nether_geology"
+  ],
+  "samples": [
+    {
+      "item": "golemmancy:advanced_brain",
+      "count": 2
+    },
+    {
+      "item": "minecraft:ancient_debris",
+      "count": 4
+    },
+    {
+      "item": "golemmancy:blob_core",
+      "count": 8
+    },
+    {
+      "item": "minecraft:diamond_block",
+      "count": 4
+    }
+  ],
+  "work_ticks": 360,
+  "bonus": {
+    "combat_damage": 0.08
+  },
+  "unlocks": {
+    "structures": [
+      "golemmancy:mother_assembler"
+    ]
+  }
+}

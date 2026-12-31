@@ -1,0 +1,12 @@
+{
+  "order": 2,
+  "era": 0,
+  "col": 2,
+  "prereqs": [
+    "basket"
+  ],
+  "icon": "golemmancy:planter",
+  "triggers": [
+    "part:planter"
+  ]
+}

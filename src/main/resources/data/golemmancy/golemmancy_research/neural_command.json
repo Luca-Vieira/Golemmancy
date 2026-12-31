@@ -1,0 +1,37 @@
+{
+  "order": 21,
+  "branch": "combat",
+  "col": 1,
+  "row": 5,
+  "prereqs": [
+    "iron_forge",
+    "brain_cultivation"
+  ],
+  "samples": [
+    {
+      "item": "golemmancy:simple_brain",
+      "count": 2
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 8
+    },
+    {
+      "item": "golemmancy:golem_sword",
+      "count": 1
+    },
+    {
+      "item": "golemmancy:golem_shield",
+      "count": 1
+    }
+  ],
+  "work_ticks": 220,
+  "bonus": {
+    "combat_damage": 0.08
+  },
+  "unlocks": {
+    "structures": [
+      "golemmancy:dimensional_portal"
+    ]
+  }
+}
