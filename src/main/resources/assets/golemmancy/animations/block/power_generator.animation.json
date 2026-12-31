@@ -1,88 +1,85 @@
 {
-  "format_version": "1.8.0",
-  "animations": {
-    "idle": {
-      "loop": true,
-      "animation_length": 3.0,
-      "bones": {
-        "roda": {
-          "rotation": {
-            "0.0": [
-              0,
-              0,
-              0
-            ],
-            "3.0": [
-              0,
-              0,
-              0
-            ]
-          }
-        }
-      }
-    },
-    "working": {
-      "loop": true,
-      "animation_length": 1.6,
-      "bones": {
-        "roda": {
-          "rotation": {
-            "0.0": [
-              0,
-              0,
-              0
-            ],
-            "1.6": [
-              360,
-              0,
-              0
-            ]
-          }
-        }
-      }
-    },
-    "form": {
-      "animation_length": 0.45,
-      "bones": {
-        "roda": {
-          "scale": {
-            "0.0": [
-              0.7,
-              0.7,
-              0.7
-            ],
-            "0.45": [
-              1,
-              1,
-              1
-            ]
-          }
-        }
-      }
-    },
-    "done": {
-      "animation_length": 0.3,
-      "bones": {
-        "roda": {
-          "scale": {
-            "0.0": [
-              1,
-              1,
-              1
-            ],
-            "0.15": [
-              1.06,
-              1.06,
-              1.06
-            ],
-            "0.3": [
-              1,
-              1,
-              1
-            ]
-          }
-        }
-      }
+ "format_version": "1.8.0",
+ "animations": {
+  "idle": {
+   "loop": true,
+   "animation_length": 2.0,
+   "bones": {
+    "roda": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "2.0": [
+       0,
+       0,
+       0
+      ]
+     }
     }
+   }
+  },
+  "working": {
+   "loop": true,
+   "animation_length": 2.4,
+   "bones": {
+    "roda": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "2.4": [
+       0,
+       0,
+       -360
+      ]
+     }
+    }
+   }
+  },
+  "form": {
+   "loop": false,
+   "animation_length": 0.4,
+   "bones": {
+    "roda": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       45
+      ],
+      "0.4": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "done": {
+   "loop": false,
+   "animation_length": 0.3,
+   "bones": {
+    "roda": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.3": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   }
   }
+ }
 }

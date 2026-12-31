@@ -58,7 +58,7 @@ CONTROLLERS = {
     'charging_station':   ('stone_bricks', partial(F.coil, n=1), partial(F.coil, n=1, on=True)),
     'charging_station_2': ('stone_bricks', partial(F.coil, n=2), partial(F.coil, n=2, on=True)),
     'charging_station_4': ('stone_bricks', partial(F.coil, n=4), partial(F.coil, n=4, on=True)),
-    'power_generator':    ('oak_planks', F.gear, partial(F.gear, glow=True)),
+    'power_generator':    ('oak_planks', F.wheel, partial(F.wheel, glow=True)),
     'dimensional_portal': ('obsidian', F.portal, None),
     'nether_upgrade':     ('nether_bricks', partial(F.portal, colors=('#ffb347', '#e0461e', '#5a1208')), None),
     'mob_trap':           ('deepslate_bricks', F.cage, None),
@@ -132,7 +132,7 @@ save(front_of('casing', F.socket), 'block/machine/upgrade_port.png')
 write_model('upgrade_port', {'side': tex('upgrade_port'), 'top': tex('casing_top'), 'bottom': tex('casing'),
                              'particle': tex('casing')})
 # Porto de rotação e caixa de engrenagens
-save(front_of('casing', F.gear), 'block/machine/gear_face.png')
+save(front_of('casing', F.axle), 'block/machine/gear_face.png')
 write_model('rotation_port', {'end': tex('gear_face'), 'side': tex('casing'), 'particle': tex('casing')})
 write_model('gearbox', {'all': tex('gear_face'), 'particle': tex('gear_face')})
 # Rede de lã: interface de armazenamento e de entrega

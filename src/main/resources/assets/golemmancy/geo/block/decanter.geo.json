@@ -1,79 +1,105 @@
 {
-  "format_version": "1.12.0",
-  "minecraft:geometry": [
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.decanter",
+    "texture_width": 64,
+    "texture_height": 64,
+    "visible_bounds_width": 4,
+    "visible_bounds_height": 4,
+    "visible_bounds_offset": [
+     0,
+     1,
+     0
+    ]
+   },
+   "bones": [
     {
-      "description": {
-        "identifier": "geometry.decanter",
-        "texture_width": 64,
-        "texture_height": 64,
-        "visible_bounds_width": 4,
-        "visible_bounds_height": 4,
-        "visible_bounds_offset": [
-          0,
+     "name": "gota",
+     "pivot": [
+      15.5,
+      9,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        15,
+        8,
+        -1
+       ],
+       "size": [
+        1,
+        2,
+        2
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          7,
+          6
+         ],
+         "uv_size": [
           1,
-          0
-        ]
-      },
-      "bones": [
-        {
-          "name": "agitador",
-          "pivot": [
-            0,
-            10,
-            0
-          ],
-          "cubes": [
-            {
-              "origin": [
-                -2,
-                -6,
-                -2
-              ],
-              "size": [
-                4,
-                24,
-                4
-              ],
-              "uv": [
-                0,
-                0
-              ]
-            },
-            {
-              "origin": [
-                -11,
-                -3,
-                -2
-              ],
-              "size": [
-                22,
-                3,
-                4
-              ],
-              "uv": [
-                0,
-                29
-              ]
-            },
-            {
-              "origin": [
-                -2,
-                -3,
-                -11
-              ],
-              "size": [
-                4,
-                3,
-                22
-              ],
-              "uv": [
-                0,
-                37
-              ]
-            }
-          ]
+          2
+         ]
+        },
+        "south": {
+         "uv": [
+          8,
+          6
+         ],
+         "uv_size": [
+          1,
+          2
+         ]
+        },
+        "west": {
+         "uv": [
+          7,
+          6
+         ],
+         "uv_size": [
+          2,
+          2
+         ]
+        },
+        "east": {
+         "uv": [
+          7,
+          6
+         ],
+         "uv_size": [
+          2,
+          2
+         ]
+        },
+        "up": {
+         "uv": [
+          8,
+          7
+         ],
+         "uv_size": [
+          1,
+          2
+         ]
+        },
+        "down": {
+         "uv": [
+          8,
+          7
+         ],
+         "uv_size": [
+          1,
+          2
+         ]
         }
-      ]
+       }
+      }
+     ]
     }
-  ]
+   ]
+  }
+ ]
 }

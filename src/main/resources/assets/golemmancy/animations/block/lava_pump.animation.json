@@ -1,98 +1,90 @@
 {
-  "format_version": "1.8.0",
-  "animations": {
-    "idle": {
-      "loop": true,
-      "animation_length": 3.2,
-      "bones": {
-        "liquido": {
-          "scale": {
-            "0.0": [
-              1,
-              0.35,
-              1
-            ],
-            "1.6": [
-              1,
-              0.42,
-              1
-            ],
-            "3.2": [
-              1,
-              0.35,
-              1
-            ]
-          }
-        }
-      }
-    },
-    "working": {
-      "loop": true,
-      "animation_length": 2.0,
-      "bones": {
-        "liquido": {
-          "scale": {
-            "0.0": [
-              1,
-              0.35,
-              1
-            ],
-            "1.0": [
-              1,
-              1.0,
-              1
-            ],
-            "2.0": [
-              1,
-              0.35,
-              1
-            ]
-          }
-        }
-      }
-    },
-    "form": {
-      "animation_length": 0.45,
-      "bones": {
-        "liquido": {
-          "scale": {
-            "0.0": [
-              1,
-              0.1,
-              1
-            ],
-            "0.45": [
-              1,
-              0.4,
-              1
-            ]
-          }
-        }
-      }
-    },
-    "done": {
-      "animation_length": 0.3,
-      "bones": {
-        "liquido": {
-          "scale": {
-            "0.0": [
-              1,
-              0.9,
-              1
-            ],
-            "0.15": [
-              1.06,
-              1.06,
-              1.06
-            ],
-            "0.3": [
-              1,
-              0.8,
-              1
-            ]
-          }
-        }
-      }
+ "format_version": "1.8.0",
+ "animations": {
+  "idle": {
+   "loop": true,
+   "animation_length": 2.0,
+   "bones": {
+    "bomba": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "2.0": [
+       0,
+       0,
+       0
+      ]
+     }
     }
+   }
+  },
+  "working": {
+   "loop": true,
+   "animation_length": 1.6,
+   "bones": {
+    "bomba": {
+     "rotation": {
+      "0.0": [
+       -9,
+       0,
+       0
+      ],
+      "0.8": [
+       9,
+       0,
+       0
+      ],
+      "1.6": [
+       -9,
+       0,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "form": {
+   "loop": false,
+   "animation_length": 0.4,
+   "bones": {
+    "bomba": {
+     "rotation": {
+      "0.0": [
+       12,
+       0,
+       0
+      ],
+      "0.4": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "done": {
+   "loop": false,
+   "animation_length": 0.3,
+   "bones": {
+    "bomba": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.3": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   }
   }
+ }
 }

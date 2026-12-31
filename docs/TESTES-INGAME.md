@@ -1138,6 +1138,16 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 
 **Observação:**
 
+## Modelos montados das estruturas (31/12)
+
+### M.1 Os 11 modelos novos
+- Monte Fornão, Suqueira, Decantador, Montadora, Gerador, Carregador, Mineradora Inicial, Processador de Madeira e as 3 Bombas.
+- Cada uma vira uma máquina só, sem engrenagens, com friso de latão e os portos à vista.
+- Ligadas, mexem uma parte: fogo, prensa, gota, martelo, roda, brilho, broca, serrote e balancim.
+- Confira se ainda aparecem manchas escuras ou texturas piscando umas sobre as outras.
+
+**Observação:**
+
 ## Reforma Visual — Blocos
 
 ### B.1 Blocos novos

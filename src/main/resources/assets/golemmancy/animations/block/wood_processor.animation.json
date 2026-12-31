@@ -1,88 +1,90 @@
 {
-  "format_version": "1.8.0",
-  "animations": {
-    "idle": {
-      "loop": true,
-      "animation_length": 2.0,
-      "bones": {
-        "serra": {
-          "rotation": {
-            "0.0": [
-              0,
-              0,
-              0
-            ],
-            "2.0": [
-              0,
-              0,
-              0
-            ]
-          }
-        }
-      }
-    },
-    "working": {
-      "loop": true,
-      "animation_length": 0.55,
-      "bones": {
-        "serra": {
-          "rotation": {
-            "0.0": [
-              0,
-              0,
-              0
-            ],
-            "0.55": [
-              360,
-              0,
-              0
-            ]
-          }
-        }
-      }
-    },
-    "form": {
-      "animation_length": 0.4,
-      "bones": {
-        "serra": {
-          "position": {
-            "0.0": [
-              0,
-              -5,
-              0
-            ],
-            "0.4": [
-              0,
-              0,
-              0
-            ]
-          }
-        }
-      }
-    },
-    "done": {
-      "animation_length": 0.25,
-      "bones": {
-        "serra": {
-          "scale": {
-            "0.0": [
-              1,
-              1,
-              1
-            ],
-            "0.12": [
-              1.08,
-              1.08,
-              1.08
-            ],
-            "0.25": [
-              1,
-              1,
-              1
-            ]
-          }
-        }
-      }
+ "format_version": "1.8.0",
+ "animations": {
+  "idle": {
+   "loop": true,
+   "animation_length": 2.0,
+   "bones": {
+    "serra": {
+     "position": {
+      "0.0": [
+       0,
+       3,
+       0
+      ],
+      "2.0": [
+       0,
+       3,
+       0
+      ]
+     }
     }
+   }
+  },
+  "working": {
+   "loop": true,
+   "animation_length": 0.5,
+   "bones": {
+    "serra": {
+     "position": {
+      "0.0": [
+       0,
+       1,
+       0
+      ],
+      "0.25": [
+       0,
+       -4,
+       0
+      ],
+      "0.5": [
+       0,
+       1,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "form": {
+   "loop": false,
+   "animation_length": 0.4,
+   "bones": {
+    "serra": {
+     "position": {
+      "0.0": [
+       0,
+       6,
+       0
+      ],
+      "0.4": [
+       0,
+       3,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "done": {
+   "loop": false,
+   "animation_length": 0.3,
+   "bones": {
+    "serra": {
+     "position": {
+      "0.0": [
+       0,
+       1,
+       0
+      ],
+      "0.3": [
+       0,
+       3,
+       0
+      ]
+     }
+    }
+   }
   }
+ }
 }

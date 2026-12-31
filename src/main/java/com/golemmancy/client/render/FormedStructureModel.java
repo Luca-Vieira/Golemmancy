@@ -49,6 +49,14 @@ public class FormedStructureModel implements IDynamicBakedModel {
 
     private record Key(FormedModel model, Direction facing, @Nullable RenderType renderType) {}
 
+    /**
+     * Estruturas maiores que 3x3x3 (o limite de um modelo do Minecraft) vêm em pedaços:
+     * {@code formed/<nome>/<dx>_<dy>_<dz>.json}, cada um deslocado de 3 blocos vezes (dx, dy, dz).
+     */
+    private record Piece(ResourceLocation model, float dx, float dy, float dz) {}
+
+    private static final Map<ResourceLocation, List<Piece>> PIECES = new ConcurrentHashMap<>();
+
     private final BakedModel controller;
 
     public FormedStructureModel(BakedModel controller) {
@@ -57,13 +65,32 @@ public class FormedStructureModel implements IDynamicBakedModel {
 
     /** Carrega todos os modelos em {@code assets/<mod>/models/block/formed/}. */
     public static void registerFormedModels(ModelEvent.RegisterAdditional event) {
+        PIECES.clear();
         Minecraft.getInstance().getResourceManager()
                 .listResources(FOLDER, file -> file.getPath().endsWith(".json"))
                 .keySet().forEach(file -> {
                     String path = file.getPath();
                     path = path.substring("models/".length(), path.length() - ".json".length());
-                    event.register(ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(file.getNamespace(), path)));
+                    ResourceLocation model = ResourceLocation.fromNamespaceAndPath(file.getNamespace(), path);
+                    event.register(ModelResourceLocation.standalone(model));
+                    addPiece(model);
                 });
+    }
+
+    /** {@code block/formed/<nome>/<dx>_<dy>_<dz>} vira um pedaço do modelo {@code block/formed/<nome>}. */
+    private static void addPiece(ResourceLocation model) {
+        String path = model.getPath();
+        int slash = path.lastIndexOf('/');
+        if (slash <= "block/formed".length()) return;
+        String[] d = path.substring(slash + 1).split("_");
+        if (d.length != 3) return;
+        try {
+            Piece piece = new Piece(model, 3 * Integer.parseInt(d[0]), 3 * Integer.parseInt(d[1]), 3 * Integer.parseInt(d[2]));
+            ResourceLocation base = ResourceLocation.fromNamespaceAndPath(model.getNamespace(), path.substring(0, slash));
+            PIECES.computeIfAbsent(base, k -> new java.util.concurrent.CopyOnWriteArrayList<>()).add(piece);
+        } catch (NumberFormatException ignored) {
+            // não é um pedaço: só um modelo numa subpasta
+        }
     }
 
     /** Troca o modelo de todos os controladores (todas as variações) por este. */
@@ -88,7 +115,9 @@ public class FormedStructureModel implements IDynamicBakedModel {
     }
 
     private static BakedModel bakedOf(FormedModel formed) {
-        return Minecraft.getInstance().getModelManager().getModel(ModelResourceLocation.standalone(formed.model()));
+        List<Piece> pieces = PIECES.get(formed.model());
+        ResourceLocation model = pieces == null || pieces.isEmpty() ? formed.model() : pieces.getFirst().model();
+        return Minecraft.getInstance().getModelManager().getModel(ModelResourceLocation.standalone(model));
     }
 
     @Override
@@ -110,7 +139,21 @@ public class FormedStructureModel implements IDynamicBakedModel {
 
     private static List<BakedQuad> bake(Key key, BlockState state) {
         FormedModel formed = key.model();
-        BakedModel model = bakedOf(formed);
+        List<Piece> pieces = PIECES.get(formed.model());
+        if (pieces == null || pieces.isEmpty()) {
+            return bakePiece(key, state, Minecraft.getInstance().getModelManager()
+                    .getModel(ModelResourceLocation.standalone(formed.model())), 0, 0, 0);
+        }
+        List<BakedQuad> quads = new ArrayList<>();
+        for (Piece piece : pieces) {
+            quads.addAll(bakePiece(key, state, Minecraft.getInstance().getModelManager()
+                    .getModel(ModelResourceLocation.standalone(piece.model())), piece.dx(), piece.dy(), piece.dz()));
+        }
+        return List.copyOf(quads);
+    }
+
+    private static List<BakedQuad> bakePiece(Key key, BlockState state, BakedModel model, float dx, float dy, float dz) {
+        FormedModel formed = key.model();
         // Do modelo (centro em 0.5) para o mundo: centra, aumenta, leva ao centro da estrutura, gira com a frente.
         float angle = (float) Math.toRadians(180.0F - key.facing().toYRot());
         Matrix4f matrix = new Matrix4f()
@@ -118,7 +161,7 @@ public class FormedStructureModel implements IDynamicBakedModel {
                 .rotateY(angle)
                 .translate((float) formed.center().x - 0.5F, (float) formed.center().y - 0.5F, (float) formed.center().z - 0.5F)
                 .scale(formed.scale())
-                .translate(-0.5F, -0.5F, -0.5F);
+                .translate(-0.5F + dx, -0.5F + dy, -0.5F + dz);
         IQuadTransformer transformer = QuadTransformers.applying(new Transformation(matrix));
 
         RandomSource random = RandomSource.create(42L);
@@ -142,6 +185,17 @@ public class FormedStructureModel implements IDynamicBakedModel {
     @Override
     public TextureAtlasSprite getParticleIcon(ModelData data) {
         return controller.getParticleIcon(data);
+    }
+
+    /**
+     * Sem sombra suave no modelo montado: a sombra suave do Minecraft olha só os vizinhos do bloco do
+     * controlador e deixava manchas escuras nas partes do modelo que ficam nos outros blocos.
+     */
+    @Override
+    public net.neoforged.neoforge.common.util.TriState useAmbientOcclusion(BlockState state, ModelData data,
+                                                                         RenderType renderType) {
+        if (formedOf(state, data) != null) return net.neoforged.neoforge.common.util.TriState.FALSE;
+        return controller.useAmbientOcclusion(state, data, renderType);
     }
 
     @Override

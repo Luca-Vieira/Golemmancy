@@ -341,3 +341,32 @@ def drill_bit(img, tip):
         '........',
         '........',
     ], dict(BR, **{'1': tip[0], '2': tip[1]}))
+
+
+def axle(img):
+    """Cubo de eixo (sem engrenagem): anel de latão e furo quadrado do eixo."""
+    for y in range(16):
+        for x in range(16):
+            d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+            if d < 5.2:
+                img.putpixel((x, y), hexc('#d4a243' if d > 3.9 else '#8a6a3a'))
+            if 4.2 < d < 5.2 and x + y < 15:
+                img.putpixel((x, y), hexc('#f6dc8a'))
+    for y in range(6, 10):
+        for x in range(6, 10):
+            img.putpixel((x, y), hexc('#1c1917'))
+
+
+def wheel(img, glow=False):
+    """Roda de correr (a do Gerador): aro de madeira, 4 raios e cubo de latão."""
+    rim, rim_hi = ('#b88b58', '#e0b070') if not glow else ('#e0a040', '#ffd27a')
+    for y in range(16):
+        for x in range(16):
+            d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+            if 4.6 < d < 6.6:
+                img.putpixel((x, y), hexc(rim_hi if x + y < 14 else rim))
+            elif d <= 4.6 and (abs(x - 7.5) < 1 or abs(y - 7.5) < 1):
+                img.putpixel((x, y), hexc('#6e4f2c'))
+    for y in range(6, 10):
+        for x in range(6, 10):
+            img.putpixel((x, y), hexc('#d4a243'))
