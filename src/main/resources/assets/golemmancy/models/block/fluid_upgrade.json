@@ -1,8 +1,9 @@
 {
   "parent": "minecraft:block/orientable",
   "textures": {
-    "front": "minecraft:block/cauldron_side",
-    "side": "minecraft:block/copper_grate",
-    "top": "minecraft:block/glass"
+    "front": "golemmancy:block/machine/fluid_upgrade_front",
+    "side": "golemmancy:block/machine/casing",
+    "top": "golemmancy:block/machine/casing_top",
+    "particle": "golemmancy:block/machine/casing"
   }
 }

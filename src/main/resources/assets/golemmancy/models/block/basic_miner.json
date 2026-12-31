@@ -1,8 +1,9 @@
 {
   "parent": "minecraft:block/orientable",
   "textures": {
-    "front": "minecraft:block/stonecutter_side",
-    "side": "minecraft:block/cobblestone",
-    "top": "minecraft:block/smooth_stone"
+    "front": "golemmancy:block/machine/basic_miner_front",
+    "side": "golemmancy:block/machine/basic_miner_side",
+    "top": "golemmancy:block/machine/basic_miner_top",
+    "particle": "golemmancy:block/machine/basic_miner_side"
   }
 }

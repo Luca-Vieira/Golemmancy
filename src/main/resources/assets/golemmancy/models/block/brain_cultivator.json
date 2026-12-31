@@ -1,8 +1,9 @@
 {
   "parent": "minecraft:block/orientable",
   "textures": {
-    "front": "minecraft:block/amethyst_block",
-    "side": "minecraft:block/smooth_stone",
-    "top": "minecraft:block/glass"
+    "front": "golemmancy:block/machine/brain_cultivator_front",
+    "side": "golemmancy:block/machine/brain_cultivator_side",
+    "top": "golemmancy:block/machine/brain_cultivator_top",
+    "particle": "golemmancy:block/machine/brain_cultivator_side"
   }
 }

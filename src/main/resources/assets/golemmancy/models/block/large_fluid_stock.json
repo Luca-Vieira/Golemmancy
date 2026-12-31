@@ -1,8 +1,9 @@
 {
   "parent": "minecraft:block/orientable",
   "textures": {
-    "front": "minecraft:block/copper_grate",
-    "side": "minecraft:block/cut_copper",
-    "top": "minecraft:block/copper_block"
+    "front": "golemmancy:block/machine/large_fluid_stock_front",
+    "side": "golemmancy:block/machine/large_fluid_stock_side",
+    "top": "golemmancy:block/machine/large_fluid_stock_top",
+    "particle": "golemmancy:block/machine/large_fluid_stock_side"
   }
 }

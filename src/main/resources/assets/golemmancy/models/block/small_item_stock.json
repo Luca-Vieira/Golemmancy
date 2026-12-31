@@ -1,8 +1,9 @@
 {
   "parent": "minecraft:block/orientable",
   "textures": {
-    "front": "minecraft:block/barrel_top",
-    "side": "minecraft:block/barrel_side",
-    "top": "minecraft:block/oak_planks"
+    "front": "golemmancy:block/machine/small_item_stock_front",
+    "side": "golemmancy:block/machine/small_item_stock_side",
+    "top": "golemmancy:block/machine/small_item_stock_top",
+    "particle": "golemmancy:block/machine/small_item_stock_side"
   }
 }

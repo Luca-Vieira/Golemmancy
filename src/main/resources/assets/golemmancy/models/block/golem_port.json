@@ -1,8 +1,9 @@
 {
   "parent": "minecraft:block/cube_bottom_top",
   "textures": {
-    "side": "minecraft:block/barrel_side",
-    "top": "minecraft:block/barrel_top_open",
-    "bottom": "minecraft:block/barrel_bottom"
+    "side": "golemmancy:block/machine/golem_port",
+    "top": "golemmancy:block/machine/golem_port",
+    "bottom": "golemmancy:block/machine/casing",
+    "particle": "golemmancy:block/machine/casing"
   }
 }

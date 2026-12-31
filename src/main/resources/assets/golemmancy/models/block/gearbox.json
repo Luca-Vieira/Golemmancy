@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "minecraft:block/piston_top"
+    "all": "golemmancy:block/machine/gear_face",
+    "particle": "golemmancy:block/machine/gear_face"
   }
 }

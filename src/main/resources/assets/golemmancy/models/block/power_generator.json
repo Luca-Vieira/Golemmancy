@@ -1,8 +1,9 @@
 {
   "parent": "minecraft:block/orientable",
   "textures": {
-    "front": "minecraft:block/loom_front",
-    "side": "minecraft:block/loom_side",
-    "top": "minecraft:block/oak_log_top"
+    "front": "golemmancy:block/machine/power_generator_front",
+    "side": "golemmancy:block/machine/power_generator_side",
+    "top": "golemmancy:block/machine/power_generator_top",
+    "particle": "golemmancy:block/machine/power_generator_side"
   }
 }

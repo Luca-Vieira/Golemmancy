@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "planks": "minecraft:block/oak_planks",
-    "log": "minecraft:block/oak_log",
-    "log_top": "minecraft:block/oak_log_top",
-    "wool": "minecraft:block/white_wool",
-    "particle": "minecraft:block/white_wool"
+    "planks": "golemmancy:block/machine/casing",
+    "log": "golemmancy:block/machine/brass_rod",
+    "log_top": "golemmancy:block/machine/brass_rod",
+    "wool": "golemmancy:block/machine/wool",
+    "particle": "golemmancy:block/machine/wool"
   },
   "elements": [
     {

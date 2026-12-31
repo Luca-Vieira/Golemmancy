@@ -1,8 +1,9 @@
 {
   "parent": "minecraft:block/orientable",
   "textures": {
-    "front": "minecraft:block/crying_obsidian",
-    "side": "minecraft:block/obsidian",
-    "top": "minecraft:block/deepslate_bricks"
+    "front": "golemmancy:block/machine/dimensional_portal_front",
+    "side": "golemmancy:block/machine/dimensional_portal_side",
+    "top": "golemmancy:block/machine/dimensional_portal_top",
+    "particle": "golemmancy:block/machine/dimensional_portal_side"
   }
 }

@@ -1,8 +1,9 @@
 {
   "parent": "minecraft:block/orientable",
   "textures": {
-    "front": "minecraft:block/spawner",
-    "side": "minecraft:block/deepslate_bricks",
-    "top": "minecraft:block/stone_bricks"
+    "front": "golemmancy:block/machine/mob_trap_front",
+    "side": "golemmancy:block/machine/mob_trap_side",
+    "top": "golemmancy:block/machine/mob_trap_top",
+    "particle": "golemmancy:block/machine/mob_trap_side"
   }
 }

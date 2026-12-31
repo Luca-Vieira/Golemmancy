@@ -1,8 +1,9 @@
 {
   "parent": "minecraft:block/orientable",
   "textures": {
-    "front": "minecraft:block/copper_bulb",
-    "side": "minecraft:block/polished_andesite",
-    "top": "minecraft:block/iron_block"
+    "front": "golemmancy:block/machine/charging_station_2_front",
+    "side": "golemmancy:block/machine/charging_station_2_side",
+    "top": "golemmancy:block/machine/charging_station_2_top",
+    "particle": "golemmancy:block/machine/charging_station_2_side"
   }
 }

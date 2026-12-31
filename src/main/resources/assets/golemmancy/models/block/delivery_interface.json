@@ -1,8 +1,9 @@
 {
   "parent": "minecraft:block/cube_bottom_top",
   "textures": {
-    "bottom": "minecraft:block/oak_planks",
-    "side": "minecraft:block/barrel_side",
-    "top": "minecraft:block/white_wool"
+    "side": "golemmancy:block/machine/delivery_interface",
+    "top": "golemmancy:block/machine/casing_top",
+    "bottom": "golemmancy:block/machine/casing",
+    "particle": "golemmancy:block/machine/casing"
   }
 }

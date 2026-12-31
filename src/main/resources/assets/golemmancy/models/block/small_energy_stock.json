@@ -1,8 +1,9 @@
 {
   "parent": "minecraft:block/orientable",
   "textures": {
-    "front": "minecraft:block/redstone_lamp",
-    "side": "minecraft:block/copper_block",
-    "top": "minecraft:block/deepslate_bricks"
+    "front": "golemmancy:block/machine/small_energy_stock_front",
+    "side": "golemmancy:block/machine/small_energy_stock_side",
+    "top": "golemmancy:block/machine/small_energy_stock_top",
+    "particle": "golemmancy:block/machine/small_energy_stock_side"
   }
 }

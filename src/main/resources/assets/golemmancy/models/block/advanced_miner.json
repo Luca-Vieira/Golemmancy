@@ -1,8 +1,9 @@
 {
   "parent": "minecraft:block/orientable",
   "textures": {
-    "front": "minecraft:block/crafter_top",
-    "side": "minecraft:block/deepslate_bricks",
-    "top": "minecraft:block/copper_block"
+    "front": "golemmancy:block/machine/advanced_miner_front",
+    "side": "golemmancy:block/machine/advanced_miner_side",
+    "top": "golemmancy:block/machine/advanced_miner_top",
+    "particle": "golemmancy:block/machine/advanced_miner_side"
   }
 }

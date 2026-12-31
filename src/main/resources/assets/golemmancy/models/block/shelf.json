@@ -1,8 +1,9 @@
 {
   "parent": "minecraft:block/orientable",
   "textures": {
-    "front": "minecraft:block/chiseled_bookshelf_occupied",
-    "side": "minecraft:block/bookshelf",
-    "top": "minecraft:block/oak_planks"
+    "front": "golemmancy:block/machine/shelf_front",
+    "side": "golemmancy:block/machine/shelf_side",
+    "top": "golemmancy:block/machine/shelf_top",
+    "particle": "golemmancy:block/machine/shelf_side"
   }
 }

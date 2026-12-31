@@ -1,8 +1,9 @@
 {
   "parent": "minecraft:block/orientable",
   "textures": {
-    "front": "minecraft:block/prismarine_bricks",
-    "side": "minecraft:block/stone_bricks",
-    "top": "minecraft:block/dark_prismarine"
+    "front": "golemmancy:block/machine/aquatic_farm_front",
+    "side": "golemmancy:block/machine/aquatic_farm_side",
+    "top": "golemmancy:block/machine/aquatic_farm_top",
+    "particle": "golemmancy:block/machine/aquatic_farm_side"
   }
 }

@@ -22,6 +22,16 @@ Tudo o que é desenhado para o jogo tem a fonte aqui. Os PNGs e os JSONs em `src
 
 ## Comandos
 
+Blocos (texturas em `textures/block/machine/` e os modelos de bloco apontando para elas; a prancha sai em `art/previews/blocks_v2.png`):
+
+```powershell
+python art/blocks/blocks.py
+```
+
+```powershell
+cd art/blocks; python sheet.py ../previews/blocks_v2.png
+```
+
 ```powershell
 python art/textures/straw_pilot.py
 ```

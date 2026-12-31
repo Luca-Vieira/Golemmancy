@@ -1,8 +1,9 @@
 {
   "parent": "minecraft:block/orientable",
   "textures": {
-    "front": "minecraft:block/copper_grate",
-    "side": "minecraft:block/glass",
-    "top": "minecraft:block/smooth_stone"
+    "front": "golemmancy:block/machine/small_fluid_stock_front",
+    "side": "golemmancy:block/machine/small_fluid_stock_side",
+    "top": "golemmancy:block/machine/small_fluid_stock_top",
+    "particle": "golemmancy:block/machine/small_fluid_stock_side"
   }
 }

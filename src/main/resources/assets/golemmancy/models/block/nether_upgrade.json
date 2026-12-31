@@ -1,8 +1,9 @@
 {
   "parent": "minecraft:block/orientable",
   "textures": {
-    "front": "minecraft:block/respawn_anchor_side4",
-    "side": "minecraft:block/nether_bricks",
-    "top": "minecraft:block/obsidian"
+    "front": "golemmancy:block/machine/nether_upgrade_front",
+    "side": "golemmancy:block/machine/nether_upgrade_side",
+    "top": "golemmancy:block/machine/nether_upgrade_top",
+    "particle": "golemmancy:block/machine/nether_upgrade_side"
   }
 }

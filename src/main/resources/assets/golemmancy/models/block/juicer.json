@@ -1,8 +1,9 @@
 {
   "parent": "minecraft:block/orientable",
   "textures": {
-    "front": "minecraft:block/copper_bulb",
-    "side": "minecraft:block/cut_copper",
-    "top": "minecraft:block/smooth_stone"
+    "front": "golemmancy:block/machine/juicer_front",
+    "side": "golemmancy:block/machine/juicer_side",
+    "top": "golemmancy:block/machine/juicer_top",
+    "particle": "golemmancy:block/machine/juicer_side"
   }
 }

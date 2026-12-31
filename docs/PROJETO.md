@@ -127,9 +127,10 @@ O autor decidiu refazer todas as artes e modelos. As regras abaixo valem para tu
 ### 9.2 Como está hoje (provisório)
 
 - Estética **simples, mas bem cuidada**, com proporções bem diferentes entre os materiais. A palha é um espantalho pequeno, a madeira é alta e fina como um tronco com broto no topo, a lã é um balão com cesto trançado e aro dourado, o cobre tem antena e o ferro tem crista metálica.
-- **Golems e peças:** no padrão novo (seção 9.1). Faltam os blocos e as estruturas.
+- **Golems e peças:** no padrão novo (seção 9.1). Faltam as estruturas montadas.
 - **Ícones:** 🔨 os 70 redesenhados à mão em pixel art 16×16 (scripts em `art/textures/icon*.py`): contorno na cor do material, luz de cima à esquerda, poucas cores. Os golems montados ficaram mais estilizados (cantos arredondados, brilho), só com olhos.
-- **Peças no golem, blocos e Blob:** texturas do Minecraft.
+- **Blocos:** 🔨 46 blocos com pixel art próprio (scripts em `art/blocks/`), no estilo misto decidido em 31/12: os **controladores** usam o material da própria estrutura (tijolo no Fornão, cobre no Espremedor, tábuas na Mesa Avançada...) com cantoneiras de latão e um **símbolo na frente** que diz o que a máquina faz; **portos, upgrades e peças de rede** usam a caixa comum de ferro escuro e latão. Faltam os modelos montados das estruturas.
+- **Blob:** texturas do Minecraft (uma delas faltando, `crimson_hyphae`).
 - **Estruturas:** 11 de 31 têm modelo montado (`formed_model`); 12 têm 1 peça animada com GeckoLib 4.9.3, com frustum culling e occlusion culling. A **Golem Mãe** é animada com GeckoLib (`idle`, `walk`, `attack`, `slam`, `summon`). Detalhes em [`ANIMACOES.md`](ANIMACOES.md) e [`GUIA-BLOCKBENCH.md`](GUIA-BLOCKBENCH.md).
 - **Telas:** tema steampunk desenhado por código (o Fornão ainda usa o fundo da fornalha do Minecraft).
 

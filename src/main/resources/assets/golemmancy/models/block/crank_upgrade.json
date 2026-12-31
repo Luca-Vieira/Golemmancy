@@ -1,8 +1,9 @@
 {
   "parent": "minecraft:block/orientable",
   "textures": {
-    "front": "minecraft:block/piston_top",
-    "side": "minecraft:block/oak_planks",
-    "top": "minecraft:block/cobblestone"
+    "front": "golemmancy:block/machine/crank_upgrade_front",
+    "side": "golemmancy:block/machine/casing",
+    "top": "golemmancy:block/machine/casing_top",
+    "particle": "golemmancy:block/machine/casing"
   }
 }

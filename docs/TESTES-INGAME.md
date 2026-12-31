@@ -1106,6 +1106,16 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 **Observação:**
 
 
+## Reforma Visual — Blocos
+
+### B.1 Blocos novos
+- Coloque os controladores das estruturas (Fornão, Espremedor, Mineradoras, Carregadores, Estoques, Bombas...): cada um tem o material da estrutura e um símbolo na frente que diz o que ele faz.
+- Os portos (golem, upgrade, rotação), os upgrades e a rede de lã (interfaces, conector) têm a caixa de ferro escuro com moldura de latão.
+- Ligue o Fornão, a Montadora, a Mesa Avançada e um Carregador: a frente muda quando estão trabalhando.
+- Anote os símbolos que não dizem o que a máquina faz.
+
+**Observação:**
+
 ## Reforma Visual — Ícones dos Itens
 
 ### I.1 Ícones novos

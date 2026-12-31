@@ -1,8 +1,9 @@
 {
   "parent": "minecraft:block/orientable",
   "textures": {
-    "front": "minecraft:block/stonecutter_top",
-    "side": "minecraft:block/oak_log",
-    "top": "minecraft:block/oak_planks"
+    "front": "golemmancy:block/machine/wood_processor_front",
+    "side": "golemmancy:block/machine/wood_processor_side",
+    "top": "golemmancy:block/machine/wood_processor_top",
+    "particle": "golemmancy:block/machine/wood_processor_side"
   }
 }

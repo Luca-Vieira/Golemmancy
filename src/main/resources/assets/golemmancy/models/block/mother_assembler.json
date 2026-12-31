@@ -1,8 +1,9 @@
 {
   "parent": "minecraft:block/orientable",
   "textures": {
-    "front": "minecraft:block/gilded_blackstone",
-    "side": "minecraft:block/deepslate_bricks",
-    "top": "minecraft:block/gold_block"
+    "front": "golemmancy:block/machine/mother_assembler_front",
+    "side": "golemmancy:block/machine/mother_assembler_side",
+    "top": "golemmancy:block/machine/mother_assembler_top",
+    "particle": "golemmancy:block/machine/mother_assembler_side"
   }
 }

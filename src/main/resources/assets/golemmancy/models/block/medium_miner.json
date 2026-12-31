@@ -1,8 +1,9 @@
 {
   "parent": "minecraft:block/orientable",
   "textures": {
-    "front": "minecraft:block/blast_furnace_front",
-    "side": "minecraft:block/stone_bricks",
-    "top": "minecraft:block/iron_block"
+    "front": "golemmancy:block/machine/medium_miner_front",
+    "side": "golemmancy:block/machine/medium_miner_side",
+    "top": "golemmancy:block/machine/medium_miner_top",
+    "particle": "golemmancy:block/machine/medium_miner_side"
   }
 }

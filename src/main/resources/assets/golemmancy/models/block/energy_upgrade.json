@@ -1,8 +1,9 @@
 {
   "parent": "minecraft:block/orientable",
   "textures": {
-    "front": "minecraft:block/copper_bulb_lit",
-    "side": "minecraft:block/copper_block",
-    "top": "minecraft:block/redstone_block"
+    "front": "golemmancy:block/machine/energy_upgrade_front",
+    "side": "golemmancy:block/machine/casing",
+    "top": "golemmancy:block/machine/casing_top",
+    "particle": "golemmancy:block/machine/casing"
   }
 }

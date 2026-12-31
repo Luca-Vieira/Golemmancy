@@ -1,8 +1,9 @@
 {
   "parent": "minecraft:block/orientable",
   "textures": {
-    "front": "minecraft:block/dispenser_front",
-    "side": "minecraft:block/oak_planks",
-    "top": "minecraft:block/cobblestone"
+    "front": "golemmancy:block/machine/water_pump_front",
+    "side": "golemmancy:block/machine/water_pump_side",
+    "top": "golemmancy:block/machine/water_pump_top",
+    "particle": "golemmancy:block/machine/water_pump_side"
   }
 }

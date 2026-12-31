@@ -1,8 +1,9 @@
 {
   "parent": "minecraft:block/orientable",
   "textures": {
-    "front": "minecraft:block/blast_furnace_front",
-    "side": "minecraft:block/bricks",
-    "top": "minecraft:block/smooth_stone"
+    "front": "golemmancy:block/machine/combustion_upgrade_front",
+    "side": "golemmancy:block/machine/casing",
+    "top": "golemmancy:block/machine/casing_top",
+    "particle": "golemmancy:block/machine/casing"
   }
 }

@@ -1,8 +1,9 @@
 {
   "parent": "minecraft:block/orientable",
   "textures": {
-    "front": "minecraft:block/magma",
-    "side": "minecraft:block/deepslate_bricks",
-    "top": "minecraft:block/obsidian"
+    "front": "golemmancy:block/machine/lava_pump_front",
+    "side": "golemmancy:block/machine/lava_pump_side",
+    "top": "golemmancy:block/machine/lava_pump_top",
+    "particle": "golemmancy:block/machine/lava_pump_side"
   }
 }
