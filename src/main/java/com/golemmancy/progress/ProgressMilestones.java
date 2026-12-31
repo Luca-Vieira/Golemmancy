@@ -74,14 +74,7 @@ public final class ProgressMilestones {
         List<Ordered> list = new ArrayList<>();
         files.forEach((id, json) -> {
             try {
-                List<String> prereqs = new ArrayList<>();
-                for (JsonElement e : GsonHelper.getAsJsonArray(json, "prereqs", new JsonArray())) prereqs.add(e.getAsString());
-                List<String> triggers = new ArrayList<>();
-                for (JsonElement e : GsonHelper.getAsJsonArray(json, "triggers", new JsonArray())) triggers.add(e.getAsString());
-                Item icon = BuiltInRegistries.ITEM.get(ResourceLocation.parse(GsonHelper.getAsString(json, "icon", "minecraft:book")));
-                list.add(new Ordered(GsonHelper.getAsInt(json, "order", 1000), new Milestone(id.getPath(),
-                        GsonHelper.getAsInt(json, "era", 0), GsonHelper.getAsInt(json, "col", 0),
-                        List.copyOf(prereqs), icon, List.copyOf(triggers))));
+                list.add(new Ordered(GsonHelper.getAsInt(json, "order", 1000), parse(id.getPath(), json)));
             } catch (Exception e) {
                 Golemmancy.LOGGER.error("Objetivo de progresso {} com erro: {}", id, e.getMessage());
             }
@@ -98,6 +91,19 @@ public final class ProgressMilestones {
         ALL = List.copyOf(all);
         BY_TRIGGER = byTrigger;
         ERAS = eras;
+    }
+
+    /** Lê um objetivo de um arquivo; erro = arquivo inválido. */
+    public static Milestone parse(String id, JsonObject json) {
+        List<String> prereqs = new ArrayList<>();
+        for (JsonElement e : GsonHelper.getAsJsonArray(json, "prereqs", new JsonArray())) prereqs.add(e.getAsString());
+        List<String> triggers = new ArrayList<>();
+        for (JsonElement e : GsonHelper.getAsJsonArray(json, "triggers", new JsonArray())) triggers.add(e.getAsString());
+        if (triggers.isEmpty()) throw new IllegalArgumentException("sem gatilhos");
+        ResourceLocation iconId = ResourceLocation.parse(GsonHelper.getAsString(json, "icon", "minecraft:book"));
+        if (!BuiltInRegistries.ITEM.containsKey(iconId)) throw new IllegalArgumentException("ícone desconhecido: " + iconId);
+        return new Milestone(id, GsonHelper.getAsInt(json, "era", 0), GsonHelper.getAsInt(json, "col", 0),
+                List.copyOf(prereqs), BuiltInRegistries.ITEM.get(iconId), List.copyOf(triggers));
     }
 
     public static List<Milestone> all() {

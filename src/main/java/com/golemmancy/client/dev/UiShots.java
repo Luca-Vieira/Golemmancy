@@ -118,6 +118,9 @@ public final class UiShots {
             SHOTS.add(new Shot("dev_recipes_" + tab.key, () -> DevRecipesScreen.forShot(tab)));
         }
         SHOTS.add(new Shot("dev_recipes_new", () -> DevRecipesScreen.forShot(null)));
+        for (com.golemmancy.dev.DevData.Tab tab : com.golemmancy.dev.DevData.Tab.values()) {
+            SHOTS.add(new Shot("dev_data_" + tab.key, () -> DevDataScreen.forShot(tab)));
+        }
         if (ModList.get().isLoaded("jei")) {
             JeiShots.addTo(SHOTS_ADDER);
         }

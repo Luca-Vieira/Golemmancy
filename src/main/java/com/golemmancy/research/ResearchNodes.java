@@ -148,7 +148,8 @@ public final class ResearchNodes {
         Golemmancy.LOGGER.info("{} projetos de pesquisa em {} ramos.", ALL.size(), BRANCHES.size());
     }
 
-    private static Node parseNode(String id, JsonObject json) {
+    /** Lê um projeto de um arquivo; erro = arquivo inválido (o editor de dev usa para conferir antes de gravar). */
+    public static Node parseNode(String id, JsonObject json) {
         List<String> prereqs = new ArrayList<>();
         for (JsonElement e : GsonHelper.getAsJsonArray(json, "prereqs", new JsonArray())) prereqs.add(e.getAsString());
         List<Sample> samples = new ArrayList<>();

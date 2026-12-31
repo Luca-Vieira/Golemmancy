@@ -2,7 +2,7 @@
   "textures": {
     "outer": "minecraft:block/nether_wart_block",
     "core": "minecraft:block/shroomlight",
-    "eye": "minecraft:block/crimson_hyphae",
+    "eye": "minecraft:block/crimson_stem",
     "particle": "minecraft:block/nether_wart_block"
   },
   "elements": [

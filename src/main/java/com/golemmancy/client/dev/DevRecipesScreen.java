@@ -212,12 +212,15 @@ public class DevRecipesScreen extends Screen {
         filterPicker();
 
         // Páginas do desenvolvedor.
-        int pageW = 64;
-        addRenderableWidget(SteampunkButton.tab(left + w - 2 * pageW - 10, top + 4, pageW, 14,
+        int pageW = DevDataScreen.pageWidth(font);
+        addRenderableWidget(SteampunkButton.tab(left + w - 3 * pageW - 12, top + 4, pageW, 14,
                 Component.translatable("golemmancy.dev.page.values"),
                 b -> PacketDistributor.sendToServer(new DevRecipePayload("values", "", ""))));
-        addRenderableWidget(SteampunkButton.tab(left + w - pageW - 8, top + 4, pageW, 14,
+        addRenderableWidget(SteampunkButton.tab(left + w - 2 * pageW - 10, top + 4, pageW, 14,
                 Component.translatable("golemmancy.dev.page.recipes"), b -> { }).setSelected(true));
+        addRenderableWidget(SteampunkButton.tab(left + w - pageW - 8, top + 4, pageW, 14,
+                Component.translatable("golemmancy.dev.page.data"),
+                b -> PacketDistributor.sendToServer(new com.golemmancy.network.DevDataPayload("open", "", "", ""))));
 
         // Abas dos tipos de receita.
         int tabs = Tab.values().length;
@@ -633,7 +636,7 @@ public class DevRecipesScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
-        ScreenText.drawFitted(g, font, title, left + 8, top + 7, w - 160, 0xFFF2D9A0, false);
+        ScreenText.drawFitted(g, font, title, left + 8, top + 7, w - 220, 0xFFF2D9A0, false);
         // Ícones das abas.
         int tabs = Tab.values().length;
         int tabW = (w - 16 - (tabs - 1) * 2) / tabs;

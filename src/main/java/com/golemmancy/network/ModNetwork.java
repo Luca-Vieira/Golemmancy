@@ -47,6 +47,12 @@ public final class ModNetwork {
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof ServerPlayer p) com.golemmancy.dev.DevAccess.handleRecipe(p, payload);
                 }));
+        registrar.playToServer(DevDataPayload.TYPE, DevDataPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer p) com.golemmancy.dev.DevAccess.handleData(p, payload);
+                }));
+        registrar.playToClient(DevDataPayload.Reply.TYPE, DevDataPayload.Reply.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> com.golemmancy.client.dev.DevClient.dataReply(payload)));
         registrar.playToClient(DevRecipePayload.Reply.TYPE, DevRecipePayload.Reply.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> com.golemmancy.client.dev.DevClient.recipeReply(payload)));
         registrar.playToServer(BatonModePayload.TYPE, BatonModePayload.STREAM_CODEC,

@@ -825,5 +825,10 @@ Cada linha mostra **quem faz o quê**. As setas (→) são transporte feito por 
   - Os ramos, projetos e objetivos vão do servidor para o cliente ao entrar no mundo e a cada `/reload` (o Livro e a Bancada mostram o que está nos dados).
   - A trava de uma estrutura ou golem fica no projeto que a libera (`"unlocks": {"structures": [...], "golems": [...]}`).
   - A ordem dos projetos (`order`) importa: a Bancada guarda o número do projeto escolhido.
-- 💡 Próximos passos possíveis: abas no `/golemmancy dev` para editar pesquisas, objetivos e números das peças pela tela (hoje só pelos arquivos).
+- **Página "Progressão" no `/golemmancy dev` (31/12/2026).** Terceira página, ao lado de Valores e Receitas, com 4 abas: projetos de pesquisa, objetivos do Livro, números das peças e multiplicadores dos golems.
+  - À esquerda, a lista com busca (dourado = mudado, azul = novo); à direita, um campo por valor, com o original do mod em cinza.
+  - Listas vão separadas por vírgula; amostras como `item*quantidade`. Campo vazio = vale o padrão (aparece em cinza no campo).
+  - **Salvar** confere o arquivo (projeto com ramo que não existe, ícone que não existe… são recusados) e recarrega os dados; **Restaurar** volta ao original do mod.
+  - **+ Novo** cria um projeto ou objetivo com o nome digitado, copiando o escolhido.
+  - Tudo fica no mesmo pacote do desenvolvedor das receitas (`config/golemmancy/datapack`). Nas peças e golems, o arquivo guarda só o que mudou.
 

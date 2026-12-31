@@ -1199,6 +1199,16 @@ Direção decidida em 26/12 (`PROJETO.md` §9.1): o corpo usa a textura do fardo
 
 **Observação:**
 
+### DEV.5 Página Progressão do editor
+- `/golemmancy dev` → **Progressão** (canto de cima).
+- Aba **Números das peças**: escolha o Cesto, troque a Carga para 20, salve. A dica do Cesto deve mostrar +20. Depois **Restaurar**.
+- Aba **Projetos de pesquisa**: escolha um projeto, mude o Tempo ou as Amostras, salve e veja no Livro e na Bancada.
+- Crie um projeto com **+ Novo** (digite um nome antes) e veja se ele aparece no Livro.
+- Aba **Multiplicadores dos golems**: ponha Estruturas = 2 no golem de palha e veja uma estrutura trabalhar mais rápido com ele.
+- `/golemmancy dev wind 10` baixa a corda dos golems por perto (para testar os Carregadores).
+
+**Observação:**
+
 ### DEV.3 Processos das estruturas no editor
 - No editor de receitas, as 7 abas novas (só com ícone) são: Suqueira, Decantador, Eletrificador, Cultivador de Cérebros, Processador de Madeira, Farm Aquática e Armadilha. Passe o mouse para ver o nome.
 - **Alterar:** no Eletrificador, abra "Diamante" e mude a energia para 100. Salve e eletrifique 4 carvões: deve gastar bem menos RF. Depois clique em **Restaurar**.

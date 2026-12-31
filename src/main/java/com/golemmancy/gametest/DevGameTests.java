@@ -248,4 +248,54 @@ public class DevGameTests {
         helper.assertTrue(golem.needsRecharge(), "golem com 10% não pede recarga");
         helper.succeed();
     }
+
+    /**
+     * Página "Progressão": mudar o Cesto e criar um projeto de pesquisa pelo editor vale depois de recarregar;
+     * restaurar volta ao original do mod.
+     */
+    @GameTest(template = "empty_7x4x7", batch = "dev_tools_data", timeoutTicks = 600)
+    public static void devDataEditorChangesProgression(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        List<String> errors = new ArrayList<>();
+        AtomicBoolean done = new AtomicBoolean();
+        var basket = com.golemmancy.registry.ModItems.BASKET.get();
+        helper.assertTrue(basket.getStats().carryBonus() == 8, "Cesto não começou com +8");
+        int before = com.golemmancy.research.ResearchNodes.all().size();
+        JsonObject parts = new JsonObject();
+        parts.addProperty("carry", 20);
+        JsonObject node = com.google.gson.JsonParser.parseString(
+                "{\"order\":500,\"branch\":\"farming\",\"col\":5,\"row\":1,\"prereqs\":[\"harvest_basics\"],"
+                        + "\"samples\":[{\"item\":\"minecraft:wheat\",\"count\":4}],\"work_ticks\":60,"
+                        + "\"bonus\":{\"carry\":3}}").getAsJsonObject();
+        com.golemmancy.dev.DevData.save(server, "parts", "golemmancy:basket", parts.toString(), m1 -> {
+            if (basket.getStats().carryBonus() != 20) errors.add("Cesto não mudou: " + m1.getString());
+            com.golemmancy.dev.DevData.save(server, "research", "golemmancy:teste_projeto", node.toString(), m2 -> {
+                var n = com.golemmancy.research.ResearchNodes.byId("teste_projeto");
+                if (n == null) errors.add("projeto novo não apareceu: " + m2.getString());
+                else if (n.bonus().carryBonus() != 3 || n.samples().size() != 1) errors.add("projeto novo errado");
+                var entries = com.golemmancy.dev.DevData.entries(server);
+                boolean listed = entries.stream().anyMatch(e -> e.id().equals("golemmancy:teste_projeto")
+                        && e.status().equals(com.golemmancy.dev.DevData.NEW));
+                boolean changed = entries.stream().anyMatch(e -> e.id().equals("golemmancy:basket")
+                        && e.status().equals(com.golemmancy.dev.DevData.CHANGED));
+                if (!listed || !changed) errors.add("lista do editor sem as mudanças");
+                com.golemmancy.dev.DevData.restore(server, "research", "golemmancy:teste_projeto", m3 ->
+                        com.golemmancy.dev.DevData.restore(server, "parts", "golemmancy:basket", m4 -> {
+                            if (basket.getStats().carryBonus() != 8) errors.add("Cesto não voltou a +8");
+                            if (com.golemmancy.research.ResearchNodes.all().size() != before) errors.add("projeto apagado continua");
+                            done.set(true);
+                        }));
+            });
+        });
+        // Arquivo inválido não é gravado.
+        JsonObject bad = new JsonObject();
+        bad.addProperty("branch", "nao_existe");
+        com.golemmancy.dev.DevData.save(server, "research", "golemmancy:teste_ruim", bad.toString(), m -> {
+            if (com.golemmancy.research.ResearchNodes.byId("teste_ruim") != null) errors.add("projeto inválido foi gravado");
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(done.get(), "editor ainda trabalhando");
+            helper.assertTrue(errors.isEmpty(), String.join("; ", errors));
+        });
+    }
 }

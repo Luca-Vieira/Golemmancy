@@ -2,6 +2,7 @@ package com.golemmancy.dev;
 
 import java.io.IOException;
 import java.util.Map;
+import java.util.function.Consumer;
 
 import com.golemmancy.Golemmancy;
 import com.golemmancy.network.DevOpenPayload;
@@ -108,6 +109,26 @@ public final class DevAccess {
             case "restore" -> DevRecipes.restore(player.server, p.id(), msg -> reply(player, msg.getString(), false));
             default -> { }
         }
+    }
+
+    /** Ações da página "Progressão". */
+    public static void handleData(ServerPlayer player, com.golemmancy.network.DevDataPayload p) {
+        if (!allowed(player)) return;
+        Consumer<Component> done = msg -> {
+            Golemmancy.LOGGER.info("{} mexeu em {} {}: {}", player.getGameProfile().getName(), p.tab(), p.id(), msg.getString());
+            dataReply(player, msg.getString(), false);
+        };
+        switch (p.action()) {
+            case "open" -> dataReply(player, "", true);
+            case "save" -> DevData.save(player.server, p.tab(), p.id(), p.json(), done);
+            case "restore" -> DevData.restore(player.server, p.tab(), p.id(), done);
+            default -> { }
+        }
+    }
+
+    private static void dataReply(ServerPlayer player, String message, boolean open) {
+        PacketDistributor.sendToPlayer(player, new com.golemmancy.network.DevDataPayload.Reply(
+                DevData.entries(player.server), message, open));
     }
 
     private static void reply(ServerPlayer player, String message, boolean open) {

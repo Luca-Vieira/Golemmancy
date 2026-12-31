@@ -93,13 +93,18 @@ public class DevValuesScreen extends Screen {
         rows = Math.max(1, (top + h - 46 - listY) / ROW_H);
 
         // Páginas do desenvolvedor.
-        int pageW = 64;
-        addRenderableWidget(SteampunkButton.tab(left + w - 2 * pageW - 10, top + 4, pageW, 14,
+        int pageW = DevDataScreen.pageWidth(font);
+        addRenderableWidget(SteampunkButton.tab(left + w - 3 * pageW - 12, top + 4, pageW, 14,
                 Component.translatable("golemmancy.dev.page.values"), b -> { }).setSelected(true));
-        addRenderableWidget(SteampunkButton.tab(left + w - pageW - 8, top + 4, pageW, 14,
+        addRenderableWidget(SteampunkButton.tab(left + w - 2 * pageW - 10, top + 4, pageW, 14,
                 Component.translatable("golemmancy.dev.page.recipes"), b -> {
                     keepTexts();
                     PacketDistributor.sendToServer(new DevRecipePayload("open", "", ""));
+                }));
+        addRenderableWidget(SteampunkButton.tab(left + w - pageW - 8, top + 4, pageW, 14,
+                Component.translatable("golemmancy.dev.page.data"), b -> {
+                    keepTexts();
+                    PacketDistributor.sendToServer(new com.golemmancy.network.DevDataPayload("open", "", "", ""));
                 }));
 
         int y = listY;
@@ -175,7 +180,7 @@ public class DevValuesScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
-        ScreenText.drawFitted(graphics, font, title, left + 8, top + 7, w - 150, 0xFFF2D9A0, false);
+        ScreenText.drawFitted(graphics, font, title, left + 8, top + 7, w - 220, 0xFFF2D9A0, false);
         for (int row = 0; row < rows && scroll + row < shown.size(); row++) {
             DevValues.Entry e = shown.get(scroll + row);
             int y = listY + row * ROW_H;
